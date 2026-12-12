@@ -5,7 +5,8 @@
 // mode, level M, three masks, versions 4 and 8, hashes taken from the Python
 // `qrcode` library), picks a mask on its own, refuses text that won't fit;
 // the join panel shows the selected room's invite link (or the app's address
-// with no room) as text only; leaving the live view leaves TV mode.
+// with no room) as text only; leaving the live view leaves TV mode; the pick
+// screen's 📺 and the phone layouts (upright and on its side).
 import vm from "node:vm";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -63,6 +64,51 @@ tctx.tvRender();
 check("room: its invite link and name, as text", drawn === "https://example.test/ufc/?join=ABCD2345" && el("fnl-tvjoin-hd").textContent === "Scan to join Jordan's <b>crew</b>" && el("fnl-tvjoin-sub").textContent === "Room code ABCD2345");
 tctx.tvToggle(false);
 check("off: the join panel hides", el("fnl-tvjoin").hidden === true);
+
+// 📺 on the pick / bout screen: a live card switches to the live view on the
+// fight that's on and turns TV mode on; before the lock it only says when.
+{
+  const toasts = [], live = { classes: new Set() }, body = { classes: new Set() };
+  const cl = set => ({ add: c => set.add(c), remove: c => set.delete(c), toggle: (c, on) => { if (on) set.add(c); else set.delete(c); }, contains: c => set.has(c) });
+  const pel = {};
+  const pget = id => pel[id] || (pel[id] = id === "fnMode" ? { id, classList: cl(live.classes) } : { id, hidden: true, textContent: "", classList: { toggle() {} }, setAttribute() {}, open: false });
+  const fights = [{ n: 1, done: true }, { n: 2, done: false }, { n: 3, done: false }];
+  const pctx = vm.createContext({
+    document: { getElementById: pget, addEventListener() {}, visibilityState: "visible", fullscreenElement: null, body: { classList: cl(body.classes) } },
+    navigator: {}, location: { origin: "https://example.test", pathname: "/ufc/", href: "https://example.test/ufc/" },
+    history: { replaceState() {} }, URL, setTimeout, String, Math, Date,
+    qrDraw() { return true; }, roomInviteUrl: r => r.code, _curRoom: () => null,
+    toast: m => toasts.push(m), openFN() {}, fnRenderRoomLead() {}, loadLeaderboard() {}, updateFN() {},
+    fnLive: false, fnAutoFollow: false, fnFights: fights, fnIdx: 0, fnEv: { date: "2026-12-12" },
+    __live: false, __locked: false,
+    fnIsLive: () => pctx.__live, picksLocked: () => pctx.__locked,
+    cardStartTime: () => "17:00", _segMs: () => Date.UTC(2026, 11, 12, 22, 0),
+    _liveFightIdx: fs => fs.findIndex(f => !f.done)
+  });
+  vm.runInContext(tv, pctx);
+  pctx.fnPreTv();
+  check("before the lock: says when, stays on the pick view", toasts.length === 1 && /^TV mode opens when picks lock at /.test(toasts[0]) && !live.classes.has("fn-mode-live") && !live.classes.has("fn-tv"));
+  pctx.__locked = true; pctx.fnPreTv();
+  check("a finished card: says there's nothing live", /nothing live/.test(toasts[1]) && !live.classes.has("fn-tv"));
+  pctx.__live = true; pctx.fnPreTv();
+  check("a live card: live view, on the fight that's on, TV on", live.classes.has("fn-mode-live") && live.classes.has("fn-tv") && pctx.fnLive === true && pctx.fnIdx === 1 && body.classes.has("tv-on"));
+  pctx.tvToggle(false);
+  check("leaving TV mode gives the tab bar back", !body.classes.has("tv-on"));
+}
+check("the pick / bout screen has its own 📺", /<button[^>]*id="fn-tvpre"[^>]*onclick="fnPreTv\(\)"/.test(html) && html.includes(".fn-mode-live .fn-tvpre{display:none}"));
+
+// Phones: nothing in TV mode is hidden by width, the tab bar steps aside, an
+// upright phone gets one column, and a phone on its side clears the notch.
+const mediaBlocks = [];
+for (const m of html.matchAll(/@media[^{]*\{/g)) {
+  let i = m.index + m[0].length, depth = 1;
+  while (depth && i < html.length) { if (html[i] === "{") depth++; else if (html[i] === "}") depth--; i++; }
+  mediaBlocks.push(html.slice(m.index, i));
+}
+check("no width rule hides the 📺 buttons", mediaBlocks.length > 0 && !mediaBlocks.some(b => /[^{}]*(fnl-tvbtn|fn-tvpre)[^{}]*\{[^}]*display:none/.test(b)));
+check("the tab bar steps aside in TV mode", html.includes("body.tv-on .tabbar{display:none}"));
+check("upright phone: one column", /@media \(max-width:700px\) and \(orientation:portrait\)\{\s*\.fn-tv \.fnl-scroll\{grid-template-columns:minmax\(0,1fr\)/.test(html));
+check("phone on its side: header clears the notch", /@media \(orientation:landscape\) and \(max-height:500px\)\{\s*\.fn-tv \.fnl-hdr\{[^}]*safe-area-inset-left/.test(html));
 
 // CSS: the hidden panel stays hidden off the TV, and the ticker beats the folded-feed rule.
 check("a hidden join panel is not shown", /\.fnl-tvjoin\[hidden\]\{display:none\}/.test(html));
