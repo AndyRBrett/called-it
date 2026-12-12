@@ -4231,6 +4231,51 @@ def _needs_stats_fetch(entry, now, urgent=False, conflict=False):
     return False, False
 
 
+_LINK_KEEP_OUT = ("fetch_failed", "fail_src", "shared_ok")
+
+
+def _stats_has_data(e):
+    return bool(e) and bool(e.get("rec") or e.get("form") or e.get("opp"))
+
+
+def adopt_linked_stats(cache, names, espn_ids=None, aliases=None):
+    """Give a card name with no stats the entry already cached under another
+    name for the SAME fighter. Returns [(name, source)] for each one adopted.
+
+    UFC 335 (2026-12-12): ESPN billed "Roque Conceicao" while the cache held his
+    numbers under "Roque Conceicao Jr." from an earlier card. Neither name has a
+    Wikipedia article, so the new name stayed an empty entry and the app showed
+    a blank record and an all-dash Tale of the Tape on fight day. Two names are
+    only treated as one fighter when ESPN gives them the same athlete id, or
+    FIGHTER_ALIASES records one as a respelling of the other. A name sharing
+    tokens is not enough on its own (a father and son can both fight). The
+    copied entry keeps this name's own failure stamps, so its retry cadence is
+    unchanged, and is never adopted over an entry that has data of its own.
+    """
+    espn_ids, aliases = espn_ids or {}, aliases or {}
+    out = []
+    for n in names:
+        if _stats_has_data(cache.get(n)):
+            continue
+        aid = espn_ids.get(n)
+        cands = [k for k, v in espn_ids.items() if aid and v == aid and k != n]
+        cands += [k for k, v in aliases.items() if v == n]
+        if aliases.get(n):
+            cands.append(aliases[n])
+        for k in cands:
+            src = cache.get(k)
+            if k != n and _stats_has_data(src):
+                cur = cache.get(n) or {}
+                e = {kk: copy.deepcopy(vv) for kk, vv in src.items() if kk not in _LINK_KEEP_OUT}
+                for kk in ("fetch_failed", "fail_src"):
+                    if kk in cur:
+                        e[kk] = cur[kk]
+                cache[n] = e
+                out.append((n, k))
+                break
+    return out
+
+
 def extract_stats_cache(doc):
     """A copy of the FIGHTER_STATS cache in data.js ({} when absent)."""
     got = doc.get("FIGHTER_STATS")
@@ -5015,6 +5060,12 @@ def step_build_events(doc, now):
                 n = side.get("name")
                 if n and n != "TBD":
                     all_fighters[n] = all_fighters.get(n, False) or urgent
+    try:
+        for n, src in adopt_linked_stats(stats_cache, sorted(all_fighters),
+                                         extract_espn_ids(doc), extract_fighter_aliases(doc)):
+            print(f"  Stats: {n} takes the entry cached as {src} (same fighter)", file=sys.stderr)
+    except Exception as e:  # never cost the run its commit
+        print(f"  Stats: linked-name pass skipped: {e}", file=sys.stderr)
     for n in all_fighters:
         if _ufcstats_blocked(n, stats_cache.get(n, {}).get("url")):
             # A cached namesake's numbers go too, so nothing carries them over.

@@ -317,6 +317,31 @@ def _has_fight_data(st):
     return any(float(st.get(k) or 0) for k in ("slpm", "acc", "td", "tdd"))
 
 
+# Tale of the Tape rows the app fills from a fighter's stats entry, by the
+# words the finding uses. An entry with a record can still leave every one of
+# these as a dash: UFC 335's "Roque Conceicao" had none (his numbers sat under
+# "Roque Conceicao Jr."), and record-blank was the only finding, so nothing
+# said the whole tape was empty.
+_TAPE_BIO = (("dob", "age"), ("ht", "height"), ("rch", "reach"), ("stn", "stance"))
+
+
+def tape_gaps(st):
+    """Tale of the Tape rows that will show a dash for this stats entry.
+
+    Bio rows always count. Recent results and strike numbers count only once the
+    entry lists past fights, since a debutant has none to show.
+    """
+    if not isinstance(st, dict):
+        return []
+    out = [label for key, label in _TAPE_BIO if not st.get(key)]
+    fought = bool(st.get("form") or st.get("opp") or st.get("res"))
+    if fought and not st.get("form"):
+        out.append("last 5")
+    if fought and all(st.get(k) is None for k in ("slpm", "acc", "td", "tdd")):
+        out.append("strike numbers")
+    return out
+
+
 # --- official card times (official_times.py) --------------------------------
 #
 # scrape.py guesses each card's clock from a slot table; official_times.py reads
@@ -671,6 +696,11 @@ def check(text, baseline_text=None, now=None, odds_state=None, official=None):
                     add("WARN", "stats-fetch-failed",
                         f"{ev['name']} ({d}d out): {name} stats lookup failed "
                         f"({st['fetch_failed'][:10]})", fighter=name, **tag)
+                elif tape_gaps(st):
+                    gaps = tape_gaps(st)
+                    add("WARN", "tape-gap",
+                        f"{ev['name']} ({d}d out): {name}'s Tale of the Tape has no "
+                        f"{', '.join(gaps)}", fighter=name, gaps=gaps, **tag)
 
     # --- the stats source itself has gone quiet ----------------------------
     # Judged from failed lookups, not from how old the stamps are: healthy

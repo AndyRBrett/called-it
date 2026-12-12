@@ -3,7 +3,8 @@
 //
 // Guards ratesDateNote and _tapeRatesNotes: a fighter with a saved rates date
 // reads "as of <date>" (flagged when they've fought since), one with rates but
-// no saved date reads "date unavailable", one with no rates gets no line, a
+// no saved date reads the day its UFCStats page was read, or "have no saved
+// date" with no page either, one with no rates gets no line, a
 // tape with no strike or takedown rows gets no lines, and both tapes and the
 // Fantasy card call the helpers.
 import vm from "node:vm";
@@ -29,6 +30,8 @@ const STATS = {
   "Stale Fighter": { slpm: 3.0, acc: 45, td: 0, tdd: 60, rates_at: "2026-10-01", rates_stale: true, fetched_at: "2026-12-05T00:00:00Z" },
   "Undated Fighter": { slpm: 5.2, acc: 48, td: 2.0, tdd: 80, fetched_at: "2026-12-05T00:00:00Z" },
   "New Fighter": { fetched_at: "2026-12-05T00:00:00Z" },
+  "UFCStats Fighter": { slpm: 4.42, acc: 50, td: 0, tdd: 0, fetched_at: "2026-11-25T19:06:32+00:00", url: "http://www.ufcstats.com/fighter-details/bf60dd3256801649" },
+  "Wiki Fighter": { slpm: 4.0, acc: 40, td: 0, tdd: 0, fetched_at: "2026-11-25T19:06:32+00:00", url: "https://en.wikipedia.org/wiki/X" },
 };
 const ctx = { document: { createElement: () => el() }, FIGHTER_STATS: STATS, Date };
 vm.createContext(ctx);
@@ -37,7 +40,10 @@ const now = Date.parse("2026-12-05T12:00:00Z");
 
 check("saved date reads as of", ctx.ratesDateNote(STATS["Dated Fighter"], now) === "Strike and takedown numbers as of Nov 26, 2026");
 check("stale date is flagged", ctx.ratesDateNote(STATS["Stale Fighter"], now) === "Strike and takedown numbers as of Oct 1, 2026, before their latest fight");
-check("rates with no date read date unavailable", ctx.ratesDateNote(STATS["Undated Fighter"], now) === "Strike and takedown numbers (date unavailable)");
+check("rates with no date say so plainly", ctx.ratesDateNote(STATS["Undated Fighter"], now) === "Strike and takedown numbers have no saved date");
+check("a UFCStats entry is dated by the day its page was read (Nilson Rojas, UFC 335)", ctx.ratesDateNote(STATS["UFCStats Fighter"], now) === "Strike and takedown numbers as of Nov 25, 2026");
+check("a Wikipedia entry's fetch date isn't taken as its rates date", ctx.ratesDateNote(STATS["Wiki Fighter"], now) === "Strike and takedown numbers have no saved date");
+check("no line anywhere says date unavailable", !/date unavailable\)/.test(slice("function ratesDateNote", "// Stat value for display")));
 check("no rates, no line", ctx.ratesDateNote(STATS["New Fighter"], now) === "");
 check("no stats, no line", ctx.ratesDateNote(null, now) === "");
 
@@ -46,7 +52,7 @@ let box = el();
 ctx._tapeRatesNotes(box, f, [["Height", "6'0\"", "5'11\""], ["Str / Min", "4.1", "5.2"]]);
 check("tape with rate rows gets a line per fighter", box.kids.length === 2);
 check("tape line names the fighter and date", box.kids[0].textContent === "Dated Fighter: strike and takedown numbers as of Nov 26, 2026.");
-check("tape line says date unavailable", box.kids[1].textContent === "Undated Fighter: strike and takedown numbers (date unavailable).");
+check("tape line with no date reads as a sentence", box.kids[1].textContent === "Undated Fighter: strike and takedown numbers have no saved date.");
 check("tape lines use the asof class", box.kids.every((k) => k.className === "fnl-tape-asof"));
 box = el();
 ctx._tapeRatesNotes(box, f, [["Height", "6'0\"", "5'11\""], ["Reach", "74\"", "72\""]]);
