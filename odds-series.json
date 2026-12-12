@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T17:00:54Z",
+  "generated_at": "2026-12-12T17:05:49Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26384,7 +26384,7 @@
           "f1": "Sergei Pavlovich",
           "f2": "Alex Pereira",
           "lbl": "Co-Main",
-          "points": 34,
+          "points": 35,
           "series": [
             {
               "at": "2026-10-06T08:45:40Z",
@@ -26555,6 +26555,11 @@
               "at": "2026-12-12T14:00:58Z",
               "f1_odds": -181,
               "f2_odds": 149
+            },
+            {
+              "at": "2026-12-12T17:05:48Z",
+              "f1_odds": -178,
+              "f2_odds": 147
             }
           ],
           "open": {
@@ -27444,7 +27449,7 @@
           "f1": "Malcolm Wellmaker",
           "f2": "John Yannis",
           "lbl": "Early Prelim",
-          "points": 11,
+          "points": 12,
           "series": [
             {
               "at": "2026-12-07T08:26:06Z",
@@ -27500,6 +27505,11 @@
               "at": "2026-12-12T04:50:59Z",
               "f1_odds": -160,
               "f2_odds": 132
+            },
+            {
+              "at": "2026-12-12T17:05:48Z",
+              "f1_odds": -162,
+              "f2_odds": 134
             }
           ],
           "open": {
@@ -27514,7 +27524,7 @@
           "f1": "Angela Hill",
           "f2": "Shanelle Dyer",
           "lbl": "Early Prelim",
-          "points": 10,
+          "points": 11,
           "series": [
             {
               "at": "2026-12-08T04:05:56Z",
@@ -27565,6 +27575,11 @@
               "at": "2026-12-12T14:00:58Z",
               "f1_odds": 237,
               "f2_odds": -298
+            },
+            {
+              "at": "2026-12-12T17:05:48Z",
+              "f1_odds": 238,
+              "f2_odds": -301
             }
           ],
           "open": {
@@ -27933,7 +27948,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Alex Pereira",
         "side": "f1",
-        "points": 34,
+        "points": 35,
         "open": -166,
         "close": null,
         "clv": null
@@ -28155,7 +28170,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Shanelle Dyer",
         "side": "f1",
-        "points": 10,
+        "points": 11,
         "open": 202,
         "close": null,
         "clv": null
@@ -28468,7 +28483,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Malcolm Wellmaker",
         "side": "f2",
-        "points": 11,
+        "points": 12,
         "open": 149,
         "close": null,
         "clv": null
@@ -28739,7 +28754,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Sergei Pavlovich",
         "side": "f2",
-        "points": 34,
+        "points": 35,
         "open": 140,
         "close": null,
         "clv": null
@@ -31624,7 +31639,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Angela Hill",
         "side": "f2",
-        "points": 10,
+        "points": 11,
         "open": -258,
         "close": null,
         "clv": null
@@ -33409,7 +33424,7 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "John Yannis",
         "side": "f1",
-        "points": 11,
+        "points": 12,
         "open": -183,
         "close": null,
         "clv": null
