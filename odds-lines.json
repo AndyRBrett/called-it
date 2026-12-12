@@ -58,6 +58,14 @@
    "seen_at": "2026-12-12T10:55:25Z"
   },
   {
+   "a": "Dwight Joseph",
+   "b": "Raphael Uchegbu",
+   "a_odds": 482,
+   "b_odds": -1288,
+   "commence_time": "2026-12-12T19:52:00Z",
+   "seen_at": "2026-12-12T20:05:25Z"
+  },
+  {
    "a": "Juliet Ukah",
    "b": "Benita van Rooij",
    "a_odds": 105,
@@ -74,14 +82,6 @@
    "seen_at": "2026-12-12T10:55:25Z"
   },
   {
-   "a": "Dwight Joseph",
-   "b": "Raphael Uchegbu",
-   "a_odds": 154,
-   "b_odds": -180,
-   "commence_time": "2026-12-12T20:20:00Z",
-   "seen_at": "2026-12-12T17:05:22Z"
-  },
-  {
    "a": "Mory Kromah",
    "b": "Antonio Plazibat",
    "a_odds": -234,
@@ -92,10 +92,10 @@
   {
    "a": "Roque Conceicao",
    "b": "Nilson Rojas",
-   "a_odds": -222,
-   "b_odds": 181,
+   "a_odds": -219,
+   "b_odds": 179,
    "commence_time": "2026-12-12T22:15:00Z",
-   "seen_at": "2026-12-12T14:00:32Z"
+   "seen_at": "2026-12-12T20:05:25Z"
   },
   {
    "a": "Angela Hill",
@@ -124,18 +124,18 @@
   {
    "a": "Quentin Pasley",
    "b": "Junior Tafa",
-   "a_odds": -347,
-   "b_odds": 272,
+   "a_odds": -352,
+   "b_odds": 275,
    "commence_time": "2026-12-13T00:15:00Z",
-   "seen_at": "2026-12-12T14:00:32Z"
+   "seen_at": "2026-12-12T20:05:25Z"
   },
   {
    "a": "Chris Gutierrez",
    "b": "Cody Haddon",
    "a_odds": 293,
-   "b_odds": -380,
+   "b_odds": -382,
    "commence_time": "2026-12-13T00:45:00Z",
-   "seen_at": "2026-12-12T14:00:32Z"
+   "seen_at": "2026-12-12T20:05:25Z"
   },
   {
    "a": "Chris Padilla",
@@ -148,10 +148,10 @@
   {
    "a": "Kyler Phillips",
    "b": "Ethyn Ewing",
-   "a_odds": 227,
-   "b_odds": -284,
+   "a_odds": 220,
+   "b_odds": -275,
    "commence_time": "2026-12-13T01:45:00Z",
-   "seen_at": "2026-12-12T10:55:25Z"
+   "seen_at": "2026-12-12T20:05:25Z"
   },
   {
    "a": "Joseph Pyfer",
