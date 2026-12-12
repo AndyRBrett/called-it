@@ -100,18 +100,18 @@
   {
    "a": "Angela Hill",
    "b": "Shanelle Dyer",
-   "a_odds": 238,
-   "b_odds": -301,
+   "a_odds": -3478,
+   "b_odds": 1067,
    "commence_time": "2026-12-12T22:45:00Z",
-   "seen_at": "2026-12-12T17:05:22Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Malcolm Wellmaker",
    "b": "John Yannis",
    "a_odds": -162,
    "b_odds": 134,
-   "commence_time": "2026-12-12T23:15:00Z",
-   "seen_at": "2026-12-12T17:05:22Z"
+   "commence_time": "2026-12-12T23:20:00Z",
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Jacqueline Cavalcanti",
@@ -124,34 +124,34 @@
   {
    "a": "Quentin Pasley",
    "b": "Junior Tafa",
-   "a_odds": -352,
-   "b_odds": 275,
+   "a_odds": -377,
+   "b_odds": 293,
    "commence_time": "2026-12-13T00:15:00Z",
-   "seen_at": "2026-12-12T20:05:25Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Chris Gutierrez",
    "b": "Cody Haddon",
-   "a_odds": 293,
-   "b_odds": -382,
+   "a_odds": 297,
+   "b_odds": -387,
    "commence_time": "2026-12-13T00:45:00Z",
-   "seen_at": "2026-12-12T20:05:25Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Chris Padilla",
    "b": "Chase Hooper",
-   "a_odds": -180,
-   "b_odds": 149,
+   "a_odds": -179,
+   "b_odds": 148,
    "commence_time": "2026-12-13T01:15:00Z",
-   "seen_at": "2026-12-12T14:00:32Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Kyler Phillips",
    "b": "Ethyn Ewing",
-   "a_odds": 220,
-   "b_odds": -275,
+   "a_odds": 215,
+   "b_odds": -269,
    "commence_time": "2026-12-13T01:45:00Z",
-   "seen_at": "2026-12-12T20:05:25Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Joseph Pyfer",
@@ -172,34 +172,34 @@
   {
    "a": "King Green",
    "b": "Jared Gordon",
-   "a_odds": -230,
-   "b_odds": 187,
+   "a_odds": -226,
+   "b_odds": 184,
    "commence_time": "2026-12-13T02:45:00Z",
-   "seen_at": "2026-12-12T14:00:32Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Brandon Moreno",
    "b": "Charles Johnson",
-   "a_odds": -253,
-   "b_odds": 203,
+   "a_odds": -258,
+   "b_odds": 207,
    "commence_time": "2026-12-13T03:15:00Z",
-   "seen_at": "2026-12-12T07:50:36Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Sergey Pavlovich",
    "b": "Alex Pereira",
-   "a_odds": -178,
-   "b_odds": 147,
+   "a_odds": -177,
+   "b_odds": 146,
    "commence_time": "2026-12-13T03:45:00Z",
-   "seen_at": "2026-12-12T17:05:22Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Charles Oliveira",
    "b": "Diego Lopes",
-   "a_odds": -155,
-   "b_odds": 128,
+   "a_odds": -160,
+   "b_odds": 132,
    "commence_time": "2026-12-13T04:15:00Z",
-   "seen_at": "2026-12-12T10:55:25Z"
+   "seen_at": "2026-12-12T23:15:26Z"
   },
   {
    "a": "Justin Gaethje",
