@@ -3991,12 +3991,18 @@ function statsAsOf(s,nowMs){
 }
 // The rates line for views that show a fighter's strike and takedown numbers
 // next to someone else's (Live tab's Tale of the Tape, Fantasy card): the same
-// words as statsAsOf, or "date unavailable" when the fighter has rates but no
-// saved date for them (most entries carried over from UFCStats). Scoring never
-// reads this. "" when the fighter has no rates to date.
+// words as statsAsOf. An entry still on its UFCStats page has no rates_at, but
+// its numbers were read when it was fetched (the date scrape.py's carry_rates
+// gives them), so that date is used. Only rates with no date at all say so.
+// Scoring never reads this. "" when the fighter has no rates to date.
 function ratesDateNote(s,nowMs){
   if(!s||noRates(s))return "";
-  if(!s.rates_at)return "Strike and takedown numbers (date unavailable)";
+  if(!s.rates_at){
+    var at=/ufcstats\.com/.test(s.url||"")?String(s.fetched_at||"").slice(0,10):"";
+    var t=at?statsAsOf({rates_at:at,slpm:s.slpm,acc:s.acc,td:s.td,tdd:s.tdd},nowMs):"";
+    if(t)return t;
+    return "Strike and takedown numbers have no saved date";
+  }
   return statsAsOf(s,nowMs);
 }
 // Stat value for display: "—" when the fighter has no fight data to derive it from.

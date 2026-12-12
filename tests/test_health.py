@@ -211,6 +211,50 @@ def test_missing_stats_entry_warns():
     assert "stats-missing" in kinds(findings, "WARN")
 
 
+FULL = ('{"rec":"9-1-0","dob":"Apr 21, 1999","ht":"5\' 6\\"","rch":"63\\"","stn":"Orthodox",'
+        '"form":[{"m":"TKO","r":"L"}],"opp":["X"],"slpm":4.42,"acc":50,"td":0,"tdd":0}')
+
+
+def _tape(a_entry, b_entry=FULL):
+    text = data_js([("UFC Fight Night: A vs. B", "2026-08-08", [fight("A", "B")])],
+                   stats='{"A":%s,"B":%s}' % (a_entry, b_entry))
+    findings, _ = health.check(text, now=NOW)
+    return [f for f in findings if f["check"] == "tape-gap"]
+
+
+def test_full_tape_is_silent():
+    assert _tape(FULL) == []
+
+
+def test_empty_bio_on_a_card_fighter_warns_with_the_rows():
+    # UFC 335: John Yannis had a record and nothing else, so his whole tape was dashes.
+    got = _tape('{"rec":"10-5-0"}')
+    assert len(got) == 1 and got[0]["severity"] == "WARN" and got[0]["fighter"] == "A"
+    assert got[0]["gaps"] == ["age", "height", "reach", "stance"]
+
+
+def test_a_veteran_without_strike_numbers_warns():
+    # UFC 335: Chris Gutierrez had results but no reach, stance or rates.
+    got = _tape('{"rec":"22-7-2","dob":"x","ht":"5\' 6\\"","form":[{"m":"Dec","r":"W"}],"opp":["Y"]}')
+    assert got and got[0]["gaps"] == ["reach", "stance", "strike numbers"]
+
+
+def test_a_debutant_is_not_asked_for_fight_numbers():
+    got = _tape('{"rec":"8-0-0","dob":"x","ht":"5\' 6\\"","rch":"66\\"","stn":"Orthodox"}')
+    assert got == []
+
+
+def test_a_failed_lookup_with_no_record_is_left_to_stats_fetch_failed():
+    stats_entry = '{"fetch_failed":"2026-08-06T11:00:00+00:00"}'
+    assert _tape(stats_entry) == []
+
+
+def test_tape_gaps_helper():
+    assert health.tape_gaps(None) == []
+    assert health.tape_gaps({"opp": ["Z"], "dob": "a", "ht": "b", "rch": "c", "stn": "d"}) == \
+        ["last 5", "strike numbers"]
+
+
 # --- proximity weighting ---------------------------------------------------
 
 def test_distant_card_gaps_are_not_reported():
@@ -312,8 +356,9 @@ def test_stale_odds_pull_warns_when_a_card_is_close():
 
 
 def test_healthy_card_produces_no_findings():
-    stats = ('{"A":{"rec":"10-0-0","form":[{"r":"W","m":"KO"}],"slpm":3.1},'
-             '"B":{"rec":"9-1-0","form":[{"r":"L","m":"Dec"}],"slpm":2.4}}')
+    bio = '"dob":"Jan 1, 1995","ht":"6\' 0\\"","rch":"74\\"","stn":"Orthodox"'
+    stats = ('{"A":{"rec":"10-0-0","form":[{"r":"W","m":"KO"}],"slpm":3.1,%s},'
+             '"B":{"rec":"9-1-0","form":[{"r":"L","m":"Dec"}],"slpm":2.4,%s}}') % (bio, bio)
     text = data_js([("UFC Fight Night: A vs. B", "2026-08-08", [fight("A", "B")])],
                    stats=stats)
     findings, summary = health.check(text, now=NOW)
