@@ -361,5 +361,5 @@ an issue, it does not authenticate one.
 
 ## Reporting a vulnerability
 
-Email andyrbrett@gmail.com with details. Please do not open a public issue for
-security-sensitive reports.
+Open an issue that says only that you have a security report and asks for a
+private way to send it. Please don't put any details in a public issue.
