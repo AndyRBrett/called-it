@@ -1,54 +1,9 @@
 {
-  "generated_at": "2026-12-12T23:55:37Z",
+  "generated_at": "2026-12-13T00:01:32Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 3
+    "warn": 0
   },
-  "findings": [
-    {
-      "severity": "WARN",
-      "check": "tape-gap",
-      "message": "UFC 335: Oliveira vs. Lopes (0d out): Christopher Ewert's Tale of the Tape has no age, height, reach, stance",
-      "fighter": "Christopher Ewert",
-      "gaps": [
-        "age",
-        "height",
-        "reach",
-        "stance"
-      ],
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 0
-    },
-    {
-      "severity": "WARN",
-      "check": "tape-gap",
-      "message": "UFC 335: Oliveira vs. Lopes (0d out): Chris Gutierrez's Tale of the Tape has no reach, stance, strike numbers",
-      "fighter": "Chris Gutierrez",
-      "gaps": [
-        "reach",
-        "stance",
-        "strike numbers"
-      ],
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 0
-    },
-    {
-      "severity": "WARN",
-      "check": "tape-gap",
-      "message": "UFC 335: Oliveira vs. Lopes (0d out): John Yannis's Tale of the Tape has no age, height, reach, stance",
-      "fighter": "John Yannis",
-      "gaps": [
-        "age",
-        "height",
-        "reach",
-        "stance"
-      ],
-      "event": "UFC 335: Oliveira vs. Lopes",
-      "date": "2026-12-12",
-      "days_out": 0
-    }
-  ]
+  "findings": []
 }

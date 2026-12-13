@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T23:55:37Z",
+  "generated_at": "2026-12-13T00:01:32Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -26218,7 +26218,7 @@
     },
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
-      "concluded": false,
+      "concluded": true,
       "bouts": [
         {
           "f1": "Oliveira",
@@ -26247,8 +26247,15 @@
             "f1_odds": -172,
             "f2_odds": 141
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-10-05T20:36:14Z",
+            "f1_odds": -166,
+            "f2_odds": 137
+          },
+          "clv": {
+            "f1_odds": 6,
+            "f2_odds": -4
+          }
         },
         {
           "f1": "Charles Oliveira",
@@ -26382,8 +26389,15 @@
             "f1_odds": -166,
             "f2_odds": 137
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": -160,
+            "f2_odds": 132
+          },
+          "clv": {
+            "f1_odds": 6,
+            "f2_odds": -5
+          }
         },
         {
           "f1": "Sergei Pavlovich",
@@ -26577,8 +26591,15 @@
             "f1_odds": -166,
             "f2_odds": 140
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": -177,
+            "f2_odds": 146
+          },
+          "clv": {
+            "f1_odds": -11,
+            "f2_odds": 6
+          }
         },
         {
           "f1": "Joe Pyfer",
@@ -26612,8 +26633,15 @@
             "f1_odds": -165,
             "f2_odds": 140
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-10-10T20:05:40Z",
+            "f1_odds": -196,
+            "f2_odds": 164
+          },
+          "clv": {
+            "f1_odds": -31,
+            "f2_odds": 24
+          }
         },
         {
           "f1": "Brandon Moreno",
@@ -26717,8 +26745,15 @@
             "f1_odds": -200,
             "f2_odds": 169
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": -258,
+            "f2_odds": 207
+          },
+          "clv": {
+            "f1_odds": -58,
+            "f2_odds": 38
+          }
         },
         {
           "f1": "Kyler Phillips",
@@ -26807,8 +26842,15 @@
             "f1_odds": 228,
             "f2_odds": -275
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": 215,
+            "f2_odds": -269
+          },
+          "clv": {
+            "f1_odds": -13,
+            "f2_odds": 6
+          }
         },
         {
           "f1": "Jacqueline Cavalcanti",
@@ -26922,8 +26964,15 @@
             "f1_odds": 130,
             "f2_odds": -152
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T01:50:53Z",
+            "f1_odds": 132,
+            "f2_odds": -160
+          },
+          "clv": {
+            "f1_odds": 2,
+            "f2_odds": -8
+          }
         },
         {
           "f1": "Quentin Pasley",
@@ -27017,8 +27066,15 @@
             "f1_odds": -400,
             "f2_odds": 319
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": -377,
+            "f2_odds": 293
+          },
+          "clv": {
+            "f1_odds": 23,
+            "f2_odds": -26
+          }
         },
         {
           "f1": "Chase Hooper",
@@ -27132,8 +27188,15 @@
             "f1_odds": 169,
             "f2_odds": -200
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": 148,
+            "f2_odds": -179
+          },
+          "clv": {
+            "f1_odds": -21,
+            "f2_odds": 21
+          }
         },
         {
           "f1": "Chris Gutierrez",
@@ -27257,8 +27320,15 @@
             "f1_odds": 269,
             "f2_odds": -330
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": 297,
+            "f2_odds": -387
+          },
+          "clv": {
+            "f1_odds": 28,
+            "f2_odds": -57
+          }
         },
         {
           "f1": "Roque Conceicao Jr.",
@@ -27357,8 +27427,15 @@
             "f1_odds": -190,
             "f2_odds": 161
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-11T22:50:51Z",
+            "f1_odds": -219,
+            "f2_odds": 179
+          },
+          "clv": {
+            "f1_odds": -29,
+            "f2_odds": 18
+          }
         },
         {
           "f1": "King Green",
@@ -27422,8 +27499,15 @@
             "f1_odds": -260,
             "f2_odds": 216
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": -226,
+            "f2_odds": 184
+          },
+          "clv": {
+            "f1_odds": 34,
+            "f2_odds": -32
+          }
         },
         {
           "f1": "Damian Pinas",
@@ -27497,8 +27581,15 @@
             "f1_odds": -895,
             "f2_odds": 557
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T14:00:58Z",
+            "f1_odds": -1110,
+            "f2_odds": 670
+          },
+          "clv": {
+            "f1_odds": -215,
+            "f2_odds": 113
+          }
         },
         {
           "f1": "Malcolm Wellmaker",
@@ -27572,8 +27663,15 @@
             "f1_odds": -183,
             "f2_odds": 149
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T17:05:48Z",
+            "f1_odds": -162,
+            "f2_odds": 134
+          },
+          "clv": {
+            "f1_odds": 21,
+            "f2_odds": -15
+          }
         },
         {
           "f1": "Angela Hill",
@@ -27647,8 +27745,15 @@
             "f1_odds": 202,
             "f2_odds": -258
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T23:15:51Z",
+            "f1_odds": -3478,
+            "f2_odds": 1067
+          },
+          "clv": {
+            "f1_odds": -3680,
+            "f2_odds": 1325
+          }
         },
         {
           "f1": "Roque Conceicao",
@@ -27677,8 +27782,15 @@
             "f1_odds": -219,
             "f2_odds": 179
           },
-          "close": null,
-          "clv": null
+          "close": {
+            "at": "2026-12-12T20:05:51Z",
+            "f1_odds": -219,
+            "f2_odds": 179
+          },
+          "clv": {
+            "f1_odds": 0,
+            "f2_odds": 0
+          }
         }
       ]
     },
@@ -28015,8 +28127,8 @@
         "side": "f1",
         "points": 36,
         "open": -166,
-        "close": null,
-        "clv": null
+        "close": -177,
+        "clv": -11
       }
     ],
     "Tallison Teixeira": [
@@ -28157,8 +28269,8 @@
         "side": "f2",
         "points": 22,
         "open": -330,
-        "close": null,
-        "clv": null
+        "close": -387,
+        "clv": -57
       }
     ],
     "Aori Qileng": [
@@ -28237,8 +28349,8 @@
         "side": "f1",
         "points": 12,
         "open": 202,
-        "close": null,
-        "clv": null
+        "close": -3478,
+        "clv": -3680
       }
     ],
     "Xiong Jingnan": [
@@ -28461,8 +28573,8 @@
         "side": "f2",
         "points": 16,
         "open": 319,
-        "close": null,
-        "clv": null
+        "close": 293,
+        "clv": -26
       }
     ],
     "Alessandro Costa": [
@@ -28550,8 +28662,8 @@
         "side": "f2",
         "points": 12,
         "open": 149,
-        "close": null,
-        "clv": null
+        "close": 134,
+        "clv": -15
       }
     ],
     "Edgar Chairez": [
@@ -28821,8 +28933,8 @@
         "side": "f2",
         "points": 36,
         "open": 140,
-        "close": null,
-        "clv": null
+        "close": 146,
+        "clv": 6
       }
     ],
     "Sean O'Malley": [
@@ -28894,8 +29006,8 @@
         "side": "f2",
         "points": 4,
         "open": 140,
-        "close": null,
-        "clv": null
+        "close": 164,
+        "clv": 24
       }
     ],
     "Kyle Daukaus": [
@@ -28934,8 +29046,8 @@
         "side": "f2",
         "points": 24,
         "open": 137,
-        "close": null,
-        "clv": null
+        "close": 132,
+        "clv": -5
       }
     ],
     "Steve Garcia": [
@@ -29992,8 +30104,8 @@
         "side": "f1",
         "points": 10,
         "open": -260,
-        "close": null,
-        "clv": null
+        "close": -226,
+        "clv": 34
       }
     ],
     "Terrance McKinney": [
@@ -30201,8 +30313,8 @@
         "side": "f1",
         "points": 12,
         "open": -895,
-        "close": null,
-        "clv": null
+        "close": -1110,
+        "clv": -215
       }
     ],
     "Cesar Almeida": [
@@ -30456,8 +30568,8 @@
         "side": "f1",
         "points": 20,
         "open": 169,
-        "close": null,
-        "clv": null
+        "close": 148,
+        "clv": -21
       }
     ],
     "Mitch Ramirez": [
@@ -31417,8 +31529,8 @@
         "side": "f2",
         "points": 18,
         "open": 169,
-        "close": null,
-        "clv": null
+        "close": 207,
+        "clv": 38
       }
     ],
     "Eduardo Henrique": [
@@ -31631,8 +31743,8 @@
         "side": "f2",
         "points": 20,
         "open": -200,
-        "close": null,
-        "clv": null
+        "close": -179,
+        "clv": 21
       }
     ],
     "Nasrat Haqparast": [
@@ -31706,8 +31818,8 @@
         "side": "f2",
         "points": 12,
         "open": -258,
-        "close": null,
-        "clv": null
+        "close": 1067,
+        "clv": 1325
       }
     ],
     "Elise Reed": [
@@ -31819,8 +31931,8 @@
         "side": "f2",
         "points": 17,
         "open": 161,
-        "close": null,
-        "clv": null
+        "close": 179,
+        "clv": 18
       },
       {
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
@@ -31828,8 +31940,8 @@
         "side": "f2",
         "points": 3,
         "open": 179,
-        "close": null,
-        "clv": null
+        "close": 179,
+        "clv": 0
       }
     ],
     "Namsrai Batbayar": [
@@ -32325,8 +32437,8 @@
         "side": "f1",
         "points": 18,
         "open": -200,
-        "close": null,
-        "clv": null
+        "close": -258,
+        "clv": -58
       }
     ],
     "Joseph Morales": [
@@ -33491,8 +33603,8 @@
         "side": "f1",
         "points": 12,
         "open": -183,
-        "close": null,
-        "clv": null
+        "close": -162,
+        "clv": 21
       }
     ],
     "Francisco Prado": [
@@ -34933,8 +35045,8 @@
         "side": "f2",
         "points": 10,
         "open": 216,
-        "close": null,
-        "clv": null
+        "close": 184,
+        "clv": -32
       }
     ],
     "Melquizael Costa": [
@@ -35597,8 +35709,8 @@
         "side": "f1",
         "points": 3,
         "open": -172,
-        "close": null,
-        "clv": null
+        "close": -166,
+        "clv": 6
       }
     ],
     "Lopes": [
@@ -35608,8 +35720,8 @@
         "side": "f2",
         "points": 3,
         "open": 141,
-        "close": null,
-        "clv": null
+        "close": 137,
+        "clv": -4
       }
     ],
     "Charles Oliveira": [
@@ -35619,8 +35731,8 @@
         "side": "f1",
         "points": 24,
         "open": -166,
-        "close": null,
-        "clv": null
+        "close": -160,
+        "clv": 6
       }
     ],
     "Joe Pyfer": [
@@ -35630,8 +35742,8 @@
         "side": "f1",
         "points": 4,
         "open": -165,
-        "close": null,
-        "clv": null
+        "close": -196,
+        "clv": -31
       }
     ],
     "Kyler Phillips": [
@@ -35641,8 +35753,8 @@
         "side": "f1",
         "points": 15,
         "open": 228,
-        "close": null,
-        "clv": null
+        "close": 215,
+        "clv": -13
       }
     ],
     "Ethyn Ewing": [
@@ -35652,8 +35764,8 @@
         "side": "f2",
         "points": 15,
         "open": -275,
-        "close": null,
-        "clv": null
+        "close": -269,
+        "clv": 6
       }
     ],
     "Jacqueline Cavalcanti": [
@@ -35663,8 +35775,8 @@
         "side": "f1",
         "points": 20,
         "open": 130,
-        "close": null,
-        "clv": null
+        "close": 132,
+        "clv": 2
       }
     ],
     "Michelle Montague": [
@@ -35674,8 +35786,8 @@
         "side": "f2",
         "points": 20,
         "open": -152,
-        "close": null,
-        "clv": null
+        "close": -160,
+        "clv": -8
       }
     ],
     "Quentin Pasley": [
@@ -35685,8 +35797,8 @@
         "side": "f1",
         "points": 16,
         "open": -400,
-        "close": null,
-        "clv": null
+        "close": -377,
+        "clv": 23
       }
     ],
     "Chris Gutierrez": [
@@ -35696,8 +35808,8 @@
         "side": "f1",
         "points": 22,
         "open": 269,
-        "close": null,
-        "clv": null
+        "close": 297,
+        "clv": 28
       }
     ],
     "Roque Conceicao Jr.": [
@@ -35707,8 +35819,8 @@
         "side": "f1",
         "points": 17,
         "open": -190,
-        "close": null,
-        "clv": null
+        "close": -219,
+        "clv": -29
       }
     ],
     "Christopher Ewert": [
@@ -35718,8 +35830,8 @@
         "side": "f2",
         "points": 12,
         "open": 557,
-        "close": null,
-        "clv": null
+        "close": 670,
+        "clv": 113
       }
     ],
     "Roque Conceicao": [
@@ -35729,8 +35841,8 @@
         "side": "f1",
         "points": 3,
         "open": -219,
-        "close": null,
-        "clv": null
+        "close": -219,
+        "clv": 0
       }
     ],
     "Carlos Prates": [

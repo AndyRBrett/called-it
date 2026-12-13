@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T23:55:37Z",
+  "generated_at": "2026-12-13T00:01:32Z",
   "events_tracked": 9,
   "stale_events": 3,
   "parse_failure_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 20,
+    "resets_in_days": 19,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -89,7 +89,7 @@
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-12T23:46:00Z",
+      "last_changed_at": "2026-12-13T00:01:32Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 13,
@@ -99,7 +99,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-12T23:55:37Z",
+      "last_changed_at": "2026-12-13T00:01:32Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -139,7 +139,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-12T23:55:37Z",
+      "last_changed_at": "2026-12-13T00:01:32Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 7,
@@ -162,23 +162,7 @@
       "wc": "Women's Strawweight",
       "f1_prob_shift": 64.1,
       "f2_prob_shift": -63.5,
-      "priority": 7360.0
-    },
-    {
-      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
-      "f1": "Damian Pinas",
-      "f2": "Christopher Ewert",
-      "f1_movement": -215,
-      "f2_movement": 113,
-      "magnitude": 215,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 50,
-      "low_confidence": false,
-      "wc": "Light Heavyweight",
-      "f1_prob_shift": 1.8,
-      "f2_prob_shift": -2.2,
-      "priority": 430.0
+      "priority": 3680.0
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
@@ -227,6 +211,22 @@
       "f1_prob_shift": -5.3,
       "f2_prob_shift": 4.3,
       "priority": 218.0
+    },
+    {
+      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
+      "f1": "Damian Pinas",
+      "f2": "Christopher Ewert",
+      "f1_movement": -215,
+      "f2_movement": 113,
+      "magnitude": 215,
+      "main_event": false,
+      "tier": "main-card",
+      "threshold": 50,
+      "low_confidence": false,
+      "wc": "Light Heavyweight",
+      "f1_prob_shift": 1.8,
+      "f2_prob_shift": -2.2,
+      "priority": 215.0
     },
     {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
@@ -293,22 +293,6 @@
       "priority": 135.0
     },
     {
-      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
-      "f1": "Brandon Moreno",
-      "f2": "Charles Johnson",
-      "f1_movement": -58,
-      "f2_movement": 38,
-      "magnitude": 58,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 50,
-      "low_confidence": false,
-      "wc": "Flyweight",
-      "f1_prob_shift": 5.4,
-      "f2_prob_shift": -4.6,
-      "priority": 116.0
-    },
-    {
       "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
       "f1": "Luis Gurule",
       "f2": "Bilal Hasan",
@@ -355,6 +339,22 @@
       "f1_prob_shift": 3.8,
       "f2_prob_shift": -2.9,
       "priority": 67.5
+    },
+    {
+      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
+      "f1": "Brandon Moreno",
+      "f2": "Charles Johnson",
+      "f1_movement": -58,
+      "f2_movement": 38,
+      "magnitude": 58,
+      "main_event": false,
+      "tier": "main-card",
+      "threshold": 50,
+      "low_confidence": false,
+      "wc": "Flyweight",
+      "f1_prob_shift": 5.4,
+      "f2_prob_shift": -4.6,
+      "priority": 58.0
     }
   ],
   "errors": []
