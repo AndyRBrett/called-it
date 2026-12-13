@@ -375,5 +375,48 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   check("reachable from the leaderboard", /wrappedYear\(rows,/.test(fn("loadLeaderboard")) && /openWrapped\(\)/.test(fn("loadLeaderboard")));
 }
 
+// --- Room Playback: the whole board's year, from the same scorers ----------
+{
+  vm.runInContext(block("year-playback").replace(/function openPlayback\([\s\S]*$/, ""), ctx);
+  const pb = ctx.computeYearPlayback(rows, "2026");
+  const board = ctx.boardStandings(ctx._recapBoardOrder(rows), { year: "2026" });
+  check("playback covers every player on the year's board, ranked as the board ranks them",
+    pb.players === 3 && pb.standings.every((s) => s.rank === boardRank(ctx._lbBaseName(s.name))) &&
+    pb.standings.every((s) => s.pts === ctx.userPts(board.find((u) => u.nickname === s.name))));
+  check("last year's archived card is not one of the year's cards", pb.cards === 3 && pb.first.date === C1);
+  check("the perfect night is card 1, with Ann and Cat perfect and Bob not",
+    pb.perfect && pb.perfect.date === C1 && pb.perfect.who.length === 2 &&
+    pb.perfect.who.every((w) => /Ann|Cat/.test(w.name) && w.correct === w.total));
+  const belt = ctx.computeBeltLineage(rows), in26 = belt.reigns.filter((r) => r.date.startsWith("2026"));
+  check("belt changes are Title History's reigns begun this year, not last year's",
+    pb.beltChanges === in26.length && pb.belt.reduce((n, b) => n + b.n, 0) === in26.length &&
+    pb.endHolder === in26[in26.length - 1].name);
+  check("the biggest upset is the longest line anyone called (Bob, D2 +400)",
+    pb.upset.pick === "D2" && pb.upset.line === 400 && pb.upset.by.length === 1 && /Bob/.test(pb.upset.by[0]));
+  const wraps = ["ann", "bob", "cat"].map((x) => wrap(rows, "2026", x));
+  check("the best night and longest heater are the best of everyone's Wrapped",
+    pb.best.card.pts === Math.max(...wraps.map((w) => w.bestCard ? w.bestCard.pts : 0)) &&
+    pb.streak.n === Math.max(...wraps.map((w) => w.bestStreak)));
+  check("no scored picks, no playback", ctx.computeYearPlayback(rows, "2024") === null && ctx.computeYearPlayback([], "2026") === null);
+  const sl = ctx.playbackSlides(pb);
+  check("playback opens on the year and ends on the final standings with Done",
+    /2026 Playback/.test(sl[0].kicker) && sl[sl.length - 1].done === true && sl[sl.length - 1].rows.length === 3);
+  check("every playback slide has a headline and is plain text",
+    sl.every((x) => x.big && (x.rows ? x.rows.every((r) => typeof r[0] === "string" && typeof r[1] === "string") : typeof x.sub === "string")));
+  check("shown in December and January; January looks back at last year",
+    ctx.playbackDue(new Date(2026, 11, 5)) && ctx.playbackDue(new Date(2027, 0, 5)) && !ctx.playbackDue(new Date(2027, 1, 5)) &&
+    ctx.playbackYear(new Date(2027, 0, 5)) === "2026" && ctx.playbackYear(new Date(2026, 11, 5)) === "2026");
+  const pbBlock = block("year-playback"), op = fn("openPlayback");
+  check("playback never writes markup from data (textContent only)", !/innerHTML/.test(pbBlock));
+  check("playback scores through boardStandings, the belt lineage and each player's Wrapped",
+    /boardStandings\(ordered,\{year:year\}\)/.test(pbBlock) && /computeBeltLineage\(/.test(pbBlock) && /computeYearWrapped\(/.test(pbBlock));
+  check("closing playback doesn't checkpoint December's Wrapped popup", /_wrData=null/.test(op));
+  check("playback borrows Wrapped's scroll lock and focus return",
+    /_wrLocked=document\.body\.style\.position!=="fixed"/.test(op) && /_wrPrevFocus=document\.activeElement/.test(op));
+  check("the shared renderer draws list slides with textContent rows", /sl\.rows/.test(fn("_wrRender")));
+  check("Room Playback is in the More menu, shown in December and January",
+    /id="playbackBtn"[^>]*openPlayback\(\)/.test(html) && /playbackBtn[\s\S]{0,80}playbackDue\(\)/.test(html));
+}
+
 if (failures) { console.error(`\ncheck:wrapped — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:wrapped — all good");

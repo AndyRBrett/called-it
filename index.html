@@ -2731,6 +2731,10 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zm0 0c1.5-3 5-4 5-1.5S14 8 12 8z"/></svg>
           <span>Year Wrapped</span>
         </button>
+        <button class="btn-more-item" id="playbackBtn" onclick="closeMoreMenu();openPlayback()" title="The whole room's year of picks, as a story">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+          <span>Room Playback</span>
+        </button>
         <div class="btn-more-sep"></div>
         <div class="btn-more-label">Theme</div>
         <button class="btn-more-item theme-item" data-theme="octagon" onclick="setTheme('octagon')">
@@ -4741,6 +4745,8 @@ function _syncProfile(){
   var pb=document.getElementById("profileBtn");if(pb)pb.style.display=em?"":"none";
   // Year Wrapped is a December thing: the year is nearly done by then.
   var wb=document.getElementById("wrappedBtn");if(wb)wb.style.display=new Date().getMonth()===11?"":"none";
+  // Room Playback: December, and January to look back at the year just ended.
+  var pbb=document.getElementById("playbackBtn");if(pbb)pbb.style.display=playbackDue()?"":"none";
 }
 // The account card at the top of the menu: sign in first, then the profile.
 function _drawerAccount(){
@@ -8967,6 +8973,8 @@ var WHATS_NEW=[
    desc:"Fight Night Bingo keeps going after your first line. Every row, column or diagonal you finish lights up and counts, from DOUBLE and TRIPLE BINGO up to a BLACKOUT of all 16 squares. The first bingo still takes the night; extra lines break ties."}
   ,{id:"2026-12-13-room-bingo-points",emoji:"🎱",title:"Bingo points for your room",
    desc:"Room hosts can make Fight Night Bingo count on the room's leaderboard: open 👥 Rooms, tap 🎱 Bingo points, and pick what a bingo, each extra line and a blackout are worth. Your bingo pops up with its points in the live view, and the board shows them next to your picks. Picks score the same as ever, and it's off until the host turns it on."}
+  ,{id:"2026-12-13-room-playback",emoji:"🎞️",title:"Your room's 2026 Playback",
+   desc:"Open the More menu and tap Room Playback to tap through everyone's year of picks: the perfect night, every time the belt changed hands, the biggest upset called, the longest heater, pick twins and the final standings. It's there through January."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11493,6 +11501,16 @@ function _wrRender(){
     var sh=_rcEl("button","wr-act","Share image");sh.type="button";sh.onclick=function(e){e.stopPropagation();shareWrapped();};
     var dn=_rcEl("button","wr-act wr-act-2","Done");dn.type="button";dn.onclick=function(e){e.stopPropagation();closeWrapped();};
     acts.appendChild(sh);acts.appendChild(dn);inner.appendChild(acts);
+  }else if(sl.rows){
+    // A list slide (Playback): a heading and label/value rows, plus Done on the last.
+    inner.appendChild(_rcEl("div","wr-name",sl.big));
+    var box=_rcEl("div","wr-sum");
+    sl.rows.forEach(function(r){var row=_rcEl("div","wr-sum-row");row.appendChild(_rcEl("span","",r[0]));row.appendChild(_rcEl("span","",r[1]));box.appendChild(row);});
+    inner.appendChild(box);
+    if(sl.done){
+      var pa=_rcEl("div","wr-acts"),pd=_rcEl("button","wr-act","Done");pd.type="button";pd.onclick=function(e){e.stopPropagation();closeWrapped();};
+      pa.appendChild(pd);inner.appendChild(pa);
+    }
   }else{
     inner.appendChild(_rcEl("div","wr-big",sl.big));
     inner.appendChild(_rcEl("div","wr-sub",sl.sub));
@@ -11500,7 +11518,7 @@ function _wrRender(){
   st.appendChild(inner);
   document.getElementById("wr-prev").disabled=_wrIdx===0;
   document.getElementById("wr-next").disabled=_wrIdx===_wrSlides.length-1;
-  document.getElementById("wr-live").textContent="Slide "+(_wrIdx+1)+" of "+_wrSlides.length+". "+sl.kicker+(sl.summary?"":": "+sl.big+". "+sl.sub);
+  document.getElementById("wr-live").textContent="Slide "+(_wrIdx+1)+" of "+_wrSlides.length+". "+sl.kicker+(sl.summary?"":sl.rows?": "+sl.big+". "+sl.rows.map(function(r){return r[0]+", "+r[1];}).join(". "):": "+sl.big+". "+sl.sub);
 }
 function wrappedStep(d){
   var n=_wrIdx+d;
@@ -11578,6 +11596,120 @@ function _wrappedAfterOverlay(){
   },400);
 }
 // year-wrapped-ui:end
+// year-playback:start
+// The Room's Year: the whole board's season as one story, in the same overlay
+// as Year Wrapped (tap through, arrows, Escape). Wrapped is one player's year;
+// this is everyone's. Every number is read from boardStandings (year scope),
+// computeBeltLineage and each player's computeYearWrapped, never a private
+// recount, so it can't disagree with the board, the belt or anyone's Wrapped.
+// Shown in December and January: January looks back at the year just ended.
+function playbackYear(now){var d=now||new Date();return String(d.getMonth()===0?d.getFullYear()-1:d.getFullYear());}
+function playbackDue(now){var m=(now||new Date()).getMonth();return m===11||m===0;}
+function _pbName(n){return splitNick(n).name||String(n||"");}
+function computeYearPlayback(rows,year){
+  if(!year||!rows||!rows.length)return null;
+  var ordered=_recapBoardOrder(rows);
+  var users=boardStandings(ordered,{year:year});
+  var seen=Object.create(null),players=[];
+  users.forEach(function(u){
+    var b=_lbBaseName(u.nickname);if(!b||seen[b])return;seen[b]=true;
+    var w=computeYearWrapped(rows,year,b);if(w)players.push({base:b,name:u.nickname,w:w});
+  });
+  if(!players.length)return null;
+  players.sort(function(a,b){return a.w.rank-b.w.rank||b.w.pts-a.w.pts;});
+  // Scored picks per card per player, from the board's own pick results.
+  var cards=Object.create(null),dates=[],cardName=Object.create(null);
+  users.forEach(function(u){
+    var b=_lbBaseName(u.nickname);
+    (u.picks||[]).forEach(function(p){
+      if(p.result===null)return;
+      var c=cards[p.evDate];if(!c){c=cards[p.evDate]=Object.create(null);dates.push(p.evDate);cardName[p.evDate]=_recapEvName(p.evDate);}
+      var s=c[b]||(c[b]={name:u.nickname,correct:0,total:0});
+      s.total++;if(p.result===true)s.correct++;
+    });
+  });
+  dates.sort();
+  // The perfect night: the card with the most perfect cards (Wrapped's rule:
+  // 3+ scored picks, all right), earliest on a tie.
+  var perfect=null;
+  dates.forEach(function(d){
+    var who=Object.keys(cards[d]).map(function(b){return cards[d][b];}).filter(function(s){return s.total>=3&&s.correct===s.total;});
+    if(who.length&&(!perfect||who.length>perfect.who.length))perfect={date:d,evName:cardName[d],who:who};
+  });
+  // The belt: reigns that began this year, and who ended the year holding it.
+  var belt=computeBeltLineage(ordered),reigns=belt.reigns.filter(function(r){return _wrYearOf(r.date)===year;});
+  var byBase=Object.create(null),beltRows=[];
+  reigns.forEach(function(r){var e=byBase[r.base];if(!e){e=byBase[r.base]={name:r.name,n:0};beltRows.push(e);}e.n++;});
+  beltRows.sort(function(a,b){return b.n-a.n;});
+  var top=function(get){var best=null;players.forEach(function(p){var v=get(p);if(v!=null&&(best===null||v>best))best=v;});return best;};
+  var streak=top(function(p){return p.w.bestStreak||null;});
+  var upLine=top(function(p){return p.w.upset?p.w.upset.line:null;});
+  var upset=null;
+  if(upLine!==null)players.forEach(function(p){
+    var u=p.w.upset;if(!u||u.line!==upLine)return;
+    if(!upset)upset={pick:u.pick,opp:u.opp,line:u.line,evName:u.evName,by:[]};
+    if(nmEq(u.pick,upset.pick))upset.by.push(p.name);
+  });
+  var best=null;
+  players.forEach(function(p){var c=p.w.bestCard;if(c&&(!best||c.pts>best.card.pts||(c.pts===best.card.pts&&c.correct>best.card.correct)))best={name:p.name,card:c};});
+  var twin=null;
+  players.forEach(function(p){var t=p.w.twin;if(t&&(!twin||t.pct>twin.pct||(t.pct===twin.pct&&t.shared>twin.shared)))twin={a:p.name,b:t.name,pct:t.pct,shared:t.shared,agree:t.agree};});
+  var w0=players[0].w;
+  return {
+    year:year,cards:dates.length,players:players.length,picks:w0.groupPicks,groupAccuracy:w0.groupAccuracy,
+    first:{date:dates[0],evName:cardName[dates[0]]},firstBelt:reigns.length&&reigns[0].date===dates[0]?reigns[0].name:null,
+    perfect:perfect,beltChanges:reigns.length,belt:beltRows,king:w0.title.king,endHolder:reigns.length?reigns[reigns.length-1].name:null,
+    streak:streak?{n:streak,who:players.filter(function(p){return p.w.bestStreak===streak;}).map(function(p){return p.name;})}:null,
+    upset:upset,best:best,twin:twin,
+    standings:players.map(function(p){return {name:p.name,rank:p.w.rank,pts:p.w.pts,accuracy:p.w.accuracy,archetype:p.w.archetype};})
+  };
+}
+function _pbDate(d){var t=Date.parse(d+"T12:00:00Z");return isNaN(t)?String(d||""):new Date(t).toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});}
+function _pbAnd(names){names=names.map(_pbName);return names.length<2?names.join(""):names.slice(0,-1).join(", ")+" and "+names[names.length-1];}
+function playbackSlides(pb){
+  var s=[];
+  s.push({bg:"wr-bg1",kicker:"🎞️ "+pb.year+" Playback",big:"The room's year",
+          sub:_wrPlural(pb.cards,"card")+", "+_wrPlural(pb.players,"player")+". Tap to start."});
+  s.push({bg:"wr-bg12",kicker:"The season in numbers",big:pb.picks.toLocaleString("en-US")+" "+(pb.picks===1?"pick":"picks"),
+          sub:"scored across "+_wrPlural(pb.cards,"card")+(pb.groupAccuracy!=null?". Together you called "+pb.groupAccuracy+"% of winners.":".")});
+  if(pb.first.date)s.push({bg:"wr-bg9",kicker:"Where it started",big:_pbDate(pb.first.date),
+          sub:_wrShort(pb.first.evName||pb.first.date)+(pb.firstBelt?". "+_pbName(pb.firstBelt)+" walked out with the first belt.":".")});
+  if(pb.perfect)s.push({bg:"wr-bg3",kicker:"The perfect night 🎯",big:_wrPlural(pb.perfect.who.length,"perfect card"),
+          sub:_pbDate(pb.perfect.date)+", "+_wrShort(pb.perfect.evName||pb.perfect.date)+": "+
+              pb.perfect.who.map(function(w){return _pbName(w.name)+" "+w.correct+"/"+w.total;}).join(", ")+"."});
+  if(pb.beltChanges)s.push({bg:"wr-bg10",kicker:"The belt 🏆",big:"Changed hands "+_wrPlural(pb.beltChanges,"time"),
+          sub:pb.belt.map(function(b){return _pbName(b.name)+" "+b.n;}).join(" · ")+"."+
+              (pb.king?" Longest with it: "+_pbName(pb.king.name)+" ("+_wrPlural(pb.king.cards,"card")+").":"")+
+              (pb.endHolder?" Ended the year with it: "+_pbName(pb.endHolder)+".":"")});
+  if(pb.streak&&pb.streak.n>=2)s.push({bg:"wr-bg6",kicker:"Longest heater",big:"🔥 "+pb.streak.n+" straight",sub:_pbAnd(pb.streak.who)+", without a miss in between."});
+  if(pb.upset)s.push({bg:"wr-bg5",kicker:"Biggest upset called",big:pb.upset.pick,
+          sub:"+"+pb.upset.line+" over "+pb.upset.opp+(pb.upset.evName?" · "+_wrShort(pb.upset.evName):"")+". Called by "+_pbAnd(pb.upset.by)+"."});
+  if(pb.best)s.push({bg:"wr-bg4",kicker:"Best night of the year",big:pb.best.card.pts+" pts",
+          sub:_pbName(pb.best.name)+" · "+_wrShort(pb.best.card.evName||pb.best.card.date)+" · "+pb.best.card.correct+"/"+pb.best.card.total+" winners."});
+  if(pb.twin)s.push({bg:"wr-bg7",kicker:"Pick twins",big:_pbName(pb.twin.a)+" & "+_pbName(pb.twin.b),
+          sub:"Same pick on "+pb.twin.pct+"% of the "+pb.twin.shared+" fights they both picked."});
+  s.push({bg:"wr-bg11",kicker:"Pick personalities",big:"Who picked how",
+          rows:pb.standings.map(function(p){return [_pbName(p.name),p.archetype.em+" "+p.archetype.name];})});
+  var champ=pb.standings[0];
+  s.push({bg:"wr-bg12",kicker:pb.year+" final standings",big:"👑 "+_pbName(champ.name),done:true,
+          rows:pb.standings.map(function(p){return ["#"+p.rank+" "+_pbName(p.name),p.pts+" pts · "+p.accuracy+"%"];})});
+  return s;
+}
+function openPlayback(){
+  var rows=_wrRows();
+  if(!rows){toast("Picks are still loading — try again in a second");return;}
+  var pb=computeYearPlayback(rows,playbackYear());
+  if(!pb){toast("No scored picks this year yet");return;}
+  _wrData=null;   // not a Wrapped: closing it mustn't checkpoint December's Wrapped popup
+  _wrSlides=playbackSlides(pb);_wrIdx=0;
+  _wrPrevFocus=document.activeElement;
+  document.getElementById("wr-overlay").classList.add("open");
+  _wrLocked=document.body.style.position!=="fixed";
+  if(_wrLocked)lockScroll();
+  _wrRender();
+  try{document.getElementById("wr-next").focus();}catch(e){}
+}
+// year-playback:end
 // my-cards:start
 // 📈 My Cards: one player's own record, card by card — how many they got
 // right, the points the board gave them and where they finished on the night,
