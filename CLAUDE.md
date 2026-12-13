@@ -1701,7 +1701,7 @@ before; the main board, the belt, the Lab and every other room never see it.
 Cards older than `EVENTS` replay from the archive's `bingo` copy of the whole
 card (`scrape.py _bingo_snapshot`, from 2026-12-12 on); a card with no copy pays
 nothing rather than guessing. In the live view a member's new bingo shows as a
-points card on the reveal (`bgPayoutShow`). `check:bingo` holds the tally,
+points card on the reveal (`bgPayoutShow`). Under the switch the host reads which cards it scores (`bingoToggleNote`, e.g. last night's card), so nobody is surprised when standings move. `roomBingoApply` resets every row's bonus before it adds any, so off, on and off again is picks only and nothing counts twice. `check:bingo` holds the tally,
 `check:rooms` runs the migration in PGlite. Applied by hand.
 
 ## TV party mode (no backend)
