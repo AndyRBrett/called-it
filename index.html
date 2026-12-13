@@ -12399,6 +12399,7 @@ function renderRoomSheet(){
         _rmBingoOpen[r.id]=!_rmBingoOpen[r.id];renderRoomSheet();
       };
       acts.appendChild(bgb);
+      if(!_br||_rmBingoOpen[r.id])try{wrap.appendChild(_rmEl("div","room-sub room-bingo-note",bingoToggleNote(_br,_fzTodayET())));}catch(e){}
       if(_br&&_rmBingoOpen[r.id])wrap.appendChild(_rmBingoEditor(r,_br));
     }
     if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
@@ -15421,10 +15422,36 @@ function roomBingoTally(rows,room,rule,onlyDate){
 // The room board with its bingo points added (u.bingoPts, which userPts
 // counts), re-sorted by points; ties keep the scorer's order.
 function roomBingoApply(users,rows,room,rule,onlyDate){
-  var tally=roomBingoTally(rows,room,rule,onlyDate);
-  users.forEach(function(u){var t=u.user_id&&tally[u.user_id];if(t){u.bingoPts=t.pts;u.bingoCards=t.cards;}});
+  // Every board starts from picks only: a bonus from an earlier pass (or a
+  // rule that has since been switched off) never carries over or stacks.
+  var tally=rule?roomBingoTally(rows,room,rule,onlyDate):Object.create(null);
+  users.forEach(function(u){var t=u.user_id&&tally[u.user_id];u.bingoPts=t?t.pts:0;u.bingoCards=t?t.cards:[];});
   return users.map(function(u,i){return {u:u,i:i,p:userPts(u)};})
     .sort(function(a,b){return b.p-a.p||a.i-b.i;}).map(function(x){return x.u;});
+}
+// The decided cards a room's bingo points would count from `since` on, oldest
+// first: what switching them on (or changing the amounts) rescores.
+function bingoRescoreCards(since){
+  if(!since)return [];
+  var dates=Object.create(null);
+  (typeof EVENTS!=="undefined"&&EVENTS||[]).forEach(function(e){if(e&&e.date)dates[e.date]=true;});
+  if(typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE)Object.keys(RESULTS_ARCHIVE).forEach(function(d){dates[d]=true;});
+  return Object.keys(dates).filter(function(d){return d>=since;}).sort().map(_bgEventFor).filter(function(ev){
+    return ev&&ev.fights.some(boutDecided);
+  }).map(function(ev){return {date:ev.date,name:String(ev.name||"").split(":")[0].trim()||ev.date};});
+}
+// The day before an ET date (YYYY-MM-DD): where 0035 starts counting.
+function _bgDayBefore(d){
+  var t=Date.parse(d+"T12:00:00Z");if(isNaN(t))return "";
+  return new Date(t-864e5).toISOString().slice(0,10);
+}
+// The host's line under the switch: which cards it scores, so nobody is
+// surprised when the room's standings move. today is ET, YYYY-MM-DD.
+function bingoToggleNote(rule,today){
+  var cards=bingoRescoreCards(rule?rule.since:_bgDayBefore(today)),names=cards.map(function(c){return c.name;});
+  var list=names.length>2?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names.join(" and ");
+  if(!rule)return names.length?"Turning it on also scores "+list+", so this room's standings will change.":"Turning it on scores bingo from the next card on. Past cards stay as they are.";
+  return names.length?"Counting "+list+(names.length>1?" and later cards":" and later")+". Changing the amounts rescores "+(names.length>1?"them":"it")+".":"Counting from the next card on.";
 }
 // What this card's bingo pays a player tonight in the selected room, or null
 // when the room pays nothing for this card.

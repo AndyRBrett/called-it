@@ -207,6 +207,81 @@ check("every finished line lights up on your card", /mine\.st\.lines\|\|\[\]\)\.
   check("the board keeps which card each bonus came from", sorted[0].bingoCards.length === 1 && sorted[0].bingoCards[0].date === card.date);
   check("tonight's live view pays only from the rule's first card on", ctx._bgRuleFor({ bingo_line: 2, bingo_since: "2026-12-13" }, card) === null && !!ctx._bgRuleFor({ bingo_line: 2, bingo_since: "2026-12-12" }, card));
 }
+// Dot's case: one square finishes a row and a diagonal at once. Both lines
+// count, the live view shows one moment for it, and a reload replays nothing
+// and keeps the first bingo where it was.
+{
+  const fights = ev.fights.slice().reverse().map((f) => ({ ...f, winner: "", method: "", round: 0, state: "pre" }));
+  const x = { pickOf: () => "", nobody: () => false }, base = ctx.BG_SQUARES.length;
+  const markAt = (k) => { const id = "d" + Math.random().toString(36).slice(2); ctx.BG_SQUARES.push({ id, t: id, hit: (d) => d.length >= k }); return id; };
+  // Row 0 is squares 0-3, the other diagonal 3, 6, 9, 12: square 3 finishes both at fight 7.
+  const plan = [1, 2, 3, 7, 99, 99, 4, 99, 99, 5, 99, 99, 6, 99, 99, 99];
+  const card = plan.map(markAt);
+  const decide = (n) => fights.forEach((f, i) => { if (i < n) Object.assign(f, { winner: f.f1.n, method: "Decision (Unanimous)", round: 3, state: "post" }); });
+  decide(7);
+  const st = ctx.bingoState(card, fights, x);
+  check("Dot: one square finishing a row and a diagonal counts both lines", st.count === 2 && st.lines.every((l) => l.at === 7) &&
+    JSON.stringify(st.lines.map((l) => l.line).sort()) === JSON.stringify([[0, 1, 2, 3], [3, 6, 9, 12]].sort()));
+  check("Dot: it's a DOUBLE BINGO at that fight", st.bingoAt === 7 && ctx.bingoCallout(st) === "DOUBLE BINGO");
+
+  // The live view, with a stand-in page.
+  const el = () => ({ textContent: "", className: "", title: "", kids: [], setAttribute() {}, appendChild(k) { this.kids.push(k); return k; } });
+  const page = { "fnl-bingo": el(), "fnl-bingo-body": el(), "fnl-bingo-sum": el() };
+  const badges = [];
+  const saved = { bingoCard: ctx.bingoCard };
+  Object.assign(ctx, { document: { getElementById: (id) => page[id] || null, createElement: el }, USER_ID: "me", preds: {}, _fnPicksAllBouts: {},
+    _curRoom: () => null, fnPtBadge: (t) => badges.push(t), bingoCard: () => card });
+  const live = fights.map((f) => ({ ...f, winner: "", method: "", round: 0, state: "pre" }));
+  const upTo = (n) => live.forEach((f, i) => { if (i < n) Object.assign(f, { winner: f.f1.n, method: "Decision (Unanimous)", round: 3, state: "post" }); });
+  const evLive = { ...ev, date: "2026-12-26", fights: live.slice().reverse() };
+  ctx._bg = { date: "", seen: null };
+  upTo(6); ctx.bingoRender(evLive, live);
+  upTo(7); ctx.bingoRender(evLive, live);
+  check("Dot: watching it land shows one moment, the DOUBLE BINGO", badges.length === 1 && /DOUBLE BINGO/.test(badges[0]));
+  const before = page["fnl-bingo-sum"].textContent;
+  ctx._bg = { date: "", seen: null };                    // a reload
+  ctx.bingoRender(evLive, live); ctx.bingoRender(evLive, live);
+  check("Dot: after a reload nothing replays", badges.length === 1);
+  check("Dot: after a reload it still reads DOUBLE BINGO", page["fnl-bingo-sum"].textContent === before && /DOUBLE BINGO/.test(before));
+  check("Dot: the first bingo still marks fight 7", ctx.bingoState(card, live, x).bingoAt === 7);
+  Object.assign(ctx, saved);
+  ctx.BG_SQUARES.length = base;
+}
+
+// Switching room bingo points off, on and off again leaves picks only: no
+// bonus carries over, and none is ever counted twice.
+{
+  const card = { ...ev, date: "2026-12-12", fights: ev.fights.map((f, i) => ({ ...f, winner: i % 3 ? f.f1.n : f.f2.n, method: ["KO/TKO", "Submission", "Decision (Unanimous)", "Decision (Split)"][i % 4], round: 1 + (i % 3), state: "post" })) };
+  ctx.EVENTS = [card]; ctx.RESULTS_ARCHIVE = {};
+  const all = Array.from({ length: 30 }, (_, i) => "m" + i), rows = [];
+  all.forEach((u, i) => card.fights.forEach((f, j) => { if ((i + j) % 4) rows.push({ user_id: u, nickname: u, event_date: card.date, f1: f.f1.n, f2: f.f2.n, pick: (i + j) % 2 ? f.f1.n : f.f2.n }); }));
+  const rule = { line: 5, extra: 5, blackout: 5, since: "2026-12-11" };
+  const tally = ctx.roomBingoTally(rows, { members: all }, rule, null);
+  const hit = all.filter((u) => tally[u]), miss = all.filter((u) => !tally[u]);
+  check("off/on/off: someone in the room has bingo points to lose", hit.length > 0 && miss.length > 1);
+  const members = [miss[0], miss[1], hit[0]], room = { members };
+  const board = members.map((u, i) => ({ user_id: u, correct: 3 - i, methods: 0, fotn: 0 }));
+  const picksOnly = board.map((u) => ctx.userPts(u));
+  const total = (list) => list.reduce((a, u) => a + ctx.userPts(u), 0);
+  let list = ctx.roomBingoApply(board, rows, room, null, null);
+  check("off: totals are picks only", total(list) === picksOnly.reduce((a, b) => a + b, 0) && list.every((u) => u.bingoPts === 0));
+  list = ctx.roomBingoApply(list, rows, room, rule, null);
+  const onTotal = total(list), bonus = Object.values(ctx.roomBingoTally(rows, room, rule, null)).reduce((a, t) => a + t.pts, 0);
+  check("on: totals are picks plus each member's bonus once", bonus > 0 && onTotal === picksOnly.reduce((a, b) => a + b, 0) + bonus);
+  list = ctx.roomBingoApply(list, rows, room, rule, null);
+  check("on twice (a second load): the bonus is never counted twice", total(list) === onTotal);
+  list = ctx.roomBingoApply(list, rows, room, null, null);
+  check("off again: back to picks only, in picks order", total(list) === picksOnly.reduce((a, b) => a + b, 0) &&
+    list.every((u) => u.bingoPts === 0 && u.bingoCards.length === 0) && list.map((u) => u.user_id).join() === members.join());
+
+  // The host's line says which cards switching it on scores.
+  check("the switch says it scores last night's card", ctx.bingoToggleNote(null, "2026-12-13") === "Turning it on also scores UFC 999, so this room's standings will change.");
+  check("the switch says when nothing is rescored", ctx.bingoToggleNote(null, "2026-12-20") === "Turning it on scores bingo from the next card on. Past cards stay as they are.");
+  check("on, it names what changing the amounts rescores", ctx.bingoToggleNote({ ...rule, since: "2026-12-11" }, "2026-12-13") === "Counting UFC 999 and later. Changing the amounts rescores it.");
+  check("a month boundary still counts the night before", ctx._bgDayBefore("2027-01-01") === "2026-12-31");
+  ctx.EVENTS = [card];
+}
+check("the host sees which cards the switch scores", /bingoToggleNote\(_br,_fzTodayET\(\)\)/.test(html));
 const lbSrc = html.slice(html.indexOf("function loadLeaderboard("), html.indexOf("function loadLeaderboard(") + 20000);
 check("the room board adds bingo points only for a room whose rule is on, after scoring, never in boardStandings",
   /var _bgRuleLb=_room&&typeof bingoRule==="function"\?bingoRule\(_room\):null;\s*if\(_bgRuleLb&&typeof roomBingoApply==="function"\)/.test(lbSrc) &&
