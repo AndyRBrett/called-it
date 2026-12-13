@@ -139,6 +139,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the board scores only the season's rows", /_scoreRows=_season\?seasonRows\(_boardRows,_season\):_boardRows/.test(lb) && /boardStandings\(_scoreRows,/.test(lb));
   check("room bingo counts inside the season", /roomBingoApply\(sorted,_boardRows,_room,_bgRuleLb,[^)]*\{start:_season\.start,end:_season\.end\}/.test(lb));
   check("the belt still replays every row", !/computeBeltLineage\([^)]*seasonRows/.test(html));
+  check("paged back, the live view still reads tonight's season", /_liveSorted=boardStandings\(seasonRows\(_boardRows,_ls\)/.test(lb) && /_fnPicksByFight=_fnIndexPicks\(_liveSorted\)/.test(lb) && (lb.match(/_lbSorted=_liveSorted/g) || []).length === 2 && !/_lbSorted=sorted/.test(lb.slice(0, lb.indexOf("\nfunction ", 10))));
   check("trash talk never asks for a season", /lbMode==="season"\?"all":lbMode/.test(html));
   check("the room's length is read from the rooms table", /season_months,room_members\(user_id\)/.test(html) && /season_months:seasonMonths\(r\)/.test(html));
   check("the host's picker calls set_room_season_months", /_roomRpc\("set_room_season_months",\{p_room:id,p_months:months\}\)/.test(html) && /aria-label","Season length"/.test(html));

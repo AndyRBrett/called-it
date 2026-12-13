@@ -17239,11 +17239,19 @@ function loadLeaderboard(isLive){
     }
     // Index picks per fight (from the DEDUPED users) for Fight Night LIVE fans, and publish
     // _lbSorted now so the live view has data even when a panel early-return fires below.
-    _fnPicksByFight=_fnIndexPicks(sorted);
+    // Paged back to a season without tonight's card, the live view still reads
+    // the season that has it (its picks, its leaders), never the old season's.
+    var _liveSorted=sorted;
+    if(_season&&nextEv&&(nextEv.date<_season.start||nextEv.date>_season.end)){
+      var _ls=seasonOf(nextEv.date,_seasonM);
+      _liveSorted=boardStandings(seasonRows(_boardRows,_ls),roomScope({date:null,mainCard:lbScope==="main"}));
+      if(_bgRuleLb&&typeof roomBingoApply==="function"){try{_liveSorted=roomBingoApply(_liveSorted,_boardRows,_room,_bgRuleLb,{start:_ls.start,end:_ls.end});}catch(e){console.warn("[bingo pts]",e);}}
+    }
+    _fnPicksByFight=_fnIndexPicks(_liveSorted);
     // The watch-party ticker follows the whole card, so with Main Card picked
     // on Ranks it gets its own index with the prelims kept (same room).
     _fnPicksAllBouts=lbScope==="main"?_fnIndexPicks(boardStandings(_boardRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:false}))):_fnPicksByFight;
-    _lbSorted=sorted;
+    _lbSorted=_liveSorted;
     if(fnLive&&fnModeOpen())updateFNLive();
     // The season that just ended crowns its champion once on this phone.
     try{seasonEndCheck(_boardRows,_room,_bgRuleLb,_seasonM,_today);}catch(e){console.warn("[season end]",e);}
@@ -17530,7 +17538,7 @@ function loadLeaderboard(isLive){
       wrap.appendChild(detail);
       body.appendChild(wrap);
     });
-    _lbSorted=sorted;
+    _lbSorted=_liveSorted;
     if(typeof _markFounders==="function")_markFounders(body);
     // Card recap — reopen the latest finished card's recap from the board.
     var _rcDate=latestRecapDate(rows);

@@ -103,6 +103,8 @@ function makeCtx(opts = {}) {
   });
   ctx.__store = store; ctx.__calls = calls; ctx.__els = els;
   vm.runInContext(SCORING, ctx, { filename: "scoring.js" });
+  // The rooms block reads a room's season length with the seasons helpers.
+  vm.runInContext(block("seasons"), ctx, { filename: "index.html#seasons" });
   vm.runInContext(block("rooms"), ctx, { filename: "index.html#rooms" });
   return ctx;
 }
