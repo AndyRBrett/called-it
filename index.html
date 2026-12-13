@@ -4021,19 +4021,15 @@ function statsAsOf(s,nowMs){
   return "";
 }
 // The rates line for views that show a fighter's strike and takedown numbers
-// next to someone else's (Live tab's Tale of the Tape, Fantasy card): the same
-// words as statsAsOf. An entry still on its UFCStats page has no rates_at, but
-// its numbers were read when it was fetched (the date scrape.py's carry_rates
-// gives them), so that date is used. Only rates with no date at all say so.
+// next to someone else's (Tale of the Tape, Compare, Fantasy card): the same
+// words as statsAsOf when the numbers carry their own date (rates_at). With no
+// such date the line says the date is unavailable: an entry's last refresh
+// (fetched_at) is when the scraper last looked, not when the numbers were
+// true, so it is never shown as their date (Dot, 2026-12-12).
 // Scoring never reads this. "" when the fighter has no rates to date.
 function ratesDateNote(s,nowMs){
   if(!s||noRates(s))return "";
-  if(!s.rates_at){
-    var at=/ufcstats\.com/.test(s.url||"")?String(s.fetched_at||"").slice(0,10):"";
-    var t=at?statsAsOf({rates_at:at,slpm:s.slpm,acc:s.acc,td:s.td,tdd:s.tdd},nowMs):"";
-    if(t)return t;
-    return "Strike and takedown numbers have no saved date";
-  }
+  if(!s.rates_at)return "Strike and takedown numbers, date unavailable";
   return statsAsOf(s,nowMs);
 }
 // Stat value for display: "—" when the fighter has no fight data to derive it from.
@@ -7881,7 +7877,7 @@ function openCmp(f1,f2){
     }
     var notes=[];
     if(!nd1&&!nd2&&(nr1||nr2))notes.push((nr1&&nr2?"Neither fighter has":(nr1?f1.n:f2.n)+" has no")+" strike or takedown numbers on file yet.");
-    [[f1,s1],[f2,s2]].forEach(function(p){var a=statsAsOf(p[1]);if(a)notes.push(p[0].n+": "+a.charAt(0).toLowerCase()+a.slice(1)+".");});
+    [[f1,s1],[f2,s2]].forEach(function(p){var a=noRates(p[1])?statsAsOf(p[1]):ratesDateNote(p[1]);if(a)notes.push(p[0].n+": "+a.charAt(0).toLowerCase()+a.slice(1)+".");});
     notes.forEach(function(t){
       var an=document.createElement("div");an.className="stats-asof";
       an.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:4px 0 0";
