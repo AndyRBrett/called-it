@@ -11606,8 +11606,15 @@ function _wrappedAfterOverlay(){
 function playbackYear(now){var d=now||new Date();return String(d.getMonth()===0?d.getFullYear()-1:d.getFullYear());}
 function playbackDue(now){var m=(now||new Date()).getMonth();return m===11||m===0;}
 function _pbName(n){return splitNick(n).name||String(n||"");}
-function computeYearPlayback(rows,year){
+// members: the selected room's user ids (null = everyone). Rows are cut to the
+// room first, so the board, the belt and every Wrapped are the room's own.
+function computeYearPlayback(rows,year,members){
   if(!year||!rows||!rows.length)return null;
+  if(members){
+    var inRoom=Object.create(null);members.forEach(function(u){inRoom[u]=true;});
+    rows=rows.filter(function(r){return !!inRoom[r.user_id];});
+    if(!rows.length)return null;
+  }
   var ordered=_recapBoardOrder(rows);
   var users=boardStandings(ordered,{year:year});
   var seen=Object.create(null),players=[];
@@ -11636,8 +11643,10 @@ function computeYearPlayback(rows,year){
     var who=Object.keys(cards[d]).map(function(b){return cards[d][b];}).filter(function(s){return s.total>=3&&s.correct===s.total;});
     if(who.length&&(!perfect||who.length>perfect.who.length))perfect={date:d,evName:cardName[d],who:who};
   });
-  // The belt: reigns that began this year, and who ended the year holding it.
-  var belt=computeBeltLineage(ordered),reigns=belt.reigns.filter(function(r){return _wrYearOf(r.date)===year;});
+  // The belt, replayed up to the year's last day: reigns that began this year,
+  // and its holder at year end (null if vacant, or if no belt was ever won).
+  var belt=computeBeltLineage(ordered.filter(function(r){return _wrYearOf(r.event_date)<=year;}));
+  var reigns=belt?belt.reigns.filter(function(r){return _wrYearOf(r.date)===year;}):[];
   var byBase=Object.create(null),beltRows=[];
   reigns.forEach(function(r){var e=byBase[r.base];if(!e){e=byBase[r.base]={name:r.name,n:0};beltRows.push(e);}e.n++;});
   beltRows.sort(function(a,b){return b.n-a.n;});
@@ -11658,7 +11667,7 @@ function computeYearPlayback(rows,year){
   return {
     year:year,cards:dates.length,players:players.length,picks:w0.groupPicks,groupAccuracy:w0.groupAccuracy,
     first:{date:dates[0],evName:cardName[dates[0]]},firstBelt:reigns.length&&reigns[0].date===dates[0]?reigns[0].name:null,
-    perfect:perfect,beltChanges:reigns.length,belt:beltRows,king:w0.title.king,endHolder:reigns.length?reigns[reigns.length-1].name:null,
+    perfect:perfect,beltChanges:reigns.length,belt:beltRows,king:w0.title.king,endHolder:belt?belt.holderName||null:null,
     streak:streak?{n:streak,who:players.filter(function(p){return p.w.bestStreak===streak;}).map(function(p){return p.name;})}:null,
     upset:upset,best:best,twin:twin,
     standings:players.map(function(p){return {name:p.name,rank:p.w.rank,pts:p.w.pts,accuracy:p.w.accuracy,archetype:p.w.archetype};})
@@ -11677,8 +11686,8 @@ function playbackSlides(pb){
   if(pb.perfect)s.push({bg:"wr-bg3",kicker:"The perfect night 🎯",big:_wrPlural(pb.perfect.who.length,"perfect card"),
           sub:_pbDate(pb.perfect.date)+", "+_wrShort(pb.perfect.evName||pb.perfect.date)+": "+
               pb.perfect.who.map(function(w){return _pbName(w.name)+" "+w.correct+"/"+w.total;}).join(", ")+"."});
-  if(pb.beltChanges)s.push({bg:"wr-bg10",kicker:"The belt 🏆",big:"Changed hands "+_wrPlural(pb.beltChanges,"time"),
-          sub:pb.belt.map(function(b){return _pbName(b.name)+" "+b.n;}).join(" · ")+"."+
+  if(pb.beltChanges||pb.endHolder)s.push({bg:"wr-bg10",kicker:"The belt 🏆",big:pb.beltChanges?"Changed hands "+_wrPlural(pb.beltChanges,"time"):"Held all year",
+          sub:(pb.beltChanges?pb.belt.map(function(b){return _pbName(b.name)+" "+b.n;}).join(" · ")+".":"Nobody took it this year.")+
               (pb.king?" Longest with it: "+_pbName(pb.king.name)+" ("+_wrPlural(pb.king.cards,"card")+").":"")+
               (pb.endHolder?" Ended the year with it: "+_pbName(pb.endHolder)+".":"")});
   if(pb.streak&&pb.streak.n>=2)s.push({bg:"wr-bg6",kicker:"Longest heater",big:"🔥 "+pb.streak.n+" straight",sub:_pbAnd(pb.streak.who)+", without a miss in between."});
@@ -11698,7 +11707,8 @@ function playbackSlides(pb){
 function openPlayback(){
   var rows=_wrRows();
   if(!rows){toast("Picks are still loading — try again in a second");return;}
-  var pb=computeYearPlayback(rows,playbackYear());
+  var room=_curRoom();   // the room the board is showing; null = everyone
+  var pb=computeYearPlayback(rows,playbackYear(),room?room.members:null);
   if(!pb){toast("No scored picks this year yet");return;}
   _wrData=null;   // not a Wrapped: closing it mustn't checkpoint December's Wrapped popup
   _wrSlides=playbackSlides(pb);_wrIdx=0;

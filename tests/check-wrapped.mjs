@@ -397,6 +397,27 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   check("the best night and longest heater are the best of everyone's Wrapped",
     pb.best.card.pts === Math.max(...wraps.map((w) => w.bestCard ? w.bestCard.pts : 0)) &&
     pb.streak.n === Math.max(...wraps.map((w) => w.bestStreak)));
+  check("the year-end holder is the lineage's holder at year end, not the last reign begun",
+    pb.endHolder === ctx.computeBeltLineage(rows).holderName &&
+    ctx.computeYearPlayback(rows, "2025").endHolder === ctx.computeBeltLineage(rows.filter((r) => r.event_date < "2026")).holderName &&
+    /holderName/.test(fn("computeYearPlayback")));
+  {
+    const withIds = rows.map((r) => Object.assign({ user_id: r.nickname.replace(/^\S+\s+/, "").toLowerCase() }, r));
+    const room = ctx.computeYearPlayback(withIds, "2026", ["ann", "cat"]);
+    check("in a room, playback counts only its members (board, belt and Wrapped)",
+      room.players === 2 && room.standings.every((x) => !/Bob/.test(x.name)) && !room.upset.by.some((n) => /Bob/.test(n)) &&
+      room.standings.every((x) => x.rank === wrap(withIds.filter((r) => r.user_id !== "bob"), "2026", ctx._lbBaseName(x.name)).rank));
+    check("a room with no picks has no playback", ctx.computeYearPlayback(withIds, "2026", ["nobody"]) === null);
+    check("openPlayback scopes to the selected room", /_curRoom\(\)/.test(fn("openPlayback")) && /room\.members/.test(fn("openPlayback")));
+  }
+  {
+    // One pick, a loss: no belt is ever won, so the lineage is null. Playback still opens.
+    const lossOnly = [pick("Bob", C1, "A1", "B1", "B1")];
+    let pl = null, threw = false;
+    try { pl = ctx.computeYearPlayback(lossOnly, "2026"); } catch (e) { threw = true; }
+    check("no belt ever won: playback opens without a belt slide",
+      !threw && pl && pl.beltChanges === 0 && pl.endHolder === null && !ctx.playbackSlides(pl).some((x) => /belt/.test(x.kicker)));
+  }
   check("no scored picks, no playback", ctx.computeYearPlayback(rows, "2024") === null && ctx.computeYearPlayback([], "2026") === null);
   const sl = ctx.playbackSlides(pb);
   check("playback opens on the year and ends on the final standings with Done",
