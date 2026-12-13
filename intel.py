@@ -63,7 +63,7 @@ HTTP_TIMEOUT = 20
 UA = {
     "User-Agent": (
         "UFC-Dashboard/1.0 "
-        "(https://github.com/AndyRBrett/ufc-dashboard; andyrbrett@gmail.com)"
+        "(https://github.com/AndyRBrett/ufc-dashboard)"
     )
 }
 
