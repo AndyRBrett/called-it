@@ -5,7 +5,9 @@
 // the card's date) and differs between players; a card has 16 different
 // squares, never two from one group, and only squares the card can produce;
 // squares mark from decided fights in the order they happened; the first full
-// row, column or diagonal wins and ties share; "You …" squares read that
+// row, column or diagonal wins and ties share; every later line counts too,
+// in the order it landed (double, triple, blackout) without moving the first
+// bingo; "You …" squares read that
 // player's own picks; the race is the selected room's members only; names are
 // text.
 import vm from "node:vm";
@@ -90,6 +92,36 @@ const ev = { date: "2026-12-12", name: "UFC 999", fights: [
   check("a mark counts results in, not card slots", st.at[3] === 6);
   check("a full top row is bingo at its last square", st.bingoAt === 6 && JSON.stringify(st.line) === "[0,1,2,3]" && st.away === 0);
 }
+
+// More than one line: every finished row, column and diagonal counts, in the
+// order it landed, and the first bingo stays the first bingo.
+{
+  const fights = ev.fights.slice().reverse().map((f) => ({ ...f, winner: f.f1.n, method: "Decision (Unanimous)", round: 3, state: "post" }));
+  const x = { pickOf: () => "", nobody: () => false }, base = ctx.BG_SQUARES.length;
+  // Test squares that mark at a set fight (99 = never on a 12-fight card).
+  const markAt = (k) => { const id = "t" + Math.random().toString(36).slice(2); ctx.BG_SQUARES.push({ id, t: id, hit: (d) => d.length >= k }); return id; };
+  //  row 0 by fight 4, column 0 by fight 7, the rest never.
+  const plan = [1, 2, 3, 4, 5, 99, 99, 99, 6, 99, 99, 99, 7, 99, 99, 99];
+  const card = plan.map(markAt);
+  let st = ctx.bingoState(card, fights, x);
+  check("two lines count: the row, then the column", st.count === 2 && JSON.stringify(st.lines.map((l) => l.line)) === "[[0,1,2,3],[0,4,8,12]]" && st.lines[0].at === 4 && st.lines[1].at === 7);
+  check("the first bingo is still the first line", st.bingoAt === 4 && JSON.stringify(st.line) === "[0,1,2,3]" && st.away === 0);
+  check("the closest unfinished line (the other diagonal) is two away", st.nextAway === 2 && st.blackout === 0);
+  check("callouts: DOUBLE BINGO", ctx.bingoCallout(st) === "DOUBLE BINGO");
+  check("one line before the second lands is plain BINGO", ctx.bingoCallout(ctx.bingoState(card, fights.slice(0, 6), x)) === "BINGO" && ctx.bingoState(card, fights.slice(0, 6), x).count === 1);
+  check("no bingo, no callout", ctx.bingoCallout(ctx.bingoState(card, fights.slice(0, 3), x)) === "" && ctx.bingoState(card, fights.slice(0, 3), x).count === 0);
+  // Every square by fight 10: all 10 lines, and a blackout at the last mark.
+  const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 2, 3, 4, 5, 6, 7].map(markAt);
+  st = ctx.bingoState(all, fights, x);
+  check("a full card is all 10 lines and a blackout", st.count === 10 && st.blackout === 10 && st.nextAway === 0 && ctx.bingoCallout(st) === "BLACKOUT");
+  check("lines come in the order they landed", st.lines.every((l, i) => i === 0 || st.lines[i - 1].at <= l.at));
+  check("callouts: TRIPLE, then ×n", ctx.bingoCallout({ bingoAt: 3, count: 3 }) === "TRIPLE BINGO" && ctx.bingoCallout({ bingoAt: 3, count: 5 }) === "BINGO ×5");
+  ctx.BG_SQUARES.length = base;
+}
+// Extra lines only break ties: the earliest first bingo still leads.
+check("the race keeps the earliest bingo first and breaks ties by lines",
+  /if\(A!==B\)return A-B;\s*if\(\(a\.st\.count\|\|0\)!==\(b\.st\.count\|\|0\)\)return \(b\.st\.count\|\|0\)-\(a\.st\.count\|\|0\);/.test(blk));
+check("every finished line lights up on your card", /mine\.st\.lines\|\|\[\]\)\.forEach/.test(blk));
 
 // The race: room scoping, picks, ties
 {

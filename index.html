@@ -8961,6 +8961,8 @@ var WHATS_NEW=[
    desc:"Open Cards to see a sharper fight-night headline, a compact countdown, and your picks, methods and locks together at a glance."}
   ,{id:"2026-12-12-watch-plan-poster",emoji:"🖼️",title:"Your fight-night poster",
    desc:"Open Cards → Watch Plan → Fight-night poster to share or save a spoiler-free main-event graphic with the remaining Eastern start times."}
+  ,{id:"2026-12-13-bingo-more-lines",emoji:"🎱",title:"Double bingo",
+   desc:"Fight Night Bingo keeps going after your first line. Every row, column or diagonal you finish lights up and counts, from DOUBLE and TRIPLE BINGO up to a BLACKOUT of all 16 squares. The first bingo still takes the night; extra lines break ties."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -15138,7 +15140,8 @@ function tkSummary(shown){
 // same card for everyone, and the marks come from the results the live view
 // already has plus the picks it already loaded. The race is the room selected
 // on Ranks (else everyone with a pick on this card); the first to complete a
-// row, column or diagonal takes the night. Text only.
+// row, column or diagonal takes the night, and every line after that counts
+// too (double and triple bingo, a blackout at all 16). Text only.
 var BG_SIZE=4;
 function _bgFin(f){return !!(f&&f.winner&&/KO|TKO|Sub/i.test(f.method||""));}
 function _bgKO(f){return !!(f&&f.winner&&/KO|TKO/i.test(f.method||""));}
@@ -15214,7 +15217,12 @@ function bingoLines(){
 // Marks for one player: for each square, how many fights had been decided when
 // it was marked (1 = the first fight of the night), or 0 if not yet. Then the
 // fight count at which a line first completed (0 = no bingo), the best line
-// and how many squares it still needs.
+// and how many squares it still needs. `lines` is every completed line in the
+// order it landed ({line, at}), `count` how many, `nextAway` how many squares
+// the closest unfinished line still needs (0 when every line is done), and
+// `blackout` the fight that marked the last of all 16 squares (0 = not yet).
+// The first bingo (bingoAt, line) is what it always was, so extra lines never
+// change who took the night.
 function bingoState(card,fights,x){
   var done=[];fights.forEach(function(f){if(boutDecided(f))done.push(f);});
   var at=card.map(function(id){
@@ -15222,14 +15230,19 @@ function bingoState(card,fights,x){
     for(var k=1;k<=done.length;k++)if(s.hit(done.slice(0,k),x))return k;
     return 0;
   });
-  var best=null,bingoAt=0,line=null,away=BG_SIZE;
-  bingoLines().forEach(function(ln){
+  var best=null,bingoAt=0,line=null,away=BG_SIZE,lines=[],nextAway=0;
+  bingoLines().forEach(function(ln,li){
     var open=0,last=0;
     ln.forEach(function(i){if(!at[i])open++;else if(at[i]>last)last=at[i];});
-    if(!open&&(!bingoAt||last<bingoAt)){bingoAt=last;line=ln;}
+    if(!open){lines.push({line:ln,at:last,i:li});if(!bingoAt||last<bingoAt){bingoAt=last;line=ln;}}
+    else if(!nextAway||open<nextAway)nextAway=open;
     if(open<away){away=open;best=ln;}
   });
-  return {at:at,bingoAt:bingoAt,line:line||null,best:best,away:bingoAt?0:away,decided:done.length};
+  lines.sort(function(a,b){return a.at-b.at||a.i-b.i;});
+  var blackout=0;
+  if(at.length&&at.every(function(v){return v>0;}))at.forEach(function(v){if(v>blackout)blackout=v;});
+  return {at:at,bingoAt:bingoAt,line:line||null,best:best,away:bingoAt?0:away,decided:done.length,
+    lines:lines.map(function(l){return {line:l.line,at:l.at};}),count:lines.length,nextAway:nextAway,blackout:blackout};
 }
 // Who plays tonight: the selected room's members, or else everyone with a pick
 // on this card, and always you. Each with how to read their picks.
@@ -15259,7 +15272,8 @@ function bingoPlayers(ev,fights,picksAll,room,me,myPreds,nameOf){
     return {uid:u,isMe:u===me,name:u===me?"You":(nameOf(u)||"Someone"),x:{pickOf:pickOf,nobody:nobody}};
   });
 }
-// The race, best first: bingo earliest, then fewest squares away.
+// The race, best first: bingo earliest, then most lines, then fewest squares
+// away. The first bingo still decides the lead; extra lines only break ties.
 function bingoRace(ev,fights,players){
   return players.map(function(p){
     var card=bingoCard(p.uid,ev),st=bingoState(card,fights,p.x);
@@ -15267,9 +15281,18 @@ function bingoRace(ev,fights,players){
   }).sort(function(a,b){
     var A=a.st.bingoAt||1e9,B=b.st.bingoAt||1e9;
     if(A!==B)return A-B;
+    if((a.st.count||0)!==(b.st.count||0))return (b.st.count||0)-(a.st.count||0);
     if(a.st.away!==b.st.away)return a.st.away-b.st.away;
     return a.isMe?-1:b.isMe?1:0;
   });
+}
+// What a player's bingo is called: BINGO, DOUBLE BINGO, TRIPLE BINGO, then
+// BINGO ×n, and BLACKOUT once all 16 squares are marked.
+function bingoCallout(st){
+  if(!st||!st.bingoAt)return "";
+  if(st.blackout)return "BLACKOUT";
+  var n=st.count||1;
+  return n===1?"BINGO":n===2?"DOUBLE BINGO":n===3?"TRIPLE BINGO":"BINGO ×"+n;
 }
 var _bg={date:"",seen:null};
 function _bgNameOf(uid){
@@ -15286,22 +15309,24 @@ function bingoRender(ev,fights){
   var race=bingoRace(ev,fights,players),mine=null;
   race.forEach(function(r){if(r.isMe)mine=r;});
   if(!mine)return;
-  // A bingo that lands while you watch gets a moment; one that was already in
-  // when the view opened doesn't replay.
+  // A bingo (or another line, or a blackout) that lands while you watch gets a
+  // moment; what was already in when the view opened doesn't replay.
   if(_bg.date!==ev.date)_bg={date:ev.date,seen:null};
   var first=!_bg.seen;if(first)_bg.seen=Object.create(null);
   race.forEach(function(r){
-    if(!r.st.bingoAt||_bg.seen[r.uid])return;
-    _bg.seen[r.uid]=true;
-    if(!first&&typeof fnPtBadge==="function")fnPtBadge("🎱 BINGO"+(r.isMe?"!":" · "+r.name),!r.isMe);
+    var had=_bg.seen[r.uid]||0,now=(r.st.count||0)+(r.st.blackout?1:0);
+    if(now<=had)return;
+    _bg.seen[r.uid]=now;
+    if(!first&&typeof fnPtBadge==="function")fnPtBadge("🎱 "+bingoCallout(r.st)+(r.isMe?"!":" · "+r.name),!r.isMe);
   });
   var leader=race[0],winners=race.filter(function(r){return r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt;});
-  var status=mine.st.bingoAt?"BINGO!":mine.st.away===1?"1 away":mine.st.away+" away";
-  sum.textContent="🎱 Fight Night Bingo · "+(winners.length&&!winners.some(function(w){return w.isMe;})?winners.map(function(w){return w.name;}).join(", ")+" has it · you’re "+status:"you’re "+status);
-  if(winners.length&&winners.some(function(w){return w.isMe;}))sum.textContent="🎱 Fight Night Bingo · BINGO! "+(winners.length>1?"shared":"you took the night");
+  var status=mine.st.bingoAt?bingoCallout(mine.st)+"!":mine.st.away===1?"1 away":mine.st.away+" away";
+  var next=mine.st.bingoAt&&!mine.st.blackout&&mine.st.nextAway===1?" · 1 away from another":"";
+  sum.textContent="🎱 Fight Night Bingo · "+(winners.length&&!winners.some(function(w){return w.isMe;})?winners.map(function(w){return w.name;}).join(", ")+" has it · you’re "+status:"you’re "+status)+next;
+  if(winners.length&&winners.some(function(w){return w.isMe;}))sum.textContent="🎱 Fight Night Bingo · "+bingoCallout(mine.st)+"! "+(winners.length>1?"shared":"you took the night")+next;
   body.textContent="";
   var grid=document.createElement("div");grid.className="bg-grid";grid.setAttribute("role","grid");grid.setAttribute("aria-label","Your bingo card");
-  var onLine=Object.create(null);(mine.st.line||[]).forEach(function(i){onLine[i]=true;});
+  var onLine=Object.create(null);(mine.st.lines||[]).forEach(function(l){l.line.forEach(function(i){onLine[i]=true;});});
   mine.card.forEach(function(id,i){
     var s=_bgSq(id),cell=document.createElement("div");
     cell.className="bg-cell"+(mine.st.at[i]?" hit":"")+(onLine[i]?" line":"");
@@ -15312,13 +15337,13 @@ function bingoRender(ev,fights){
   });
   body.appendChild(grid);
   var hd=document.createElement("div");hd.className="bg-race-hd";
-  hd.textContent=(room?"Your room":"Everyone tonight")+" · first full row, column or diagonal takes it";
+  hd.textContent=(room?"Your room":"Everyone tonight")+" · first full row, column or diagonal takes it, and every extra line counts";
   body.appendChild(hd);
   race.slice(0,6).forEach(function(r){
     var row=document.createElement("div");row.className="bg-race-row"+(r.isMe?" me":"")+(r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt?" win":"");
     var nm=document.createElement("span");nm.className="bg-race-nm";nm.textContent=r.name;
     var st=document.createElement("span");st.className="bg-race-st";
-    st.textContent=r.st.bingoAt?(r.st.bingoAt===leader.st.bingoAt?"🏆 ":"")+"BINGO after fight "+r.st.bingoAt:r.st.away+" away";
+    st.textContent=r.st.bingoAt?(r.st.bingoAt===leader.st.bingoAt?"🏆 ":"")+bingoCallout(r.st)+(r.st.count>1?" · first after fight ":" after fight ")+r.st.bingoAt:r.st.away+" away";
     row.appendChild(nm);row.appendChild(st);body.appendChild(row);
   });
   if(race.length>6){var more=document.createElement("div");more.className="bg-race-more";more.textContent="+"+(race.length-6)+" more playing";body.appendChild(more);}
