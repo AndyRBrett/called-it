@@ -367,6 +367,44 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("0024: switched off, the early picks are gone again", (await early(B)).length === 0);
   check("0024: the anon key can't call either function", !!(await db.exec("set role anon").then(() => db.query("select * from room_early_picks($1, 'x')", [room.id])).then(() => null, (e) => e).finally(() => db.exec("reset role"))));
 }
+// --- migration 0035: a room's host can make bingo pay on the room's board ---------------
+{
+  const { PGlite } = await import("@electric-sql/pglite");
+  const mig = (f) => readFileSync(join(ROOT, "supabase/migrations", f), "utf8");
+  const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
+  const db = new PGlite();
+  await db.exec(`
+    create role anon nologin; create role authenticated nologin;
+    create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    grant usage on schema auth to anon, authenticated; grant execute on function auth.uid(), auth.jwt() to anon, authenticated;
+    grant usage on schema public to anon, authenticated;`);
+  for (const m of ["0006_rooms.sql", "0008_rooms_codes_throttle.sql", "0018_room_passwords.sql", "0035_room_bingo_points.sql", "0035_room_bingo_points.sql"]) await db.exec(mig(m));
+  const as = async (uid, sql, params = [], anon = false) => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false), set_config('request.jwt.claims', '{"is_anonymous": ${anon}}', false);`);
+    try { return await db.query(sql, params); } finally { await db.exec("reset role"); }
+  };
+  const tryAs = (...a) => as(...a).then((r) => ({ r }), (e) => ({ e: e.message }));
+  const room = (await as(A, "select * from create_room('Fight Club')")).rows[0];
+  await as(B, "select * from join_room($1)", [room.code]);
+  const set = (uid, l, x, b) => tryAs(uid, "select * from set_room_bingo_points($1, $2, $3, $4)", [room.id, l, x, b]);
+  const yday = (await db.query("select to_char((now() at time zone 'America/New_York')::date - 1, 'YYYY-MM-DD') d")).rows[0].d;
+  check("0035: a room starts with bingo paying nothing", room.bingo_line === 0 && room.bingo_extra === 0 && room.bingo_blackout === 0 && room.bingo_since === null);
+  check("0035: only the owner can change it", /only the room owner/.test((await set(B, 2, 1, 3)).e || ""));
+  check("0035: ...and never by writing the columns", !!(await tryAs(A, "update rooms set bingo_line = 5 where id = $1", [room.id])).e);
+  check("0035: amounts run from 0 to 5", /from 0 to 5/.test((await set(A, 6, 0, 0)).e || "") && /from 0 to 5/.test((await set(A, 1, -1, 0)).e || ""));
+  const on = (await set(A, 2, 1, 3)).r.rows[0];
+  check("0035: switched on, it counts from the day before (ET)", on.bingo_line === 2 && on.bingo_extra === 1 && on.bingo_blackout === 3 && on.bingo_since === yday);
+  await db.query("update rooms set bingo_since = '2026-12-01' where id = $1", [room.id]);
+  const changed = (await set(A, 5, 0, 0)).r.rows[0];
+  check("0035: changing the amounts keeps the first card", changed.bingo_line === 5 && changed.bingo_since === "2026-12-01");
+  const off = (await set(A, 0, 0, 0)).r.rows[0];
+  check("0035: switched off, the first card is cleared", off.bingo_since === null);
+  check("0035: switched on again, it starts fresh", (await set(A, 1, 0, 0)).r.rows[0].bingo_since === yday);
+  check("0035: an anonymous session can't change it", /link an email/.test((await tryAs(A, "select * from set_room_bingo_points($1, 0, 0, 0)", [room.id], true)).e || ""));
+  check("0035: the anon key can't call it", !!(await db.exec("set role anon").then(() => db.query("select * from set_room_bingo_points($1, 0, 0, 0)", [room.id])).then(() => null, (e) => e).finally(() => db.exec("reset role"))));
+}
 // --- the app side of passwords ------------------------------------------------------
 {
   const future = new Date(Date.now() + 5 * 3600e3).toISOString(), past = new Date(Date.now() - 6e4).toISOString();

@@ -148,5 +148,71 @@ check("every finished line lights up on your card", /mine\.st\.lines\|\|\[\]\)\.
   check("ties share the lead", firsts.every((r) => r.st.bingoAt === race[0].st.bingoAt));
 }
 
+// Room bingo points (0035): the host's rule, the bonus, and the room board's
+// tally, which every phone must work out the same from the board's rows.
+{
+  check("no room, or a room paying nothing, is off", ctx.bingoRule(null) === null && ctx.bingoRule({ bingo_line: 0, bingo_extra: 0, bingo_blackout: 0 }) === null);
+  const r = ctx.bingoRule({ bingo_line: 9, bingo_extra: -2, bingo_blackout: "3", bingo_since: "2026-12-12" });
+  check("amounts are whole numbers from 0 to 5", r.line === 5 && r.extra === 0 && r.blackout === 3 && r.since === "2026-12-12");
+  check("a since that isn't a date is dropped", ctx.bingoRule({ bingo_line: 1, bingo_since: "yesterday" }).since === "");
+  const rule = { line: 2, extra: 1, blackout: 3, since: "2026-12-12" };
+  check("no bingo pays nothing", ctx.bingoBonusPts({ bingoAt: 0, count: 0 }, rule) === 0 && ctx.bingoBonusPts({ bingoAt: 4, count: 1 }, null) === 0);
+  check("a bingo pays the line", ctx.bingoBonusPts({ bingoAt: 4, count: 1 }, rule) === 2);
+  check("each extra line adds its amount", ctx.bingoBonusPts({ bingoAt: 4, count: 3 }, rule) === 4);
+  check("a blackout adds its amount on top", ctx.bingoBonusPts({ bingoAt: 4, count: 10, blackout: 12 }, rule) === 2 + 9 + 3);
+  check("userPts counts the bonus only where a room board set it",
+    ctx.userPts({ correct: 3, methods: 2, fotn: 0 }) === 4 && ctx.userPts({ correct: 3, methods: 2, fotn: 0, bingoPts: 5 }) === 9);
+  const lines = ctx.bgPayoutLines({ bingoAt: 5, count: 3, blackout: 11 }, rule);
+  check("the payout card itemizes bingo, extra lines and blackout", JSON.stringify(lines) === JSON.stringify([["🎱 Bingo", 2], ["2 extra lines", 2], ["Blackout", 3]]));
+  { const i = html.indexOf("function bingoRuleText("); vm.runInContext(html.slice(i, html.indexOf("\n}\n", i) + 3), ctx); }
+  check("the rule text leaves out what pays 0", ctx.bingoRuleText({ line: 2, extra: 0, blackout: 3 }) === "2 a bingo · +3 blackout");
+
+  // The tally: a decided card, 30 members who picked, one who didn't, one outsider.
+  ctx.roomHas = (room) => { const m = Object.create(null); room.members.forEach((u) => { m[u] = true; }); return (uid) => !!m[uid]; };
+  const card = { ...ev, fights: ev.fights.map((f, i) => ({ ...f, winner: i % 3 ? f.f1.n : f.f2.n, method: ["KO/TKO", "Submission", "Decision (Unanimous)", "Decision (Split)"][i % 4], round: 1 + (i % 3), state: "post" })) };
+  ctx.EVENTS = [card]; ctx.RESULTS_ARCHIVE = {};
+  const members = Array.from({ length: 30 }, (_, i) => "m" + i);
+  const rows = [];
+  members.forEach((u, i) => card.fights.forEach((f, j) => { if ((i + j) % 4) rows.push({ user_id: u, nickname: u, event_date: card.date, f1: f.f1.n, f2: f.f2.n, pick: (i + j) % 2 ? f.f1.n : f.f2.n }); }));
+  card.fights.forEach((f) => rows.push({ user_id: "outsider", nickname: "o", event_date: card.date, f1: f.f1.n, f2: f.f2.n, pick: f.f1.n }));
+  const room = { members: members.concat(["nopicks"]) };
+  const t = ctx.roomBingoTally(rows, room, rule, null);
+  // Worked out independently: the same players and picks through bingoPlayers.
+  const picksAll = {};
+  rows.filter((p) => p.user_id !== "outsider").forEach((p) => { const k = card.date + "|" + p.f1 + "|" + p.f2; picksAll[k] = picksAll[k] || { f1: [], f2: [] }; picksAll[k][p.pick === p.f1 ? "f1" : "f2"].push({ user_id: p.user_id }); });
+  const fights = card.fights.slice().reverse();
+  const want = {};
+  ctx.bingoPlayers(card, fights, picksAll, room, null, null, () => "").forEach((pl) => { if (pl.uid === "nopicks") return; const p = ctx.bingoBonusPts(ctx.bingoState(ctx.bingoCard(pl.uid, card), fights, pl.x), rule); if (p) want[pl.uid] = p; });
+  const got = Object.fromEntries(Object.keys(t).map((u) => [u, t[u].pts]));
+  check("some members bingo on a full card", Object.keys(want).length > 0);
+  check("each member's points are their bingo's bonus", JSON.stringify(got, Object.keys(got).sort()) === JSON.stringify(want, Object.keys(want).sort()));
+  check("a member with no pick on the card earns nothing, and outsiders never count", !t.nopicks && !t.outsider);
+  check("the tally is the same every time", JSON.stringify(ctx.roomBingoTally(rows, room, rule, null)) === JSON.stringify(t));
+  check("a card before the rule's first date pays nothing", Object.keys(ctx.roomBingoTally(rows, room, { ...rule, since: "2026-12-13" }, null)).length === 0);
+  check("no first date, nothing counts (never the whole history)", Object.keys(ctx.roomBingoTally(rows, room, { ...rule, since: "" }, null)).length === 0);
+  check("the card scope counts only that card", Object.keys(ctx.roomBingoTally(rows, room, rule, "2026-12-19")).length === 0);
+  // Aged out of EVENTS: the archive's copy of the card gives the same points.
+  ctx.EVENTS = [];
+  ctx.RESULTS_ARCHIVE = { [card.date]: { name: card.name, fights: [], bingo: card.fights.map((f) => ({ f1: f.f1.n, f2: f.f2.n, lbl: f.lbl, wc: f.wc, title: f.title, odds: f.odds, winner: f.winner, method: f.method, round: f.round, state: f.state })) } };
+  check("a card that aged out scores the same from the archive's copy", JSON.stringify(ctx.roomBingoTally(rows, room, rule, null)) === JSON.stringify(t));
+  ctx.RESULTS_ARCHIVE = { [card.date]: { name: card.name, fights: [] } };
+  check("an archived card with no copy pays nothing rather than guessing", Object.keys(ctx.roomBingoTally(rows, room, rule, null)).length === 0);
+  ctx.EVENTS = [card];
+  // The board: the bonus re-sorts it, ties keep their order.
+  const u = (id, correct) => ({ user_id: id, correct, methods: 0, fotn: 0 });
+  const top = Object.keys(want).sort((a, b) => want[b] - want[a])[0];
+  const board = [u("x1", 5), u("x2", 5), u(top, 4)];
+  const sorted = ctx.roomBingoApply(board, rows, room, rule, null);
+  check("the bonus moves a member up the room board", sorted[0].user_id === top && sorted[0].bingoPts === want[top] && sorted[1].user_id === "x1" && sorted[2].user_id === "x2");
+  check("the board keeps which card each bonus came from", sorted[0].bingoCards.length === 1 && sorted[0].bingoCards[0].date === card.date);
+  check("tonight's live view pays only from the rule's first card on", ctx._bgRuleFor({ bingo_line: 2, bingo_since: "2026-12-13" }, card) === null && !!ctx._bgRuleFor({ bingo_line: 2, bingo_since: "2026-12-12" }, card));
+}
+const lbSrc = html.slice(html.indexOf("function loadLeaderboard("), html.indexOf("function loadLeaderboard(") + 20000);
+check("the room board adds bingo points only for a room whose rule is on, after scoring, never in boardStandings",
+  /var _bgRuleLb=_room&&typeof bingoRule==="function"\?bingoRule\(_room\):null;\s*if\(_bgRuleLb&&typeof roomBingoApply==="function"\)/.test(lbSrc) &&
+  lbSrc.indexOf("roomBingoApply(") > lbSrc.indexOf("boardStandings(_boardRows,roomScope("));
+check("the belt never sees bingo points", /var belt=computeBeltLineage\(rows,/.test(lbSrc) && !/computeBeltLineage\([^)]*bingo/i.test(lbSrc));
+check("the board reads its own rows for bingo, never this phone's picks", /roomBingoApply\(sorted,_boardRows,_room,_bgRuleLb,/.test(lbSrc) && !/preds/.test(blk.slice(blk.indexOf("function roomBingoTally("), blk.indexOf("function _bgRuleFor("))));
+
 if (failures) { console.error(`\ncheck:bingo — ${failures} failed`); process.exit(1); }
 console.log("\ncheck:bingo — all passed");
