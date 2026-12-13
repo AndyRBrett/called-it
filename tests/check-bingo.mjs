@@ -285,7 +285,7 @@ check("the host sees which cards the switch scores", /bingoToggleNote\(_br,_fzTo
 const lbSrc = html.slice(html.indexOf("function loadLeaderboard("), html.indexOf("function loadLeaderboard(") + 20000);
 check("the room board adds bingo points only for a room whose rule is on, after scoring, never in boardStandings",
   /var _bgRuleLb=_room&&typeof bingoRule==="function"\?bingoRule\(_room\):null;\s*if\(_bgRuleLb&&typeof roomBingoApply==="function"\)/.test(lbSrc) &&
-  lbSrc.indexOf("roomBingoApply(") > lbSrc.indexOf("boardStandings(_boardRows,roomScope("));
+  lbSrc.indexOf("roomBingoApply(") > lbSrc.indexOf("boardStandings(_scoreRows,roomScope("));
 check("the belt never sees bingo points", /var belt=computeBeltLineage\(rows,/.test(lbSrc) && !/computeBeltLineage\([^)]*bingo/i.test(lbSrc));
 check("the board reads its own rows for bingo, never this phone's picks", /roomBingoApply\(sorted,_boardRows,_room,_bgRuleLb,/.test(lbSrc) && !/preds/.test(blk.slice(blk.indexOf("function roomBingoTally("), blk.indexOf("function _bgRuleFor("))));
 

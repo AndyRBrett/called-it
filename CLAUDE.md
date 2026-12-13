@@ -55,6 +55,7 @@ other.
 | `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
 | `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, writing a name as HTML, or a room's bingo points counting a non-member, a card before the host switched them on, someone who didn't pick that card, or reaching any board but that room's |
 | `npm run check:tv` | TV party mode drifting: the hand-written QR encoder (`// tv-qr:start`) no longer matching the reference hashes from Python's `qrcode` library (byte mode, level M), the join panel showing anything but the room's invite link as text, or closing the live view leaving TV mode on |
+| `npm run check:seasons` | Leaderboard seasons drifting: a card date landing in the wrong season for any length a host can pick (month ends, leap years, 2026 as its own year), paging skipping a season, a season scored from another season's rows, a season ending while a card in it is still to come, a 0-point champion, the champion card showing twice on one board, or Season no longer the default tab |
 | `npm run check:belt` | the live title banner promising a belt change (or defence) the Belt lineage then doesn't record once the card is final, a room's banner counting someone outside the room, or a name written as HTML |
 | `npm run check:announcer` | Ring-announcer intros drifting between the browser voice and the pro voice (the two copies of `anIntroLines`), reading a word the caller sent instead of the card, voicing for someone who isn't signed in or doesn't own a room, a kept clip calling OpenAI again, a new clip past its caps, the pro voice used without the host's switch, or a symbolic belt (`belt:"BMF"`) read as the division's championship |
 | `npm run check:finish-calls` | Finish calls opening the wrong round (ESPN's live round, the room owner's bell, the player's own bell with no room race), scoring a finish in another round or the distance on a finish, counting a no contest, a tap changing a round that isn't open, bells read as calls, writes on a non-fight night or to a rung round, a non-owner ringing, a non-member reading a room's calls, calls surviving account deletion, or a name written as HTML |
@@ -1704,6 +1705,26 @@ nothing rather than guessing. In the live view a member's new bingo shows as a
 points card on the reveal (`bgPayoutShow`). Under the switch the host reads which cards it scores (`bingoToggleNote`, e.g. last night's card), so nobody is surprised when standings move. `roomBingoApply` resets every row's bonus before it adds any, so off, on and off again is picks only and nothing counts twice. `check:bingo` holds the tally,
 `check:rooms` runs the migration in PGlite. Applied by hand.
 
+## Leaderboard seasons (2027 on)
+
+The Season tab (the default; a stored tab choice is kept) scores only the
+season on screen: from 2027-01-01 the board runs in seasons of whole calendar
+months (2 for Everyone; a room's host picks 1, 2, 3, 4, 6 or 12 with
+`set_room_season_months`, `0036_room_season_length.sql`, owner only, the
+column isn't in rooms' UPDATE grant). Every season starts at 0. Before 2027
+each year is one season, so 2026 stands as its own finished season. Nothing is
+stored: `// seasons:start` cuts the board's own rows by date (`seasonOf`,
+`seasonRows`), so every phone agrees on standings and champions, and a new
+length just re-cuts the past. ‹ › page back through finished seasons with their
+champion (ties share; nobody at 0). A season is over after its last day, or
+within its last 3 weeks once its cards are all decided (`seasonFinal`), and
+then shows its champion card on the pick reveal's `#rv` once per phone and
+board, for 30 days (`seasonEndCheck`, localStorage `ufc_season_end`). The belt
+stays lineal across seasons and reads every row; room bingo points count inside
+the season. Trash talk only knows current/all, so Season asks for all.
+`check:seasons` holds the dates, paging, champions and wiring; `check:rooms`
+runs 0036 in PGlite. Applied by hand.
+
 ## TV party mode (no backend)
 
 📺 in FN Mode's live header (or `?tv=1`, which opens tonight's live card in it) adds `fn-tv` to `#fnMode`: a two-column landscape layout from the same live-view elements (CSS only, so it never drifts from the phone view), full screen, a screen wake lock, and a "scan to join" QR of `roomInviteUrl(_curRoom())` (the app's address with no room). The QR comes from a small encoder in `// tv-qr:start` (byte mode, level M, versions 1-10): no library and no network. If you touch it, `check:tv` compares it module for module against hashes from the Python `qrcode` library; regenerate those with that library, never from this encoder.
@@ -1763,7 +1784,8 @@ select m, ok from (values
   ('0032 trivia',                  exists(select 1 from pg_proc where proname='answer_trivia')),
   ('0033 survivor',                exists(select 1 from pg_proc where proname='survivor_pick')),
   ('0034 hedges',                  exists(select 1 from pg_proc where proname='hedge_bout')),
-  ('0035 room bingo points',       exists(select 1 from pg_proc where proname='set_room_bingo_points'))
+  ('0035 room bingo points',       exists(select 1 from pg_proc where proname='set_room_bingo_points')),
+  ('0036 room season length',      exists(select 1 from pg_proc where proname='set_room_season_months'))
 ) t(m, ok);
 ```
 

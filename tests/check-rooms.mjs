@@ -405,6 +405,38 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("0035: an anonymous session can't change it", /link an email/.test((await tryAs(A, "select * from set_room_bingo_points($1, 0, 0, 0)", [room.id], true)).e || ""));
   check("0035: the anon key can't call it", !!(await db.exec("set role anon").then(() => db.query("select * from set_room_bingo_points($1, 0, 0, 0)", [room.id])).then(() => null, (e) => e).finally(() => db.exec("reset role"))));
 }
+// --- migration 0036: a room's host picks how long its leaderboard seasons run ---------
+{
+  const { PGlite } = await import("@electric-sql/pglite");
+  const mig = (f) => readFileSync(join(ROOT, "supabase/migrations", f), "utf8");
+  const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
+  const db = new PGlite();
+  await db.exec(`
+    create role anon nologin; create role authenticated nologin;
+    create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    grant usage on schema auth to anon, authenticated; grant execute on function auth.uid(), auth.jwt() to anon, authenticated;
+    grant usage on schema public to anon, authenticated;`);
+  for (const m of ["0006_rooms.sql", "0008_rooms_codes_throttle.sql", "0018_room_passwords.sql", "0035_room_bingo_points.sql", "0036_room_season_length.sql", "0036_room_season_length.sql"]) await db.exec(mig(m));
+  const as = async (uid, sql, params = [], anon = false) => {
+    await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${uid}', false), set_config('request.jwt.claims', '{"is_anonymous": ${anon}}', false);`);
+    try { return await db.query(sql, params); } finally { await db.exec("reset role"); }
+  };
+  const tryAs = (...a) => as(...a).then((r) => ({ r }), (e) => ({ e: e.message }));
+  const room = (await as(A, "select * from create_room('Fight Club')")).rows[0];
+  await as(B, "select * from join_room($1)", [room.code]);
+  const set = (uid, m) => tryAs(uid, "select * from set_room_season_months($1, $2)", [room.id, m]);
+  check("0036: a room starts with 2-month seasons", room.season_months === 2);
+  check("0036: only the owner can change it", /only the room owner/.test((await set(B, 3)).e || ""));
+  check("0036: ...and never by writing the column", !!(await tryAs(A, "update rooms set season_months = 3 where id = $1", [room.id])).e);
+  check("0036: only lengths that split the year", /1, 2, 3, 4, 6 or 12/.test((await set(A, 5)).e || "") && /1, 2, 3, 4, 6 or 12/.test((await set(A, 0)).e || "") && /1, 2, 3, 4, 6 or 12/.test((await set(A, null)).e || ""));
+  check("0036: the table refuses one too", !!(await db.query("update rooms set season_months = 5 where id = $1", [room.id]).then(() => null, (e) => e)));
+  check("0036: the owner picks 3 months", (await set(A, 3)).r.rows[0].season_months === 3);
+  check("0036: and a whole year", (await set(A, 12)).r.rows[0].season_months === 12);
+  check("0036: an anonymous session can't change it", /link an email/.test((await tryAs(A, "select * from set_room_season_months($1, 2)", [room.id], true)).e || ""));
+  check("0036: the anon key can't call it", !!(await db.exec("set role anon").then(() => db.query("select * from set_room_season_months($1, 2)", [room.id])).then(() => null, (e) => e).finally(() => db.exec("reset role"))));
+}
 // --- the app side of passwords ------------------------------------------------------
 {
   const future = new Date(Date.now() + 5 * 3600e3).toISOString(), past = new Date(Date.now() - 6e4).toISOString();

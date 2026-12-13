@@ -1374,6 +1374,14 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv-stamp{display:inline-block;padding:2px 12px;border:3px solid currentColor;border-radius:6px;font:800 32px/1.05 var(--font-display,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--green);transform:rotate(-4deg);animation:rvStamp .5s cubic-bezier(.2,1.6,.4,1) .15s both}
 .rv.miss .rv-stamp{color:var(--loss)}
 .rv.rv-bingo .rv-stamp{color:var(--gold)}
+.rv.rv-season .rv-stamp{color:var(--gold)}
+.room-season select{margin-left:4px;font:inherit;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 4px}
+.lb-season{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-season-t{flex:1;min-width:0;text-align:center}
+.lb-season-n{font-weight:700;font-size:13px}
+.lb-season-s{font-size:11px;color:var(--muted);margin-top:2px}
+.lb-season-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
+.lb-season-b:disabled{opacity:.3;cursor:default}
 .rv-pick{margin-top:10px;font-size:14px;color:var(--muted2)}
 .rv-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .rv-line{display:flex;justify-content:space-between;gap:16px;font-size:15px;animation:rvLine .35s ease both}
@@ -3061,7 +3069,9 @@ var _regIdxMap=null;
 function buildReg(){FIGHTS=[];_regIdxMap={};EVENTS.forEach(function(ev,ei){ev.fights.forEach(function(f,fi){_regIdxMap[ei+"|"+fi]=FIGHTS.length;FIGHTS.push({ei:ei,fi:fi,ev:ev,fight:f});});});_buildFightIndex();}
 
 var curFilter="all",curSearch="";
-var lbMode=(function(){try{return localStorage.getItem("ufc_lb_mode")||"current";}catch(e){return "current";}})();
+var lbMode=(function(){try{return localStorage.getItem("ufc_lb_mode")||"season";}catch(e){return "season";}})();
+// The season on screen in Season mode: a date inside it ("" = the one running now), for one board.
+var lbSeasonAt="",lbSeasonBoard="";
 // Which bouts count toward the standings: "all" or "main" (main card only).
 // Independent of lbMode — you can scope either This Event or All-Time.
 var lbScope=(function(){try{return localStorage.getItem("ufc_lb_scope")||"all";}catch(e){return "all";}})();
@@ -5840,7 +5850,8 @@ function setFilter(btn){
   render();
 }
 function setLbMode(btn){
-  lbMode=btn.getAttribute("data-lbmode")||"current";
+  lbMode=btn.getAttribute("data-lbmode")||"season";
+  lbSeasonAt="";
   try{localStorage.setItem("ufc_lb_mode",lbMode);}catch(e){}
   syncLbModeBar();
   loadLeaderboard();
@@ -8967,6 +8978,8 @@ var WHATS_NEW=[
    desc:"Fight Night Bingo keeps going after your first line. Every row, column or diagonal you finish lights up and counts, from DOUBLE and TRIPLE BINGO up to a BLACKOUT of all 16 squares. The first bingo still takes the night; extra lines break ties."}
   ,{id:"2026-12-13-room-bingo-points",emoji:"🎱",title:"Bingo points for your room",
    desc:"Room hosts can make Fight Night Bingo count on the room's leaderboard: open 👥 Rooms, tap 🎱 Bingo points, and pick what a bingo, each extra line and a blackout are worth. Your bingo pops up with its points in the live view, and the board shows them next to your picks. Picks score the same as ever, and it's off until the host turns it on."}
+  ,{id:"2026-12-13-seasons-2027",emoji:"🏁",title:"2027 leaderboard seasons",
+   desc:"From January 2027 the leaderboard runs in two-month seasons: everyone starts each season at 0, and the Season tab shows the race. Page back with ‹ to see past seasons and their champions, with 2026 kept as its own finished season. When a season ends you get a champion card. Room hosts can pick 1 to 12 months in 👥 Rooms. All Time still counts everything."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -10389,7 +10402,7 @@ function _trashSportSlackers(onBoard){
 function openTrashTalk(){
   document.getElementById("trashSafety").style.display="none";
   var sport=typeof curSport==="function"&&curSport()!=="ufc"?curSport():null;
-  var pool,mode=lbMode,evName=_lbCtxEvName;
+  var pool,mode=lbMode==="season"?"all":lbMode,evName=_lbCtxEvName;
   if(sport){
     if(!_lbRows&&!_trashGroupRows){
       loadPickRows()
@@ -11880,7 +11893,7 @@ function roomHas(r){var m=Object.create(null);r.members.forEach(function(u){m[u]
 // room shows picks early (an owner flipping it on another phone must re-render
 // a member's board, or switched-off picks stay up until the next refresh).
 // Since 0035 the room's bingo points rule too: a host changing it re-scores the board.
-function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(","):"";}
+function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(",")+"|"+(r.season_months||""):"";}
 // Each fight's picks, by side, from scored board users: who had whom, for the
 // live view's fans and the watch-party ticker.
 function _fnIndexPicks(users){
@@ -11962,8 +11975,12 @@ function roomsLoad(){
     // the old select so rooms still load (just without passwords).
     // Before 0024 there is no show_picks column, and before 0018 no password
     // ones: fall back a step at a time so rooms still load without them.
-    // Before 0035 there are no bingo points columns either.
-    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,room_members(user_id)"+q).catch(function(e){
+    // Before 0035 there are no bingo points columns either, nor before 0036
+    // a season length.
+    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,season_months,room_members(user_id)"+q).catch(function(e){
+      if(!/season/i.test((e&&e.message)||""))throw e;
+      return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,room_members(user_id)"+q);
+    }).catch(function(e){
       if(!/bingo/i.test((e&&e.message)||""))throw e;
       return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,room_members(user_id)"+q);
     }).catch(function(e){
@@ -11978,6 +11995,7 @@ function roomsLoad(){
     _rooms=(Array.isArray(rows)?rows:[]).map(function(r){
       return {id:r.id,name:r.name,code:r.code,owner_id:r.owner_id,pass:r.pass||null,pass_expires:r.pass_expires||null,show_picks:!!r.show_picks,
               bingo_line:r.bingo_line||0,bingo_extra:r.bingo_extra||0,bingo_blackout:r.bingo_blackout||0,bingo_since:r.bingo_since||null,
+              season_months:seasonMonths(r),
               members:(r.room_members||[]).map(function(m){return m.user_id;})};
     });
     _syncRoomBtn();
@@ -12284,6 +12302,19 @@ function setRoomShowPicks(id,on){
     return true;
   }).catch(function(){toast("Couldn't change that — try again");return false;});
 }
+// Season length (0036), owner only (the database says so too): how many
+// months each of the room's leaderboard seasons runs, from 2027.
+function setRoomSeasonMonths(id,months){
+  var r=_roomById(id);if(!r||SEASON_LENGTHS.indexOf(months)<0)return Promise.resolve(false);
+  return _roomRpc("set_room_season_months",{p_room:id,p_months:months}).then(function(){
+    r.season_months=months;
+    toast("🏁 "+r.name+" now runs "+seasonLengthText(months)+" seasons");
+    renderRoomSheet();
+    if(_curRoom()===r&&_lbPanelOpen())loadLeaderboard();
+    return true;
+  }).catch(function(e){toast(/does not exist|schema cache/i.test((e&&e.message)||"")?"Season lengths aren't switched on yet":"Couldn't change that, try again");renderRoomSheet();return false;});
+}
+function seasonLengthText(m){return m===12?"year-long":m===1?"1-month":m+"-month";}
 // Bingo points (0035), owner only (the database says so too): what a bingo, each
 // extra line and a blackout add on this room's board, 0 to 5 each, all 0 = off.
 // The server sets the first card that counts, so the reply's row is kept.
@@ -12388,6 +12419,15 @@ function renderRoomSheet(){
       var sp2=_rmEl("button","room-act",r.show_picks?"🙈 Hide picks until lock":"👀 Show picks before lock");
       sp2.onclick=function(){setRoomShowPicks(r.id,!r.show_picks);};acts.appendChild(sp2);
     }
+    // Seasons (0036): everyone sees the length; the owner picks it.
+    var _sm=seasonMonths(r);
+    if(r.owner_id===USER_ID){
+      var sml=_rmEl("label","room-sub room-season");sml.appendChild(_rmEl("span","","🏁 Leaderboard seasons from 2027: "));
+      var sms=document.createElement("select");sms.setAttribute("aria-label","Season length");
+      SEASON_LENGTHS.forEach(function(m){var o=document.createElement("option");o.value=String(m);o.textContent=m===12?"the whole year":"every "+(m===1?"month":m+" months");if(m===_sm)o.selected=true;sms.appendChild(o);});
+      sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
+      sml.appendChild(sms);wrap.appendChild(sml);
+    }else wrap.appendChild(_rmEl("div","room-sub","🏁 Leaderboard seasons from 2027: "+(_sm===12?"the whole year":"every "+(_sm===1?"month":_sm+" months"))));
     // Bingo points (0035): everyone sees what bingo pays; the owner sets it.
     var _br=bingoRule(r);
     if(_br)wrap.appendChild(_rmEl("div","room-sub","🎱 Bingo pays on this board: "+bingoRuleText(_br)+(_br.since?" · cards from "+_shortEvDate(_br.since)+" on":"")));
@@ -15398,11 +15438,13 @@ function _bgIndexRows(ev,rows,inRoom){
 }
 // {uid: {pts, cards:[{date,name,pts,callout}]}} for the room's members, over
 // every card from the rule's first date on (or just onlyDate).
+// onlyDate: one card's date, or {start,end} for a season, or nothing for all.
+function _bgInDates(d,only){return !only||(typeof only==="string"?d===only:d>=only.start&&d<=only.end);}
 function roomBingoTally(rows,room,rule,onlyDate){
   var out=Object.create(null);
   if(!rule||!rule.since||!room||!room.members||!Array.isArray(rows))return out;
   var inRoom=roomHas(room),dates=Object.create(null);
-  rows.forEach(function(p){if(p&&p.event_date&&p.event_date>=rule.since&&(!onlyDate||p.event_date===onlyDate)&&inRoom(p.user_id))dates[p.event_date]=true;});
+  rows.forEach(function(p){if(p&&p.event_date&&p.event_date>=rule.since&&_bgInDates(p.event_date,onlyDate)&&inRoom(p.user_id))dates[p.event_date]=true;});
   Object.keys(dates).sort().forEach(function(d){
     var ev=_bgEventFor(d);if(!ev)return;
     var fights=ev.fights.slice().reverse();
@@ -16982,6 +17024,146 @@ function _lbHiddenPickers(hidden,sorted,ev,room){
   });
   return Object.keys(by).map(function(k){return by[k];}).filter(function(u){return u.hiddenCount>0;});
 }
+// seasons:start
+// Leaderboard seasons. From 2027 the board runs in seasons of whole calendar
+// months, cut from Jan 1 (2 months for Everyone; a room's host can pick 1, 2,
+// 3, 4, 6 or 12, migration 0036), and every season starts from 0. Before 2027
+// each year is one season, so 2026 stands as its own finished season. Nothing
+// is stored: a season's standings are the board's own rows for its dates, so
+// every phone gets the same season, standings and champion. The belt is a
+// lineal title and runs across seasons; room bingo points count inside the
+// season like picks do.
+var SEASON_LENGTHS=[1,2,3,4,6,12],SEASON_DEFAULT=2,SEASONS_FROM="2027-01-01";
+var SEASON_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// How long a season runs on this board: the room's choice, else 2 months.
+function seasonMonths(room){
+  var m=room&&Number(room.season_months);
+  return SEASON_LENGTHS.indexOf(m)>=0?m:SEASON_DEFAULT;
+}
+function _seasonPad(n){return (n<10?"0":"")+n;}
+function _seasonLastDay(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
+// The season a card date (YYYY-MM-DD) falls in, with the given length.
+function seasonOf(date,months){
+  date=String(date||"");
+  var y=parseInt(date.slice(0,4),10),mo=parseInt(date.slice(5,7),10);
+  if(!(y>1900)||!(mo>=1&&mo<=12))return null;
+  if(date<SEASONS_FROM)return {id:String(y),start:y+"-01-01",end:y+"-12-31",label:y+" season",short:String(y),n:0,months:12,year:y};
+  months=SEASON_LENGTHS.indexOf(months)>=0?months:SEASON_DEFAULT;
+  var k=Math.floor((mo-1)/months),a=k*months+1,b=a+months-1;
+  var span=months===1?SEASON_MON[a-1]:SEASON_MON[a-1]+"–"+SEASON_MON[b-1];
+  return {id:months===12?String(y):y+"-"+months+"m-"+(k+1),start:y+"-"+_seasonPad(a)+"-01",end:y+"-"+_seasonPad(b)+"-"+_seasonPad(_seasonLastDay(y,b)),
+    label:months===12?y+" season":"Season "+(k+1)+" · "+span+" "+y,short:months===12?String(y):"S"+(k+1)+" "+y,n:months===12?0:k+1,months:months,year:y};
+}
+function _seasonShift(d,days){var t=Date.parse(d+"T12:00:00Z");return isNaN(t)?"":new Date(t+days*864e5).toISOString().slice(0,10);}
+function seasonBefore(s,months){return s?seasonOf(_seasonShift(s.start,-1),months):null;}
+function seasonAfter(s,months){return s?seasonOf(_seasonShift(s.end,1),months):null;}
+// A season's own rows: cards dated inside it.
+function seasonRows(rows,s){
+  return s?(rows||[]).filter(function(p){return p&&p.event_date>=s.start&&p.event_date<=s.end;}):rows||[];
+}
+// A season is over once its last day has passed, or, within its last three
+// weeks, once no card left in it is undecided and at least one was decided
+// (so the year's last card ends the 2026 season the night it finishes).
+function seasonFinal(s,today,events){
+  if(!s)return false;
+  if(today>s.end)return true;
+  if(_seasonShift(today,21)<s.end)return false;
+  var any=false,open=false;
+  (events||[]).forEach(function(ev){
+    if(!ev||!ev.date||ev.date<s.start||ev.date>s.end||!ev.fights||!ev.fights.length)return;
+    if(ev.fights.every(boutDecided))any=true;else if(ev.date>=_seasonShift(today,-2))open=true;
+  });
+  return any&&!open;
+}
+// The season's champion(s) from its standings: the most points, ties share.
+function seasonChampions(sorted){
+  var top=0;(sorted||[]).forEach(function(u){var p=userPts(u);if(p>top)top=p;});
+  if(!top)return [];
+  return sorted.filter(function(u){return userPts(u)===top;});
+}
+// The seasons this board can page through: the first with a pick, up to now.
+function seasonRange(rows,months,today){
+  var first="";(rows||[]).forEach(function(p){if(p&&p.event_date&&(!first||p.event_date<first))first=p.event_date;});
+  return {first:first?seasonOf(first,months):null,now:seasonOf(today,months)};
+}
+// The season-end card: the pick reveal's card, crowning the champion. Shown
+// once per season and board (Everyone or a room) on this phone.
+function seasonEndSeen(key){try{return (JSON.parse(localStorage.getItem("ufc_season_end")||"{}")||{})[key]===true;}catch(e){return false;}}
+function seasonEndMark(key){
+  try{var m=JSON.parse(localStorage.getItem("ufc_season_end")||"{}")||{};m[key]=true;
+    var ks=Object.keys(m);if(ks.length>40)ks.slice(0,ks.length-40).forEach(function(k){delete m[k];});
+    localStorage.setItem("ufc_season_end",JSON.stringify(m));}catch(e){}
+}
+function seasonEndLines(sorted,champs,me){
+  var out=[],c=champs[0];
+  out.push(["Correct picks",c.correct||0]);
+  if(c.methods)out.push(["Methods called",c.methods]);
+  if(c.bingoPts)out.push(["🎱 Bingo points",c.bingoPts]);
+  var mine=null,rank=0;(sorted||[]).forEach(function(u,i){if(me&&u.user_id===me&&!mine){mine=u;rank=i+1;}});
+  if(mine&&champs.indexOf(mine)<0)out.push(["You finished #"+rank,userPts(mine)]);
+  return out;
+}
+function seasonEndShow(s,sorted,champs,boardName,me){
+  var el=document.getElementById("rv");
+  if(!el||typeof rvBurst!=="function"||!champs.length)return false;
+  var won=champs.some(function(u){return me&&u.user_id===me;});
+  document.getElementById("rv-stamp").textContent=won?"🏆 YOU'RE THE CHAMP":"🏆 SEASON CHAMPION";
+  document.getElementById("rv-pick").textContent=champs.map(function(u){return u.nickname;}).join(" & ")+" · "+s.label+" · "+boardName;
+  var box=document.getElementById("rv-lines");box.textContent="";
+  seasonEndLines(sorted,champs,me).forEach(function(l,i){
+    var row=document.createElement("div");row.className="rv-line";
+    var a=document.createElement("span");a.textContent=l[0];var b=document.createElement("b");b.textContent=String(l[1]);
+    row.appendChild(a);row.appendChild(b);row.style.animationDelay=(450+i*320)+"ms";box.appendChild(row);
+  });
+  var lbl=document.getElementById("rv-total-lbl");if(lbl)lbl.textContent="Season points";
+  clearTimeout(_rv.timer);
+  el.hidden=true;el.classList.remove("out");void el.offsetWidth;
+  el.className="rv rv-season";el.hidden=false;
+  rvBurst(document.getElementById("rv-burst"));
+  var num=document.getElementById("rv-num");num.textContent="0";
+  setTimeout(function(){rvCount(num,userPts(champs[0]),900);},700);
+  _rv.timer=setTimeout(function(){el.classList.add("out");_rv.timer=setTimeout(rvHide,450);},RV_SHOW_MS+1400);
+  return true;
+}
+// The bar over a Season board: which season, how it stands, and arrows to
+// page back through finished ones (each with its champion).
+function seasonBarEl(season,sNow,months,rows,sorted,today){
+  var bar=document.createElement("div");bar.className="lb-season";
+  var rng=seasonRange(rows,months,today);
+  var mkB=function(txt,lab,on,go){var b=document.createElement("button");b.className="lb-season-b";b.type="button";b.textContent=txt;b.setAttribute("aria-label",lab);b.disabled=!on;if(on)b.onclick=go;return b;};
+  var prev=seasonBefore(season,months),next=seasonAfter(season,months);
+  bar.appendChild(mkB("‹","Earlier season",!!(rng.first&&prev&&prev.end>=rng.first.start),function(){lbSeasonAt=prev.start;loadLeaderboard();}));
+  var t=document.createElement("div");t.className="lb-season-t";
+  var n=document.createElement("div");n.className="lb-season-n";n.textContent="🏁 "+season.label;
+  var sub=document.createElement("div");sub.className="lb-season-s";
+  var fin=seasonFinal(season,today,typeof EVENTS!=="undefined"?EVENTS:[]),champs=fin?seasonChampions(sorted):[];
+  sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
+    :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(months!==SEASON_DEFAULT&&season.months!==12?" · "+months+"-month seasons":""):"";
+  t.appendChild(n);if(sub.textContent)t.appendChild(sub);bar.appendChild(t);
+  bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
+  return bar;
+}
+// After a season ends (or within 30 days of it), its champion gets the
+// season-end card once on this phone, for this board.
+function seasonEndCheck(rows,room,rule,months,today){
+  var evs=typeof EVENTS!=="undefined"?EVENTS:[];
+  var sNow=seasonOf(today,months);if(!sNow)return false;
+  var cand=seasonFinal(sNow,today,evs)?sNow:seasonBefore(sNow,months);
+  if(!cand||!seasonFinal(cand,today,evs)||_seasonShift(cand.end,30)<today)return false;
+  var key=cand.id+"|"+(room?room.id:"all");
+  if(seasonEndSeen(key))return false;
+  var sr=seasonRows(rows,cand);if(!sr.length)return false;
+  var sorted=boardStandings(sr,room?{users:room.members.slice()}:{});
+  if(rule&&typeof roomBingoApply==="function")sorted=roomBingoApply(sorted,rows,room,rule,{start:cand.start,end:cand.end});
+  var champs=seasonChampions(sorted);if(!champs.length)return false;
+  seasonEndMark(key);
+  var me=typeof USER_ID!=="undefined"?USER_ID:"";
+  var el=document.getElementById("rv");
+  var go=function(){seasonEndShow(cand,sorted,champs,room?room.name:"Everyone",me);};
+  if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
+  return true;
+}
+// seasons:end
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
   // Another sport selected: its own board (sports block), never the UFC one.
@@ -17029,7 +17211,14 @@ function loadLeaderboard(isLive){
     // A show-picks room (0024) adds its members' unlocked picks for this card,
     // for this board only: challenges and the belt keep the rows everyone reads.
     var _boardRows=_room&&_room.show_picks&&typeof _mergePickRows==="function"?_mergePickRows(rows,_early):rows;
-    var sorted=boardStandings(_boardRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:lbScope==="main"}));
+    // Season mode (the default): only the season on screen's cards count, so
+    // every season starts from 0. The belt above and challenges keep all rows.
+    var _seasonM=seasonMonths(_room),_today=_fzTodayET(),_bid=_room?_room.id:"";
+    if(lbSeasonBoard!==_bid){lbSeasonAt="";lbSeasonBoard=_bid;}
+    var _sNow=seasonOf(_today,_seasonM),_season=lbMode==="season"?(lbSeasonAt&&seasonOf(lbSeasonAt,_seasonM))||_sNow:null;
+    var _scoreRows=_season?seasonRows(_boardRows,_season):_boardRows;
+    if(_season&&nextEv&&(nextEv.date<_season.start||nextEv.date>_season.end))_hidden=[];
+    var sorted=boardStandings(_scoreRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:lbScope==="main"}));
     // Players whose picks on this card are all still hidden (0017) go on the
     // board too, unscored, so a full card of picks doesn't read as nobody.
     // They score 0, and a missed 🔒 can leave someone below that, so re-sort by
@@ -17046,7 +17235,7 @@ function loadLeaderboard(isLive){
     // re-sorts by points. Picks score exactly as above; the belt never sees it.
     var _bgRuleLb=_room&&typeof bingoRule==="function"?bingoRule(_room):null;
     if(_bgRuleLb&&typeof roomBingoApply==="function"){
-      try{sorted=roomBingoApply(sorted,_boardRows,_room,_bgRuleLb,lbMode==="current"?nextEv.date:null);}catch(e){console.warn("[bingo pts]",e);}
+      try{sorted=roomBingoApply(sorted,_boardRows,_room,_bgRuleLb,lbMode==="current"?nextEv.date:_season?{start:_season.start,end:_season.end}:null);}catch(e){console.warn("[bingo pts]",e);}
     }
     // Index picks per fight (from the DEDUPED users) for Fight Night LIVE fans, and publish
     // _lbSorted now so the live view has data even when a panel early-return fires below.
@@ -17056,6 +17245,9 @@ function loadLeaderboard(isLive){
     _fnPicksAllBouts=lbScope==="main"?_fnIndexPicks(boardStandings(_boardRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:false}))):_fnPicksByFight;
     _lbSorted=sorted;
     if(fnLive&&fnModeOpen())updateFNLive();
+    // The season that just ended crowns its champion once on this phone.
+    try{seasonEndCheck(_boardRows,_room,_bgRuleLb,_seasonM,_today);}catch(e){console.warn("[season end]",e);}
+    var _sBar=_season?seasonBarEl(_season,_sNow,_seasonM,_boardRows,sorted,_today):null;
     if(sorted.length===0){
       // Say which filter emptied the board — "no picks yet" is misleading when
       // the picks exist but are all prelims.
@@ -17069,7 +17261,9 @@ function loadLeaderboard(isLive){
         : "No picks yet for "+_evTxt+"."));
       _le.appendChild(document.createElement("br"));
       _le.appendChild(document.createTextNode(lbScope==="main"?"Switch to All Bouts to include prelims.":"Make your picks to appear here!"));
-      body.innerHTML="";body.appendChild(_le);
+      if(_season){_le.textContent="";_le.appendChild(document.createTextNode(_season.id===_sNow.id?_season.label+" starts at 0 with the next card.":"No picks in "+_season.label+"."));
+        _le.appendChild(document.createElement("br"));_le.appendChild(document.createTextNode(_season.id===_sNow.id?"Make your picks to take the lead.":"Page back for an earlier season."));}
+      body.innerHTML="";if(_sBar)body.appendChild(_sBar);body.appendChild(_le);
       if(_room){var _re=body.querySelector(".lb-empty");if(_re){_re.textContent="";_re.appendChild(document.createTextNode("Nobody in "+_room.name+" has picks here yet."));_re.appendChild(document.createElement("br"));_re.appendChild(document.createTextNode("Share the invite from 👥 to fill the room."));}}
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
@@ -17078,6 +17272,7 @@ function loadLeaderboard(isLive){
     var anyResolved=sorted.some(function(u){return u.correct>0||u.picks.some(function(p){return p.result===false||!!p.outcome;});});
     var medals=["🥇","🥈","🥉"];
     body.innerHTML="";
+    if(_sBar)body.appendChild(_sBar);
     if(!anyResolved){
       var note=document.createElement("div");
       note.style.cssText="text-align:center;padding:10px 14px;margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted)";
@@ -18632,6 +18827,7 @@ document.addEventListener("DOMContentLoaded",function(){
     </div>
     <div class="lb-modebar" data-bar="mode">
       <div class="lb-seg">
+        <button class="ftab" data-lbmode="season" onclick="setLbMode(this)">Season</button>
         <button class="ftab" data-lbmode="current" onclick="setLbMode(this)">This Event</button>
         <button class="ftab" data-lbmode="all" onclick="setLbMode(this)">All-Time</button>
       </div>
