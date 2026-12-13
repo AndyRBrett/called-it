@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-13T00:01:32Z",
+ "generated_at": "2026-12-13T01:11:01Z",
  "promotions": [
   {
    "id": "pfl",
@@ -28,15 +28,15 @@
    "broadcast": "",
    "bouts": [
     {
-     "a": "Shido Boris Esperanca",
-     "b": "David Samuel",
+     "a": "David Samuel",
+     "b": "Shido Boris Esperanca",
      "label": "Main Event",
      "division": "Welterweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "David Samuel",
+     "method": "KO/TKO",
+     "round": 1
     },
     {
      "a": "Patrick Ocheme",
@@ -45,37 +45,37 @@
      "division": "Lightweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Patrick Ocheme",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
-     "a": "Dwight Joseph",
-     "b": "Raphael Uchegbu",
+     "a": "Raphael Uchegbu",
+     "b": "Dwight Joseph",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": {
-      "a": 154,
-      "b": -180
+      "a": -180,
+      "b": 154
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Raphael Uchegbu",
+     "method": "Decision (Unanimous)",
+     "round": 5
     },
     {
-     "a": "Juliet Ukah",
-     "b": "Benita van Rooij",
+     "a": "Benita van Rooij",
+     "b": "Juliet Ukah",
      "label": "",
-     "division": "Women's Strawweight",
+     "division": "Catchweight (123 Lb)",
      "title": false,
      "odds": {
-      "a": 105,
-      "b": -125
+      "a": -125,
+      "b": 105
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Benita van Rooij",
+     "method": "Submission",
+     "round": 1
     },
     {
      "a": "Justin Clarke",
@@ -84,31 +84,31 @@
      "division": "Heavyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Justin Clarke",
+     "method": "KO/TKO",
+     "round": 1
     },
     {
-     "a": "Emmanuel Lamptey",
-     "b": "Jordan Cabrel Fongno",
+     "a": "Jordan Cabrel Fongno",
+     "b": "Emmanuel Lamptey",
      "label": "",
      "division": "Middleweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Jordan Cabrel Fongno",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
-     "a": "Mouhamed Ba",
-     "b": "Rivaldo Pereira",
+     "a": "Rivaldo Pereira",
+     "b": "Mouhamed Ba",
      "label": "",
      "division": "Welterweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Rivaldo Pereira",
+     "method": "KO/TKO",
+     "round": 3
     },
     {
      "a": "Felista Mugo",
@@ -117,9 +117,9 @@
      "division": "Women's Strawweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Felista Mugo",
+     "method": "Decision (Unanimous)",
+     "round": 3
     },
     {
      "a": "Dona Salim Zigui",
@@ -128,9 +128,9 @@
      "division": "Welterweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Dona Salim Zigui",
+     "method": "Submission",
+     "round": 1
     },
     {
      "a": "Boule Godogo",
@@ -139,31 +139,31 @@
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Boule Godogo",
+     "method": "Decision (Unanimous)",
+     "round": 3
     },
     {
-     "a": "Yahaya Yahuza",
-     "b": "Eslam Abdul Baset",
+     "a": "Eslam Abdul Baset",
+     "b": "Yahaya Yahuza",
      "label": "",
      "division": "Middleweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Eslam Abdul Baset",
+     "method": "Decision (Split)",
+     "round": 3
     },
     {
-     "a": "Cornel Thompson",
-     "b": "Mor Dieye",
+     "a": "Mor Dieye",
+     "b": "Cornel Thompson",
      "label": "",
      "division": "Lightweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Mor Dieye",
+     "method": "Submission",
+     "round": 1
     },
     {
      "a": "Bilal Lamkhanat",
@@ -172,9 +172,9 @@
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Bilal Lamkhanat",
+     "method": "Decision (Unanimous)",
+     "round": 3
     }
    ]
   },
