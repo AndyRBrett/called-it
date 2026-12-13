@@ -1798,6 +1798,40 @@ def test_results_archive_keeps_bouts_in_card_order():
     assert [f["lbl"] for f in fights] == ["Main Event", "Co-Main", "Main Card", "Prelim"]
 
 
+def test_results_archive_keeps_a_bingo_copy_of_the_whole_card():
+    # Room bingo points (0035) replay a card's bingo from the card, so the
+    # archive keeps every bout in card order (a no contest and an unfought
+    # bout included) with what the squares test, from BINGO_ARCHIVE_FROM on.
+    def card(date):
+        return (
+            '  {\n    name:"UFC 999: A vs. B",\n    date:"' + date + '",\n'
+            '    venue:"Apex",\n    loc:"Las Vegas",\n    fights:[\n'
+            '      {lbl:"Main Event",wc:"Lightweight",title:true,rematch:false,odds:{f1:150,f2:-180},'
+            'winner:"A",method:"KO/TKO",round:2,state:"post",'
+            'f1:{n:"A",r:"1-0-0",rk:"",s:null},f2:{n:"B",r:"0-1-0",rk:"",s:null}},\n'
+            '      {lbl:"Prelim",wc:"Women\'s Strawweight",title:false,rematch:false,odds:null,'
+            'winner:"",method:"No Contest",round:1,state:"post",'
+            'f1:{n:"C",r:"1-0-0",rk:"",s:null},f2:{n:"D",r:"0-1-0",rk:"",s:null}},\n'
+            '      {lbl:"Early Prelim",wc:"Flyweight",title:false,rematch:false,odds:null,'
+            'winner:"",method:"",round:null,state:"pre",'
+            'f1:{n:"E",r:"1-0-0",rk:"",s:null},f2:{n:"F",r:"0-1-0",rk:"",s:null}}\n'
+            '    ]\n  }'
+        )
+    data = 'var RESULTS_ARCHIVE={};\nvar EVENTS=[\n' + card("2026-12-12") + ",\n" + card("2026-12-05") + "\n];\n"
+    arch = _archive_of(data, datetime(2027, 3, 1, tzinfo=timezone.utc))
+    bingo = arch["2026-12-12"]["bingo"]
+    assert [b["f1"] for b in bingo] == ["A", "C", "E"]
+    assert bingo[0] == {"f1": "A", "f2": "B", "lbl": "Main Event", "wc": "Lightweight", "title": True,
+                        "odds": {"f1": 150, "f2": -180}, "winner": "A", "method": "KO/TKO",
+                        "round": 2, "state": "post"}
+    assert bingo[1]["method"] == "No Contest" and bingo[1]["winner"] == "" and bingo[1]["state"] == "post"
+    assert bingo[2]["state"] == "pre" and bingo[2]["round"] is None and bingo[2]["odds"] is None
+    # `fights` is unchanged: winners only.
+    assert [f["f1"] for f in arch["2026-12-12"]["fights"]] == ["A"]
+    # A card from before room bingo points existed carries no copy.
+    assert "bingo" not in arch["2026-12-05"]
+
+
 # --- start-time sanity: ESPN vs the regional slot ---------------------------
 #
 # ESPN's scoreboard `date` has meant different segments on different cards, and

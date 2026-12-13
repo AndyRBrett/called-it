@@ -53,7 +53,7 @@ other.
 | `npm run check:lock`  | a bout still pickable after the fight before it ended or its segment's opener started (or locked before then) |
 | `npm run check:recap` | the post-card recap crediting a title, rank or score the board and belt don't |
 | `npm run check:ticker` | the live view's watch-party ticker replaying fights that were over before you opened it, repeating a result, showing another room's picks or reactions, letting through a reaction that isn't one of the five buttons, growing without a cap, carrying one card's feed into the next, or writing a name as HTML |
-| `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, or writing a name as HTML |
+| `npm run check:bingo` | Fight Night Bingo drawing a different card for the same player on another phone, two squares from one group or one the card can't produce, marking a square before the fight that made it, missing the first full line, reading someone else's picks for a "You …" square, letting non-members into a room's race, writing a name as HTML, or a room's bingo points counting a non-member, a card before the host switched them on, someone who didn't pick that card, or reaching any board but that room's |
 | `npm run check:tv` | TV party mode drifting: the hand-written QR encoder (`// tv-qr:start`) no longer matching the reference hashes from Python's `qrcode` library (byte mode, level M), the join panel showing anything but the room's invite link as text, or closing the live view leaving TV mode on |
 | `npm run check:belt` | the live title banner promising a belt change (or defence) the Belt lineage then doesn't record once the card is final, a room's banner counting someone outside the room, or a name written as HTML |
 | `npm run check:announcer` | Ring-announcer intros drifting between the browser voice and the pro voice (the two copies of `anIntroLines`), reading a word the caller sent instead of the card, voicing for someone who isn't signed in or doesn't own a room, a kept clip calling OpenAI again, a new clip past its caps, the pro voice used without the host's switch, or a symbolic belt (`belt:"BMF"`) read as the division's championship |
@@ -1687,6 +1687,23 @@ ties share. Square difficulty was tuned on the Nov 7 to Dec 5 cards so the
 first bingo usually lands on the main card and not everyone gets one: don't
 add easy squares without re-running that. Names render with `textContent`.
 
+**Bingo can pay on a room's board** (`0035_room_bingo_points.sql`, owner only,
+off by default). The room's host sets 0 to 5 points each for a card's first
+bingo (`bingo_line`), each line after it (`bingo_extra`) and a blackout
+(`bingo_blackout`) through `set_room_bingo_points()`; `bingo_since` is the
+first card that counts (the day before it was switched on, ET), kept when the
+amounts change and cleared when it is switched off. Still nothing is stored
+per player: `roomBingoTally` replays each card since `bingo_since` from the
+board's own rows (never this phone's `preds`), for members who picked on that
+card, and `roomBingoApply` sets `u.bingoPts` on **that room's board only**,
+after `boardStandings`, then re-sorts by `userPts`. Picks score exactly as
+before; the main board, the belt, the Lab and every other room never see it.
+Cards older than `EVENTS` replay from the archive's `bingo` copy of the whole
+card (`scrape.py _bingo_snapshot`, from 2026-12-12 on); a card with no copy pays
+nothing rather than guessing. In the live view a member's new bingo shows as a
+points card on the reveal (`bgPayoutShow`). `check:bingo` holds the tally,
+`check:rooms` runs the migration in PGlite. Applied by hand.
+
 ## TV party mode (no backend)
 
 📺 in FN Mode's live header (or `?tv=1`, which opens tonight's live card in it) adds `fn-tv` to `#fnMode`: a two-column landscape layout from the same live-view elements (CSS only, so it never drifts from the phone view), full screen, a screen wake lock, and a "scan to join" QR of `roomInviteUrl(_curRoom())` (the app's address with no room). The QR comes from a small encoder in `// tv-qr:start` (byte mode, level M, versions 1-10): no library and no network. If you touch it, `check:tv` compares it module for module against hashes from the Python `qrcode` library; regenerate those with that library, never from this encoder.
@@ -1745,7 +1762,8 @@ select m, ok from (values
   ('0031 announcer clips',         to_regclass('public.announcer_clips') is not null),
   ('0032 trivia',                  exists(select 1 from pg_proc where proname='answer_trivia')),
   ('0033 survivor',                exists(select 1 from pg_proc where proname='survivor_pick')),
-  ('0034 hedges',                  exists(select 1 from pg_proc where proname='hedge_bout'))
+  ('0034 hedges',                  exists(select 1 from pg_proc where proname='hedge_bout')),
+  ('0035 room bingo points',       exists(select 1 from pg_proc where proname='set_room_bingo_points'))
 ) t(m, ok);
 ```
 

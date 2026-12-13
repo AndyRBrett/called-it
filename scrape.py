@@ -2946,6 +2946,31 @@ def extract_recent_past_events(doc, now, seen):
     return results
 
 
+# Room bingo points (migration 0035) count on a room's all-time board, and a
+# card's bingo is replayed from the card itself: every bout in card order with
+# what a square can test (segment, weight class, title, odds, method, round)
+# and what decides it. `fights` above keeps winners only and drops the rest, so
+# once a card ages out of EVENTS the archive keeps this copy too, or every bingo
+# point on it would vanish from the board. Cards before room bingo points
+# existed never pay, so they carry none.
+BINGO_ARCHIVE_FROM = "2026-12-12"
+
+
+def _bingo_snapshot(ev):
+    out = []
+    for f in ev.get("fights", []):
+        odds = f.get("odds")
+        out.append({
+            "f1": f["f1"]["name"], "f2": f["f2"]["name"],
+            "lbl": f.get("label", ""), "wc": f.get("wc", ""),
+            "title": f.get("title") is True,
+            "odds": {"f1": odds["f1"], "f2": odds["f2"]} if isinstance(odds, dict) else None,
+            "winner": f.get("winner") or "", "method": f.get("method") or "",
+            "round": f.get("round") or None, "state": f.get("state") or "pre",
+        })
+    return out
+
+
 def update_results_archive(doc, now):
     """
     Maintain the permanent RESULTS_ARCHIVE var. EVENTS only keeps the last 30
@@ -2982,6 +3007,8 @@ def update_results_archive(doc, now):
         if not fights:
             continue
         entry = {"name": ev["name"], "fights": fights}
+        if ev["date"] >= BINGO_ARCHIVE_FROM:
+            entry["bingo"] = _bingo_snapshot(ev)
         if archive.get(ev["date"]) != entry:
             changed += 1
         archive[ev["date"]] = entry

@@ -1354,7 +1354,7 @@ export function kernelFactory(EVENTS, RESULTS_ARCHIVE, FIGHTER_STATS, RANKINGS, 
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-08-1";
+var SCORING_VERSION="2026-12-13-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -1509,8 +1509,31 @@ function dogPtsForPick(odds,f1n,f2n,pickName){
   return 0;
 }
 // Total points for a leaderboard user row — the one formula every board, badge
-// and projection reads, so they can't drift apart.
-function userPts(u){return u.correct+u.methods*0.5+u.fotn+(u.dogPts||0)+(u.lockPts||0);}
+// and projection reads, so they can't drift apart. bingoPts is a room's Fight
+// Night Bingo bonus (0035): only a room board whose host switched it on sets
+// it, so every other board, the belt and the Lab score exactly as before.
+function userPts(u){return u.correct+u.methods*0.5+u.fotn+(u.dogPts||0)+(u.lockPts||0)+(u.bingoPts||0);}
+
+// Room bingo points (0035). A room's host can make Fight Night Bingo pay on the
+// room's board: `line` for a card's first bingo, `extra` for each line after it
+// and `blackout` for all 16 squares, each 0 to BINGO_PTS_MAX, on cards dated
+// `since` or later. bingoRule reads the room's row and gives null when the
+// room pays nothing (all three 0, the default). bingoBonusPts is one player's
+// bonus for one card from bingoState's {bingoAt, count, blackout}: nothing
+// without a bingo, and a blackout always has one.
+var BINGO_PTS_MAX=5;
+function bingoRule(r){
+  if(!r)return null;
+  var n=function(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?Math.min(v,BINGO_PTS_MAX):0;};
+  var line=n(r.bingo_line),extra=n(r.bingo_extra),blackout=n(r.bingo_blackout);
+  if(!line&&!extra&&!blackout)return null;
+  var since=typeof r.bingo_since==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.bingo_since)?r.bingo_since:"";
+  return {line:line,extra:extra,blackout:blackout,since:since};
+}
+function bingoBonusPts(st,rule){
+  if(!rule||!st||!st.bingoAt)return 0;
+  return rule.line+Math.max(0,(st.count||1)-1)*rule.extra+(st.blackout?rule.blackout:0);
+}
 
 // Locks 🔒 — "this one's a lock." Up to LOCKS_PER_CARD per card: a lock that
 // hits earns LOCK_HIT on top of the pick's normal points, a lock that misses

@@ -801,6 +801,10 @@ body.sport-other .ps-all{display:none}
 .room-row.on{border-color:var(--red)}
 .room-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .room-sub{font:500 11.5px var(--font-body);color:var(--muted);margin-top:2px}
+.room-bingo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:6px}
+.room-bingo-f{display:flex;flex-direction:column;gap:2px;font:600 11px var(--font-body);color:var(--muted)}
+.room-bingo-f select{background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:7px;padding:4px 6px;font:600 13px var(--font-body)}
+.lb-bingo-note{text-align:center;padding:8px 12px;margin-bottom:10px;border:1px dashed var(--border2);border-radius:10px;font-size:12px;color:var(--muted)}
 .room-acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .room-pass{margin:0 4px;color:var(--text);text-align:right}
 .room-act{background:none;border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:4px 10px;font:600 12px var(--font-body);cursor:pointer}
@@ -1369,6 +1373,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv.miss .rv-card{border-color:var(--loss);box-shadow:0 0 0 6px var(--loss-dim),0 20px 60px rgba(0,0,0,.6);animation:rvPop .45s cubic-bezier(.2,1.5,.4,1) both,rvShake .45s ease .5s}
 .rv-stamp{display:inline-block;padding:2px 12px;border:3px solid currentColor;border-radius:6px;font:800 32px/1.05 var(--font-display,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--green);transform:rotate(-4deg);animation:rvStamp .5s cubic-bezier(.2,1.6,.4,1) .15s both}
 .rv.miss .rv-stamp{color:var(--loss)}
+.rv.rv-bingo .rv-stamp{color:var(--gold)}
 .rv-pick{margin-top:10px;font-size:14px;color:var(--muted2)}
 .rv-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .rv-line{display:flex;justify-content:space-between;gap:16px;font-size:15px;animation:rvLine .35s ease both}
@@ -2434,7 +2439,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="rv-stamp" id="rv-stamp"></div>
       <div class="rv-pick" id="rv-pick"></div>
       <div class="rv-lines" id="rv-lines"></div>
-      <div class="rv-total"><span>This fight</span><b id="rv-num"></b></div>
+      <div class="rv-total"><span id="rv-total-lbl">This fight</span><b id="rv-num"></b></div>
     </div>
   </div>
 </div>
@@ -2859,7 +2864,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-12-08-1"></script>
+<script src="scoring.js?v=2026-12-13-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -2884,7 +2889,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-12-08-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-13-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
@@ -7721,6 +7726,7 @@ function rvShow(f,myPick,p){
   clearTimeout(_rv.timer);
   var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   document.getElementById("rv-stamp").textContent=p.hit?(p.lock?"🔒 Nailed it":"Nailed it"):"Missed it";
+  var _tl=document.getElementById("rv-total-lbl");if(_tl)_tl.textContent="This fight";
   document.getElementById("rv-pick").textContent="You picked "+_psSurname(myPick)+(p.hit?"":" · "+_psSurname(f.winner)+" won")+(f.method?" · "+f.method:"");
   var lines=document.getElementById("rv-lines");lines.textContent="";
   rvLines(p).forEach(function(l,i){
@@ -8959,6 +8965,8 @@ var WHATS_NEW=[
    desc:"Open Cards → Watch Plan → Fight-night poster to share or save a spoiler-free main-event graphic with the remaining Eastern start times."}
   ,{id:"2026-12-13-bingo-more-lines",emoji:"🎱",title:"Double bingo",
    desc:"Fight Night Bingo keeps going after your first line. Every row, column or diagonal you finish lights up and counts, from DOUBLE and TRIPLE BINGO up to a BLACKOUT of all 16 squares. The first bingo still takes the night; extra lines break ties."}
+  ,{id:"2026-12-13-room-bingo-points",emoji:"🎱",title:"Bingo points for your room",
+   desc:"Room hosts can make Fight Night Bingo count on the room's leaderboard: open 👥 Rooms, tap 🎱 Bingo points, and pick what a bingo, each extra line and a blackout are worth. Your bingo pops up with its points in the live view, and the board shows them next to your picks. Picks score the same as ever, and it's off until the host turns it on."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11871,7 +11879,8 @@ function roomHas(r){var m=Object.create(null);r.members.forEach(function(u){m[u]
 // What the board on screen depends on: the roster and, since 0024, whether the
 // room shows picks early (an owner flipping it on another phone must re-render
 // a member's board, or switched-off picks stay up until the next refresh).
-function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0):"";}
+// Since 0035 the room's bingo points rule too: a host changing it re-scores the board.
+function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(","):"";}
 // Each fight's picks, by side, from scored board users: who had whom, for the
 // live view's fans and the watch-party ticker.
 function _fnIndexPicks(users){
@@ -11953,7 +11962,11 @@ function roomsLoad(){
     // the old select so rooms still load (just without passwords).
     // Before 0024 there is no show_picks column, and before 0018 no password
     // ones: fall back a step at a time so rooms still load without them.
-    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,room_members(user_id)"+q).catch(function(e){
+    // Before 0035 there are no bingo points columns either.
+    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,room_members(user_id)"+q).catch(function(e){
+      if(!/bingo/i.test((e&&e.message)||""))throw e;
+      return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,room_members(user_id)"+q);
+    }).catch(function(e){
       if(!/show_picks/i.test((e&&e.message)||""))throw e;
       return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,room_members(user_id)"+q);
     }).catch(function(e){
@@ -11964,6 +11977,7 @@ function roomsLoad(){
     if(who!==USER_ID)return _rooms;   // signed into someone else meanwhile
     _rooms=(Array.isArray(rows)?rows:[]).map(function(r){
       return {id:r.id,name:r.name,code:r.code,owner_id:r.owner_id,pass:r.pass||null,pass_expires:r.pass_expires||null,show_picks:!!r.show_picks,
+              bingo_line:r.bingo_line||0,bingo_extra:r.bingo_extra||0,bingo_blackout:r.bingo_blackout||0,bingo_since:r.bingo_since||null,
               members:(r.room_members||[]).map(function(m){return m.user_id;})};
     });
     _syncRoomBtn();
@@ -12270,6 +12284,35 @@ function setRoomShowPicks(id,on){
     return true;
   }).catch(function(){toast("Couldn't change that — try again");return false;});
 }
+// Bingo points (0035), owner only (the database says so too): what a bingo, each
+// extra line and a blackout add on this room's board, 0 to 5 each, all 0 = off.
+// The server sets the first card that counts, so the reply's row is kept.
+var BINGO_PTS_DEFAULT=[2,1,3];
+var _rmBingoOpen=Object.create(null);
+function setRoomBingoPoints(id,line,extra,blackout){
+  var r=_roomById(id);if(!r)return Promise.resolve(false);
+  var was=bingoRule(r);
+  return _roomRpc("set_room_bingo_points",{p_room:id,p_line:line|0,p_extra:extra|0,p_blackout:blackout|0}).then(function(row){
+    row=Array.isArray(row)?row[0]:row;
+    r.bingo_line=line|0;r.bingo_extra=extra|0;r.bingo_blackout=blackout|0;
+    r.bingo_since=row&&typeof row.bingo_since==="string"?row.bingo_since:(line|extra|blackout)?r.bingo_since:null;
+    var now=bingoRule(r);
+    toast(now?(was?"🎱 Bingo now pays "+bingoRuleText(now)+" in "+r.name:"🎱 Bingo now pays on "+r.name+"'s board"):"🎱 Bingo is back to bragging rights in "+r.name);
+    renderRoomSheet();
+    if(_curRoom()===r&&_lbPanelOpen())loadLeaderboard();
+    if(typeof fnLive!=="undefined"&&fnLive&&typeof fnModeOpen==="function"&&fnModeOpen()&&typeof updateFNLive==="function")updateFNLive();
+    return true;
+  }).catch(function(e){toast(/does not exist|schema cache/i.test((e&&e.message)||"")?"Bingo points aren't switched on yet":"Couldn't change that, try again");return false;});
+}
+// "2 a bingo · +1 each extra line · +3 blackout", leaving out what pays 0.
+function bingoRuleText(rule){
+  if(!rule)return "";
+  var a=[];
+  if(rule.line)a.push(rule.line+" a bingo");
+  if(rule.extra)a.push("+"+rule.extra+" each extra line");
+  if(rule.blackout)a.push("+"+rule.blackout+" blackout");
+  return a.join(" · ");
+}
 // A show-picks room's members' rows for one card, unlocked ones included
 // (room_early_picks, 0024). Anything but a list reads as none: the board is
 // then exactly what it was.
@@ -12286,6 +12329,23 @@ function _mergePickRows(rows,extra){
   return rows.concat(extra.filter(function(p){return !have[key(p)];}));
 }
 function _rmEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+// The owner's bingo points controls: three 0-5 pickers and a switch off.
+function _rmBingoEditor(r,rule){
+  var box=_rmEl("div","room-bingo");
+  var vals={line:rule.line,extra:rule.extra,blackout:rule.blackout};
+  [["line","A bingo"],["extra","Each extra line"],["blackout","Blackout"]].forEach(function(k){
+    var lab=_rmEl("label","room-bingo-f");
+    lab.appendChild(_rmEl("span","",k[1]));
+    var sel=document.createElement("select");sel.setAttribute("aria-label",k[1]+" points");
+    for(var v=0;v<=BINGO_PTS_MAX;v++){var o=document.createElement("option");o.value=String(v);o.textContent=v===0?"0":"+"+v;if(v===vals[k[0]])o.selected=true;sel.appendChild(o);}
+    sel.onchange=function(){vals[k[0]]=Number(sel.value)||0;setRoomBingoPoints(r.id,vals.line,vals.extra,vals.blackout);};
+    lab.appendChild(sel);box.appendChild(lab);
+  });
+  var off=_rmEl("button","room-act room-act-quiet","Turn off");
+  off.onclick=function(){_rmBingoOpen[r.id]=false;setRoomBingoPoints(r.id,0,0,0);};
+  box.appendChild(off);
+  return box;
+}
 // Built with textContent throughout: room names are other people's input.
 function renderRoomSheet(){
   var box=document.getElementById("roomList");if(!box)return;
@@ -12327,6 +12387,19 @@ function renderRoomSheet(){
     if(r.owner_id===USER_ID){
       var sp2=_rmEl("button","room-act",r.show_picks?"🙈 Hide picks until lock":"👀 Show picks before lock");
       sp2.onclick=function(){setRoomShowPicks(r.id,!r.show_picks);};acts.appendChild(sp2);
+    }
+    // Bingo points (0035): everyone sees what bingo pays; the owner sets it.
+    var _br=bingoRule(r);
+    if(_br)wrap.appendChild(_rmEl("div","room-sub","🎱 Bingo pays on this board: "+bingoRuleText(_br)+(_br.since?" · cards from "+_shortEvDate(_br.since)+" on":"")));
+    if(r.owner_id===USER_ID){
+      var bgb=_rmEl("button","room-act",_br?"🎱 Bingo points: on":"🎱 Bingo points: off");
+      bgb.title="Make Fight Night Bingo add points on this room's board. Picks score the same either way.";
+      bgb.onclick=function(){
+        if(!bingoRule(r)){_rmBingoOpen[r.id]=true;setRoomBingoPoints(r.id,BINGO_PTS_DEFAULT[0],BINGO_PTS_DEFAULT[1],BINGO_PTS_DEFAULT[2]);return;}
+        _rmBingoOpen[r.id]=!_rmBingoOpen[r.id];renderRoomSheet();
+      };
+      acts.appendChild(bgb);
+      if(_br&&_rmBingoOpen[r.id])wrap.appendChild(_rmBingoEditor(r,_br));
     }
     if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
       var anOn=anProOn()&&_aiConsented();
@@ -15290,6 +15363,113 @@ function bingoCallout(st){
   var n=st.count||1;
   return n===1?"BINGO":n===2?"DOUBLE BINGO":n===3?"TRIPLE BINGO":"BINGO ×"+n;
 }
+// ---- Room bingo points (0035) ----
+// A room's host can make bingo pay on the room's board (scoring.js bingoRule /
+// bingoBonusPts). Every phone works out the same points: the cards and marks
+// are the same bingoCard / bingoState the live view draws, read from the
+// board's own rows (never this phone's unsynced picks), and a member plays a
+// card's bingo only if they picked on it. A card that has aged out of EVENTS
+// is replayed from RESULTS_ARCHIVE's `bingo` copy of it (scrape.py).
+function _bgEventFor(date){
+  var evs=typeof EVENTS!=="undefined"&&EVENTS||[];
+  for(var i=0;i<evs.length;i++)if(evs[i].date===date&&evs[i].fights&&evs[i].fights.length)return evs[i];
+  var a=typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE?RESULTS_ARCHIVE[date]:null;
+  if(!a||!Array.isArray(a.bingo)||!a.bingo.length)return null;
+  return {name:a.name||"",date:date,fights:a.bingo.map(function(f){
+    return {lbl:f.lbl||"",wc:f.wc||"",title:!!f.title,odds:f.odds||null,winner:f.winner||"",method:f.method||"",
+      round:f.round||null,state:f.state||"pre",f1:{n:String(f.f1||"")},f2:{n:String(f.f2||"")}};
+  })};
+}
+// One card's picks by bout and side, room members only, from board rows.
+function _bgIndexRows(ev,rows,inRoom){
+  var side=Object.create(null),idx={};
+  rows.forEach(function(p){
+    if(!p||p.event_date!==ev.date||!p.user_id||!inRoom(p.user_id)||!p.pick)return;
+    for(var j=0;j<ev.fights.length;j++){
+      var f=ev.fights[j];if(!nmBout(f,p.f1,p.f2))continue;
+      var s1=nmEq(p.pick,f.f1.n)?"f1":nmEq(p.pick,f.f2.n)?"f2":null;
+      if(s1)side[pk(ev,f)+"\u0000"+p.user_id]={key:pk(ev,f),side:s1,user_id:p.user_id};
+      break;
+    }
+  });
+  Object.keys(side).forEach(function(k){var x=side[k];if(!idx[x.key])idx[x.key]={f1:[],f2:[]};idx[x.key][x.side].push({user_id:x.user_id});});
+  return idx;
+}
+// {uid: {pts, cards:[{date,name,pts,callout}]}} for the room's members, over
+// every card from the rule's first date on (or just onlyDate).
+function roomBingoTally(rows,room,rule,onlyDate){
+  var out=Object.create(null);
+  if(!rule||!rule.since||!room||!room.members||!Array.isArray(rows))return out;
+  var inRoom=roomHas(room),dates=Object.create(null);
+  rows.forEach(function(p){if(p&&p.event_date&&p.event_date>=rule.since&&(!onlyDate||p.event_date===onlyDate)&&inRoom(p.user_id))dates[p.event_date]=true;});
+  Object.keys(dates).sort().forEach(function(d){
+    var ev=_bgEventFor(d);if(!ev)return;
+    var fights=ev.fights.slice().reverse();
+    if(!fights.some(boutDecided))return;
+    var idx=_bgIndexRows(ev,rows,inRoom),picked=Object.create(null);
+    Object.keys(idx).forEach(function(k){idx[k].f1.concat(idx[k].f2).forEach(function(p){picked[p.user_id]=true;});});
+    bingoPlayers(ev,fights,idx,room,null,null,function(){return "";}).forEach(function(pl){
+      if(!picked[pl.uid])return;
+      var st=bingoState(bingoCard(pl.uid,ev),fights,pl.x),pts=bingoBonusPts(st,rule);
+      if(!pts)return;
+      var t=out[pl.uid]||(out[pl.uid]={pts:0,cards:[]});
+      t.pts+=pts;t.cards.push({date:d,name:ev.name,pts:pts,callout:bingoCallout(st)});
+    });
+  });
+  return out;
+}
+// The room board with its bingo points added (u.bingoPts, which userPts
+// counts), re-sorted by points; ties keep the scorer's order.
+function roomBingoApply(users,rows,room,rule,onlyDate){
+  var tally=roomBingoTally(rows,room,rule,onlyDate);
+  users.forEach(function(u){var t=u.user_id&&tally[u.user_id];if(t){u.bingoPts=t.pts;u.bingoCards=t.cards;}});
+  return users.map(function(u,i){return {u:u,i:i,p:userPts(u)};})
+    .sort(function(a,b){return b.p-a.p||a.i-b.i;}).map(function(x){return x.u;});
+}
+// What this card's bingo pays a player tonight in the selected room, or null
+// when the room pays nothing for this card.
+function _bgRuleFor(room,ev){
+  var rule=room&&typeof bingoRule==="function"?bingoRule(room):null;
+  return rule&&rule.since&&ev&&ev.date>=rule.since?rule:null;
+}
+// The bingo payout card: the pick reveal's card, with the bingo's lines.
+function bgPayoutLines(st,rule){
+  var out=[];
+  if(!st||!st.bingoAt||!rule)return out;
+  if(rule.line)out.push(["🎱 Bingo",rule.line]);
+  var x=Math.max(0,(st.count||1)-1);
+  if(x&&rule.extra)out.push([x===1?"Extra line":x+" extra lines",x*rule.extra]);
+  if(st.blackout&&rule.blackout)out.push(["Blackout",rule.blackout]);
+  return out;
+}
+function bgPayoutShow(st,rule,roomName){
+  var el=document.getElementById("rv");
+  if(!el||typeof rvLines!=="function")return false;
+  var lines=bgPayoutLines(st,rule),total=bingoBonusPts(st,rule);
+  if(!lines.length||!total)return false;
+  var go=function(){
+    clearTimeout(_rv.timer);
+    document.getElementById("rv-stamp").textContent="🎱 "+bingoCallout(st);
+    document.getElementById("rv-pick").textContent="Fight Night Bingo · "+(roomName||"your room")+" · first line after fight "+st.bingoAt;
+    var box=document.getElementById("rv-lines");box.textContent="";
+    lines.forEach(function(l,i){
+      var row=document.createElement("div");row.className="rv-line";
+      var a=document.createElement("span");a.textContent=l[0];var b=document.createElement("b");b.textContent=rvPts(l[1]);
+      row.appendChild(a);row.appendChild(b);row.style.animationDelay=(450+i*320)+"ms";box.appendChild(row);
+    });
+    var lbl=document.getElementById("rv-total-lbl");if(lbl)lbl.textContent="Bingo points";
+    el.hidden=true;el.classList.remove("out");void el.offsetWidth;
+    el.className="rv rv-bingo";el.hidden=false;
+    rvBurst(document.getElementById("rv-burst"));
+    var num=document.getElementById("rv-num");num.textContent="0";
+    setTimeout(function(){rvCount(num,total,800);},450+lines.length*320);
+    _rv.timer=setTimeout(function(){el.classList.add("out");_rv.timer=setTimeout(rvHide,450);},RV_SHOW_MS);
+    try{if(navigator.vibrate)navigator.vibrate([40,40,40,40,120]);}catch(e){}
+  };
+  // A pick reveal for the same result goes first; the bingo follows it.
+  if(!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
+  return true;
+}
 var _bg={date:"",seen:null};
 function _bgNameOf(uid){
   var rows=typeof _lbSorted!=="undefined"&&_lbSorted?_lbSorted:[];
@@ -15309,15 +15489,23 @@ function bingoRender(ev,fights){
   // moment; what was already in when the view opened doesn't replay.
   if(_bg.date!==ev.date)_bg={date:ev.date,seen:null};
   var first=!_bg.seen;if(first)_bg.seen=Object.create(null);
+  // A room that pays bingo (0035) says what each one is worth. You earn it on
+  // the board only with a pick on this card, like everyone else.
+  var rule=_bgRuleFor(room,ev);
+  var myPicked=fights.some(function(f){return typeof preds!=="undefined"&&preds&&!!preds[pk(ev,f)];});
+  var ptsOf=function(r){return rule&&(!r.isMe||myPicked)?bingoBonusPts(r.st,rule):0;};
   race.forEach(function(r){
     var had=_bg.seen[r.uid]||0,now=(r.st.count||0)+(r.st.blackout?1:0);
     if(now<=had)return;
     _bg.seen[r.uid]=now;
-    if(!first&&typeof fnPtBadge==="function")fnPtBadge("🎱 "+bingoCallout(r.st)+(r.isMe?"!":" · "+r.name),!r.isMe);
+    if(first)return;
+    var p=ptsOf(r);
+    if(r.isMe&&p&&bgPayoutShow(r.st,rule,room&&room.name))return;
+    if(typeof fnPtBadge==="function")fnPtBadge("🎱 "+bingoCallout(r.st)+(r.isMe?"!":" · "+r.name)+(p?" +"+p:""),!r.isMe);
   });
   var leader=race[0],winners=race.filter(function(r){return r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt;});
   var status=mine.st.bingoAt?bingoCallout(mine.st)+"!":mine.st.away===1?"1 away":mine.st.away+" away";
-  var next=mine.st.bingoAt&&!mine.st.blackout&&mine.st.nextAway===1?" · 1 away from another":"";
+  var next=(mine.st.bingoAt&&!mine.st.blackout&&mine.st.nextAway===1?" · 1 away from another":"")+(ptsOf(mine)?" · +"+ptsOf(mine)+" pts":"");
   sum.textContent="🎱 Fight Night Bingo · "+(winners.length&&!winners.some(function(w){return w.isMe;})?winners.map(function(w){return w.name;}).join(", ")+" has it · you’re "+status:"you’re "+status)+next;
   if(winners.length&&winners.some(function(w){return w.isMe;}))sum.textContent="🎱 Fight Night Bingo · "+bingoCallout(mine.st)+"! "+(winners.length>1?"shared":"you took the night")+next;
   body.textContent="";
@@ -15333,13 +15521,13 @@ function bingoRender(ev,fights){
   });
   body.appendChild(grid);
   var hd=document.createElement("div");hd.className="bg-race-hd";
-  hd.textContent=(room?"Your room":"Everyone tonight")+" · first full row, column or diagonal takes it, and every extra line counts";
+  hd.textContent=(room?"Your room":"Everyone tonight")+" · first full row, column or diagonal takes it, and every extra line counts"+(rule?" · pays "+bingoRuleText(rule):"");
   body.appendChild(hd);
   race.slice(0,6).forEach(function(r){
     var row=document.createElement("div");row.className="bg-race-row"+(r.isMe?" me":"")+(r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt?" win":"");
     var nm=document.createElement("span");nm.className="bg-race-nm";nm.textContent=r.name;
     var st=document.createElement("span");st.className="bg-race-st";
-    st.textContent=r.st.bingoAt?(r.st.bingoAt===leader.st.bingoAt?"🏆 ":"")+bingoCallout(r.st)+(r.st.count>1?" · first after fight ":" after fight ")+r.st.bingoAt:r.st.away+" away";
+    st.textContent=r.st.bingoAt?(r.st.bingoAt===leader.st.bingoAt?"🏆 ":"")+bingoCallout(r.st)+(r.st.count>1?" · first after fight ":" after fight ")+r.st.bingoAt+(ptsOf(r)?" · +"+ptsOf(r):""):r.st.away+" away";
     row.appendChild(nm);row.appendChild(st);body.appendChild(row);
   });
   if(race.length>6){var more=document.createElement("div");more.className="bg-race-more";more.textContent="+"+(race.length-6)+" more playing";body.appendChild(more);}
@@ -16826,6 +17014,13 @@ function loadLeaderboard(isLive){
         .sort(function(a,b){return b.p-a.p||a.i-b.i;})
         .map(function(x){return x.u;});
     }
+    // Room bingo points (0035): a room whose host switched them on adds each
+    // member's bingo on this board only (u.bingoPts, which userPts counts) and
+    // re-sorts by points. Picks score exactly as above; the belt never sees it.
+    var _bgRuleLb=_room&&typeof bingoRule==="function"?bingoRule(_room):null;
+    if(_bgRuleLb&&typeof roomBingoApply==="function"){
+      try{sorted=roomBingoApply(sorted,_boardRows,_room,_bgRuleLb,lbMode==="current"?nextEv.date:null);}catch(e){console.warn("[bingo pts]",e);}
+    }
     // Index picks per fight (from the DEDUPED users) for Fight Night LIVE fans, and publish
     // _lbSorted now so the live view has data even when a panel early-return fires below.
     _fnPicksByFight=_fnIndexPicks(sorted);
@@ -16861,6 +17056,11 @@ function loadLeaderboard(isLive){
       note.style.cssText="text-align:center;padding:10px 14px;margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted)";
       note.textContent="Scores update after fights complete — tap any row to see picks";
       body.appendChild(note);
+    }
+    if(_bgRuleLb){
+      var _bgN=document.createElement("div");_bgN.className="lb-bingo-note";
+      _bgN.textContent="🎱 Bingo pays on this board: "+bingoRuleText(_bgRuleLb)+(_bgRuleLb.since?" · cards from "+_shortEvDate(_bgRuleLb.since)+" on":"");
+      body.appendChild(_bgN);
     }
     if(nextEv&&nextMainFights.length){
       var evHdr=document.createElement("div");
@@ -16959,7 +17159,8 @@ function loadLeaderboard(isLive){
       metaLine.appendChild(streakDiv);
       var det=document.createElement("div");det.className="lb-detail";
       if(u.hiddenCount)det.textContent="🙈 "+u.hiddenCount+" picked, hidden until each fight locks";
-      else det.textContent=anyResolved?(u.correct+"/"+(u.decided||0)+" correct"+(u.methods?" · +"+u.methods+" method":"")+(u.dogPts?" · +"+u.dogPts+" dog":"")+(u.lockPts?" · "+(u.lockPts>0?"+":"")+u.lockPts+" lock":"")+(u.fotn?" · +"+u.fotn+" bonus":"")):pending+" pending";
+      else det.textContent=anyResolved?(u.correct+"/"+(u.decided||0)+" correct"+(u.methods?" · +"+u.methods+" method":"")+(u.dogPts?" · +"+u.dogPts+" dog":"")+(u.lockPts?" · "+(u.lockPts>0?"+":"")+u.lockPts+" lock":"")+(u.fotn?" · +"+u.fotn+" bonus":"")+(u.bingoPts?" · +"+u.bingoPts+" 🎱":"")):pending+" pending";
+      if(u.bingoCards&&u.bingoCards.length)det.title=u.bingoCards.map(function(c){return c.callout+" · "+String(c.name||c.date).replace("UFC Fight Night: ","").replace("UFC ","UFC ")+" · +"+c.pts;}).join("\n");
       metaLine.appendChild(det);
       main.appendChild(metaLine);
       row.appendChild(main);
