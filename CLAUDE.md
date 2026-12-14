@@ -1731,17 +1731,20 @@ Once the running season is final, its bar also points at the next one
 (`seasonKickoffText`, `.lb-szn-ko`): when it starts under the board's plan,
 that everyone starts at 0, and its first card from `EVENTS`.
 ‹ › page back through finished seasons with their champion (ties share;
-nobody at 0). A season is over after its last day, or within its last 3 weeks
-once every card in it is decided (`seasonFinal`; a card still waiting on a
-result, however old, keeps it open), and then shows its champion card on the
+nobody at 0). From 2027, a season ends only after its last day and once its
+known cards are settled (`seasonFinal`). Pending or missing card results
+show Awaiting results. The full Bingo archive, not the winners-only archive,
+provides evidence for older cards; the live feed wins on overlap. The known
+2026 finale is the only early-close exception. A settled season shows its champion card on the
 pick reveal's `#rv` once per phone and board, for 30 days (`seasonEndCheck`,
 localStorage `ufc_season_end`). The belt stays lineal across seasons and reads
 every row; room bingo points count inside the season. Trash talk only knows
 current/all, so Season asks for all.
 🏆 on the season bar swaps the standings for the Hall of Champions
 (`lbSeasonHall`, `seasonHistory`, `seasonTitles`, `seasonHallEl`): every
-finished season on the board, newest first, each scored exactly as the board
-scores it (scope, room bingo), with its champion, runner-up, where you finished
+finished season on the board, newest first. Official titles use all bouts and
+room Bingo consistently across the bar, Hall and reveal, regardless of the
+Main Card filter. The Hall shows its champion, runner-up, where you finished
 and the most titles. Tapping a season opens its final standings; paging, a new
 board or another tab closes the hall. The same history puts 👑 ×N (`.lb-titles`) in the
 meta line of every title holder on the Season board. The champion card counts the board's titles up to

@@ -110,7 +110,19 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the last card decided ends it early", ctx.seasonFinal(y26, "2026-12-13", [done("2026-12-12")]));
   check("a card still running doesn't", !ctx.seasonFinal(y26, "2026-12-13", [open("2026-12-12")]));
   check("a card still to come doesn't", !ctx.seasonFinal(y26, "2026-12-13", [done("2026-12-06"), open("2026-12-19")]));
-  check("a card still waiting on a result keeps it open, however old", !ctx.seasonFinal(y26, "2026-12-13", [open("2026-12-01"), done("2026-12-12")]) && ctx.seasonFinal(y26, "2027-01-01", [open("2026-12-01"), done("2026-12-12")]));
+  check("an older pending card remains a blocker past the season boundary", !ctx.seasonFinal(y26, "2026-12-13", [open("2026-12-01"), done("2026-12-12")]) && !ctx.seasonFinal(y26, "2027-01-01", [open("2026-12-01"), done("2026-12-12")]));
+  const s1 = S("2027-02-28", 2);
+  check("a 2027 season cannot close early on a partial calendar", !ctx.seasonFinal(s1, "2027-02-20", [done("2027-02-16")]));
+  check("a pending Feb 28 card blocks the March 1 rollover crown", !ctx.seasonFinal(s1, "2027-03-01", [done("2027-02-04"), open("2027-02-28")]));
+  check("a pick on a missing card is not proof of a settled result", !ctx.seasonFinal(s1, "2027-03-01", [done("2027-02-04")], [{event_date:"2027-02-28"}]));
+  check("rollover crowns once the result arrives, including a draw or no contest", ctx.seasonFinal(s1, "2027-03-02", [done("2027-02-04"), {date:"2027-02-28",fights:[{state:"post",winner:""}]}]));
+  const old="2027-01-03";
+  ctx.RESULTS_ARCHIVE = {[old]:{fights:[{winner:"A"}],bingo:[{winner:"A"},{state:"pre"}]}};
+  check("a settled archive winner does not hide another unfinished bout", !ctx.seasonFinal(s1,"2027-03-02",[done("2027-02-28")],[{event_date:old}]));
+  check("a newer settled live card supersedes a stale archive", ctx.seasonFinal(s1,"2027-03-02",[done(old),done("2027-02-28")],[{event_date:old}]));
+  ctx.RESULTS_ARCHIVE[old].bingo[1].state="post";
+  check("a settled archived card stays settled after leaving the live feed", ctx.seasonFinal(s1,"2027-03-02",[done("2027-02-28")],[{event_date:old}]));
+  delete ctx.RESULTS_ARCHIVE;
   check("no decided card in it, not over", !ctx.seasonFinal(y26, "2026-12-20", []));
   check("cards outside the season don't count", !ctx.seasonFinal(S("2027-02-01", 2), "2027-02-20", [done("2027-03-07")]));
 }
@@ -141,10 +153,11 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("chasing: your place, the gap and the cards left", R([u("A", 9), u("B", 6), u("C", 5, true)]) === "You're #3, 4 pts back · 2 cards left");
   check("leading: your margin over #2", R([u("C", 9, true), u("A", 8), u("B", 2)]) === "You lead by 1 pt · 2 cards left");
   check("level at the top", R([u("A", 7), u("C", 7, true)]) === "You're tied for the lead · 2 cards left");
-  check("a card being fought today still counts, a decided one doesn't", R([u("A", 1)], "2027-01-24") === "2 cards left" && R([u("A", 1)], "2027-02-14") === "1 card left");
+  check("a card being fought today still counts, a decided one doesn't", R([u("A", 1)], "2027-01-24") === "2 cards left" && R([u("A", 1)], "2027-02-14") === "2 cards left");
+  check("an older unresolved card stays in the race count", R([u("A",1)],"2027-02-20")==="2 cards left");
   check("a card that ran past midnight ET still counts the next day", R([u("A", 1)], "2027-01-25") === "2 cards left");
   check("everyone on 0: just the cards left", R([u("A", 0), u("C", 0, true)]) === "2 cards left");
-  check("nothing left and not on the board: no line", R([u("A", 3)], "2027-02-20") === "");
+  check("nothing left and not on the board: no line", ctx.seasonRaceText(s1,[u("A",3)],"2027-02-20",[]) === "");
   check("the bar shows it only for the running season", /if\(!fin&&season\.id===sNow\.id\)\{\s*var race=seasonRaceText\(/.test(blk));
 }
 
@@ -225,6 +238,14 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("Season 1 2027 looks back at 2026 within 30 days", (() => { delete ectx.localStorage._s.ufc_season_end; return ectx.seasonEndCheck(rows, null, null, 2, "2027-01-20") && shown[2][0] === "2026"; })());
   check("but not after 30 days", (() => { delete ectx.localStorage._s.ufc_season_end; return !ectx.seasonEndCheck(rows, null, null, 2, "2027-02-05"); })());
   check("no card for a season nobody picked", (() => { delete ectx.localStorage._s.ufc_season_end; return !ectx.seasonEndCheck(rows, null, null, 2, "2027-03-10"); })());
+  const rollover=[{user_id:"A",event_date:"2027-01-10"},{user_id:"A",event_date:"2027-02-28"}];
+  ectx.EVENTS=[{date:"2027-01-10",fights:[{winner:"A"}]},{date:"2027-02-28",fights:[{winner:""}]}];
+  const before=shown.length;
+  const H=()=>ectx.seasonHistory(rollover,2,"2027-03-01",rr=>ectx.boardStandings(rr),ectx.EVENTS,"A");
+  check("an unfinished season enters neither the reveal nor the Hall",!ectx.seasonEndCheck(rollover,null,null,2,"2027-03-01")&&H().length===0&&shown.length===before&&!ectx.seasonEndSeen("2027-01-01_2m|all"));
+  ectx.EVENTS[1].fights[0].winner="A";
+  check("the same result settles the Hall and releases the reveal exactly once",ectx.seasonEndCheck(rollover,null,null,2,"2027-03-01")&&H()[0].champs[0].nickname==="A"&&shown.length===before+1&&!ectx.seasonEndCheck(rollover,null,null,2,"2027-03-02"));
+
 }
 
 // The Hall of Champions.
@@ -239,7 +260,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
     r("A", "2027-01-10", 2), r("B", "2027-01-10", 4),
     r("A", "2027-03-07", 3), r("B", "2027-03-07", 3),
     r("A", "2027-05-02", 9)];
-  const evs = [{ date: "2027-05-02", fights: [{ winner: "" }] }];
+  const evs = [{ date: "2027-05-02", fights: [{ winner: "" }] }, { date: "2027-03-07", fights: [{ winner: "A" }] }, { date: "2027-01-10", fights: [{ winner: "A" }] }];
   const h = ctx.seasonHistory(rows, 2, "2027-05-10", score, evs, "C");
   check("the hall lists finished seasons, newest first, and skips the running one", h.map((x) => x.season.id).join() === "2027-03-01_2m,2027-01-01_2m,2026");
   check("a shared title lists both champions", h[0].champs.map((u) => u.nickname).join() === "A,B" && h[0].pts === 3 && !h[0].runnerUp);
@@ -247,12 +268,12 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("where you finished, and nothing in seasons you sat out", h[2].mine === 3 && h[0].mine === 0 && h[2].players === 3);
   const t = ctx.seasonTitles(h);
   check("most titles first, a tie going to the latest winner", t.map((x) => x.nickname + x.titles).join() === "A2,B2");
-  const neg = ctx.seasonHistory([r("A", "2027-01-10", 2), r("B", "2027-01-10", 0)], 2, "2027-05-10", score, [], "B");
+  const neg = ctx.seasonHistory([r("A", "2027-01-10", 2), r("B", "2027-01-10", 0)], 2, "2027-05-10", score, evs, "B");
   check("a runner-up on 0 points still counts", neg[0].runnerUp && neg[0].runnerUp.nickname === "B" && neg[0].mine === 2);
   const two = [{ season: {}, champs: [{ user_id: "u1", nickname: "Sam" }] }, { season: {}, champs: [{ user_id: "u2", nickname: "sam" }] }, { season: {}, champs: [{ user_id: "u3", nickname: "Kim" }] }];
   check("a player who won under two ids is one title holder", ctx.seasonTitles(two).map((x) => x.key + x.titles).join() === "sam2,kim1");
   check("nobody picked: an empty hall", ctx.seasonHistory([], 2, "2027-05-10", score, evs, "A").length === 0);
-  check("a 0-point season crowns nobody", ctx.seasonHistory([r("A", "2027-01-10", 0)], 2, "2027-05-10", score, [], "A").length === 0);
+  check("a 0-point season crowns nobody", ctx.seasonHistory([r("A", "2027-01-10", 0)], 2, "2027-05-10", score, evs, "A").length === 0);
   const plan = ctx.seasonPlan({ season_cuts: [{ from: "2027-01-01", months: 2 }, { from: "2027-03-01", months: 1 }] });
   check("the hall follows the room's plan", ctx.seasonHistory(rows, plan, "2027-05-10", score, evs, "").map((x) => x.season.id).join() === "2027-03-01_1m,2027-01-01_2m,2026");
 }
@@ -266,7 +287,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("room bingo counts inside the season", /roomBingoApply\(sorted,_boardRows,_room,_bgRuleLb,[^)]*\{start:_season\.start,end:_season\.end\}/.test(lb));
   check("the belt still replays every row", !/computeBeltLineage\([^)]*seasonRows/.test(html));
   check("paged back, the live view still reads tonight's season", /_liveSorted=boardStandings\(seasonRows\(_boardRows,_ls\)/.test(lb) && /_fnPicksByFight=_fnIndexPicks\(_liveSorted\)/.test(lb) && (lb.match(/_lbSorted=_liveSorted/g) || []).length === 2 && !/_lbSorted=sorted/.test(lb.slice(0, lb.indexOf("\nfunction ", 10))));
-  check("🏆 on the season bar swaps in the hall, scored like the board", /mkB\("🏆","Hall of Champions"/.test(blk) && /if\(_season&&lbSeasonHall\)/.test(lb) && /seasonHistory\(_boardRows,_seasonM,_today,/.test(lb) && /roomBingoApply\(st,_boardRows,_room,_bgRuleLb,\{start:s\.start,end:s\.end\}\)/.test(lb));
+  check("🏆 on the season bar swaps in the hall, scored like the board", /mkB\("🏆","Hall of Champions"/.test(blk) && /if\(_season&&lbSeasonHall\)/.test(lb) && /seasonHistory\(_boardRows,_seasonM,_today,/.test(lb) && /seasonBoardStandings\(sr,_room,_bgRuleLb,s,_boardRows\)/.test(lb) && /seasonBoardStandings\(sr2,room,rule,s2,rows\)/.test(blk) && /if\(lbScope==="main"\)toggleLbScope/.test(blk));
   check("title holders wear 👑 ×N on the Season board, from the same hall", /seasonTitles\(_hist\)\.forEach\(function\(t\)\{if\(t\.key\)_titleN\[t\.key\]=t\.titles;\}\)/.test(lb) && /_titleN\[seasonWho\(u\)\]/.test(lb) && /tc\.textContent="👑 ×"\+_tN/.test(lb) && /if\(_season\)\{/.test(lb));
   check("the hall closes on paging, a new board or another tab", (blk.match(/lbSeasonHall=false;lbSeasonAt=/g) || []).length >= 3 && /lbSeasonHall=false;\}/.test(lb) && /if\(lbMode!=="season"\)lbSeasonHall=false;/.test(lb));
   check("trash talk never asks for a season", /lbMode==="season"\?"all":lbMode/.test(html));
