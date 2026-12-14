@@ -180,7 +180,7 @@ What blocks a submission, and where each item stands (updated 2026-10-12).
 | Terms of use, agreed at sign-in | 1.2 | `terms.html` (zero tolerance, report and block, no wagering), plus a required Terms tap at sign-in (#289, #293) |
 | Report and block, privacy policy | 1.2 / 5.1 | `0013_safety.sql`, `privacy.html` (earlier) |
 | Delete my account | 5.1.1(v) | `0014_delete_account.sql`, now covering invites too (0020) |
-| Support URL and contact email | 5.1 | `support.html`; AndyRBrett@gmail.com on Support, Privacy and Terms (#289, #293) |
+| Support URL and contact email | 5.1 | `support.html`; in-app 🚩 Report on Support, Privacy and Terms; a contact email is still to come (#289, #293) |
 | Age rating groundwork | 1.1 / 5.3 | 18+ in the terms and at sign-in (#293); expect a 17+ store rating |
 | Icons and manifest | — | Separate `any` / `maskable` entries, 180px Apple icon, manifest `id` (#289) |
 | Soft-launch prep | — | 🎖️ founding members and 🎟️ invite links (#296; 0020 applied 2026-10-07) |

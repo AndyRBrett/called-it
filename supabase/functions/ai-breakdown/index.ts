@@ -275,11 +275,11 @@ const ROASTER_PROFILES: { aliases: string[]; bio: string }[] = [
   },
   {
     aliases: ["t", "torrey", "torreybrett", "softhands"],
-    bio: "Torrey Brett — AB's brother, tall and on the heavy side, nicknamed 'Soft Hands'. Software developer, animal lover. Just moved to Dallas and hates the city, and hates even more that the Dallas teams are stocked with Houston guys now that he lives there. Dallas is only ever something to insult: any Dallas reference trashes the city or its teams, and never defends, praises or sticks up for Dallas.",
+    bio: "Torrey — AB's brother, tall and on the heavy side, nicknamed 'Soft Hands'. Software developer, animal lover. Just moved to Dallas and hates the city, and hates even more that the Dallas teams are stocked with Houston guys now that he lives there. Dallas is only ever something to insult: any Dallas reference trashes the city or its teams, and never defends, praises or sticks up for Dallas.",
   },
   {
     aliases: ["ab", "andy", "andybrett"],
-    bio: "Andy Brett — Torrey's brother, the short skinny one. Teaches kids' martial arts. Easy-going and thoughtful, but leans into a challenge way too hard.",
+    bio: "Andy — Torrey's brother, the short skinny one. Teaches kids' martial arts. Easy-going and thoughtful, but leans into a challenge way too hard.",
   },
   {
     aliases: ["tristin", "tris"],
