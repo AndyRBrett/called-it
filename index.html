@@ -1397,6 +1397,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-hall-s{font-size:11px;color:var(--muted);font-weight:600}
 .lb-hall-c{font-size:14px;font-weight:700;margin-top:2px}
 .lb-hall-m{font-size:11px;color:var(--muted);margin-top:2px}
+.lb-hall-a{font-size:11px;color:var(--text);margin-top:3px;line-height:1.4}
 .rv-pick{margin-top:10px;font-size:14px;color:var(--muted2)}
 .rv-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .rv-line{display:flex;justify-content:space-between;gap:16px;font-size:15px;animation:rvLine .35s ease both}
@@ -9013,6 +9014,8 @@ var WHATS_NEW=[
    desc:"Page back to a finished season on the Season tab and its bar shows your season: where you finished, your best night and the biggest upset you called. The season-end card shows them too."}
   ,{id:"2026-12-14-zero-to-start",emoji:"🚀",title:"Season 1 is on deck",
    desc:"When a season wraps, the Season tab's bar points at the next one: when it starts, that everyone starts at 0, and its first card. The 2026 board shows it now, counting down to Season 1 on Jan 1."}
+  ,{id:"2026-12-14-zz-season-awards",emoji:"🎖️",title:"Season awards",
+   desc:"Every finished season in the Hall of Champions now hands out awards beside its champion: the best single night, the biggest upset anyone called and the sharpest hit rate."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17318,7 +17321,7 @@ function seasonHistory(rows,plan,today,score,events,me){
     var sorted=score(sr,s)||[],champs=seasonChampions(sorted);if(!champs.length)continue;
     var top=userPts(champs[0]),ru=null,mine=0;
     sorted.forEach(function(u,i){if(!ru&&userPts(u)<top)ru=u;if(me&&!mine&&u.user_id===me)mine=i+1;});
-    out.push({season:s,champs:champs,pts:top,runnerUp:ru,players:sorted.length,mine:mine});
+    out.push({season:s,champs:champs,pts:top,runnerUp:ru,players:sorted.length,mine:mine,awards:seasonAwards(sorted)});
   }
   return out;
 }
@@ -17361,6 +17364,7 @@ function seasonHallEl(hist,boardName,me){
     if(won)bits.push("You won it");else if(x.mine)bits.push("You finished #"+x.mine);
     var d=document.createElement("div");d.className="lb-hall-m";d.textContent=bits.join(" · ");
     b.appendChild(a);b.appendChild(c);b.appendChild(d);
+    if(x.awards&&x.awards.length){var aw=document.createElement("div");aw.className="lb-hall-a";aw.textContent=x.awards.join(" · ");b.appendChild(aw);}
     b.setAttribute("aria-label",x.season.label+", champion "+x.champs.map(function(u){return u.nickname;}).join(" and ")+". Open its final standings");
     b.onclick=function(){lbSeasonHall=false;lbSeasonAt=x.season.start;loadLeaderboard();};
     box.appendChild(b);
@@ -17424,6 +17428,12 @@ function seasonMine(sorted,me){
   // Ranked like the board: level on points shares the place (T1).
   var mp=userPts(u),rank=1,level=0;
   sorted.forEach(function(x){var p=userPts(x);if(p>mp)rank++;else if(p===mp)level++;});
+  var n=_seasonNights(u);
+  return {rank:rank,tied:level>1,of:sorted.length,pts:mp,best:n.best,upset:n.upset};
+}
+// One player's season by night: the card that scored them most and the
+// longest-priced winner they called.
+function _seasonNights(u){
   var cards={},best=null,upset=null;
   (u.picks||[]).forEach(function(p){
     if(!p||(p.result!==true&&p.result!==false)||!p.evDate)return;
@@ -17438,7 +17448,29 @@ function seasonMine(sorted,me){
     if(typeof _wrFotnHit==="function"&&_wrFotnHit(u,d))c.pts+=1;
     if(c.pts>0&&(!best||c.pts>best.pts||(c.pts===best.pts&&c.correct>best.correct)))best=c;
   });
-  return {rank:rank,tied:level>1,of:sorted.length,pts:mp,best:best,upset:upset};
+  return {best:best,upset:upset};
+}
+// A finished season's awards for the hall: the best single night, the
+// longest-priced winner anyone called, and the best hit rate (on at least
+// SEASON_SHARP_MIN decided picks). A tie goes to whoever stands higher on the
+// season's board.
+var SEASON_SHARP_MIN=5;
+function seasonAwards(sorted){
+  var night=null,upset=null,sharp=null;
+  (sorted||[]).forEach(function(u){
+    if(!u)return;
+    var n=_seasonNights(u);
+    if(n.best&&(!night||n.best.pts>night.pts))night={who:u.nickname,name:seasonCardName(n.best),pts:n.best.pts};
+    if(n.upset&&(!upset||n.upset.line>upset.line))upset={who:u.nickname,pick:n.upset.pick,line:n.upset.line};
+    var dec=0,ok=0;(u.picks||[]).forEach(function(p){if(p&&(p.result===true||p.result===false)){dec++;if(p.result===true)ok++;}});
+    var pct=dec?Math.round(ok/dec*100):0;
+    if(dec>=SEASON_SHARP_MIN&&pct>0&&(!sharp||pct>sharp.pct))sharp={who:u.nickname,pct:pct,of:dec};
+  });
+  var out=[];
+  if(night)out.push("🔥 Best night: "+night.who+" ("+night.name+", "+_seasonPtsTxt(night.pts)+")");
+  if(upset)out.push("💣 Biggest upset: "+upset.who+" ("+upset.pick+" +"+upset.line+")");
+  if(sharp)out.push("🎯 Sharpest: "+sharp.who+" ("+sharp.pct+"%)");
+  return out;
 }
 // "UFC 312" for a numbered card, the headliners for a Fight Night, else the date.
 function seasonCardName(c){

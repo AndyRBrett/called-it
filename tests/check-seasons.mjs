@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -176,6 +176,25 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const card = ctx.seasonEndLines(sorted, [sorted[0]], "me");
   check("the season-end card adds your best night and biggest upset", card.some((l) => l[0] === "Your best night · UFC 310" && l[1] === "3.5 pts") && card.some((l) => l[0] === "Your biggest upset · Dog" && l[1] === "+250"));
   check("the bar shows it on a finished season", /if\(fin\)\{\s*var mt=seasonMineText\(seasonMine\(sorted,/.test(blk));
+  delete ctx._wrLine;
+}
+
+// Season awards in the hall.
+{
+  const lines = { "2027-01-10|Dog": 250, "2027-02-14|Longshot": 400 };
+  ctx._wrLine = (d, f1, f2, pick) => (d + "|" + pick in lines ? lines[d + "|" + pick] : null);
+  const pk = (evDate, evName, pick, result, extra = {}) => ({ evDate, evName, f1: pick, f2: "Opp", pick, result, methodCorrect: false, dogPts: 0, lockPts: 0, ...extra });
+  const many = (n, ok, d = "2027-01-24", nm = "UFC 311") => Array.from({ length: n }, (_, i) => pk(d, nm, "F" + i, i < ok));
+  const A = { nickname: "Ann", user_id: "a", correct: 6, methods: 0, fotn: 0, picks: [...many(8, 6), pk("2027-01-10", "UFC 310", "Dog", true, { dogPts: 1 })] };
+  const B = { nickname: "Bo", user_id: "b", correct: 3, methods: 0, fotn: 0, picks: [pk("2027-02-14", "UFC Fight Night: Cole vs. Diaz", "Longshot", true, { dogPts: 2 }), ...many(3, 2, "2027-02-14", "UFC Fight Night: Cole vs. Diaz")] };
+  const C = { nickname: "Cy", user_id: "c", correct: 0, methods: 0, fotn: 0, picks: many(6, 0) };
+  const aw = ctx.seasonAwards([A, B, C]);
+  check("best night, biggest upset and sharpest", aw.length === 3 && aw[0] === "🔥 Best night: Ann (UFC 311, 6 pts)" && aw[1] === "💣 Biggest upset: Bo (Longshot +400)" && aw[2] === "🎯 Sharpest: Ann (78%)");
+  check("sharpest needs enough decided picks", !ctx.seasonAwards([B]).some((l) => l.startsWith("🎯")));
+  check("nobody right, no awards", ctx.seasonAwards([C]).length === 0 && ctx.seasonAwards([]).length === 0);
+  const tie = ctx.seasonAwards([{ ...A, nickname: "Top", picks: many(5, 4) }, { ...A, nickname: "Low", picks: many(5, 4) }]);
+  check("a tie goes to whoever stands higher", tie.every((l) => l.includes("Top")));
+  check("the hall shows each season's awards", /x\.awards&&x\.awards\.length/.test(blk) && /awards:seasonAwards\(sorted\)/.test(blk));
   delete ctx._wrLine;
 }
 
