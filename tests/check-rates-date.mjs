@@ -105,5 +105,12 @@ check("styles exist", html.includes(".fnl-tape-asof{") && html.includes(".fz-fc-
   check("Conceicao: with no card record, Compare falls back to his stats record", text.includes("12-3-0"));
 }
 
+// Profile (the stats modal): an undated fighter with rates gets the same
+// "date unavailable" line as Tale of the Tape, Compare and Fantasy; everyone
+// else keeps statsAsOf (a dated rate, or an entry over three weeks old).
+check("Profile uses ratesDateNote before statsAsOf", html.includes("var _asOf=ratesDateNote(s)||statsAsOf(s);"));
+check("Profile's undated fighter reads date unavailable", (ctx.ratesDateNote(STATS["Undated Fighter"], now) || ctx.statsAsOf(STATS["Undated Fighter"], now)) === "Strike and takedown numbers, date unavailable");
+check("Profile's fighter with no rates still gets statsAsOf", (ctx.ratesDateNote(STATS["New Fighter"], now) || ctx.statsAsOf(STATS["New Fighter"], now)) === ctx.statsAsOf(STATS["New Fighter"], now));
+
 if (failures) { console.error(failures + " failed"); process.exit(1); }
 console.log("rates date checks passed");

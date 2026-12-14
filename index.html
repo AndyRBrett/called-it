@@ -5978,7 +5978,7 @@ function openStats(idx,side){
     if(_dec>=0)finsec.appendChild(finRow("Decision",_dec,Math.round(_dec/_mwins*100)));
     bars.appendChild(finsec);
   }
-  var _asOf=statsAsOf(s);
+  var _asOf=ratesDateNote(s)||statsAsOf(s);
   if(_asOf){
     var ao=document.createElement("div");ao.className="stats-asof";
     ao.style.cssText="margin-top:8px;font-size:11px;color:var(--muted);text-align:center";
