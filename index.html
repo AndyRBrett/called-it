@@ -7956,7 +7956,7 @@ function shareEvent(){
 // Render the current card's picks to a themed PNG canvas. All colors are read
 // live from the active theme's CSS custom properties so the image matches
 // whatever theme the user is on.
-function buildShareImage(ev){
+function buildShareImage(ev,seasonTxt){
   var cs=getComputedStyle(document.body);
   function v(n,d){var x=cs.getPropertyValue(n).trim();return x||d;}
   var C={
@@ -7977,9 +7977,9 @@ function buildShareImage(ev){
   var S=2,W=540,M=26;
   var pad=24,brandH=20,afterBrand=18;
   var badgeH=resolved>0?98:74,afterBadge=16;
-  var evNameH=24,evMetaH=16,afterMeta=12;
+  var evNameH=24,evMetaH=16,afterMeta=12,seasonH=seasonTxt?18:0;
   var rowH=34,afterRows=12,footH=15;
-  var H=pad+brandH+afterBrand+badgeH+afterBadge+evNameH+evMetaH+afterMeta+picks.length*rowH+afterRows+footH+pad;
+  var H=pad+brandH+afterBrand+badgeH+afterBadge+evNameH+evMetaH+seasonH+afterMeta+picks.length*rowH+afterRows+footH+pad;
 
   var cv=document.createElement("canvas");
   cv.width=W*S;cv.height=Math.round(H)*S;
@@ -8026,7 +8026,14 @@ function buildShareImage(ev){
   ctx.fillStyle=C.muted;ctx.font="12px Inter,sans-serif";
   var meta=fmtDate(ev.date)+(ev.loc?"  ·  "+ev.loc:"");
   ctx.fillText(fitText(meta,bw),M,y+evMetaH-5);
-  y+=evMetaH+afterMeta;
+  y+=evMetaH;
+  // Where you stand in the season (the Everyone board), when anyone has scored.
+  if(seasonTxt){
+    ctx.fillStyle=C.accent;ctx.font="600 12px Inter,sans-serif";
+    ctx.fillText(fitText("🏁 "+seasonTxt,bw),M,y+seasonH-5);
+    y+=seasonH;
+  }
+  y+=afterMeta;
 
   // Pick rows
   picks.forEach(function(p){
@@ -8067,22 +8074,35 @@ function openShare(){
   var ev=shareEvent();
   if(!ev||!_evHasPicks(ev)){toast("Make some picks first!");return;}
   _shareEv=ev;
+  var st=_shareSeasonTxt();
   var card=document.getElementById("shareCard");
   card.innerHTML="";card.style.padding="0";card.style.overflow="hidden";
   document.getElementById("shareBg").classList.add("open");
   lockScroll();
   var draw=function(){
-    _shareCanvas=buildShareImage(ev);
+    _shareCanvas=buildShareImage(ev,st);
     _shareCanvas.style.width="100%";_shareCanvas.style.display="block";
     card.innerHTML="";card.appendChild(_shareCanvas);
   };
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(draw);}else{draw();}
 }
 function closeShare(){document.getElementById("shareBg").classList.remove("open");unlockScroll();}
+// The season line for the Share card, from the rows the app already holds
+// (polled, else the board's). Never fetches; empty when nothing is loaded.
+function _shareSeasonTxt(){
+  try{
+    if(typeof seasonShareText!=="function"||typeof USER_ID==="undefined")return "";
+    var rows=(typeof _commRows!=="undefined"&&_commRows)||(typeof _lbRows!=="undefined"&&_lbRows)||null;
+    // Newest first, as Ranks reads them (the scorer keeps the first identity).
+    if(Array.isArray(rows)&&typeof _recapBoardOrder==="function")rows=_recapBoardOrder(rows);
+    return seasonShareText(rows,_fzTodayET(),USER_ID);
+  }catch(e){console.warn("[share season]",e);return "";}
+}
 // Plain-text fallback, scoped to the single current card.
 function copyPicksText(ev){
   ev=ev||shareEvent();if(!ev)return;
-  var lines=["My UFC picks — "+ev.name];
+  var lines=["My UFC picks — "+ev.name],st=_shareSeasonTxt();
+  if(st)lines.push("🏁 "+st);
   ev.fights.forEach(function(f){
     var k=pk(ev,f);if(!preds[k])return;
     var st=!f.winner?"pending":f.winner===preds[k]?"correct":"wrong";
@@ -9016,6 +9036,8 @@ var WHATS_NEW=[
    desc:"When a season wraps, the Season tab's bar points at the next one: when it starts, that everyone starts at 0, and its first card. The 2026 board shows it now, counting down to Season 1 on Jan 1."}
   ,{id:"2026-12-14-zz-season-awards",emoji:"🎖️",title:"Season awards",
    desc:"Every finished season in the Hall of Champions now hands out awards beside its champion: the best single night, the biggest upset anyone called and the sharpest hit rate."}
+  ,{id:"2026-12-14-zz-share-season",emoji:"🏁",title:"Your season on the Share card",
+   desc:"Share your picks and the card now shows where you stand in the season on the Everyone board, like #3 of 12 · 4 pts back. Copy as text adds the same line."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17512,6 +17534,25 @@ function seasonRaceText(season,sorted,today,events){
   }
   if(left)bits.push(left===1?"1 card left":left+" cards left");
   return bits.join(" · ");
+}
+// The Share card's season line: your place on the Everyone board in the
+// season that's on (never a room's board or name, since a shared sheet
+// travels outside the room). Empty until somebody has scored.
+function seasonShareLine(s,sorted,me,fin){
+  var r=seasonMine(sorted,me);if(!s||!r)return "";
+  var top=-Infinity,second=-Infinity;
+  sorted.forEach(function(u){var p=userPts(u);if(p>top){second=top;top=p;}else if(p>second)second=p;});
+  if(!(top>0))return "";
+  var place=(r.tied?"T":"#")+r.rank+" of "+r.of;
+  if(fin)return s.label+" · finished "+place;
+  var gap=r.rank>1?_seasonPtsTxt(top-r.pts)+" back":r.tied?"tied for the lead":"leading by "+_seasonPtsTxt(top-(second===-Infinity?0:second));
+  return s.label+" · "+place+" · "+gap;
+}
+function seasonShareText(rows,today,me){
+  if(!Array.isArray(rows)||!rows.length||!me||typeof boardStandings!=="function")return "";
+  var plan=seasonPlan(null),s=seasonOf(today,plan);if(!s)return "";
+  var sr=seasonRows(rows,s);if(!sr.length)return "";
+  return seasonShareLine(s,boardStandings(sr,{}),me,seasonFinal(s,today,typeof EVENTS!=="undefined"?EVENTS:[]));
 }
 // Between seasons: once the running season is final, its bar points at the
 // next one, when it starts, that everyone starts it at 0, and its first card.
