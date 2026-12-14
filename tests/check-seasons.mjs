@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the running season's race line, the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -146,6 +146,37 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("everyone on 0: just the cards left", R([u("A", 0), u("C", 0, true)]) === "2 cards left");
   check("nothing left and not on the board: no line", R([u("A", 3)], "2027-02-20") === "");
   check("the bar shows it only for the running season", /if\(!fin&&season\.id===sNow\.id\)\{\s*var race=seasonRaceText\(/.test(blk));
+}
+
+// Your season: where you finished, your best night and your biggest upset.
+{
+  const lines = { "2027-01-10|Dog": 250, "2027-01-10|Fav": -300, "2027-02-14|Longshot": 400, "2027-02-14|Mild": 120 };
+  ctx._wrLine = (d, f1, f2, pick) => (d + "|" + pick in lines ? lines[d + "|" + pick] : null);
+  const pk = (evDate, evName, pick, result, extra = {}) => ({ evDate, evName, f1: pick, f2: "Opp", pick, result, methodCorrect: false, dogPts: 0, lockPts: 0, ...extra });
+  const me = { nickname: "Me", user_id: "me", correct: 4, methods: 1, fotn: 0, picks: [
+    pk("2027-01-10", "UFC 310: A vs. B", "Dog", true, { methodCorrect: true, dogPts: 1 }),
+    pk("2027-01-10", "UFC 310: A vs. B", "Fav", true),
+    pk("2027-02-14", "UFC Fight Night: Cole vs. Diaz", "Longshot", false),
+    pk("2027-02-14", "UFC Fight Night: Cole vs. Diaz", "Mild", true),
+    pk("2027-02-14", "UFC Fight Night: Cole vs. Diaz", "Late", null),
+  ] };
+  const sorted = [{ nickname: "A", user_id: "a", correct: 9, methods: 0, fotn: 0, picks: [] }, me];
+  const r = ctx.seasonMine(sorted, "me");
+  check("your finish on the board", r.rank === 2 && r.of === 2 && r.pts === 4.5);
+  check("best night is the card that scored you most", r.best.date === "2027-01-10" && r.best.pts === 3.5 && ctx.seasonCardName(r.best) === "UFC 310");
+  check("biggest upset is the longest-priced winner you called (a loss doesn't count)", r.upset.pick === "Dog" && r.upset.line === 250);
+  check("a Fight Night goes by its headliners", ctx.seasonCardName({ name: "UFC Fight Night: Cole vs. Diaz" }) === "Cole vs. Diaz");
+  check("the bar line", ctx.seasonMineText(r) === "Your season: #2 of 2 · best night UFC 310 (3.5 pts) · biggest upset Dog +250");
+  check("not on the board: nothing", ctx.seasonMine(sorted, "x") === null && ctx.seasonMineText(null) === "" && ctx.seasonMine(sorted, "") === null);
+  const lvl = [{ nickname: "A", user_id: "a", correct: 5, methods: 0, fotn: 0, picks: [] }, { nickname: "Me", user_id: "me", correct: 5, methods: 0, fotn: 0, picks: [] }, { nickname: "C", user_id: "c", correct: 2, methods: 0, fotn: 0, picks: [] }];
+  check("level on points shares the place, like the board", ctx.seasonMineText(ctx.seasonMine(lvl, "me")) === "Your season: T1 of 3" && ctx.seasonMineText(ctx.seasonMine(lvl, "c")) === "Your season: #3 of 3");
+  check("the season-end card ranks you the same way", ctx.seasonEndLines([lvl[0], lvl[2], { nickname: "Me", user_id: "me", correct: 2, methods: 0, fotn: 0, picks: [] }], [lvl[0]], "me").some((l) => l[0] === "You finished T2" && l[1] === 2));
+  const bare = ctx.seasonMine([{ nickname: "Me", user_id: "me", correct: 0, methods: 0, fotn: 0, picks: [pk("2027-01-10", "UFC 310", "Fav", false)] }], "me");
+  check("no points and no upset: just where you finished", bare.best === null && bare.upset === null && ctx.seasonMineText(bare) === "Your season: #1 of 1");
+  const card = ctx.seasonEndLines(sorted, [sorted[0]], "me");
+  check("the season-end card adds your best night and biggest upset", card.some((l) => l[0] === "Your best night · UFC 310" && l[1] === "3.5 pts") && card.some((l) => l[0] === "Your biggest upset · Dog" && l[1] === "+250"));
+  check("the bar shows it on a finished season", /if\(fin\)\{\s*var mt=seasonMineText\(seasonMine\(sorted,/.test(blk));
+  delete ctx._wrLine;
 }
 
 // Once per phone and board.

@@ -1722,6 +1722,11 @@ move. `// seasons:start` cuts the board's own rows by date under the plan
 (`seasonOf`, `seasonRows`), so every phone agrees on standings and champions.
 The running season's bar adds a race line (`seasonRaceText`, `.lb-szn-r`):
 your place and gap to the leader, or your lead over #2, and the cards left.
+A finished season's bar adds your own line instead (`seasonMine`,
+`seasonMineText`, `.lb-szn-me`): where you finished, your best night (a card
+scored the way This Event scores it) and the longest-priced winner you called
+(`_wrLine`, the same closing lines Wrapped reads). The season-end card adds the
+same two facts as lines.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). A season is over after its last day, or within its last 3 weeks
 once every card in it is decided (`seasonFinal`; a card still waiting on a
