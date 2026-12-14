@@ -22,6 +22,7 @@ const a = html.indexOf("// seasons:start"), b = html.indexOf("// seasons:end");
 if (a < 0 || b < 0) { console.error("  ✗ block seasons not found"); process.exit(1); }
 const blk = html.slice(a, b);
 check("text only (no innerHTML)", !/innerHTML/.test(blk));
+check("the season bar keeps its own classes (.lb-season is the seasonal theme's mascot)", /className="lb-szn"/.test(blk) && !/"lb-season[-"]/.test(blk));
 
 const store = {};
 const localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };

@@ -1377,12 +1377,12 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv.rv-season .rv-stamp{color:var(--gold)}
 .room-season-note{font-size:11px;color:var(--muted);margin-top:-2px}
 .room-season select{margin-left:4px;font:inherit;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 4px}
-.lb-season{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
-.lb-season-t{flex:1;min-width:0;text-align:center}
-.lb-season-n{font-weight:700;font-size:13px}
-.lb-season-s{font-size:11px;color:var(--muted);margin-top:2px}
-.lb-season-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
-.lb-season-b:disabled{opacity:.3;cursor:default}
+.lb-szn{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-szn-t{flex:1;min-width:0;text-align:center}
+.lb-szn-n{font-weight:700;font-size:13px}
+.lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px}
+.lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
+.lb-szn-b:disabled{opacity:.3;cursor:default}
 .rv-pick{margin-top:10px;font-size:14px;color:var(--muted2)}
 .rv-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .rv-line{display:flex;justify-content:space-between;gap:16px;font-size:15px;animation:rvLine .35s ease both}
@@ -17323,14 +17323,14 @@ function seasonEndShow(s,sorted,champs,boardName,me){
 // The bar over a Season board: which season, how it stands, and arrows to
 // page back through finished ones (each with its champion).
 function seasonBarEl(season,sNow,months,rows,sorted,today){
-  var bar=document.createElement("div");bar.className="lb-season";
+  var bar=document.createElement("div");bar.className="lb-szn";
   var rng=seasonRange(rows,months,today);
-  var mkB=function(txt,lab,on,go){var b=document.createElement("button");b.className="lb-season-b";b.type="button";b.textContent=txt;b.setAttribute("aria-label",lab);b.disabled=!on;if(on)b.onclick=go;return b;};
+  var mkB=function(txt,lab,on,go){var b=document.createElement("button");b.className="lb-szn-b";b.type="button";b.textContent=txt;b.setAttribute("aria-label",lab);b.disabled=!on;if(on)b.onclick=go;return b;};
   var prev=seasonBefore(season,months),next=seasonAfter(season,months);
   bar.appendChild(mkB("‹","Earlier season",!!(rng.first&&prev&&prev.end>=rng.first.start),function(){lbSeasonAt=prev.start;loadLeaderboard();}));
-  var t=document.createElement("div");t.className="lb-season-t";
-  var n=document.createElement("div");n.className="lb-season-n";n.textContent="🏁 "+season.label;
-  var sub=document.createElement("div");sub.className="lb-season-s";
+  var t=document.createElement("div");t.className="lb-szn-t";
+  var n=document.createElement("div");n.className="lb-szn-n";n.textContent="🏁 "+season.label;
+  var sub=document.createElement("div");sub.className="lb-szn-s";
   var fin=seasonFinal(season,today,typeof EVENTS!=="undefined"?EVENTS:[]),champs=fin?seasonChampions(sorted):[];
   sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
     :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(season.months!==SEASON_DEFAULT&&season.months!==12?" · "+season.months+"-month season":""):"";
