@@ -1383,6 +1383,16 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px}
 .lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
+.lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.lb-hall{display:flex;flex-direction:column;gap:8px}
+.lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
+.lb-hall-titles{font-size:12px;color:var(--muted);text-align:center}
+.lb-hall-e{text-align:center;padding:14px;font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-hall-row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);cursor:pointer;font:inherit}
+.lb-hall-row.mine{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}
+.lb-hall-s{font-size:11px;color:var(--muted);font-weight:600}
+.lb-hall-c{font-size:14px;font-weight:700;margin-top:2px}
+.lb-hall-m{font-size:11px;color:var(--muted);margin-top:2px}
 .rv-pick{margin-top:10px;font-size:14px;color:var(--muted2)}
 .rv-lines{margin-top:8px;display:flex;flex-direction:column;gap:4px}
 .rv-line{display:flex;justify-content:space-between;gap:16px;font-size:15px;animation:rvLine .35s ease both}
@@ -3076,7 +3086,7 @@ function buildReg(){FIGHTS=[];_regIdxMap={};EVENTS.forEach(function(ev,ei){ev.fi
 var curFilter="all",curSearch="";
 var lbMode=(function(){try{return localStorage.getItem("ufc_lb_mode")||"season";}catch(e){return "season";}})();
 // The season on screen in Season mode: a date inside it ("" = the one running now), for one board.
-var lbSeasonAt="",lbSeasonBoard="";
+var lbSeasonAt="",lbSeasonBoard="",lbSeasonHall=false;
 // Which bouts count toward the standings: "all" or "main" (main card only).
 // Independent of lbMode — you can scope either This Event or All-Time.
 var lbScope=(function(){try{return localStorage.getItem("ufc_lb_scope")||"all";}catch(e){return "all";}})();
@@ -8989,6 +8999,8 @@ var WHATS_NEW=[
    desc:"Open the More menu and tap Room Playback to tap through everyone's year of picks: the perfect night, every time the belt changed hands, the biggest upset called, the longest heater, pick twins and the final standings. It's there through January."}
   ,{id:"2026-12-14-seasons-2027",emoji:"🏁",title:"2027 leaderboard seasons",
    desc:"From January 2027 the leaderboard runs in two-month seasons: everyone starts each season at 0, and the Season tab shows the race. Page back with ‹ to see past seasons and their champions, with 2026 kept as its own finished season. When a season ends you get a champion card. Room hosts can pick 1 to 12 months in 👥 Rooms. All Time still counts everything."}
+  ,{id:"2026-12-14-titles-hall",emoji:"🏆",title:"Hall of Champions",
+   desc:"Tap 🏆 on the Season tab for every finished season's champion on your board, with their points, the runner-up and where you finished, plus who holds the most titles. Tap a season to open its final standings. The 2026 champion is already up."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17281,6 +17293,65 @@ function seasonRange(rows,months,today){
   var first="";(rows||[]).forEach(function(p){if(p&&p.event_date&&(!first||p.event_date<first))first=p.event_date;});
   return {first:first?seasonOf(first,months):null,now:seasonOf(today,months)};
 }
+// The Hall of Champions: every finished season on this board, newest first,
+// with its champion(s), their points, the runner-up and where you finished.
+// score(rows, season) returns a season's standings exactly as the board scores
+// them (room scope, main card, room bingo), so the hall never disagrees with it.
+function seasonHistory(rows,plan,today,score,events,me){
+  var rng=seasonRange(rows,plan,today),out=[];
+  if(!rng.first||!rng.now)return out;
+  for(var s=rng.now,guard=0;s&&s.end>=rng.first.start&&guard<400;s=seasonBefore(s,plan),guard++){
+    if(!seasonFinal(s,today,events))continue;
+    var sr=seasonRows(rows,s);if(!sr.length)continue;
+    var sorted=score(sr,s)||[],champs=seasonChampions(sorted);if(!champs.length)continue;
+    var top=userPts(champs[0]),ru=null,mine=0;
+    sorted.forEach(function(u,i){var p=userPts(u);if(!ru&&p>0&&p<top)ru=u;if(me&&!mine&&u.user_id===me)mine=i+1;});
+    out.push({season:s,champs:champs,pts:top,runnerUp:ru,players:sorted.length,mine:mine});
+  }
+  return out;
+}
+// Titles per player across the hall, most first (a shared title counts for
+// each); a tie goes to whoever won most recently.
+function seasonTitles(hist){
+  var m=Object.create(null),out=[];
+  (hist||[]).forEach(function(h,i){h.champs.forEach(function(u){
+    var k=u.user_id||u.nickname;
+    if(!m[k]){m[k]={user_id:u.user_id,nickname:u.nickname,titles:0,latest:i};out.push(m[k]);}
+    m[k].titles++;
+  });});
+  return out.sort(function(a,b){return b.titles-a.titles||a.latest-b.latest;});
+}
+function seasonHallEl(hist,boardName,me){
+  var box=document.createElement("div");box.className="lb-hall";
+  var h=document.createElement("div");h.className="lb-hall-h";h.textContent="🏆 Hall of Champions · "+boardName;box.appendChild(h);
+  if(!hist.length){
+    var e=document.createElement("div");e.className="lb-hall-e";
+    e.textContent="No season has finished on this board yet. The first champion lands here.";
+    box.appendChild(e);return box;
+  }
+  var ti=seasonTitles(hist).slice(0,3);
+  var tl=document.createElement("div");tl.className="lb-hall-titles";
+  tl.textContent="Most titles: "+ti.map(function(t){return t.nickname+" ×"+t.titles;}).join(" · ");
+  box.appendChild(tl);
+  hist.forEach(function(x){
+    var b=document.createElement("button");b.type="button";b.className="lb-hall-row";
+    var won=me&&x.champs.some(function(u){return u.user_id===me;});
+    if(won)b.classList.add("mine");
+    var a=document.createElement("div");a.className="lb-hall-s";a.textContent=x.season.label;
+    var c=document.createElement("div");c.className="lb-hall-c";
+    c.textContent="🏆 "+x.champs.map(function(u){return u.nickname;}).join(" & ")+" · "+x.pts+" pts";
+    var bits=[];
+    if(x.runnerUp)bits.push("Runner-up "+x.runnerUp.nickname+" · "+userPts(x.runnerUp)+" pts");
+    bits.push(x.players+(x.players===1?" player":" players"));
+    if(won)bits.push("You won it");else if(x.mine)bits.push("You finished #"+x.mine);
+    var d=document.createElement("div");d.className="lb-hall-m";d.textContent=bits.join(" · ");
+    b.appendChild(a);b.appendChild(c);b.appendChild(d);
+    b.setAttribute("aria-label",x.season.label+", champion "+x.champs.map(function(u){return u.nickname;}).join(" and ")+". Open its final standings");
+    b.onclick=function(){lbSeasonHall=false;lbSeasonAt=x.season.start;loadLeaderboard();};
+    box.appendChild(b);
+  });
+  return box;
+}
 // The season-end card: the pick reveal's card, crowning the champion. Shown
 // once per season and board (Everyone or a room) on this phone.
 function seasonEndSeen(key){try{return (JSON.parse(localStorage.getItem("ufc_season_end")||"{}")||{})[key]===true;}catch(e){return false;}}
@@ -17327,7 +17398,7 @@ function seasonBarEl(season,sNow,months,rows,sorted,today){
   var rng=seasonRange(rows,months,today);
   var mkB=function(txt,lab,on,go){var b=document.createElement("button");b.className="lb-szn-b";b.type="button";b.textContent=txt;b.setAttribute("aria-label",lab);b.disabled=!on;if(on)b.onclick=go;return b;};
   var prev=seasonBefore(season,months),next=seasonAfter(season,months);
-  bar.appendChild(mkB("‹","Earlier season",!!(rng.first&&prev&&prev.end>=rng.first.start),function(){lbSeasonAt=prev.start;loadLeaderboard();}));
+  bar.appendChild(mkB("‹","Earlier season",!!(rng.first&&prev&&prev.end>=rng.first.start),function(){lbSeasonHall=false;lbSeasonAt=prev.start;loadLeaderboard();}));
   var t=document.createElement("div");t.className="lb-szn-t";
   var n=document.createElement("div");n.className="lb-szn-n";n.textContent="🏁 "+season.label;
   var sub=document.createElement("div");sub.className="lb-szn-s";
@@ -17335,7 +17406,9 @@ function seasonBarEl(season,sNow,months,rows,sorted,today){
   sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
     :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(season.months!==SEASON_DEFAULT&&season.months!==12?" · "+season.months+"-month season":""):"";
   t.appendChild(n);if(sub.textContent)t.appendChild(sub);bar.appendChild(t);
-  bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
+  var hall=mkB("🏆","Hall of Champions",true,function(){lbSeasonHall=!lbSeasonHall;loadLeaderboard();});
+  hall.classList.add("lb-szn-hall");hall.setAttribute("aria-pressed",lbSeasonHall?"true":"false");bar.appendChild(hall);
+  bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonHall=false;lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
   return bar;
 }
 // After a season ends (or within 30 days of it), its champion gets the
@@ -17409,7 +17482,8 @@ function loadLeaderboard(isLive){
     // Season mode (the default): only the season on screen's cards count, so
     // every season starts from 0. The belt above and challenges keep all rows.
     var _seasonM=seasonPlan(_room),_today=_fzTodayET(),_bid=_room?_room.id:"";
-    if(lbSeasonBoard!==_bid){lbSeasonAt="";lbSeasonBoard=_bid;}
+    if(lbSeasonBoard!==_bid){lbSeasonAt="";lbSeasonBoard=_bid;lbSeasonHall=false;}
+    if(lbMode!=="season")lbSeasonHall=false;
     var _sNow=seasonOf(_today,_seasonM),_season=lbMode==="season"?(lbSeasonAt&&seasonOf(lbSeasonAt,_seasonM))||_sNow:null;
     var _scoreRows=_season?seasonRows(_boardRows,_season):_boardRows;
     if(_season&&nextEv&&(nextEv.date<_season.start||nextEv.date>_season.end))_hidden=[];
@@ -17451,6 +17525,18 @@ function loadLeaderboard(isLive){
     // The season that just ended crowns its champion once on this phone.
     try{seasonEndCheck(_boardRows,_room,_bgRuleLb,_seasonM,_today);}catch(e){console.warn("[season end]",e);}
     var _sBar=_season?seasonBarEl(_season,_sNow,_seasonM,_boardRows,sorted,_today):null;
+    // 🏆 on the season bar swaps the standings for the Hall of Champions,
+    // each season scored exactly as this board scores it.
+    if(_season&&lbSeasonHall){
+      var _hScope=roomScope({date:null,mainCard:lbScope==="main"});
+      var _hist=seasonHistory(_boardRows,_seasonM,_today,function(sr,s){
+        var st=boardStandings(sr,_hScope);
+        if(_bgRuleLb&&typeof roomBingoApply==="function"){try{st=roomBingoApply(st,_boardRows,_room,_bgRuleLb,{start:s.start,end:s.end});}catch(e){console.warn("[bingo pts]",e);}}
+        return st;
+      },typeof EVENTS!=="undefined"?EVENTS:[],typeof USER_ID!=="undefined"?USER_ID:"");
+      body.innerHTML="";body.appendChild(_sBar);body.appendChild(seasonHallEl(_hist,_room?_room.name:"Everyone",typeof USER_ID!=="undefined"?USER_ID:""));
+      return;
+    }
     if(sorted.length===0){
       // Say which filter emptied the board — "no picks yet" is misleading when
       // the picks exist but are all prelims.
