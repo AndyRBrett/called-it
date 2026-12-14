@@ -482,6 +482,7 @@ button.mc-row{cursor:pointer}
 .lb-right{text-align:right;flex-shrink:0}
 .lb-pts{font-family:var(--font-display);text-transform:uppercase;font-size:20px;color:var(--gold);line-height:1}
 .lb-detail{font-size:11px;color:var(--muted)}
+.lb-titles{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
 .lb-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-loading{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-info-btn{background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -9000,7 +9001,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-14-seasons-2027",emoji:"🏁",title:"2027 leaderboard seasons",
    desc:"From January 2027 the leaderboard runs in two-month seasons: everyone starts each season at 0, and the Season tab shows the race. Page back with ‹ to see past seasons and their champions, with 2026 kept as its own finished season. When a season ends you get a champion card. Room hosts can pick 1 to 12 months in 👥 Rooms. All Time still counts everything."}
   ,{id:"2026-12-14-titles-hall",emoji:"🏆",title:"Hall of Champions",
-   desc:"Tap 🏆 on the Season tab for every finished season's champion on your board, with their points, the runner-up and where you finished, plus who holds the most titles. Tap a season to open its final standings. The 2026 champion is already up."}
+   desc:"Tap 🏆 on the Season tab for every finished season's champion on your board, with their points, the runner-up and where you finished, plus who holds the most titles. Tap a season to open its final standings, and title holders wear 👑 on the Season board. The 2026 champion is already up."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17305,18 +17306,21 @@ function seasonHistory(rows,plan,today,score,events,me){
     var sr=seasonRows(rows,s);if(!sr.length)continue;
     var sorted=score(sr,s)||[],champs=seasonChampions(sorted);if(!champs.length)continue;
     var top=userPts(champs[0]),ru=null,mine=0;
-    sorted.forEach(function(u,i){var p=userPts(u);if(!ru&&p>0&&p<top)ru=u;if(me&&!mine&&u.user_id===me)mine=i+1;});
+    sorted.forEach(function(u,i){if(!ru&&userPts(u)<top)ru=u;if(me&&!mine&&u.user_id===me)mine=i+1;});
     out.push({season:s,champs:champs,pts:top,runnerUp:ru,players:sorted.length,mine:mine});
   }
   return out;
 }
+// The board's player identity (scoring.js dedupes on the base nickname), so
+// a player who won under two ids still counts as one.
+function seasonWho(u){return u&&u.nickname&&typeof _lbBaseName==="function"?_lbBaseName(u.nickname):String(u&&(u.user_id||u.nickname)||"");}
 // Titles per player across the hall, most first (a shared title counts for
 // each); a tie goes to whoever won most recently.
 function seasonTitles(hist){
   var m=Object.create(null),out=[];
   (hist||[]).forEach(function(h,i){h.champs.forEach(function(u){
-    var k=u.user_id||u.nickname;
-    if(!m[k]){m[k]={user_id:u.user_id,nickname:u.nickname,titles:0,latest:i};out.push(m[k]);}
+    var k=seasonWho(u);
+    if(!m[k]){m[k]={key:k,user_id:u.user_id,nickname:u.nickname,titles:0,latest:i};out.push(m[k]);}
     m[k].titles++;
   });});
   return out.sort(function(a,b){return b.titles-a.titles||a.latest-b.latest;});
@@ -17527,13 +17531,20 @@ function loadLeaderboard(isLive){
     var _sBar=_season?seasonBarEl(_season,_sNow,_seasonM,_boardRows,sorted,_today):null;
     // 🏆 on the season bar swaps the standings for the Hall of Champions,
     // each season scored exactly as this board scores it.
-    if(_season&&lbSeasonHall){
+    // On the Season tab every player with a title on this board wears 👑 ×N.
+    var _hist=null,_titleN=Object.create(null);
+    if(_season){
       var _hScope=roomScope({date:null,mainCard:lbScope==="main"});
-      var _hist=seasonHistory(_boardRows,_seasonM,_today,function(sr,s){
-        var st=boardStandings(sr,_hScope);
-        if(_bgRuleLb&&typeof roomBingoApply==="function"){try{st=roomBingoApply(st,_boardRows,_room,_bgRuleLb,{start:s.start,end:s.end});}catch(e){console.warn("[bingo pts]",e);}}
-        return st;
-      },typeof EVENTS!=="undefined"?EVENTS:[],typeof USER_ID!=="undefined"?USER_ID:"");
+      try{
+        _hist=seasonHistory(_boardRows,_seasonM,_today,function(sr,s){
+          var st=boardStandings(sr,_hScope);
+          if(_bgRuleLb&&typeof roomBingoApply==="function"){try{st=roomBingoApply(st,_boardRows,_room,_bgRuleLb,{start:s.start,end:s.end});}catch(e){console.warn("[bingo pts]",e);}}
+          return st;
+        },typeof EVENTS!=="undefined"?EVENTS:[],typeof USER_ID!=="undefined"?USER_ID:"");
+        seasonTitles(_hist).forEach(function(t){if(t.key)_titleN[t.key]=t.titles;});
+      }catch(e){console.warn("[season hall]",e);_hist=[];}
+    }
+    if(_season&&lbSeasonHall){
       body.innerHTML="";body.appendChild(_sBar);body.appendChild(seasonHallEl(_hist,_room?_room.name:"Everyone",typeof USER_ID!=="undefined"?USER_ID:""));
       return;
     }
@@ -17668,6 +17679,9 @@ function loadLeaderboard(isLive){
       streakDiv.title="Best streak: "+u.bestStreak;
       streakDiv.textContent=u.currentStreak>0?"🔥 "+u.currentStreak:"–";
       metaLine.appendChild(streakDiv);
+      var _tN=_titleN[seasonWho(u)]||0;
+      if(_tN){var tc=document.createElement("div");tc.className="lb-titles";tc.textContent="👑 ×"+_tN;
+        tc.title=_tN+(_tN===1?" season title":" season titles")+" on this board";tc.setAttribute("aria-label",tc.title);metaLine.appendChild(tc);}
       var det=document.createElement("div");det.className="lb-detail";
       if(u.hiddenCount)det.textContent="🙈 "+u.hiddenCount+" picked, hidden until each fight locks";
       else det.textContent=anyResolved?(u.correct+"/"+(u.decided||0)+" correct"+(u.methods?" · +"+u.methods+" method":"")+(u.dogPts?" · +"+u.dogPts+" dog":"")+(u.lockPts?" · "+(u.lockPts>0?"+":"")+u.lockPts+" lock":"")+(u.fotn?" · +"+u.fotn+" bonus":"")+(u.bingoPts?" · +"+u.bingoPts+" 🎱":"")):pending+" pending";

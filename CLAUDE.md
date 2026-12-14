@@ -1733,7 +1733,8 @@ current/all, so Season asks for all.
 finished season on the board, newest first, each scored exactly as the board
 scores it (scope, room bingo), with its champion, runner-up, where you finished
 and the most titles. Tapping a season opens its final standings; paging, a new
-board or another tab closes the hall.
+board or another tab closes the hall. The same history puts 👑 ×N (`.lb-titles`) in the
+meta line of every title holder on the Season board.
 `check:seasons` holds the dates, plans, paging, champions, hall and wiring; `check:rooms`
 runs 0036 in PGlite. Applied by hand.
 

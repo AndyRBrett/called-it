@@ -182,6 +182,10 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("where you finished, and nothing in seasons you sat out", h[2].mine === 3 && h[0].mine === 0 && h[2].players === 3);
   const t = ctx.seasonTitles(h);
   check("most titles first, a tie going to the latest winner", t.map((x) => x.nickname + x.titles).join() === "A2,B2");
+  const neg = ctx.seasonHistory([r("A", "2027-01-10", 2), r("B", "2027-01-10", 0)], 2, "2027-05-10", score, [], "B");
+  check("a runner-up on 0 points still counts", neg[0].runnerUp && neg[0].runnerUp.nickname === "B" && neg[0].mine === 2);
+  const two = [{ season: {}, champs: [{ user_id: "u1", nickname: "Sam" }] }, { season: {}, champs: [{ user_id: "u2", nickname: "sam" }] }, { season: {}, champs: [{ user_id: "u3", nickname: "Kim" }] }];
+  check("a player who won under two ids is one title holder", ctx.seasonTitles(two).map((x) => x.key + x.titles).join() === "sam2,kim1");
   check("nobody picked: an empty hall", ctx.seasonHistory([], 2, "2027-05-10", score, evs, "A").length === 0);
   check("a 0-point season crowns nobody", ctx.seasonHistory([r("A", "2027-01-10", 0)], 2, "2027-05-10", score, [], "A").length === 0);
   const plan = ctx.seasonPlan({ season_cuts: [{ from: "2027-01-01", months: 2 }, { from: "2027-03-01", months: 1 }] });
@@ -198,6 +202,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the belt still replays every row", !/computeBeltLineage\([^)]*seasonRows/.test(html));
   check("paged back, the live view still reads tonight's season", /_liveSorted=boardStandings\(seasonRows\(_boardRows,_ls\)/.test(lb) && /_fnPicksByFight=_fnIndexPicks\(_liveSorted\)/.test(lb) && (lb.match(/_lbSorted=_liveSorted/g) || []).length === 2 && !/_lbSorted=sorted/.test(lb.slice(0, lb.indexOf("\nfunction ", 10))));
   check("🏆 on the season bar swaps in the hall, scored like the board", /mkB\("🏆","Hall of Champions"/.test(blk) && /if\(_season&&lbSeasonHall\)/.test(lb) && /seasonHistory\(_boardRows,_seasonM,_today,/.test(lb) && /roomBingoApply\(st,_boardRows,_room,_bgRuleLb,\{start:s\.start,end:s\.end\}\)/.test(lb));
+  check("title holders wear 👑 ×N on the Season board, from the same hall", /seasonTitles\(_hist\)\.forEach\(function\(t\)\{if\(t\.key\)_titleN\[t\.key\]=t\.titles;\}\)/.test(lb) && /_titleN\[seasonWho\(u\)\]/.test(lb) && /tc\.textContent="👑 ×"\+_tN/.test(lb) && /if\(_season\)\{/.test(lb));
   check("the hall closes on paging, a new board or another tab", (blk.match(/lbSeasonHall=false;lbSeasonAt=/g) || []).length >= 3 && /lbSeasonHall=false;\}/.test(lb) && /if\(lbMode!=="season"\)lbSeasonHall=false;/.test(lb));
   check("trash talk never asks for a season", /lbMode==="season"\?"all":lbMode/.test(html));
   check("the room's length is read from the rooms table", /season_months,season_cuts,room_members\(user_id\)/.test(html) && /season_months:seasonMonths\(r\),season_cuts:Array\.isArray\(r\.season_cuts\)/.test(html));
