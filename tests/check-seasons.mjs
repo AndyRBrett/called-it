@@ -125,6 +125,10 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("nobody is champion at 0 points", ctx.seasonChampions([u("A", 0), u("B", 0)]).length === 0);
   check("bingo points count toward the title", ctx.seasonChampions([u("A", 5), u("B", 4, { bingoPts: 2 })])[0].nickname === "B");
   const lines = ctx.seasonEndLines([u("A", 9, { methods: 2 }), u("B", 7)], [u("A", 9, { methods: 2 })], "B");
+  const t3 = { a: 3 };
+  const rep = ctx.seasonEndLines([u("A", 9), u("B", 7)], [u("A", 9)], "B", t3);
+  check("a repeat champion's card says which title it is", rep[0][0] === "🏆 Titles on this board" && rep[0][1] === 3 && ctx.seasonChampName(u("A", 9), t3) === "A (Title #3)");
+  check("a first title stays plain", ctx.seasonChampName(u("B", 7), t3) === "B" && ctx.seasonChampName(u("A", 9), { a: 1 }) === "A" && ctx.seasonEndLines([u("A", 9)], [u("A", 9)], "A", { a: 1 })[0][0] === "Correct picks");
   check("the card lists picks, methods and where you finished", lines.length === 3 && lines[0][1] === 9 && lines[1][0] === "Methods called" && lines[2][0] === "You finished #2" && lines[2][1] === 7);
 }
 
@@ -151,10 +155,11 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   // Score a row per correct pick, so the test reads the season's rows only.
   vm.runInContext("boardStandings=function(rows){var m=Object.create(null),out=[];rows.forEach(function(p){if(!m[p.user_id]){m[p.user_id]={nickname:p.user_id,user_id:p.user_id,correct:0,methods:0,fotn:0};out.push(m[p.user_id]);}m[p.user_id].correct++;});return out.sort(function(a,b){return b.correct-a.correct;});};", ectx);
   vm.runInContext(blk, ectx);
-  vm.runInContext("seasonEndShow=function(s,sorted,champs,board,me){__shown.push([s.id,champs.map(function(u){return u.nickname;}).join('+'),board,me]);return true;};", Object.assign(ectx, { __shown: shown }));
+  vm.runInContext("seasonEndShow=function(s,sorted,champs,board,me,titles){__shown.push([s.id,champs.map(function(u){return u.nickname;}).join('+'),board,me,JSON.stringify(titles)]);return true;};", Object.assign(ectx, { __shown: shown }));
   const rows = [{ user_id: "A", event_date: "2026-11-01" }, { user_id: "A", event_date: "2026-12-12" }, { user_id: "B", event_date: "2026-12-12" },
     { user_id: "B", event_date: "2025-12-06" }, { user_id: "B", event_date: "2025-11-06" }, { user_id: "B", event_date: "2025-10-06" }];
   check("the 2026 season ends the night its last card finishes", ectx.seasonEndCheck(rows, null, null, 2, "2026-12-13") && shown.length === 1 && shown[0][0] === "2026" && shown[0][1] === "A" && shown[0][2] === "Everyone");
+  check("the card counts the board's titles up to that season", shown[0][4] === JSON.stringify({ a: 1, b: 1 }));
   check("and only once on this phone", !ectx.seasonEndCheck(rows, null, null, 2, "2026-12-14") && shown.length === 1);
   check("a room gets its own card", ectx.seasonEndCheck(rows, { id: "room-1", name: "Crew", members: ["A", "B"] }, null, 2, "2026-12-20") && shown[1][2] === "Crew");
   check("Season 1 2027 looks back at 2026 within 30 days", (() => { delete ectx.localStorage._s.ufc_season_end; return ectx.seasonEndCheck(rows, null, null, 2, "2027-01-20") && shown[2][0] === "2026"; })());
