@@ -1386,6 +1386,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
 .lb-szn-r{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
 .lb-szn-me{color:var(--text);font-weight:600}
+.lb-szn-ko{color:var(--green)}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
 .lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
@@ -9010,6 +9011,8 @@ var WHATS_NEW=[
    desc:"The Season tab's bar now tells you where you stand in the running season, like You're #3, 4 pts back or You lead by 2 pts, and how many cards are left to settle it."}
   ,{id:"2026-12-14-your-season",emoji:"📋",title:"Your season, in one line",
    desc:"Page back to a finished season on the Season tab and its bar shows your season: where you finished, your best night and the biggest upset you called. The season-end card shows them too."}
+  ,{id:"2026-12-14-zero-to-start",emoji:"🚀",title:"Season 1 is on deck",
+   desc:"When a season wraps, the Season tab's bar points at the next one: when it starts, that everyone starts at 0, and its first card. The 2026 board shows it now, counting down to Season 1 on Jan 1."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17478,6 +17481,19 @@ function seasonRaceText(season,sorted,today,events){
   if(left)bits.push(left===1?"1 card left":left+" cards left");
   return bits.join(" · ");
 }
+// Between seasons: once the running season is final, its bar points at the
+// next one, when it starts, that everyone starts it at 0, and its first card.
+function _seasonDayTxt(d){var m=parseInt(String(d).slice(5,7),10),dd=parseInt(String(d).slice(8,10),10);return m>=1&&m<=12&&dd?SEASON_MON[m-1]+" "+dd:String(d||"");}
+function seasonKickoffText(season,plan,today,events){
+  var next=seasonAfter(season,plan);if(!next)return "";
+  var days=Math.round((Date.parse(next.start+"T12:00:00Z")-Date.parse(today+"T12:00:00Z"))/864e5);
+  if(!(days>=0))return "";
+  var first=null;
+  (events||[]).forEach(function(ev){if(ev&&ev.date&&ev.date>=next.start&&ev.date<=next.end&&ev.date>=today&&(!first||ev.date<first.date))first=ev;});
+  var t="Up next: "+next.label+", from "+_seasonDayTxt(next.start)+(days===0?" (today)":days===1?" (tomorrow)":" (in "+days+" days)")+". Everyone starts at 0.";
+  if(first)t+=" First card: "+(seasonCardName({name:first.name,date:first.date})||"")+" · "+_seasonDayTxt(first.date)+".";
+  return t;
+}
 // The bar over a Season board: which season, how it stands, and arrows to
 // page back through finished ones (each with its champion).
 function seasonBarEl(season,sNow,months,rows,sorted,today){
@@ -17493,6 +17509,10 @@ function seasonBarEl(season,sNow,months,rows,sorted,today){
   sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
     :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(season.months!==SEASON_DEFAULT&&season.months!==12?" · "+season.months+"-month season":""):"";
   t.appendChild(n);if(sub.textContent)t.appendChild(sub);
+  if(fin&&season.id===sNow.id){
+    var ko=seasonKickoffText(season,months,today,typeof EVENTS!=="undefined"?EVENTS:[]);
+    if(ko){var kk=document.createElement("div");kk.className="lb-szn-r lb-szn-ko";kk.textContent="🚀 "+ko;t.appendChild(kk);}
+  }
   if(fin){
     var mt=seasonMineText(seasonMine(sorted,typeof USER_ID!=="undefined"?USER_ID:""));
     if(mt){var my=document.createElement("div");my.className="lb-szn-r lb-szn-me";my.textContent="📋 "+mt;t.appendChild(my);}

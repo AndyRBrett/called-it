@@ -179,6 +179,19 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   delete ctx._wrLine;
 }
 
+// Between seasons: the finished season's bar points at the next one.
+{
+  const y26 = S("2026-12-14", 2);
+  const evs = [{ date: "2026-12-12", name: "UFC 334" }, { date: "2027-01-24", name: "UFC 324: Gaethje vs. Pimblett" }, { date: "2027-01-10", name: "UFC Fight Night: Cole vs. Diaz" }, { date: "2027-03-07", name: "UFC 326" }];
+  const K = (today, plan = 2, e = evs) => ctx.seasonKickoffText(y26, plan, today, e);
+  check("counts down to Season 1 with its first card", K("2026-12-14") === "Up next: Season 1 · Jan–Feb 2027, from Jan 1 (in 18 days). Everyone starts at 0. First card: Cole vs. Diaz · Jan 10.");
+  check("tomorrow and today", K("2026-12-31").includes("(tomorrow)") && ctx.seasonKickoffText(y26, 2, "2027-01-01", evs).includes("(today)"));
+  check("no card on the schedule yet: no first card", K("2026-12-14", 2, []) === "Up next: Season 1 · Jan–Feb 2027, from Jan 1 (in 18 days). Everyone starts at 0.");
+  check("the room's plan sets the next season", K("2026-12-14", 3).startsWith("Up next: Season 1 · Jan–Mar 2027"));
+  check("a season already started gets no countdown", ctx.seasonKickoffText(y26, 2, "2027-01-05", evs) === "");
+  check("the bar shows it only on the running season once it's final", /if\(fin&&season\.id===sNow\.id\)\{\s*var ko=seasonKickoffText\(/.test(blk));
+}
+
 // Once per phone and board.
 {
   check("unseen to start", !ctx.seasonEndSeen("2026|all"));

@@ -1727,6 +1727,9 @@ A finished season's bar adds your own line instead (`seasonMine`,
 scored the way This Event scores it) and the longest-priced winner you called
 (`_wrLine`, the same closing lines Wrapped reads). The season-end card adds the
 same two facts as lines.
+Once the running season is final, its bar also points at the next one
+(`seasonKickoffText`, `.lb-szn-ko`): when it starts under the board's plan,
+that everyone starts at 0, and its first card from `EVENTS`.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). A season is over after its last day, or within its last 3 weeks
 once every card in it is decided (`seasonFinal`; a card still waiting on a
