@@ -194,6 +194,8 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("nobody right, no awards", ctx.seasonAwards([C]).length === 0 && ctx.seasonAwards([]).length === 0);
   const tie = ctx.seasonAwards([{ ...A, nickname: "Top", picks: many(5, 4) }, { ...A, nickname: "Low", picks: many(5, 4) }]);
   check("a tie goes to whoever stands higher", tie.every((l) => l.includes("Top")));
+  const close = ctx.seasonAwards([{ ...A, nickname: "Big", picks: many(49, 39) }, { ...A, nickname: "Small", picks: many(5, 4) }]);
+  check("sharpest compares exact rates, not rounded ones", close.some((l) => l === "🎯 Sharpest: Small (80%)"));
   check("the hall shows each season's awards", /x\.awards&&x\.awards\.length/.test(blk) && /awards:seasonAwards\(sorted\)/.test(blk));
   delete ctx._wrLine;
 }

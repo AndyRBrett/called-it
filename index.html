@@ -17463,8 +17463,8 @@ function seasonAwards(sorted){
     if(n.best&&(!night||n.best.pts>night.pts))night={who:u.nickname,name:seasonCardName(n.best),pts:n.best.pts};
     if(n.upset&&(!upset||n.upset.line>upset.line))upset={who:u.nickname,pick:n.upset.pick,line:n.upset.line};
     var dec=0,ok=0;(u.picks||[]).forEach(function(p){if(p&&(p.result===true||p.result===false)){dec++;if(p.result===true)ok++;}});
-    var pct=dec?Math.round(ok/dec*100):0;
-    if(dec>=SEASON_SHARP_MIN&&pct>0&&(!sharp||pct>sharp.pct))sharp={who:u.nickname,pct:pct,of:dec};
+    // Compare the exact rates (cross-multiplied); round only to show it.
+    if(dec>=SEASON_SHARP_MIN&&ok>0&&(!sharp||ok*sharp.of>sharp.ok*dec))sharp={who:u.nickname,ok:ok,of:dec,pct:Math.round(ok/dec*100)};
   });
   var out=[];
   if(night)out.push("🔥 Best night: "+night.who+" ("+night.name+", "+_seasonPtsTxt(night.pts)+")");
