@@ -1375,6 +1375,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv.miss .rv-stamp{color:var(--loss)}
 .rv.rv-bingo .rv-stamp{color:var(--gold)}
 .rv.rv-season .rv-stamp{color:var(--gold)}
+.room-season-note{font-size:11px;color:var(--muted);margin-top:-2px}
 .room-season select{margin-left:4px;font:inherit;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 4px}
 .lb-season{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .lb-season-t{flex:1;min-width:0;text-align:center}
@@ -12035,7 +12036,7 @@ function roomHas(r){var m=Object.create(null);r.members.forEach(function(u){m[u]
 // room shows picks early (an owner flipping it on another phone must re-render
 // a member's board, or switched-off picks stay up until the next refresh).
 // Since 0035 the room's bingo points rule too: a host changing it re-scores the board.
-function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(",")+"|"+(r.season_months||""):"";}
+function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(",")+"|"+(r.season_months||"")+"|"+JSON.stringify(r.season_cuts||[]):"";}
 // Each fight's picks, by side, from scored board users: who had whom, for the
 // live view's fans and the watch-party ticker.
 function _fnIndexPicks(users){
@@ -12119,7 +12120,7 @@ function roomsLoad(){
     // ones: fall back a step at a time so rooms still load without them.
     // Before 0035 there are no bingo points columns either, nor before 0036
     // a season length.
-    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,season_months,room_members(user_id)"+q).catch(function(e){
+    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,season_months,season_cuts,room_members(user_id)"+q).catch(function(e){
       if(!/season/i.test((e&&e.message)||""))throw e;
       return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,room_members(user_id)"+q);
     }).catch(function(e){
@@ -12137,7 +12138,7 @@ function roomsLoad(){
     _rooms=(Array.isArray(rows)?rows:[]).map(function(r){
       return {id:r.id,name:r.name,code:r.code,owner_id:r.owner_id,pass:r.pass||null,pass_expires:r.pass_expires||null,show_picks:!!r.show_picks,
               bingo_line:r.bingo_line||0,bingo_extra:r.bingo_extra||0,bingo_blackout:r.bingo_blackout||0,bingo_since:r.bingo_since||null,
-              season_months:seasonMonths(r),
+              season_months:seasonMonths(r),season_cuts:Array.isArray(r.season_cuts)?r.season_cuts:[],
               members:(r.room_members||[]).map(function(m){return m.user_id;})};
     });
     _syncRoomBtn();
@@ -12445,12 +12446,26 @@ function setRoomShowPicks(id,on){
   }).catch(function(){toast("Couldn't change that — try again");return false;});
 }
 // Season length (0036), owner only (the database says so too): how many
-// months each of the room's leaderboard seasons runs, from 2027.
+// months the room's leaderboard seasons run, from 2027. The new length starts
+// with the season that's running (or the first, before 2027) if that season
+// still takes in today at the new length, else with the next one, so finished
+// seasons and their champions never move.
+function seasonChangeFrom(r,today,months){
+  if(today<SEASONS_FROM)today=SEASONS_FROM;
+  var plan=seasonPlan(r),cur=seasonOf(today,plan);
+  if(!cur)return SEASONS_FROM;
+  if(_seasonMi(today)-_seasonMi(cur.start)<months)return cur.start;
+  var nx=seasonAfter(cur,plan);return nx?nx.start:cur.start;
+}
 function setRoomSeasonMonths(id,months){
   var r=_roomById(id);if(!r||SEASON_LENGTHS.indexOf(months)<0)return Promise.resolve(false);
-  return _roomRpc("set_room_season_months",{p_room:id,p_months:months}).then(function(){
+  var today=_fzTodayET(),from=seasonChangeFrom(r,today,months);
+  return _roomRpc("set_room_season_months",{p_room:id,p_months:months,p_from:from}).then(function(row){
+    row=Array.isArray(row)?row[0]:row;
     r.season_months=months;
-    toast("🏁 "+r.name+" now runs "+seasonLengthText(months)+" seasons");
+    if(row&&Array.isArray(row.season_cuts))r.season_cuts=row.season_cuts;
+    var later=from>(today<SEASONS_FROM?SEASONS_FROM:today);
+    toast("🏁 "+r.name+(later?" runs "+seasonLengthText(months)+" seasons from "+SEASON_MON[_seasonMi(from)%12]+" 1":" now runs "+seasonLengthText(months)+" seasons"));
     renderRoomSheet();
     if(_curRoom()===r&&_lbPanelOpen())loadLeaderboard();
     return true;
@@ -12569,6 +12584,7 @@ function renderRoomSheet(){
       SEASON_LENGTHS.forEach(function(m){var o=document.createElement("option");o.value=String(m);o.textContent=m===12?"the whole year":"every "+(m===1?"month":m+" months");if(m===_sm)o.selected=true;sms.appendChild(o);});
       sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
       sml.appendChild(sms);wrap.appendChild(sml);
+      wrap.appendChild(_rmEl("div","room-sub room-season-note","A new length starts with the season that's running, or the next one if this one has already run longer. Finished seasons and their champions stay as they were."));
     }else wrap.appendChild(_rmEl("div","room-sub","🏁 Leaderboard seasons from 2027: "+(_sm===12?"the whole year":"every "+(_sm===1?"month":_sm+" months"))));
     // Bingo points (0035): everyone sees what bingo pays; the owner sets it.
     var _br=bingoRule(r);
@@ -17171,30 +17187,66 @@ function _lbHiddenPickers(hidden,sorted,ev,room){
 // months, cut from Jan 1 (2 months for Everyone; a room's host can pick 1, 2,
 // 3, 4, 6 or 12, migration 0036), and every season starts from 0. Before 2027
 // each year is one season, so 2026 stands as its own finished season. Nothing
-// is stored: a season's standings are the board's own rows for its dates, so
-// every phone gets the same season, standings and champion. The belt is a
-// lineal title and runs across seasons; room bingo points count inside the
-// season like picks do.
+// is stored but the room's plan: a season's standings are the board's own rows
+// for its dates, so every phone gets the same season, standings and champion.
+// A room's plan is its list of cuts ({from, months}, 0036's season_cuts): a
+// new length starts with the season that's running, so finished seasons, and
+// their champions, stay exactly as they were. The belt is a lineal title and
+// runs across seasons; room bingo points count inside the season like picks.
 var SEASON_LENGTHS=[1,2,3,4,6,12],SEASON_DEFAULT=2,SEASONS_FROM="2027-01-01";
 var SEASON_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-// How long a season runs on this board: the room's choice, else 2 months.
-function seasonMonths(room){
-  var m=room&&Number(room.season_months);
-  return SEASON_LENGTHS.indexOf(m)>=0?m:SEASON_DEFAULT;
-}
 function _seasonPad(n){return (n<10?"0":"")+n;}
+// Months as one number (year*12 + month-1), and back to a month's first day.
+function _seasonMi(d){return parseInt(d.slice(0,4),10)*12+parseInt(d.slice(5,7),10)-1;}
+function _seasonMd(i){return Math.floor(i/12)+"-"+_seasonPad(i%12+1)+"-01";}
 function _seasonLastDay(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
-// The season a card date (YYYY-MM-DD) falls in, with the given length.
-function seasonOf(date,months){
+function _seasonEndOf(i){var y=Math.floor(i/12),m=i%12+1;return y+"-"+_seasonPad(m)+"-"+_seasonPad(_seasonLastDay(y,m));}
+// A board's plan: its cuts, oldest first, the first always from 2027-01-01.
+// Everyone (no room) and a room that never changed it run 2-month seasons.
+function seasonPlan(room){
+  var cuts=[],raw=room&&room.season_cuts;
+  if(Array.isArray(raw))raw.forEach(function(c){
+    var m=c&&Number(c.months),f=c?String(c.from||""):"";
+    if(SEASON_LENGTHS.indexOf(m)>=0&&/^\d{4}-\d{2}-01$/.test(f)&&f>=SEASONS_FROM)cuts.push({from:f,months:m});
+  });
+  cuts.sort(function(x,y){return x.from<y.from?-1:x.from>y.from?1:0;});
+  cuts=cuts.filter(function(c,i){return i+1>=cuts.length||cuts[i+1].from!==c.from;});
+  if(!cuts.length){var m0=room&&Number(room.season_months);cuts.push({from:SEASONS_FROM,months:SEASON_LENGTHS.indexOf(m0)>=0?m0:SEASON_DEFAULT});}
+  else if(cuts[0].from>SEASONS_FROM)cuts.unshift({from:SEASONS_FROM,months:SEASON_DEFAULT});
+  return cuts;
+}
+// How long the board's seasons run now.
+function seasonMonths(room){var p=seasonPlan(room);return p[p.length-1].months;}
+// A plan from a plan, or from a bare length (one cut from 2027).
+function _seasonPlanOf(p){
+  if(Array.isArray(p)&&p.length)return p;
+  var m=Number(p);return [{from:SEASONS_FROM,months:SEASON_LENGTHS.indexOf(m)>=0?m:SEASON_DEFAULT}];
+}
+// Seasons are numbered within the year they start in.
+function _seasonNum(cuts,a){
+  var yr=Math.floor(a/12),n=0;
+  cuts.forEach(function(c,i){
+    var base=_seasonMi(c.from),stop=i+1<cuts.length?_seasonMi(cuts[i+1].from):a+1;
+    for(var x=base;x<stop&&x<=a;x+=c.months)if(Math.floor(x/12)===yr)n++;
+  });
+  return n;
+}
+// The season a card date (YYYY-MM-DD) falls in, under a plan (or a length).
+function seasonOf(date,plan){
   date=String(date||"");
   var y=parseInt(date.slice(0,4),10),mo=parseInt(date.slice(5,7),10);
   if(!(y>1900)||!(mo>=1&&mo<=12))return null;
   if(date<SEASONS_FROM)return {id:String(y),start:y+"-01-01",end:y+"-12-31",label:y+" season",short:String(y),n:0,months:12,year:y};
-  months=SEASON_LENGTHS.indexOf(months)>=0?months:SEASON_DEFAULT;
-  var k=Math.floor((mo-1)/months),a=k*months+1,b=a+months-1;
-  var span=months===1?SEASON_MON[a-1]:SEASON_MON[a-1]+"–"+SEASON_MON[b-1];
-  return {id:months===12?String(y):y+"-"+months+"m-"+(k+1),start:y+"-"+_seasonPad(a)+"-01",end:y+"-"+_seasonPad(b)+"-"+_seasonPad(_seasonLastDay(y,b)),
-    label:months===12?y+" season":"Season "+(k+1)+" · "+span+" "+y,short:months===12?String(y):"S"+(k+1)+" "+y,n:months===12?0:k+1,months:months,year:y};
+  var cuts=_seasonPlanOf(plan),i=0;
+  for(var j=0;j<cuts.length;j++)if(cuts[j].from<=date)i=j;
+  var c=cuts[i],base=_seasonMi(c.from),k=Math.floor((_seasonMi(date)-base)/c.months);
+  var a=base+k*c.months,b=a+c.months-1;
+  if(i+1<cuts.length)b=Math.min(b,_seasonMi(cuts[i+1].from)-1);
+  var ay=Math.floor(a/12),by=Math.floor(b/12),len=b-a+1;
+  if(len===12&&a%12===0)return {id:String(ay),start:_seasonMd(a),end:_seasonEndOf(b),label:ay+" season",short:String(ay),n:0,months:12,year:ay};
+  var n=_seasonNum(cuts,a);
+  var span=len===1?SEASON_MON[a%12]+" "+ay:ay===by?SEASON_MON[a%12]+"–"+SEASON_MON[b%12]+" "+ay:SEASON_MON[a%12]+" "+ay+"–"+SEASON_MON[b%12]+" "+by;
+  return {id:_seasonMd(a)+"_"+len+"m",start:_seasonMd(a),end:_seasonEndOf(b),label:"Season "+n+" · "+span,short:"S"+n+" "+ay,n:n,months:len,year:ay};
 }
 function _seasonShift(d,days){var t=Date.parse(d+"T12:00:00Z");return isNaN(t)?"":new Date(t+days*864e5).toISOString().slice(0,10);}
 function seasonBefore(s,months){return s?seasonOf(_seasonShift(s.start,-1),months):null;}
@@ -17204,8 +17256,9 @@ function seasonRows(rows,s){
   return s?(rows||[]).filter(function(p){return p&&p.event_date>=s.start&&p.event_date<=s.end;}):rows||[];
 }
 // A season is over once its last day has passed, or, within its last three
-// weeks, once no card left in it is undecided and at least one was decided
-// (so the year's last card ends the 2026 season the night it finishes).
+// weeks, once every card in it is decided (so the year's last card ends the
+// 2026 season the night it finishes). A card still waiting on a result,
+// however old, keeps the season open until its last day.
 function seasonFinal(s,today,events){
   if(!s)return false;
   if(today>s.end)return true;
@@ -17213,7 +17266,7 @@ function seasonFinal(s,today,events){
   var any=false,open=false;
   (events||[]).forEach(function(ev){
     if(!ev||!ev.date||ev.date<s.start||ev.date>s.end||!ev.fights||!ev.fights.length)return;
-    if(ev.fights.every(boutDecided))any=true;else if(ev.date>=_seasonShift(today,-2))open=true;
+    if(ev.fights.every(boutDecided))any=true;else open=true;
   });
   return any&&!open;
 }
@@ -17280,7 +17333,7 @@ function seasonBarEl(season,sNow,months,rows,sorted,today){
   var sub=document.createElement("div");sub.className="lb-season-s";
   var fin=seasonFinal(season,today,typeof EVENTS!=="undefined"?EVENTS:[]),champs=fin?seasonChampions(sorted):[];
   sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
-    :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(months!==SEASON_DEFAULT&&season.months!==12?" · "+months+"-month seasons":""):"";
+    :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(season.months!==SEASON_DEFAULT&&season.months!==12?" · "+season.months+"-month season":""):"";
   t.appendChild(n);if(sub.textContent)t.appendChild(sub);bar.appendChild(t);
   bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
   return bar;
@@ -17355,7 +17408,7 @@ function loadLeaderboard(isLive){
     var _boardRows=_room&&_room.show_picks&&typeof _mergePickRows==="function"?_mergePickRows(rows,_early):rows;
     // Season mode (the default): only the season on screen's cards count, so
     // every season starts from 0. The belt above and challenges keep all rows.
-    var _seasonM=seasonMonths(_room),_today=_fzTodayET(),_bid=_room?_room.id:"";
+    var _seasonM=seasonPlan(_room),_today=_fzTodayET(),_bid=_room?_room.id:"";
     if(lbSeasonBoard!==_bid){lbSeasonAt="";lbSeasonBoard=_bid;}
     var _sNow=seasonOf(_today,_seasonM),_season=lbMode==="season"?(lbSeasonAt&&seasonOf(lbSeasonAt,_seasonM))||_sNow:null;
     var _scoreRows=_season?seasonRows(_boardRows,_season):_boardRows;

@@ -81,7 +81,7 @@ function makeCtx(opts = {}) {
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     location: { href: opts.href || "https://x.test/app/index.html", origin: "https://x.test", pathname: "/app/index.html" },
     history: { replaceState: (a, b, url) => { ctx.__url = url; } },
-    document: { getElementById: (id) => el(id), createElement: (t) => ({ tag: t, className: "", textContent: "", children: [], appendChild(c) { this.children.push(c); } }), createTextNode: (t) => ({ text: t }) },
+    document: { getElementById: (id) => el(id), createElement: (t) => ({ tag: t, className: "", textContent: "", children: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); } }), createTextNode: (t) => ({ text: t }) },
     navigator: {},
     toast: (m) => ctx.__toasts.push(m), __toasts: [],
     openAcct: () => { ctx.__acct++; el("acctBg").classList.add("open"); }, __acct: 0,
@@ -428,16 +428,35 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   const tryAs = (...a) => as(...a).then((r) => ({ r }), (e) => ({ e: e.message }));
   const room = (await as(A, "select * from create_room('Fight Club')")).rows[0];
   await as(B, "select * from join_room($1)", [room.code]);
-  const set = (uid, m) => tryAs(uid, "select * from set_room_season_months($1, $2)", [room.id, m]);
-  check("0036: a room starts with 2-month seasons", room.season_months === 2);
+  const set = (uid, m, from = "2027-01-01") => tryAs(uid, "select * from set_room_season_months($1, $2, $3)", [room.id, m, from]);
+  const cuts = async () => (await db.query("select season_cuts from rooms where id = $1", [room.id])).rows[0].season_cuts;
+  check("0036: a room starts with 2-month seasons and no cuts", room.season_months === 2 && Array.isArray(room.season_cuts) && room.season_cuts.length === 0);
   check("0036: only the owner can change it", /only the room owner/.test((await set(B, 3)).e || ""));
-  check("0036: ...and never by writing the column", !!(await tryAs(A, "update rooms set season_months = 3 where id = $1", [room.id])).e);
+  check("0036: ...and never by writing the columns", !!(await tryAs(A, "update rooms set season_months = 3 where id = $1", [room.id])).e && !!(await tryAs(A, "update rooms set season_cuts = '[]' where id = $1", [room.id])).e);
   check("0036: only lengths that split the year", /1, 2, 3, 4, 6 or 12/.test((await set(A, 5)).e || "") && /1, 2, 3, 4, 6 or 12/.test((await set(A, 0)).e || "") && /1, 2, 3, 4, 6 or 12/.test((await set(A, null)).e || ""));
   check("0036: the table refuses one too", !!(await db.query("update rooms set season_months = 5 where id = $1", [room.id]).then(() => null, (e) => e)));
-  check("0036: the owner picks 3 months", (await set(A, 3)).r.rows[0].season_months === 3);
-  check("0036: and a whole year", (await set(A, 12)).r.rows[0].season_months === 12);
-  check("0036: an anonymous session can't change it", /link an email/.test((await tryAs(A, "select * from set_room_season_months($1, 2)", [room.id], true)).e || ""));
-  check("0036: the anon key can't call it", !!(await db.exec("set role anon").then(() => db.query("select * from set_room_season_months($1, 2)", [room.id])).then(() => null, (e) => e).finally(() => db.exec("reset role"))));
+  // Where a new length may start depends on today (2027-01-01 before 2027), so
+  // work out the running season of the default 2-month plan the way the app does.
+  const T = (await db.query("select greatest((now() at time zone 'America/New_York')::date, date '2027-01-01')::text as d")).rows[0].d;
+  const mi = (d) => +d.slice(0, 4) * 12 + +d.slice(5, 7) - 1;
+  const md = (i) => Math.floor(i / 12) + "-" + String(i % 12 + 1).padStart(2, "0") + "-01";
+  const base = mi("2027-01-01"), cs = base + Math.floor((mi(T) - base) / 2) * 2;
+  const off = /season that is running or the next one/;
+  check("0036: a season after the next can't take the new length", off.test((await set(A, 3, md(cs + 4))).e || ""));
+  check("0036: nor a finished one", off.test((await set(A, 3, "2026-01-01")).e || ""));
+  check("0036: nor a day that isn't a season's first", off.test((await set(A, 3, md(cs).slice(0, 8) + "15")).e || "") && off.test((await set(A, 3, null)).e || ""));
+  const last = (c) => c[c.length - 1];
+  const year = (await set(A, 12, md(cs))).r.rows[0];
+  check("0036: the owner picks a year from the running season", year.season_months === 12 && JSON.stringify(last(year.season_cuts)) === JSON.stringify({ from: md(cs), months: 12 })
+    && (cs === base ? year.season_cuts.length === 1 : JSON.stringify(year.season_cuts[0]) === JSON.stringify({ from: "2027-01-01", months: 2 })));
+  const next = (await set(A, 1, md(cs + 12))).r.rows[0];
+  check("0036: or from the next season, kept waiting after the running one", next.season_months === 1 && JSON.stringify(next.season_cuts.slice(-2)) === JSON.stringify([{ from: md(cs), months: 12 }, { from: md(cs + 12), months: 1 }]));
+  const back = (await set(A, 6, md(cs))).r.rows[0];
+  check("0036: a change to the running season replaces its cut and the one waiting", back.season_months === 6 && JSON.stringify(last(back.season_cuts)) === JSON.stringify({ from: md(cs), months: 6 }) && !back.season_cuts.some((c) => c.from === md(cs + 12)));
+  check("0036: the finished seasons before it are kept", JSON.stringify(await cuts()) === JSON.stringify(back.season_cuts) && (cs === base || back.season_cuts.length === 2));
+  check("0036: the table refuses a plan that isn't a list", !!(await db.query("update rooms set season_cuts = '{}' where id = $1", [room.id]).then(() => null, (e) => e)));
+  check("0036: an anonymous session can't change it", /link an email/.test((await tryAs(A, "select * from set_room_season_months($1, 2, '2027-01-01')", [room.id], true)).e || ""));
+  check("0036: the anon key can't call it", !!(await db.exec("set role anon").then(() => db.query("select * from set_room_season_months($1, 2, '2027-01-01')", [room.id])).then(() => null, (e) => e).finally(() => db.exec("reset role"))));
 }
 // --- the app side of passwords ------------------------------------------------------
 {
