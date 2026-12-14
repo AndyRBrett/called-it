@@ -17406,10 +17406,13 @@ function seasonEndShow(s,sorted,champs,boardName,me,titles){
   return true;
 }
 // The race in the running season, for the bar: where you stand against the
-// leader (or your lead over #2) and how many cards are left to settle it.
+// leader (or your lead over #2) and how many cards are left to settle it
+// (the ones still to come, and last night's while it's still being decided).
 function seasonRaceText(season,sorted,today,events){
   if(!season)return "";
-  var from=today>season.start?today:season.start,left=0;
+  // From yesterday: a card that ran past midnight ET still counts until its
+  // last bout is in.
+  var y=_seasonShift(today,-1)||today,from=y>season.start?y:season.start,left=0;
   (events||[]).forEach(function(ev){
     if(ev&&ev.date&&ev.date>=from&&ev.date<=season.end&&!(ev.fights&&ev.fights.length&&ev.fights.every(boutDecided)))left++;
   });

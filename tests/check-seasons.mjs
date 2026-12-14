@@ -142,6 +142,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("leading: your margin over #2", R([u("C", 9, true), u("A", 8), u("B", 2)]) === "You lead by 1 pt · 2 cards left");
   check("level at the top", R([u("A", 7), u("C", 7, true)]) === "You're tied for the lead · 2 cards left");
   check("a card being fought today still counts, a decided one doesn't", R([u("A", 1)], "2027-01-24") === "2 cards left" && R([u("A", 1)], "2027-02-14") === "1 card left");
+  check("a card that ran past midnight ET still counts the next day", R([u("A", 1)], "2027-01-25") === "2 cards left");
   check("everyone on 0: just the cards left", R([u("A", 0), u("C", 0, true)]) === "2 cards left");
   check("nothing left and not on the board: no line", R([u("A", 3)], "2027-02-20") === "");
   check("the bar shows it only for the running season", /if\(!fin&&season\.id===sNow\.id\)\{\s*var race=seasonRaceText\(/.test(blk));
