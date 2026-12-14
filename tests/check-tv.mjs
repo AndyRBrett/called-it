@@ -6,7 +6,8 @@
 // `qrcode` library), picks a mask on its own, refuses text that won't fit;
 // the join panel shows the selected room's invite link (or the app's address
 // with no room) as text only; leaving the live view leaves TV mode; the pick
-// screen's 📺 and the phone layouts (upright and on its side).
+// screen's 📺 and the phone layouts (upright and on its side); the season
+// panel is built as text and only on the TV.
 import vm from "node:vm";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -94,6 +95,35 @@ check("off: the join panel hides", el("fnl-tvjoin").hidden === true);
   check("a live card: live view, on the fight that's on, TV on", live.classes.has("fn-mode-live") && live.classes.has("fn-tv") && pctx.fnLive === true && pctx.fnIdx === 1 && body.classes.has("tv-on"));
   pctx.tvToggle(false);
   check("leaving TV mode gives the tab bar back", !body.classes.has("tv-on"));
+}
+// The season panel: built as text from seasonTvRows, hidden off the TV.
+{
+  const mk = (cls) => ({ className: cls || "", textContent: "", children: [], appendChild(c) { this.children.push(c); return c; } });
+  const sel = { id: "fnl-szn", hidden: true, _t: "", children: [], appendChild(c) { this.children.push(c); return c; } };
+  Object.defineProperty(sel, "textContent", { get() { return this._t; }, set(v) { this._t = v; this.children = []; } });
+  const sctx = vm.createContext({
+    document: { getElementById: id => id === "fnl-szn" ? sel : null, createElement: () => mk(), addEventListener() {} },
+    navigator: {}, setTimeout, String, Math, USER_ID: "u2",
+    fnEv: { date: "2027-02-07" }, _lbRows: [{}], EVENTS: [], _curRoom: () => null, _fzTodayET: () => "2027-02-07",
+    _fnNameShort: n => n.replace(/^\S+ /, ""), _seasonPtsTxt: x => x + " pts",
+    seasonTvMove: m => m > 0 ? "▲" + m : m < 0 ? "▼" + (-m) : "", seasonTvFoot: () => "Ends Feb 28 · 2 cards left",
+    seasonTvRows: (rows, room, rule, d, me, n) => (sctx.__asked = [d, me, n], {
+      season: { label: "Season 1 · Jan–Feb 2027" },
+      rows: [{ rank: 1, tied: false, nickname: "🦁 <i>Ann</i>", pts: 4, move: 2, me: false }, { rank: 2, tied: true, nickname: "🐍 Bo", pts: 3, move: -1, me: false }],
+      mine: { rank: 7, tied: false, nickname: "🐻 Cy", pts: 1, move: 0, me: true }
+    })
+  });
+  vm.runInContext(tv, sctx);
+  sctx.tvRenderSeason();
+  check("season panel: off the TV it stays hidden", sel.hidden === true && sel.children.length === 0);
+  vm.runInContext("_tv.on=true", sctx);
+  sctx.tvRenderSeason();
+  const flat = (n) => [n.textContent].concat((n.children || []).flatMap(flat)).filter(Boolean);
+  const txt = flat(sel);
+  check("season panel: tonight's season, your row, as text", !sel.hidden && sctx.__asked.join() === "2027-02-07,u2,5" && txt[0] === "🏁 Season 1 · Jan–Feb 2027"
+    && txt.includes("<i>Ann</i>") && txt.includes("▲2") && txt.includes("T2") && txt.includes("▼1") && txt.includes("Cy") && txt[txt.length - 1] === "Ends Feb 28 · 2 cards left");
+  const rowsEls = sel.children[1].children;
+  check("season panel: your row is marked", rowsEls.length === 3 && rowsEls[2].className === "fnl-szn-row me" && rowsEls[0].className === "fnl-szn-row");
 }
 check("the pick / bout screen has its own 📺", /<button[^>]*id="fn-tvpre"[^>]*onclick="fnPreTv\(\)"/.test(html) && html.includes(".fn-mode-live .fn-tvpre{display:none}"));
 
