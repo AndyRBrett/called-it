@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -198,6 +198,20 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("sharpest compares exact rates, not rounded ones", close.some((l) => l === "🎯 Sharpest: Small (80%)"));
   check("the hall shows each season's awards", /x\.awards&&x\.awards\.length/.test(blk) && /awards:seasonAwards\(sorted\)/.test(blk));
   delete ctx._wrLine;
+}
+
+// The Share card's season line.
+{
+  const u = (nickname, correct) => ({ nickname, user_id: nickname, correct, methods: 0, fotn: 0, picks: [] });
+  const s1 = S("2027-01-15", 2);
+  const L = (sorted, me, fin = false) => ctx.seasonShareLine(s1, sorted, me, fin);
+  check("chasing: place and gap", L([u("A", 9), u("B", 6), u("C", 5)], "C") === "Season 1 · Jan–Feb 2027 · #3 of 3 · 4 pts back");
+  check("leading: margin over #2", L([u("C", 9), u("A", 8)], "C") === "Season 1 · Jan–Feb 2027 · #1 of 2 · leading by 1 pt");
+  check("level at the top", L([u("A", 7), u("C", 7)], "C") === "Season 1 · Jan–Feb 2027 · T1 of 2 · tied for the lead");
+  check("a finished season says where you finished", ctx.seasonShareLine(S("2026-12-01", 2), [u("A", 9), u("C", 5)], "C", true) === "2026 season · finished #2 of 2");
+  check("nobody scored yet, or you're not on the board: no line", L([u("A", 0), u("C", 0)], "C") === "" && L([u("A", 3)], "C") === "" && ctx.seasonShareText(null, "2027-01-15", "C") === "" && ctx.seasonShareText([], "2027-01-15", "C") === "");
+  check("the Share card reads the Everyone board, never a room's", /seasonShareLine\(s,boardStandings\(sr,\{\}\),me,/.test(blk) && /var plan=seasonPlan\(null\)/.test(blk));
+  check("the Share card and Copy text both carry it", /buildShareImage\(ev,st\)/.test(html) && /if\(st\)lines\.push\("🏁 "\+st\)/.test(html));
 }
 
 // Between seasons: the finished season's bar points at the next one.
