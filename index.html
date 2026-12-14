@@ -1495,6 +1495,18 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-tv .fnl-belt-line{font-size:13px}
 .fnl-lead[hidden],.fn-tv .fnl-lead:not([hidden])+.fnl-stakes{display:none}
 .fnl-lead{margin:8px 12px;padding:9px 10px;border:1px solid rgba(212,175,55,.32);border-radius:10px;background:rgba(212,175,55,.06)}
+.fnl-szn[hidden]{display:none}
+.fnl-szn{margin:8px 12px;padding:9px 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.03)}
+.fnl-szn-hd{font:700 10px var(--font-body);color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+.fnl-szn-list{display:flex;flex-direction:column;gap:3px}
+.fnl-szn-row{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:8px;font:600 12px var(--font-body);color:#fff}
+.fnl-szn-row.me{background:var(--gold-dim)}
+.fnl-szn-rk{min-width:22px;font-weight:800;color:#c5c1b8}
+.fnl-szn-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnl-szn-mv{font-size:10px}.fnl-szn-mv.up{color:#3ad07a}.fnl-szn-mv.down{color:#ff6b74}
+.fnl-szn-pt{color:var(--gold);font-weight:700}
+.fnl-szn-ft{margin-top:6px;font:600 10px var(--font-body);color:#c5c1b8}
+.fn-tv .fnl-szn-hd{font-size:12px}.fn-tv .fnl-szn-row{font-size:15px}.fn-tv .fnl-szn-ft{font-size:12px}
 .fnl-lead-hd{font:700 10px var(--font-body);color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
 .fnl-lead-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .fnl-lead-side{border-inline-start:3px solid var(--red);padding-inline-start:7px;min-width:0}
@@ -2422,6 +2434,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-stand" id="fnl-stand"></div>
         <section class="fnl-lead" id="fnl-lead" aria-label="Room Lead Watch" hidden></section>
         <div class="fnl-stakes" id="fnl-stakes"></div>
+        <section class="fnl-szn" id="fnl-szn" aria-label="Season standings" hidden></section>
       </div>
       <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-bold" hidden><summary id="fnl-bold-sum">🎯 Bold calls</summary><div class="bc-body" id="fnl-bold-body"></div></details>
@@ -7528,6 +7541,7 @@ function updateFNLive(){
   if(typeof wkAuto==="function")try{wkAuto();}catch(e){console.warn("[walkout]",e);}
   if(typeof anAuto==="function")try{anAuto();}catch(e){console.warn("[announcer]",e);}
   try{fnRenderRoomLead(f);}catch(e){console.warn("[room lead]",e);}
+  if(typeof tvRenderSeason==="function")try{tvRenderSeason();}catch(e){console.warn("[tv season]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
 }
@@ -9038,6 +9052,8 @@ var WHATS_NEW=[
    desc:"Every finished season in the Hall of Champions now hands out awards beside its champion: the best single night, the biggest upset anyone called and the sharpest hit rate."}
   ,{id:"2026-12-14-zz-share-season",emoji:"🏁",title:"Your season on the Share card",
    desc:"Share your picks and the card now shows where you stand in the season on the Everyone board, like #3 of 12 · 4 pts back. Copy as text adds the same line."}
+  ,{id:"2026-12-14-zzz-tv-season",emoji:"📺",title:"Season standings on the TV",
+   desc:"TV party mode now shows the season's top 5 beside tonight's standings, updating as each fight is scored, with arrows for who's climbing tonight and a heads-up when it's the season's last card."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -16380,6 +16396,7 @@ function tvToggle(force){
     var j=document.getElementById("fnl-tvjoin");if(j)j.hidden=true;
   }
   fnRenderRoomLead(fnFights[fnIdx]);
+  tvRenderSeason();
 }
 // 📺 on the pick / bout screen. A live card switches to the live view (on the
 // fight that's on now) and turns TV mode on; before the lock it says when.
@@ -16398,6 +16415,37 @@ function fnPreTv(){
   loadLeaderboard(true);
   updateFN();
   tvToggle(true);
+}
+// The season panel beside the room's standings: who leads the season
+// tonight's card counts toward, live as tonight's bouts are scored.
+function tvRenderSeason(){
+  var el=document.getElementById("fnl-szn");
+  if(!el)return;
+  el.hidden=true;el.textContent="";
+  if(!_tv.on||typeof fnEv==="undefined"||!fnEv||typeof _lbRows==="undefined"||!Array.isArray(_lbRows)||typeof seasonTvRows!=="function")return;
+  if(typeof curSport==="function"&&curSport()!=="ufc")return;
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  var rule=r&&typeof bingoRule==="function"?bingoRule(r):null;
+  var today=typeof _fzTodayET==="function"?_fzTodayET():fnEv.date;
+  var t=seasonTvRows(_lbRows,r,rule,fnEv.date,typeof USER_ID!=="undefined"?USER_ID:"",5,today,typeof EVENTS!=="undefined"?EVENTS:[]);
+  if(!t)return;
+  function put(parent,cls,txt){
+    var x=document.createElement("div");x.className=cls;x.textContent=txt;parent.appendChild(x);return x;
+  }
+  put(el,"fnl-szn-hd","🏁 "+t.season.label);
+  var list=put(el,"fnl-szn-list","");
+  var line=function(u){
+    var x=put(list,"fnl-szn-row"+(u.me?" me":""),"");
+    put(x,"fnl-szn-rk",(u.tied?"T":"")+u.rank);
+    put(x,"fnl-szn-nm",(typeof _fnNameShort==="function"?_fnNameShort(u.nickname):u.nickname)||"Player");
+    var mv=seasonTvMove(u.move);
+    if(mv)put(x,"fnl-szn-mv "+(u.move>0?"up":"down"),mv);
+    put(x,"fnl-szn-pt",_seasonPtsTxt(u.pts));
+  };
+  t.rows.forEach(line);
+  if(t.mine)line(t.mine);
+  put(el,"fnl-szn-ft",seasonTvFoot(t));
+  el.hidden=false;
 }
 function tvRender(){
   var j=document.getElementById("fnl-tvjoin");if(!j)return;
@@ -17509,17 +17557,22 @@ function seasonMineText(r){
   if(r.upset)bits.push("biggest upset "+r.upset.pick+" +"+r.upset.line);
   return "Your season: "+bits.join(" · ");
 }
+// Cards still to settle a season: the ones to come, and last night's while
+// it's still being decided (a card that ran past midnight ET still counts
+// until its last bout is in).
+function _seasonCardsLeft(season,today,events){
+  var y=_seasonShift(today,-1)||today,from=y>season.start?y:season.start,left=0;
+  (events||[]).forEach(function(ev){
+    if(ev&&ev.date&&ev.date>=from&&ev.date<=season.end&&!(ev.fights&&ev.fights.length&&ev.fights.every(boutDecided)))left++;
+  });
+  return left;
+}
 // The race in the running season, for the bar: where you stand against the
 // leader (or your lead over #2) and how many cards are left to settle it
 // (the ones still to come, and last night's while it's still being decided).
 function seasonRaceText(season,sorted,today,events){
   if(!season)return "";
-  // From yesterday: a card that ran past midnight ET still counts until its
-  // last bout is in.
-  var y=_seasonShift(today,-1)||today,from=y>season.start?y:season.start,left=0;
-  (events||[]).forEach(function(ev){
-    if(ev&&ev.date&&ev.date>=from&&ev.date<=season.end&&!(ev.fights&&ev.fights.length&&ev.fights.every(boutDecided)))left++;
-  });
+  var left=_seasonCardsLeft(season,today,events);
   var bits=[],me=null;(sorted||[]).forEach(function(u){if(!me&&u&&u.isMe)me=u;});
   var f=function(x){return x%1===0?String(x):x.toFixed(1);};
   if(me){
@@ -17553,6 +17606,50 @@ function seasonShareText(rows,today,me){
   var plan=seasonPlan(null),s=seasonOf(today,plan);if(!s)return "";
   var sr=seasonRows(rows,s);if(!sr.length)return "";
   return seasonShareLine(s,boardStandings(sr,{}),me,seasonFinal(s,today,typeof EVENTS!=="undefined"?EVENTS:[]));
+}
+// TV mode's season panel: the season tonight's card counts toward (on the
+// room's plan, or Everyone's), scored the way that board scores it (room
+// bingo points included), its top n ranked like the board (level on points
+// shares the place) with how far each has moved since before tonight, and
+// your own row under them when you sit lower. Also how many cards are left,
+// and whether tonight is the season's last card. null with nothing to show.
+function seasonTvRows(rows,room,rule,evDate,me,n,today,events){
+  if(!Array.isArray(rows)||!evDate||typeof boardStandings!=="function")return null;
+  var s=seasonOf(evDate,seasonPlan(room));if(!s)return null;
+  var sr=seasonRows(rows,s);if(!sr.length)return null;
+  var scope=function(){return room&&Array.isArray(room.members)?{users:room.members.slice()}:{};};
+  var score=function(rr,end){
+    var st=boardStandings(rr,scope());
+    if(rule&&typeof roomBingoApply==="function")st=roomBingoApply(st,rows,room,rule,{start:s.start,end:end});
+    return st;
+  };
+  var sorted=score(sr,s.end);if(!sorted.length)return null;
+  var rankIn=function(list){
+    var pts=list.map(userPts),out=Object.create(null);
+    list.forEach(function(u,i){
+      var r=1,lv=0;pts.forEach(function(p){if(p>pts[i])r++;else if(p===pts[i])lv++;});
+      if(u&&u.user_id)out[u.user_id]={rank:r,tied:lv>1};
+    });
+    return out;
+  };
+  var now=rankIn(sorted);
+  var pre=sr.filter(function(p){return p.event_date<evDate;});
+  var was=pre.length?rankIn(score(pre,_seasonShift(evDate,-1)||s.start)):Object.create(null);
+  var row=function(u,i){
+    var r=u.user_id&&now[u.user_id]||{rank:i+1,tied:false},w=u.user_id&&was[u.user_id];
+    return {rank:r.rank,tied:r.tied,nickname:u.nickname||"",pts:userPts(u),me:!!(me&&u.user_id===me),move:w?w.rank-r.rank:0};
+  };
+  n=n||5;
+  var top=sorted.slice(0,n).map(row),mine=null;
+  sorted.forEach(function(u,i){if(i>=n&&!mine&&me&&u.user_id===me)mine=row(u,i);});
+  var last=!(events||[]).some(function(ev){return ev&&ev.date&&ev.date>evDate&&ev.date<=s.end;});
+  return {season:s,rows:top,mine:mine,of:sorted.length,left:_seasonCardsLeft(s,today||evDate,events),last:last};
+}
+function seasonTvMove(m){return m>0?"▲"+m:m<0?"▼"+(-m):"";}
+function seasonTvFoot(t){
+  if(!t)return "";
+  if(t.last)return "Last card of the season: the title is decided tonight";
+  return "Ends "+_seasonDayTxt(t.season.end)+(t.left>0?" · "+(t.left===1?"1 card left":t.left+" cards left"):"");
 }
 // Between seasons: once the running season is final, its bar points at the
 // next one, when it starts, that everyone starts it at 0, and its first card.

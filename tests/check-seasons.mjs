@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, TV mode's season panel, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -290,6 +290,40 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("a 0-point season crowns nobody", ctx.seasonHistory([r("A", "2027-01-10", 0)], 2, "2027-05-10", score, [], "A").length === 0);
   const plan = ctx.seasonPlan({ season_cuts: [{ from: "2027-01-01", months: 2 }, { from: "2027-03-01", months: 1 }] });
   check("the hall follows the room's plan", ctx.seasonHistory(rows, plan, "2027-05-10", score, evs, "").map((x) => x.season.id).join() === "2027-03-01_1m,2027-01-01_2m,2026");
+}
+
+// TV mode's season panel.
+{
+  const tctx = vm.createContext({ console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date, isNaN, parseInt, isFinite, USER_ID: "" });
+  vm.runInContext(SCORING, tctx);
+  // One point per row, so the test reads which rows each board scores.
+  vm.runInContext("boardStandings=function(rows,o){var m=Object.create(null),out=[];rows.forEach(function(p){if(o&&o.users&&o.users.indexOf(p.user_id)<0)return;if(!m[p.user_id]){m[p.user_id]={nickname:'N'+p.user_id,user_id:p.user_id,correct:0,methods:0,fotn:0};out.push(m[p.user_id]);}m[p.user_id].correct++;});return out.map(function(u,i){return {u:u,i:i};}).sort(function(a,b){return b.u.correct-a.u.correct||a.i-b.i;}).map(function(x){return x.u;});};", tctx);
+  vm.runInContext(blk, tctx);
+  const r = (u, d, n = 1) => Array.from({ length: n }, () => ({ user_id: u, event_date: d }));
+  // Before tonight (Feb 7): A 3, B 2, C 1. Tonight: C 3, B 1. Now C 4, A 3, B 3.
+  const rows = [...r("A", "2027-01-10", 3), ...r("B", "2027-01-10", 2), ...r("C", "2027-01-24", 1), ...r("C", "2027-02-07", 3), ...r("B", "2027-02-07", 1),
+    ...r("A", "2026-12-12", 9), ...r("D", "2027-01-10", 1)];
+  const evs = [{ date: "2027-02-07", fights: [{}] }, { date: "2027-02-21", fights: [{}] }, { date: "2027-03-07", fights: [{}] }];
+  const t = tctx.seasonTvRows(rows, null, null, "2027-02-07", "D", 3, "2027-02-07", evs);
+  check("the season tonight's card counts toward", t && t.season.label === "Season 1 · Jan–Feb 2027" && t.of === 4);
+  check("only the season's rows, ranked like the board (ties share)", t.rows.map((x) => x.nickname + (x.tied ? "=T" : "=") + x.rank + ":" + x.pts).join() === "NC=1:4,NA=T2:3,NB=T2:3");
+  check("arrows against the standings before tonight", t.rows.map((x) => x.move).join() === "2,-1,0" && tctx.seasonTvMove(2) === "▲2" && tctx.seasonTvMove(-1) === "▼1" && tctx.seasonTvMove(0) === "");
+  check("your own row under the top when you're lower", t.mine && t.mine.nickname === "ND" && t.mine.rank === 4 && t.mine.me && !t.rows.some((x) => x.me));
+  check("cards left, and the season's last card", tctx.seasonTvFoot(t) === "Ends Feb 28 · 2 cards left" && t.last === false);
+  const last = tctx.seasonTvRows(rows, null, null, "2027-02-21", "", 3, "2027-02-21", evs);
+  check("tonight decides the title", last.last === true && tctx.seasonTvFoot(last) === "Last card of the season: the title is decided tonight");
+  const room = tctx.seasonTvRows(rows, { members: ["A", "B"], season_cuts: [{ from: "2027-01-01", months: 1 }] }, null, "2027-02-07", "", 5, "2027-02-07", evs);
+  check("a room: its own members under its own plan", room.season.label === "Season 2 · Feb 2027" && room.rows.map((x) => x.nickname + x.rank).join() === "NB1" && room.rows[0].move === 0);
+  const pre = tctx.seasonTvRows(rows, null, null, "2026-12-12", "", 5, "2026-12-12", evs);
+  check("before 2027 the year is the season", pre.season.label === "2026 season" && pre.rows[0].nickname === "NA" && pre.rows[0].move === 0);
+  check("nothing to show: no panel", tctx.seasonTvRows([], null, null, "2027-02-07", "", 5, "2027-02-07", evs) === null && tctx.seasonTvRows(null, null, null, "2027-02-07") === null && tctx.seasonTvRows(rows, null, null, "") === null);
+  let applied = null;
+  tctx.roomBingoApply = (st, rws, rm, rule, range) => { applied = applied || []; applied.push(range.start + ">" + range.end); return st; };
+  tctx.seasonTvRows(rows, { members: ["A", "B", "C"] }, { line: 2 }, "2027-02-07", "", 5, "2027-02-07", evs);
+  check("room bingo counts inside the season, and before tonight for the arrows", applied && applied.join() === "2027-01-01>2027-02-28,2027-01-01>2027-02-06");
+  const tvb = html.slice(html.indexOf("// tv-mode:start"), html.indexOf("// tv-mode:end"));
+  check("TV mode renders it, text only, live and on toggle", /function tvRenderSeason\(\)/.test(tvb) && /fnRenderRoomLead\(fnFights\[fnIdx\]\);\s*tvRenderSeason\(\);/.test(tvb) && /tvRenderSeason\(\);\}catch\(e\)\{console\.warn\("\[tv season\]"/.test(html) && !/innerHTML/.test(tvb));
+  check("the panel sits after the stakes, outside the lead + stakes rule", /id="fnl-stakes"><\/div>\s*<section class="fnl-szn" id="fnl-szn"/.test(html));
 }
 
 // Wiring.
