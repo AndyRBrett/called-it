@@ -17380,9 +17380,9 @@ function seasonEndLines(sorted,champs,me,titles){
   out.push(["Correct picks",c.correct||0]);
   if(c.methods)out.push(["Methods called",c.methods]);
   if(c.bingoPts)out.push(["🎱 Bingo points",c.bingoPts]);
-  var mine=null,rank=0;(sorted||[]).forEach(function(u,i){if(me&&u.user_id===me&&!mine){mine=u;rank=i+1;}});
-  if(mine&&champs.indexOf(mine)<0)out.push(["You finished #"+rank,userPts(mine)]);
+  var mine=null;(sorted||[]).forEach(function(u){if(me&&u.user_id===me&&!mine)mine=u;});
   var r=seasonMine(sorted,me);
+  if(mine&&r&&champs.indexOf(mine)<0)out.push(["You finished "+(r.tied?"T":"#")+r.rank,userPts(mine)]);
   if(r&&r.best)out.push(["Your best night · "+seasonCardName(r.best),_seasonPtsTxt(r.best.pts)]);
   if(r&&r.upset)out.push(["Your biggest upset · "+r.upset.pick,"+"+r.upset.line]);
   return out;
@@ -17416,8 +17416,11 @@ function seasonEndShow(s,sorted,champs,boardName,me,titles){
 // the longest-priced winner you called. me is a user_id; null when you have
 // no row on this season's board.
 function seasonMine(sorted,me){
-  var u=null,rank=0;(sorted||[]).forEach(function(x,i){if(!u&&me&&x&&x.user_id===me){u=x;rank=i+1;}});
+  var u=null;(sorted||[]).forEach(function(x){if(!u&&me&&x&&x.user_id===me)u=x;});
   if(!u)return null;
+  // Ranked like the board: level on points shares the place (T1).
+  var mp=userPts(u),rank=1,level=0;
+  sorted.forEach(function(x){var p=userPts(x);if(p>mp)rank++;else if(p===mp)level++;});
   var cards={},best=null,upset=null;
   (u.picks||[]).forEach(function(p){
     if(!p||(p.result!==true&&p.result!==false)||!p.evDate)return;
@@ -17432,7 +17435,7 @@ function seasonMine(sorted,me){
     if(typeof _wrFotnHit==="function"&&_wrFotnHit(u,d))c.pts+=1;
     if(c.pts>0&&(!best||c.pts>best.pts||(c.pts===best.pts&&c.correct>best.correct)))best=c;
   });
-  return {rank:rank,of:sorted.length,pts:userPts(u),best:best,upset:upset};
+  return {rank:rank,tied:level>1,of:sorted.length,pts:mp,best:best,upset:upset};
 }
 // "UFC 312" for a numbered card, the headliners for a Fight Night, else the date.
 function seasonCardName(c){
@@ -17444,7 +17447,7 @@ function seasonCardName(c){
 function _seasonPtsTxt(x){x=Math.round(x*10)/10;return (x%1===0?String(x):x.toFixed(1))+(x===1?" pt":" pts");}
 function seasonMineText(r){
   if(!r)return "";
-  var bits=["#"+r.rank+" of "+r.of];
+  var bits=[(r.tied?"T":"#")+r.rank+" of "+r.of];
   if(r.best)bits.push("best night "+seasonCardName(r.best)+" ("+_seasonPtsTxt(r.best.pts)+")");
   if(r.upset)bits.push("biggest upset "+r.upset.pick+" +"+r.upset.line);
   return "Your season: "+bits.join(" · ");

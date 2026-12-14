@@ -168,6 +168,9 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("a Fight Night goes by its headliners", ctx.seasonCardName({ name: "UFC Fight Night: Cole vs. Diaz" }) === "Cole vs. Diaz");
   check("the bar line", ctx.seasonMineText(r) === "Your season: #2 of 2 · best night UFC 310 (3.5 pts) · biggest upset Dog +250");
   check("not on the board: nothing", ctx.seasonMine(sorted, "x") === null && ctx.seasonMineText(null) === "" && ctx.seasonMine(sorted, "") === null);
+  const lvl = [{ nickname: "A", user_id: "a", correct: 5, methods: 0, fotn: 0, picks: [] }, { nickname: "Me", user_id: "me", correct: 5, methods: 0, fotn: 0, picks: [] }, { nickname: "C", user_id: "c", correct: 2, methods: 0, fotn: 0, picks: [] }];
+  check("level on points shares the place, like the board", ctx.seasonMineText(ctx.seasonMine(lvl, "me")) === "Your season: T1 of 3" && ctx.seasonMineText(ctx.seasonMine(lvl, "c")) === "Your season: #3 of 3");
+  check("the season-end card ranks you the same way", ctx.seasonEndLines([lvl[0], lvl[2], { nickname: "Me", user_id: "me", correct: 2, methods: 0, fotn: 0, picks: [] }], [lvl[0]], "me").some((l) => l[0] === "You finished T2" && l[1] === 2));
   const bare = ctx.seasonMine([{ nickname: "Me", user_id: "me", correct: 0, methods: 0, fotn: 0, picks: [pk("2027-01-10", "UFC 310", "Fav", false)] }], "me");
   check("no points and no upset: just where you finished", bare.best === null && bare.upset === null && ctx.seasonMineText(bare) === "Your season: #1 of 1");
   const card = ctx.seasonEndLines(sorted, [sorted[0]], "me");
