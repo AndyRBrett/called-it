@@ -9002,6 +9002,8 @@ var WHATS_NEW=[
    desc:"From January 2027 the leaderboard runs in two-month seasons: everyone starts each season at 0, and the Season tab shows the race. Page back with ‹ to see past seasons and their champions, with 2026 kept as its own finished season. When a season ends you get a champion card. Room hosts can pick 1 to 12 months in 👥 Rooms. All Time still counts everything."}
   ,{id:"2026-12-14-titles-hall",emoji:"🏆",title:"Hall of Champions",
    desc:"Tap 🏆 on the Season tab for every finished season's champion on your board, with their points, the runner-up and where you finished, plus who holds the most titles. Tap a season to open its final standings, and title holders wear 👑 on the Season board. The 2026 champion is already up."}
+  ,{id:"2026-12-14-titles-number",emoji:"👑",title:"Title #2, #3, #4…",
+   desc:"When a season ends and its champion has won on your board before, the champion card says which title it is, like Sam (Title #3), with their title count on the card."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17364,8 +17366,11 @@ function seasonEndMark(key){
     var ks=Object.keys(m);if(ks.length>40)ks.slice(0,ks.length-40).forEach(function(k){delete m[k];});
     localStorage.setItem("ufc_season_end",JSON.stringify(m));}catch(e){}
 }
-function seasonEndLines(sorted,champs,me){
-  var out=[],c=champs[0];
+// titles: the board's title count per player up to this season (seasonWho
+// keys), so a repeat champion's card says which title this is.
+function seasonEndLines(sorted,champs,me,titles){
+  var out=[],c=champs[0],tn=titles&&titles[seasonWho(c)]||0;
+  if(tn>1)out.push(["🏆 Titles on this board",tn]);
   out.push(["Correct picks",c.correct||0]);
   if(c.methods)out.push(["Methods called",c.methods]);
   if(c.bingoPts)out.push(["🎱 Bingo points",c.bingoPts]);
@@ -17373,14 +17378,16 @@ function seasonEndLines(sorted,champs,me){
   if(mine&&champs.indexOf(mine)<0)out.push(["You finished #"+rank,userPts(mine)]);
   return out;
 }
-function seasonEndShow(s,sorted,champs,boardName,me){
+// "Sam (Title #3)" for a repeat champion, just the name for a first title.
+function seasonChampName(u,titles){var n=titles&&titles[seasonWho(u)]||0;return u.nickname+(n>1?" (Title #"+n+")":"");}
+function seasonEndShow(s,sorted,champs,boardName,me,titles){
   var el=document.getElementById("rv");
   if(!el||typeof rvBurst!=="function"||!champs.length)return false;
   var won=champs.some(function(u){return me&&u.user_id===me;});
   document.getElementById("rv-stamp").textContent=won?"🏆 YOU'RE THE CHAMP":"🏆 SEASON CHAMPION";
-  document.getElementById("rv-pick").textContent=champs.map(function(u){return u.nickname;}).join(" & ")+" · "+s.label+" · "+boardName;
+  document.getElementById("rv-pick").textContent=champs.map(function(u){return seasonChampName(u,titles);}).join(" & ")+" · "+s.label+" · "+boardName;
   var box=document.getElementById("rv-lines");box.textContent="";
-  seasonEndLines(sorted,champs,me).forEach(function(l,i){
+  seasonEndLines(sorted,champs,me,titles).forEach(function(l,i){
     var row=document.createElement("div");row.className="rv-line";
     var a=document.createElement("span");a.textContent=l[0];var b=document.createElement("b");b.textContent=String(l[1]);
     row.appendChild(a);row.appendChild(b);row.style.animationDelay=(450+i*320)+"ms";box.appendChild(row);
@@ -17431,7 +17438,18 @@ function seasonEndCheck(rows,room,rule,months,today){
   seasonEndMark(key);
   var me=typeof USER_ID!=="undefined"?USER_ID:"";
   var el=document.getElementById("rv");
-  var go=function(){seasonEndShow(cand,sorted,champs,room?room.name:"Everyone",me);};
+  // Count titles on this board up to and including this season.
+  var titles=Object.create(null);
+  try{
+    var scope=room?{users:room.members.slice()}:{};
+    var hist=seasonHistory(rows,months,today,function(sr2,s2){
+      var st=boardStandings(sr2,scope);
+      if(rule&&typeof roomBingoApply==="function")st=roomBingoApply(st,rows,room,rule,{start:s2.start,end:s2.end});
+      return st;
+    },evs,"").filter(function(h){return h.season.end<=cand.end;});
+    seasonTitles(hist).forEach(function(t){titles[t.key]=t.titles;});
+  }catch(e){console.warn("[season titles]",e);}
+  var go=function(){seasonEndShow(cand,sorted,champs,room?room.name:"Everyone",me,titles);};
   if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
   return true;
 }
