@@ -1738,6 +1738,14 @@ The Share card (and Copy as text) adds your place in the season that's on
 (`seasonShareText`, `seasonShareLine`): always the Everyone board under the
 default plan, never a room's board or name, since a shared sheet travels
 outside the room; nothing until somebody has scored.
+TV party mode shows the season tonight's card counts toward in `#fnl-szn`
+(`seasonTvRows`, `seasonTvFoot`, `tvRenderSeason`, called from `tvToggle` and
+`updateFNLive`): the selected room's board (or Everyone) under its plan, room
+bingo points included, top 5 with board ranks (ties share), ▲/▼ against the
+standings before tonight, your own row under them when you're lower, and how
+many cards are left (`_seasonCardsLeft`, shared with `seasonRaceText`) or that
+tonight is the season's last card. Text only; it sits after `#fnl-stakes` so
+the `.fnl-lead + .fnl-stakes` rule still holds.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). A season is over after its last day, or within its last 3 weeks
 once every card in it is decided (`seasonFinal`; a card still waiting on a
