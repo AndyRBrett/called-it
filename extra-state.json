@@ -1,16 +1,8 @@
 {
- "last_fetch": "2026-12-13T11:36:46Z",
+ "last_fetch": "2026-12-14T00:44:42Z",
  "publish": true,
- "events": 3,
+ "events": 2,
  "report": [
-  {
-   "promotion": "pfl",
-   "event": "PFL Africa 4",
-   "date": "2026-12-12",
-   "bouts": 13,
-   "source": "article",
-   "main_event": "David Samuel vs Shido Boris Esperanca"
-  },
   {
    "promotion": "pfl",
    "event": "PFL Lyon: Lapilus vs. McKee",

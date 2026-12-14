@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-13T11:36:44Z",
+  "generated_at": "2026-12-14T00:44:41Z",
   "events_tracked": 9,
   "stale_events": 3,
   "parse_failure_events": 0,
-  "awaiting_card_events": 2,
+  "awaiting_card_events": 3,
   "odds_unavailable_events": 0,
   "odds_budget_exhausted": false,
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 19,
+    "resets_in_days": 18,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -57,16 +57,6 @@
   "movement_alert_low_confidence_tiers": [],
   "events": [
     {
-      "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
-      "status": "ok",
-      "last_changed_at": "2026-11-15T03:50:35Z",
-      "is_stale": false,
-      "has_data": true,
-      "bout_count": 13,
-      "line_movement": 54,
-      "odds_market_priced": false
-    },
-    {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
       "status": "ok",
       "last_changed_at": "2026-11-21T20:55:56Z",
@@ -99,7 +89,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-13T11:36:44Z",
+      "last_changed_at": "2026-12-14T00:44:41Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 13,
@@ -139,10 +129,20 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-13T11:36:44Z",
+      "last_changed_at": "2026-12-14T00:44:41Z",
       "is_stale": false,
       "has_data": false,
-      "bout_count": 7,
+      "bout_count": 8,
+      "line_movement": 0,
+      "odds_market_priced": false
+    },
+    {
+      "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
+      "status": "awaiting-card",
+      "last_changed_at": "2026-12-14T00:44:41Z",
+      "is_stale": false,
+      "has_data": false,
+      "bout_count": 2,
       "line_movement": 0,
       "odds_market_priced": false
     }
@@ -181,22 +181,6 @@
       "priority": 241.0
     },
     {
-      "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
-      "f1": "Caio Borralho",
-      "f2": "Yousri Belgaroui",
-      "f1_movement": -41,
-      "f2_movement": 230,
-      "magnitude": 230,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 55,
-      "low_confidence": false,
-      "wc": "Middleweight",
-      "f1_prob_shift": 7.4,
-      "f2_prob_shift": -6.6,
-      "priority": 230.0
-    },
-    {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
       "f1": "Matthieu Letho Duclos",
       "f2": "Modestino Rodrigues",
@@ -229,22 +213,6 @@
       "priority": 215.0
     },
     {
-      "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
-      "f1": "Stephen Thompson",
-      "f2": "Charles Radtke",
-      "f1_movement": -20,
-      "f2_movement": 214,
-      "magnitude": 214,
-      "main_event": false,
-      "tier": "prelim",
-      "threshold": 110,
-      "low_confidence": false,
-      "wc": "Welterweight",
-      "f1_prob_shift": 4.1,
-      "f2_prob_shift": -3.4,
-      "priority": 214.0
-    },
-    {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
       "f1": "Kevin Vallejos",
       "f2": "Aljamain Sterling",
@@ -275,38 +243,6 @@
       "f1_prob_shift": 4.1,
       "f2_prob_shift": -2.8,
       "priority": 157.5
-    },
-    {
-      "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
-      "f1": "Ciryl Gane",
-      "f2": "Josh Hokit",
-      "f1_movement": 54,
-      "f2_movement": -41,
-      "magnitude": 54,
-      "main_event": true,
-      "tier": "main-event",
-      "threshold": 20,
-      "low_confidence": false,
-      "wc": "Heavyweight",
-      "f1_prob_shift": -4.6,
-      "f2_prob_shift": 4.6,
-      "priority": 135.0
-    },
-    {
-      "event_id": "2026-11-14:ufc-334-gane-vs-hokit",
-      "f1": "Luis Gurule",
-      "f2": "Bilal Hasan",
-      "f1_movement": 12,
-      "f2_movement": -100,
-      "magnitude": 100,
-      "main_event": false,
-      "tier": "main-card",
-      "threshold": 55,
-      "low_confidence": false,
-      "wc": "Flyweight",
-      "f1_prob_shift": -0.2,
-      "f2_prob_shift": 0.8,
-      "priority": 100.0
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",
