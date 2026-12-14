@@ -1384,6 +1384,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px}
 .lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
+.lb-szn-r{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
 .lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
@@ -9004,6 +9005,8 @@ var WHATS_NEW=[
    desc:"Tap 🏆 on the Season tab for every finished season's champion on your board, with their points, the runner-up and where you finished, plus who holds the most titles. Tap a season to open its final standings, and title holders wear 👑 on the Season board. The 2026 champion is already up."}
   ,{id:"2026-12-14-titles-number",emoji:"👑",title:"Title #2, #3, #4…",
    desc:"When a season ends and its champion has won on your board before, the champion card says which title it is, like Sam (Title #3), with their title count on the card."}
+  ,{id:"2026-12-14-tracking-the-race",emoji:"🏁",title:"The season race at a glance",
+   desc:"The Season tab's bar now tells you where you stand in the running season, like You're #3, 4 pts back or You lead by 2 pts, and how many cards are left to settle it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17402,6 +17405,29 @@ function seasonEndShow(s,sorted,champs,boardName,me,titles){
   _rv.timer=setTimeout(function(){el.classList.add("out");_rv.timer=setTimeout(rvHide,450);},RV_SHOW_MS+1400);
   return true;
 }
+// The race in the running season, for the bar: where you stand against the
+// leader (or your lead over #2) and how many cards are left to settle it.
+function seasonRaceText(season,sorted,today,events){
+  if(!season)return "";
+  var from=today>season.start?today:season.start,left=0;
+  (events||[]).forEach(function(ev){
+    if(ev&&ev.date&&ev.date>=from&&ev.date<=season.end&&!(ev.fights&&ev.fights.length&&ev.fights.every(boutDecided)))left++;
+  });
+  var bits=[],me=null;(sorted||[]).forEach(function(u){if(!me&&u&&u.isMe)me=u;});
+  var f=function(x){return x%1===0?String(x):x.toFixed(1);};
+  if(me){
+    var mp=userPts(me),above=0,top=-Infinity,second=-Infinity,tiedTop=0;
+    sorted.forEach(function(u){var p=userPts(u);if(p>mp)above++;if(p>top){second=top;top=p;}else if(p>second)second=p;});
+    sorted.forEach(function(u){if(userPts(u)===top)tiedTop++;});
+    if(top>0||mp!==0){
+      if(above===0&&tiedTop>1)bits.push("You're tied for the lead");
+      else if(above===0)bits.push("You lead by "+f(top-(second===-Infinity?0:second))+(top-second===1?" pt":" pts"));
+      else bits.push("You're #"+(above+1)+", "+f(top-mp)+(top-mp===1?" pt":" pts")+" back");
+    }
+  }
+  if(left)bits.push(left===1?"1 card left":left+" cards left");
+  return bits.join(" · ");
+}
 // The bar over a Season board: which season, how it stands, and arrows to
 // page back through finished ones (each with its champion).
 function seasonBarEl(season,sNow,months,rows,sorted,today){
@@ -17416,7 +17442,12 @@ function seasonBarEl(season,sNow,months,rows,sorted,today){
   var fin=seasonFinal(season,today,typeof EVENTS!=="undefined"?EVENTS:[]),champs=fin?seasonChampions(sorted):[];
   sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
     :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(season.months!==SEASON_DEFAULT&&season.months!==12?" · "+season.months+"-month season":""):"";
-  t.appendChild(n);if(sub.textContent)t.appendChild(sub);bar.appendChild(t);
+  t.appendChild(n);if(sub.textContent)t.appendChild(sub);
+  if(!fin&&season.id===sNow.id){
+    var race=seasonRaceText(season,sorted,today,typeof EVENTS!=="undefined"?EVENTS:[]);
+    if(race){var rc=document.createElement("div");rc.className="lb-szn-r";rc.textContent="🏁 "+race;t.appendChild(rc);}
+  }
+  bar.appendChild(t);
   var hall=mkB("🏆","Hall of Champions",true,function(){lbSeasonHall=!lbSeasonHall;loadLeaderboard();});
   hall.classList.add("lb-szn-hall");hall.setAttribute("aria-pressed",lbSeasonHall?"true":"false");bar.appendChild(hall);
   bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonHall=false;lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));

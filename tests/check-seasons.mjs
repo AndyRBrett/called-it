@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -130,6 +130,21 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("a repeat champion's card says which title it is", rep[0][0] === "🏆 Titles on this board" && rep[0][1] === 3 && ctx.seasonChampName(u("A", 9), t3) === "A (Title #3)");
   check("a first title stays plain", ctx.seasonChampName(u("B", 7), t3) === "B" && ctx.seasonChampName(u("A", 9), { a: 1 }) === "A" && ctx.seasonEndLines([u("A", 9)], [u("A", 9)], "A", { a: 1 })[0][0] === "Correct picks");
   check("the card lists picks, methods and where you finished", lines.length === 3 && lines[0][1] === 9 && lines[1][0] === "Methods called" && lines[2][0] === "You finished #2" && lines[2][1] === 7);
+}
+
+// The race line on the running season's bar.
+{
+  const u = (nickname, correct, isMe = false) => ({ nickname, user_id: nickname, correct, methods: 0, fotn: 0, isMe });
+  const s1 = S("2027-01-15", 2);
+  const evs = [{ date: "2027-01-10", fights: [{ winner: "A" }] }, { date: "2027-01-24", fights: [{ winner: "" }] }, { date: "2027-02-14", fights: [{ winner: "" }] }, { date: "2027-03-07", fights: [{ winner: "" }] }];
+  const R = (sorted, today = "2027-01-15") => ctx.seasonRaceText(s1, sorted, today, evs);
+  check("chasing: your place, the gap and the cards left", R([u("A", 9), u("B", 6), u("C", 5, true)]) === "You're #3, 4 pts back · 2 cards left");
+  check("leading: your margin over #2", R([u("C", 9, true), u("A", 8), u("B", 2)]) === "You lead by 1 pt · 2 cards left");
+  check("level at the top", R([u("A", 7), u("C", 7, true)]) === "You're tied for the lead · 2 cards left");
+  check("a card being fought today still counts, a decided one doesn't", R([u("A", 1)], "2027-01-24") === "2 cards left" && R([u("A", 1)], "2027-02-14") === "1 card left");
+  check("everyone on 0: just the cards left", R([u("A", 0), u("C", 0, true)]) === "2 cards left");
+  check("nothing left and not on the board: no line", R([u("A", 3)], "2027-02-20") === "");
+  check("the bar shows it only for the running season", /if\(!fin&&season\.id===sNow\.id\)\{\s*var race=seasonRaceText\(/.test(blk));
 }
 
 // Once per phone and board.
