@@ -1385,6 +1385,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
 .lb-szn-r{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
+.lb-szn-me{color:var(--text);font-weight:600}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
 .lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
@@ -9007,6 +9008,8 @@ var WHATS_NEW=[
    desc:"When a season ends and its champion has won on your board before, the champion card says which title it is, like Sam (Title #3), with their title count on the card."}
   ,{id:"2026-12-14-tracking-the-race",emoji:"🏁",title:"The season race at a glance",
    desc:"The Season tab's bar now tells you where you stand in the running season, like You're #3, 4 pts back or You lead by 2 pts, and how many cards are left to settle it."}
+  ,{id:"2026-12-14-your-season",emoji:"📋",title:"Your season, in one line",
+   desc:"Page back to a finished season on the Season tab and its bar shows your season: where you finished, your best night and the biggest upset you called. The season-end card shows them too."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17379,6 +17382,9 @@ function seasonEndLines(sorted,champs,me,titles){
   if(c.bingoPts)out.push(["🎱 Bingo points",c.bingoPts]);
   var mine=null,rank=0;(sorted||[]).forEach(function(u,i){if(me&&u.user_id===me&&!mine){mine=u;rank=i+1;}});
   if(mine&&champs.indexOf(mine)<0)out.push(["You finished #"+rank,userPts(mine)]);
+  var r=seasonMine(sorted,me);
+  if(r&&r.best)out.push(["Your best night · "+seasonCardName(r.best),_seasonPtsTxt(r.best.pts)]);
+  if(r&&r.upset)out.push(["Your biggest upset · "+r.upset.pick,"+"+r.upset.line]);
   return out;
 }
 // "Sam (Title #3)" for a repeat champion, just the name for a first title.
@@ -17404,6 +17410,44 @@ function seasonEndShow(s,sorted,champs,boardName,me,titles){
   setTimeout(function(){rvCount(num,userPts(champs[0]),900);},700);
   _rv.timer=setTimeout(function(){el.classList.add("out");_rv.timer=setTimeout(rvHide,450);},RV_SHOW_MS+1400);
   return true;
+}
+// Your season in a line: where you finished, your best night (the card that
+// scored you the most, the way the board's This Event tab scores a night) and
+// the longest-priced winner you called. me is a user_id; null when you have
+// no row on this season's board.
+function seasonMine(sorted,me){
+  var u=null,rank=0;(sorted||[]).forEach(function(x,i){if(!u&&me&&x&&x.user_id===me){u=x;rank=i+1;}});
+  if(!u)return null;
+  var cards={},best=null,upset=null;
+  (u.picks||[]).forEach(function(p){
+    if(!p||(p.result!==true&&p.result!==false)||!p.evDate)return;
+    var c=cards[p.evDate]||(cards[p.evDate]={date:p.evDate,name:p.evName||"",pts:0,correct:0});
+    if(p.result===true){c.correct++;c.pts+=1+(p.methodCorrect?0.5:0)+(p.dogPts||0);}
+    c.pts+=p.lockPts||0;
+    var l=p.result===true&&typeof _wrLine==="function"?_wrLine(p.evDate,p.f1,p.f2,p.pick):null;
+    if(typeof l==="number"&&l>0&&(!upset||l>upset.line))upset={pick:p.pick,opp:nmEq(p.pick,p.f1)?p.f2:p.f1,line:l,date:p.evDate,name:p.evName||""};
+  });
+  Object.keys(cards).sort().forEach(function(d){
+    var c=cards[d];
+    if(typeof _wrFotnHit==="function"&&_wrFotnHit(u,d))c.pts+=1;
+    if(c.pts>0&&(!best||c.pts>best.pts||(c.pts===best.pts&&c.correct>best.correct)))best=c;
+  });
+  return {rank:rank,of:sorted.length,pts:userPts(u),best:best,upset:upset};
+}
+// "UFC 312" for a numbered card, the headliners for a Fight Night, else the date.
+function seasonCardName(c){
+  var n=String(c&&c.name||""),m=n.match(/^UFC \d+/);
+  if(m)return m[0];
+  n=n.replace(/^UFC Fight Night:\s*/,"");
+  return n||(typeof _shortEvDate==="function"&&c&&c.date?_shortEvDate(c.date):String(c&&c.date||""));
+}
+function _seasonPtsTxt(x){x=Math.round(x*10)/10;return (x%1===0?String(x):x.toFixed(1))+(x===1?" pt":" pts");}
+function seasonMineText(r){
+  if(!r)return "";
+  var bits=["#"+r.rank+" of "+r.of];
+  if(r.best)bits.push("best night "+seasonCardName(r.best)+" ("+_seasonPtsTxt(r.best.pts)+")");
+  if(r.upset)bits.push("biggest upset "+r.upset.pick+" +"+r.upset.line);
+  return "Your season: "+bits.join(" · ");
 }
 // The race in the running season, for the bar: where you stand against the
 // leader (or your lead over #2) and how many cards are left to settle it
@@ -17446,6 +17490,10 @@ function seasonBarEl(season,sNow,months,rows,sorted,today){
   sub.textContent=fin?(champs.length?"Final · 🏆 "+champs.map(function(u){return u.nickname;}).join(" & ")+" · "+userPts(champs[0])+" pts":"Final")
     :season.id===sNow.id?"Everyone started at 0 · ends "+_shortEvDate(season.end)+(season.months!==SEASON_DEFAULT&&season.months!==12?" · "+season.months+"-month season":""):"";
   t.appendChild(n);if(sub.textContent)t.appendChild(sub);
+  if(fin){
+    var mt=seasonMineText(seasonMine(sorted,typeof USER_ID!=="undefined"?USER_ID:""));
+    if(mt){var my=document.createElement("div");my.className="lb-szn-r lb-szn-me";my.textContent="📋 "+mt;t.appendChild(my);}
+  }
   if(!fin&&season.id===sNow.id){
     var race=seasonRaceText(season,sorted,today,typeof EVENTS!=="undefined"?EVENTS:[]);
     if(race){var rc=document.createElement("div");rc.className="lb-szn-r";rc.textContent="🏁 "+race;t.appendChild(rc);}
