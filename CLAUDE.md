@@ -1730,6 +1730,10 @@ same two facts as lines.
 Once the running season is final, its bar also points at the next one
 (`seasonKickoffText`, `.lb-szn-ko`): when it starts under the board's plan,
 that everyone starts at 0, and its first card from `EVENTS`.
+Each finished season in the hall also lists its awards (`seasonAwards`,
+`.lb-hall-a`): the best single night, the longest-priced winner anyone called,
+and the best hit rate on at least `SEASON_SHARP_MIN` decided picks; a tie goes
+to whoever stands higher on that season's board.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). A season is over after its last day, or within its last 3 weeks
 once every card in it is decided (`seasonFinal`; a card still waiting on a
