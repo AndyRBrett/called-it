@@ -1734,6 +1734,10 @@ Each finished season in the hall also lists its awards (`seasonAwards`,
 `.lb-hall-a`): the best single night, the longest-priced winner anyone called,
 and the best hit rate on at least `SEASON_SHARP_MIN` decided picks; a tie goes
 to whoever stands higher on that season's board.
+The Share card (and Copy as text) adds your place in the season that's on
+(`seasonShareText`, `seasonShareLine`): always the Everyone board under the
+default plan, never a room's board or name, since a shared sheet travels
+outside the room; nothing until somebody has scored.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). From 2027, a season ends only after its last day and once its
 known cards are settled (`seasonFinal`). Pending or missing card results
