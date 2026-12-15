@@ -432,7 +432,16 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const fn = blk.slice(blk.indexOf("function seasonMoveEl("), blk.indexOf("function seasonMoveEl(") + 800);
   check("the chip is text only", /e\.textContent=\(d>0\?"▲":"▼"\)\+Math\.abs\(d\)/.test(fn) && !/innerHTML/.test(fn));
   const lb = html.slice(html.indexOf("function loadLeaderboard("));
-  check("each Season row gets its chip from the race above", /if\(_season&&_race\)\{var _mv=seasonMoveEl\(_race,u\.user_id\);if\(_mv\)nameLine\.appendChild\(_mv\);\}/.test(lb));
+  check("each Season row gets its chip from the race above", /if\(_season&&_race\)\{var _mv=seasonMoveEl\(_race,u\.user_id\);if\(_mv\)nameLine\.appendChild\(_mv\);/.test(lb));
+  // 🔥 the top scorer of the latest card.
+  check("B banked the most on the latest card (+4)", sr.hot && sr.hot.gain === 4 && sr.hot.ids.join() === "B");
+  check("a draw on the last card's gain is shared", sr2.hot.gain === 2 && sr2.hot.ids.join() === "B");
+  const both = { "2027-01-10": { A: 3, B: 1 }, "2027-01-24": { A: 5, B: 3 } };
+  const sr3 = ctx.seasonRaceSeries(rows, ctx.seasonOf("2027-01-10", 2), (rr, end) => Object.entries(both[end] || {}).map(([k, p]) => ({ user_id: k, nickname: k, correct: p, methods: 0, fotn: 0 })), "2027-02-01", 5, "A");
+  check("level scorers share the 🔥", sr3.hot.gain === 2 && sr3.hot.ids.slice().sort().join() === "A,B");
+  const hf = blk.slice(blk.indexOf("function seasonHotEl("), blk.indexOf("function seasonHotEl(") + 700);
+  check("the 🔥 chip is text only", /e\.textContent="🔥\+"\+g/.test(hf) && !/innerHTML/.test(hf));
+  check("each Season row gets its 🔥 from the same race", /var _hot=seasonHotEl\(_race,u\.user_id\);if\(_hot\)nameLine\.appendChild\(_hot\);/.test(lb));
 }
 
 // The season kickoff card: a new season's first two weeks, once per board.
