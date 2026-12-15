@@ -832,6 +832,7 @@ body.sport-other .ps-all{display:none}
 .fz-hero-rank{text-align:center;min-width:52px}.fz-hero-n{font:800 30px var(--font-display);color:var(--text);line-height:1}.fz-hero-of{font:500 11px var(--font-body);color:var(--muted)}
 .fz-hero-mid{flex:1;min-width:0}.fz-hero-name{font:700 15px var(--font-body);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-hero-sub{font:500 12px var(--font-body);color:var(--muted);margin-top:2px}
 .fz-hero-pts{text-align:center}.fz-hero-p{font:800 28px var(--font-display);color:var(--gold);line-height:1}.fz-hero-pl{font:700 10px var(--font-body);color:var(--muted);letter-spacing:.1em}
+.lb-mv{flex:none;font:700 11px var(--font-body);margin-left:6px}.lb-mv.up{color:var(--green)}.lb-mv.dn{color:var(--loss)}
 .fz-mv{font:700 11px var(--font-body);margin-left:4px}.fz-mv.up{color:var(--green)}.fz-mv.dn{color:var(--loss)}.fz-mv.sm{font-size:9px;margin-left:2px}
 .fz-cta,.fz-lobby{margin-top:12px;padding:14px;border-radius:14px;border:1px dashed var(--gold-border);background:var(--gold-dim)}
 .fz-cta-t,.fz-lobby-t{font:700 15px var(--font-body);color:var(--text)}.fz-cta-s,.fz-lobby-s,.fz-lobby-h{font:500 12.5px var(--font-body);color:var(--muted);margin:4px 0 10px}
@@ -9079,6 +9080,8 @@ var WHATS_NEW=[
    desc:"The Season tab now names your rival: whoever's just above you (or right behind, if you lead), the gap in points, and how your split calls went this season, the fights you picked opposite sides on and who called each."}
   ,{id:"2026-12-15-season-zkickoff",emoji:"🚀",title:"Season kickoff card",
    desc:"When a new season starts, the first time you open a board in its first two weeks a card opens the season: everyone starts at 0, the defending champ, the next card and when the season ends. Rooms get their own."}
+  ,{id:"2026-12-15-season-zmoves",emoji:"📊",title:"Who moved on the last card",
+   desc:"On the Season tab, each player who changed places on the latest card now shows ▲ or ▼ and how many places, so you can see who climbed and who slipped at a glance."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17835,6 +17838,17 @@ function seasonKickoffCheck(rows,room,rule,months,today){
   if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
   return true;
 }
+// The ▲/▼ chip on a Season board row: places gained or lost on the latest
+// card that changed the standings. null when the player held their place.
+function seasonMoveEl(sr,uid){
+  var d=sr&&sr.moves&&uid?sr.moves[uid]:0;
+  if(!d)return null;
+  var e=document.createElement("span");e.className="lb-mv "+(d>0?"up":"dn");
+  e.textContent=(d>0?"▲":"▼")+Math.abs(d);
+  var t=(d>0?"Up ":"Down ")+Math.abs(d)+(Math.abs(d)===1?" place":" places")+" on the "+_seasonDayTxt(sr.last)+" card";
+  e.title=t;e.setAttribute("aria-label",t);
+  return e;
+}
 // The season race: each leader's running total after every card so far, for
 // the chart under the Season bar. score(rows,end) scores a set of rows the way
 // the board does (room, scope and room bingo up to end). The lines are the
@@ -17875,7 +17889,12 @@ function seasonRaceSeries(rows,s,score,today,n,me){
     return {user_id:id,nickname:o.u.nickname||"",me:!!(me&&id===me),pts:pts,slot:i};
   });
   if(!(max>0))return null;
-  return {season:s,dates:steps.map(function(st){return st.date;}),lines:lines,max:max,min:min,held:held};
+  // ▲/▼ on the board: each player's place (level on points shares it) after
+  // the latest step against the one before it, from the whole board.
+  var place=function(at){var ks=Object.keys(at),o=Object.create(null);ks.forEach(function(k){var r=1;ks.forEach(function(j){if(at[j].p>at[k].p)r++;});o[k]=r;});return o;};
+  var was=place(steps[steps.length-2].at),now=place(fin),moves=Object.create(null);
+  Object.keys(now).forEach(function(k){if(k in was&&was[k]!==now[k])moves[k]=was[k]-now[k];});
+  return {season:s,dates:steps.map(function(st){return st.date;}),lines:lines,max:max,min:min,held:held,moves:moves,since:steps[steps.length-2].date,last:steps[steps.length-1].date};
 }
 // One line on how the race went, for the chart's label and screen readers:
 // who leads, and who has held the lead the longest.
@@ -18221,6 +18240,8 @@ function loadLeaderboard(isLive){
         nameLine.appendChild(beltChip);
       }
       if(u.isMe){var you=document.createElement("span");you.className="lb-you";you.textContent="YOU";nameLine.appendChild(you);}
+      // ▲/▼ places moved on the season's latest card (from the race above).
+      if(_season&&_race){var _mv=seasonMoveEl(_race,u.user_id);if(_mv)nameLine.appendChild(_mv);}
       main.appendChild(nameLine);
       // Meta line: accuracy · streak · correct/method breakdown
       var metaLine=document.createElement("div");metaLine.className="lb-metaline";
