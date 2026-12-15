@@ -419,6 +419,43 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the Season board shows it under the race, text only", /seasonRivalText\(seasonRival\(sorted,/.test(lbb) && /_rvE\.textContent="🎯 "\+_rvT/.test(lbb));
 }
 
+// The season kickoff card: a new season's first two weeks, once per board.
+{
+  const shown = [];
+  const kctx = vm.createContext({ console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date, isNaN, parseInt, isFinite,
+    localStorage: { _s: {}, getItem(k) { return k in this._s ? this._s[k] : null; }, setItem(k, v) { this._s[k] = String(v); } },
+    USER_ID: "A", RV_SHOW_MS: 3000, setTimeout,
+    document: { getElementById: () => ({ hidden: true }) },
+    EVENTS: [{ date: "2026-12-12", fights: [{ winner: "A" }] }, { date: "2027-01-10", name: "UFC Fight Night: Lee vs Kim", fights: [{ winner: "A" }] },
+      { date: "2027-01-24", name: "UFC 320: Big vs Bigger", fights: [{ winner: "" }] }, { date: "2027-02-07", fights: [] }, { date: "2027-03-07", fights: [] }] });
+  vm.runInContext(SCORING, kctx);
+  vm.runInContext("boardStandings=function(rows){var m=Object.create(null),out=[];rows.forEach(function(p){if(!m[p.user_id]){m[p.user_id]={nickname:p.user_id,user_id:p.user_id,correct:0,methods:0,fotn:0};out.push(m[p.user_id]);}m[p.user_id].correct++;});return out.sort(function(a,b){return b.correct-a.correct;});};", kctx);
+  vm.runInContext(blk, kctx);
+  vm.runInContext("seasonKickoffShow=function(c){__shown.push(c);return true;};", Object.assign(kctx, { __shown: shown }));
+  const rows = [{ user_id: "A", event_date: "2026-11-01" }, { user_id: "A", event_date: "2026-12-12" }, { user_id: "B", event_date: "2026-12-12" }, { user_id: "A", event_date: "2027-01-10" }];
+  const K = (r, room, today) => kctx.seasonKickoffCard(r, room, null, 2, today, kctx.EVENTS, "A");
+  const c = K(rows, null, "2027-01-05");
+  check("Season 1 opens with a kickoff card", c && c.stamp === "🚀 Season 1 is on" && c.key === "kick|2027-01-01_2m|all");
+  check("everyone starts at 0 before the first card", c && /Everyone · Everyone starts at 0$/.test(c.pick) && c.pts === 0);
+  check("it names the defending champ from the season before", c && c.lines[0][0] === "🏆 Defending champ · 2026" && c.lines[0][1] === "A");
+  check("the next card, the calendar and the end date", c && c.lines[1][0] === "Next card · Jan 10" && c.lines[1][1] === "Lee vs Kim" && c.lines[2][1] === 3 && c.lines[3][0] === "Season ends" && c.lines[3][1] === "Feb 28");
+  const tonight = K(rows, null, "2027-01-10");
+  check("on fight night the next card is Tonight", tonight && tonight.lines[1][0] === "Tonight");
+  const later = K(rows, null, "2027-01-12");
+  check("after a card it's a fresh board with your points", later && /Fresh board since Jan 1$/.test(later.pick) && later.pts > 0 && later.lines[1][1] === "UFC 320");
+  check("a room's card names the room and gets its own key", (() => { const r = K(rows, { id: "room-1", name: "Crew", members: ["A", "B"] }, "2027-01-05"); return r && r.key === "kick|2027-01-01_2m|room-1" && / · Crew · /.test(r.pick); })());
+  check("a room counts only its own members' picks", !K(rows, { id: "room-2", name: "New", members: ["C"] }, "2027-01-05") && (() => { const r = K(rows.concat([{ user_id: "C", event_date: "2026-10-01" }]), { id: "room-2", name: "New", members: ["C"] }, "2027-01-12"); return r && /Everyone starts at 0$/.test(r.pick); })());
+  check("only in the first 14 days", K(rows, null, "2027-01-15") && !K(rows, null, "2027-01-16"));
+  check("never for the 2026 season", !K(rows, null, "2026-12-20"));
+  check("not on a board with no picks from before the season", !K([{ user_id: "A", event_date: "2027-01-10" }], null, "2027-01-12"));
+  check("no defending champ until the old season is final", (() => { const r = K([{ user_id: "A", event_date: "2027-01-10" }, { user_id: "A", event_date: "2027-03-01" }], null, "2027-03-05"); return r && !/Defending/.test(r.lines[0][0]); })());
+  check("shown once per phone and board", kctx.seasonKickoffCheck(rows, null, null, 2, "2027-01-05") && shown.length === 1 && !kctx.seasonKickoffCheck(rows, null, null, 2, "2027-01-06") && shown.length === 1);
+  const lb = html.slice(html.indexOf("function loadLeaderboard("));
+  check("the kickoff waits for the champion's card", /if\(!seasonEndCheck\(_boardRows,_room,_bgRuleLb,_seasonM,_today\)\)seasonKickoffCheck\(_boardRows,_room,_bgRuleLb,_seasonM,_today\)/.test(lb));
+  const show = blk.slice(blk.indexOf("function seasonKickoffShow("), blk.indexOf("function seasonKickoffCheck("));
+  check("the kickoff card is text only", show.length > 50 && !/innerHTML/.test(show) && /el\.className="rv rv-kick"/.test(show));
+}
+
 // Wiring.
 {
   check("Season is the default tab", /localStorage\.getItem\("ufc_lb_mode"\)\|\|"season"/.test(html) && /data-lbmode="season"/.test(html));

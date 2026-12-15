@@ -1766,7 +1766,12 @@ show Awaiting results. The full Bingo archive, not the winners-only archive,
 provides evidence for older cards; the live feed wins on overlap. The known
 2026 finale is the only early-close exception. A settled season shows its champion card on the
 pick reveal's `#rv` once per phone and board, for 30 days (`seasonEndCheck`,
-localStorage `ufc_season_end`). The belt stays lineal across seasons and reads
+localStorage `ufc_season_end`). When that check shows nothing, a 2027+ season's first 14 days
+open with a kickoff card on the same `#rv` (`seasonKickoffCard`,
+`seasonKickoffShow`, `seasonKickoffCheck`, key `kick|<season>|<board>` in the
+same record): the defending champ (from the same scorer, once the old season
+is final), the next card, how many cards are on the calendar, the end date and
+your points so far. Only on a board with picks from before the season. The belt stays lineal across seasons and reads
 every row; room bingo points count inside the season. Trash talk only knows
 current/all, so Season asks for all.
 🏆 on the season bar swaps the standings for the Hall of Champions
