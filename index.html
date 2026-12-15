@@ -1402,6 +1402,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-race-cme{stroke:var(--gold);fill:var(--gold)}
 path.lb-race-l{fill:none}
 .lb-race-say{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+.lb-szn-rival{margin:-4px 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:10px;font-size:12px;line-height:1.4;color:var(--text)}
 @keyframes lb-race-draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.lb-race-l{animation:none;stroke-dashoffset:0}}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
@@ -9074,6 +9075,8 @@ var WHATS_NEW=[
    desc:"TV party mode now shows the season's top 5 beside tonight's standings, updating as each fight is scored, with arrows for who's climbing tonight and a heads-up when it's the season's last card."}
   ,{id:"2026-12-15-season-race",emoji:"📈",title:"The season race chart",
    desc:"Under the Season bar, tap The race to see how the leaders got here: a line per player, card by card, with yours in gold. It follows your board, so a room's race counts its own members and bingo points."}
+  ,{id:"2026-12-15-season-rival",emoji:"🎯",title:"Your season rival",
+   desc:"The Season tab now names your rival: whoever's just above you (or right behind, if you lead), the gap in points, and how your split calls went this season, the fights you picked opposite sides on and who called each."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17861,6 +17864,44 @@ function seasonRaceEl(sr){
   if(say){var p=document.createElement("div");p.className="lb-race-say";p.textContent=say;box.appendChild(p);}
   return box;
 }
+// Your season rival, under the race: the player just above you (or, when you
+// lead, the one right behind), the gap in points, and how your split calls
+// went this season: decided fights you both picked on opposite sides, and
+// who called each one. Read from the board's own scored picks, so it follows
+// the room and the Main Card filter. null when you're not on the board, have
+// nobody to chase, or neither of you has a decided pick.
+function seasonRival(sorted,me){
+  if(!Array.isArray(sorted)||!me)return null;
+  var mine=-1;sorted.forEach(function(u,i){if(mine<0&&u&&u.user_id===me)mine=i;});
+  if(mine<0)return null;
+  var my=sorted[mine],mp=userPts(my),rival=null;
+  for(var i=mine-1;i>=0;i--){if(sorted[i]&&sorted[i].user_id&&userPts(sorted[i])>=mp){rival=sorted[i];break;}}
+  var ahead=!!rival;
+  if(!rival)for(var j=mine+1;j<sorted.length;j++){if(sorted[j]&&sorted[j].user_id){rival=sorted[j];break;}}
+  if(!rival)return null;
+  // The board's bout identity: fighter names through nmKey (aliases and
+  // spellings fold together), in either corner order.
+  var key=function(p){var a=nmKey(p.f1),b=nmKey(p.f2);return (p.evDate||"")+"|"+(a<b?a+"|"+b:b+"|"+a);};
+  var decided=function(p){return p&&(p.result===true||p.result===false)&&!p.outcome;};
+  var theirs=Object.create(null);(rival.picks||[]).forEach(function(p){if(decided(p))theirs[key(p)]=p;});
+  var split={n:0,me:0,them:0},same=0,any=false;
+  (my.picks||[]).forEach(function(p){
+    if(!decided(p))return;any=true;
+    var q=theirs[key(p)];if(!q)return;
+    if(nmEq(p.pick,q.pick)){same++;return;}
+    split.n++;if(p.result)split.me++;if(q.result)split.them++;
+  });
+  if(!any&&!Object.keys(theirs).length)return null;
+  return {nickname:rival.nickname||"",user_id:rival.user_id,ahead:ahead,gap:Math.abs(userPts(rival)-mp),split:split,same:same};
+}
+function seasonRivalText(r){
+  if(!r)return "";
+  var f=function(x){return x%1===0?String(x):x.toFixed(1);},pts=function(x){return f(x)+(x===1?" pt":" pts");};
+  var t=r.ahead?(r.gap?"Your rival: "+r.nickname+", "+pts(r.gap)+" ahead.":"Your rival: level with "+r.nickname+"."):"Chasing you: "+r.nickname+", "+pts(r.gap)+" back.";
+  if(r.split.n)t+=" You've split on "+r.split.n+(r.split.n===1?" fight":" fights")+": "+(r.split.me===r.split.them?"called "+r.split.me+" each.":r.split.me>r.split.them?"you called "+r.split.me+", "+r.nickname+" "+r.split.them+".":r.nickname+" called "+r.split.them+", you "+r.split.me+".");
+  else if(r.same)t+=" You've picked the same side on every fight you both called.";
+  return t;
+}
 // seasons:end
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
@@ -18007,6 +18048,11 @@ function loadLeaderboard(isLive){
         },_today,5,typeof USER_ID!=="undefined"?USER_ID:"");
         var _raceEl=seasonRaceEl(_race);if(_raceEl)body.appendChild(_raceEl);
       }catch(e){console.warn("[season race]",e);}
+      // 🎯 Your rival: who's just above you (or right behind), and your split calls.
+      try{
+        var _rvT=seasonRivalText(seasonRival(sorted,typeof USER_ID!=="undefined"?USER_ID:""));
+        if(_rvT){var _rvE=document.createElement("div");_rvE.className="lb-szn-rival";_rvE.textContent="🎯 "+_rvT;body.appendChild(_rvE);}
+      }catch(e){console.warn("[season rival]",e);}
     }
     if(!anyResolved){
       var note=document.createElement("div");

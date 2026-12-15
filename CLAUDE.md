@@ -1753,6 +1753,12 @@ Card filter, room bingo up to each card), the top 5 plus your own line in gold,
 only cards up to today that changed somebody's total, built with
 `createElementNS` (text only). Its open state stays on the phone
 (`ufc_lb_race_open`). Hidden with under two such cards.
+Under it, `.lb-szn-rival` (🎯) names your rival (`seasonRival`,
+`seasonRivalText`): the player just above you on the board (level counts), or
+the one right behind when you lead, the points gap, and your split calls this
+season: decided, non-void fights you both picked on opposite sides (matched by
+card date and both fighters through `nmKey`, in either corner order) and who called each. Read
+from the board's own `sorted`, so it follows the room and the Main Card filter.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). From 2027, a season ends only after its last day and once its
 known cards are settled (`seasonFinal`). Pending or missing card results
