@@ -17909,8 +17909,16 @@ function seasonRaceSeries(rows,s,score,today,n,me){
   Object.keys(now).forEach(function(k){if(k in was&&was[k]!==now[k])moves[k]=was[k]-now[k];});
   // 🔥 on the board: the biggest scorer of the latest card (points gained
   // between the last two steps, the whole board; level scorers share it).
-  var prev=steps[steps.length-2].at,hot={ids:[],gain:0};
-  Object.keys(fin).forEach(function(k){var g=fin[k].p-(prev[k]?prev[k].p:0);if(g>hot.gain){hot={ids:[k],gain:g};}else if(g>0&&g===hot.gain)hot.ids.push(k);});
+  // A player kept under another user_id before this card (the scorer keeps
+  // one id per name, the one with more picks) is scored on that same id's
+  // rows up to the card before, so a switch never counts old points as new.
+  var prev=steps[steps.length-2].at,since=steps[steps.length-2].date,hot={ids:[],gain:0};
+  var before=function(k){
+    if(prev[k])return prev[k].p;
+    var v=0;(score(sr.filter(function(p){return p&&p.user_id===k&&p.event_date<=since;}),since)||[]).forEach(function(u){if(u&&u.user_id===k)v=userPts(u);});
+    return v;
+  };
+  Object.keys(fin).forEach(function(k){var g=fin[k].p-before(k);if(g>hot.gain){hot={ids:[k],gain:g};}else if(g>0&&g===hot.gain)hot.ids.push(k);});
   return {season:s,dates:steps.map(function(st){return st.date;}),lines:lines,max:max,min:min,held:held,moves:moves,hot:hot,since:steps[steps.length-2].date,last:steps[steps.length-1].date};
 }
 // One line on how the race went, for the chart's label and screen readers:

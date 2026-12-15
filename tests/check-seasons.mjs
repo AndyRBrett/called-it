@@ -439,6 +439,20 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const both = { "2027-01-10": { A: 3, B: 1 }, "2027-01-24": { A: 5, B: 3 } };
   const sr3 = ctx.seasonRaceSeries(rows, ctx.seasonOf("2027-01-10", 2), (rr, end) => Object.entries(both[end] || {}).map(([k, p]) => ({ user_id: k, nickname: k, correct: p, methods: 0, fotn: 0 })), "2027-02-01", 5, "A");
   check("level scorers share the 🔥", sr3.hot.gain === 2 && sr3.hot.ids.slice().sort().join() === "A,B");
+  // One name under two user_ids: the scorer keeps the id with more picks, so
+  // the kept id can switch on the latest card. Its earlier points still count.
+  const dedupe = (rr) => {
+    const by = {};
+    rr.forEach(r => { const u = by[r.user_id] || (by[r.user_id] = { user_id: r.user_id, nickname: r.nick, correct: 0, methods: 0, fotn: 0, n: 0 }); u.n++; u.correct += r.win ? 1 : 0; });
+    const keep = {};
+    Object.values(by).forEach(u => { const k = keep[u.nickname]; if (!k || u.n > k.n) keep[u.nickname] = u; });
+    return Object.values(keep);
+  };
+  const R = (id, nick, d, win) => ({ user_id: id, nick, event_date: d, win });
+  const swap = [R("S1", "Sam", "2027-01-10", 1), R("S1", "Sam", "2027-01-10", 1), R("S1", "Sam", "2027-01-10", 1), R("S2", "Sam", "2027-01-10", 1), R("S2", "Sam", "2027-01-10", 1),
+    R("A", "Al", "2027-01-10", 1), R("S2", "Sam", "2027-01-24", 1), R("S2", "Sam", "2027-01-24", 1), R("A", "Al", "2027-01-24", 1), R("A", "Al", "2027-01-24", 1), R("A", "Al", "2027-01-24", 1)];
+  const sr4 = ctx.seasonRaceSeries(swap, ctx.seasonOf("2027-01-10", 2), (rr) => dedupe(rr), "2027-02-01", 5, "A");
+  check("a kept id that switches on the latest card counts only that card's points", sr4 && sr4.hot.ids.join() === "A" && sr4.hot.gain === 3);
   const hf = blk.slice(blk.indexOf("function seasonHotEl("), blk.indexOf("function seasonHotEl(") + 700);
   check("the 🔥 chip is text only", /e\.textContent="🔥\+"\+g/.test(hf) && !/innerHTML/.test(hf));
   check("each Season row gets its 🔥 from the same race", /var _hot=seasonHotEl\(_race,u\.user_id\);if\(_hot\)nameLine\.appendChild\(_hot\);/.test(lb));
