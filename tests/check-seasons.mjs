@@ -444,6 +444,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const later = K(rows, null, "2027-01-12");
   check("after a card it's a fresh board with your points", later && /Fresh board since Jan 1$/.test(later.pick) && later.pts > 0 && later.lines[1][1] === "UFC 320");
   check("a room's card names the room and gets its own key", (() => { const r = K(rows, { id: "room-1", name: "Crew", members: ["A", "B"] }, "2027-01-05"); return r && r.key === "kick|2027-01-01_2m|room-1" && / · Crew · /.test(r.pick); })());
+  check("a room counts only its own members' picks", !K(rows, { id: "room-2", name: "New", members: ["C"] }, "2027-01-05") && (() => { const r = K(rows.concat([{ user_id: "C", event_date: "2026-10-01" }]), { id: "room-2", name: "New", members: ["C"] }, "2027-01-12"); return r && /Everyone starts at 0$/.test(r.pick); })());
   check("only in the first 14 days", K(rows, null, "2027-01-15") && !K(rows, null, "2027-01-16"));
   check("never for the 2026 season", !K(rows, null, "2026-12-20"));
   check("not on a board with no picks from before the season", !K([{ user_id: "A", event_date: "2027-01-10" }], null, "2027-01-12"));

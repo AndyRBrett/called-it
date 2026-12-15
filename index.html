@@ -17778,7 +17778,10 @@ var SEASON_KICK_DAYS=14;
 function seasonKickoffCard(rows,room,rule,months,today,events,me){
   var s=seasonOf(today,months);
   if(!s||s.start<SEASONS_FROM||today<s.start||_seasonShift(s.start,SEASON_KICK_DAYS)<today)return null;
-  if(!(rows||[]).some(function(p){return p&&p.event_date<s.start;}))return null;
+  // A room's welcome reads only its own members' picks.
+  var mem=room&&Array.isArray(room.members)?room.members:null;
+  var own=(rows||[]).filter(function(p){return p&&(!mem||mem.indexOf(p.user_id)>=0);});
+  if(!own.some(function(p){return p.event_date<s.start;}))return null;
   var lines=[],prev=seasonBefore(s,months);
   if(prev&&seasonFinal(prev,today,events,rows)){
     var pr=seasonRows(rows,prev),champs=pr.length?seasonChampions(seasonBoardStandings(pr,room,rule,prev,rows)):[];
@@ -17796,7 +17799,7 @@ function seasonKickoffCard(rows,room,rule,months,today,events,me){
   var cur=seasonRows(rows,s).filter(function(p){return p.event_date<=today;}),pts=0,mine=null;
   if(cur.length&&me)seasonBoardStandings(cur,room,rule,s,rows).forEach(function(u){if(!mine&&u&&u.user_id===me)mine=u;});
   if(mine)pts=userPts(mine);
-  var started=cur.some(function(p){return p&&p.event_date<today;});
+  var started=seasonRows(own,s).some(function(p){return p.event_date<today;});
   return {key:"kick|"+s.id+"|"+(room?room.id:"all"),season:s,
     stamp:"🚀 "+(s.n?"Season "+s.n:s.short)+" is on",
     pick:s.label+" · "+(room?room.name:"Everyone")+" · "+(started?"Fresh board since "+_seasonDayTxt(s.start):"Everyone starts at 0"),
