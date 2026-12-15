@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, TV mode's season panel, the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, TV mode's season panel, the season race chart, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -348,6 +348,38 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const tvb = html.slice(html.indexOf("// tv-mode:start"), html.indexOf("// tv-mode:end"));
   check("TV mode renders it, text only, live and on toggle", /function tvRenderSeason\(\)/.test(tvb) && /fnRenderRoomLead\(fnFights\[fnIdx\]\);\s*tvRenderSeason\(\);/.test(tvb) && /tvRenderSeason\(\);\}catch\(e\)\{console\.warn\("\[tv season\]"/.test(html) && !/innerHTML/.test(tvb));
   check("the panel sits after the stakes, outside the lead + stakes rule", /id="fnl-stakes"><\/div>\s*<section class="fnl-szn" id="fnl-szn"/.test(html));
+}
+
+// The season race chart.
+{
+  const rctx = vm.createContext({ console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date, isNaN, parseInt, isFinite, localStorage, USER_ID: "" });
+  vm.runInContext(SCORING, rctx);
+  vm.runInContext(blk, rctx);
+  const score = (rr) => {
+    const m = Object.create(null), out = [];
+    rr.forEach((p) => { if (!m[p.user_id]) { m[p.user_id] = { nickname: "N" + p.user_id, user_id: p.user_id, correct: 0, methods: 0, fotn: 0 }; out.push(m[p.user_id]); } m[p.user_id].correct += p.n || 0; });
+    return out;
+  };
+  const r = (u, d, n) => ({ user_id: u, event_date: d, n });
+  const s = rctx.seasonOf("2027-01-10", 2);
+  // Jan 10: A 3, B 1. Jan 24: B 4, A 0. Feb 7 (no points yet for anyone). Feb 21 is after today.
+  const rows = [r("A", "2027-01-10", 3), r("B", "2027-01-10", 1), r("C", "2027-01-10", 0), r("D", "2027-01-10", 0), r("B", "2027-01-24", 4), r("A", "2027-01-24", 0),
+    r("C", "2027-02-07", 0), r("A", "2027-02-21", 9), r("A", "2026-12-12", 9)];
+  const sr = rctx.seasonRaceSeries(rows, s, score, "2027-02-10", 1, "C");
+  check("one step per card up to today that moved the totals", sr && sr.dates.join() === "2027-01-10,2027-01-24");
+  check("running totals per line, the board's top n plus your own", sr.lines.map((l) => l.nickname + ":" + l.pts.join("/") + (l.me ? "*" : "")).join() === "NB:1/5,NC:0/0*" && sr.max === 5);
+  check("the leader and who has led the longest", rctx.seasonRaceSay(rctx.seasonRaceSeries(rows, s, score, "2027-02-10", 5, "")) === "NB leads with 5 pts after 2 cards");
+  const tie = [r("A", "2027-01-10", 2), r("B", "2027-01-10", 1), r("A", "2027-01-24", 1), r("B", "2027-01-24", 1), r("A", "2027-02-07", 0), r("B", "2027-02-07", 1)];
+  check("level at the top, and a lead held across cards", rctx.seasonRaceSay(rctx.seasonRaceSeries(tie, s, score, "2027-02-10", 5, "")) === "NA & NB are level on 3 pts after 3 cards · NA has led after 2 of them");
+  check("under two cards: no chart", rctx.seasonRaceSeries(rows, s, score, "2027-01-20", 5, "") === null && rctx.seasonRaceSeries([r("A", "2027-01-10", 0), r("A", "2027-01-24", 0)], s, score, "2027-02-10", 5, "") === null);
+  check("no scorer or season: no chart", rctx.seasonRaceSeries(rows, null, score, "2027-02-10") === null && rctx.seasonRaceSeries(rows, s, null, "2027-02-10") === null);
+  let ends = [];
+  rctx.seasonRaceSeries(rows, s, (rr, end) => { ends.push(end); return score(rr); }, "2027-02-10", 5, "");
+  check("each step is scored up to that card (room bingo's range)", ends.join() === "2027-01-10,2027-01-24,2027-02-07");
+  check("the chart is built from SVG elements, never markup", /function seasonRaceEl\(sr\)/.test(blk) && /createElementNS\(NS,tag\)/.test(blk) && /localStorage\.setItem\(SEASON_RACE_KEY/.test(blk));
+  const lbb = html.slice(html.indexOf("function loadLeaderboard("));
+  check("the board draws it under the Season bar with its own scorer", /seasonRaceSeries\(_boardRows,_season,function\(rr,end\)\{\s*var st=boardStandings\(rr,roomScope\(\{date:null,mainCard:lbScope==="main"\}\)\);/.test(lbb) && /\{start:_season\.start,end:end\}/.test(lbb));
+  check("reduced motion skips the draw-in", /@media \(prefers-reduced-motion:reduce\)\{\.lb-race-l\{animation:none/.test(html));
 }
 
 // Wiring.

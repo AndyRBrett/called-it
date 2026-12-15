@@ -1746,6 +1746,13 @@ standings before tonight, your own row under them when you're lower, and how
 many cards are left (`_seasonCardsLeft`, shared with `seasonRaceText`) or that
 tonight is the last scheduled card without promising a title before settlement. Text only; it sits after `#fnl-stakes` so
 the `.fnl-lead + .fnl-stakes` rule still holds.
+Under the Season bar, `<details class="lb-szn-race">` (📈 The race) charts
+each leader's running total card by card (`seasonRaceSeries`, `seasonRaceEl`,
+`seasonRaceSay`): scored by the same scorer as the board (room members, Main
+Card filter, room bingo up to each card), the top 5 plus your own line in gold,
+only cards up to today that changed somebody's total, built with
+`createElementNS` (text only). Its open state stays on the phone
+(`ufc_lb_race_open`). Hidden with under two such cards.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). From 2027, a season ends only after its last day and once its
 known cards are settled (`seasonFinal`). Pending or missing card results

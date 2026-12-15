@@ -1388,6 +1388,22 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-szn-me{color:var(--text);font-weight:600}
 .lb-szn-ko{color:var(--green)}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.lb-szn-race{margin:-4px 0 10px;padding:6px 10px 8px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-szn-race>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--text);min-height:28px;display:flex;align-items:center;gap:6px}
+.lb-race-svg{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}
+.lb-race-grid{stroke:var(--border);stroke-width:1}
+.lb-race-ax{font-size:9px;fill:var(--muted)}
+.lb-race-l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:lb-race-draw 1.1s ease-out forwards;animation-delay:calc(var(--k,0) * .12s)}
+.lb-race-l.lb-race-cme{stroke-width:3.2}
+.lb-race-dot{stroke:none}
+.lb-race-nm{font-size:9.5px;font-weight:700}
+.lb-race-c0{stroke:#4c8dff;fill:#4c8dff}.lb-race-c1{stroke:#e5484d;fill:#e5484d}.lb-race-c2{stroke:#30a46c;fill:#30a46c}
+.lb-race-c3{stroke:#8e4ec6;fill:#8e4ec6}.lb-race-c4{stroke:#f76b15;fill:#f76b15}.lb-race-c5{stroke:#12a594;fill:#12a594}
+.lb-race-cme{stroke:var(--gold);fill:var(--gold)}
+path.lb-race-l{fill:none}
+.lb-race-say{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+@keyframes lb-race-draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.lb-race-l{animation:none;stroke-dashoffset:0}}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
 .lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
 .lb-hall-titles{font-size:12px;color:var(--muted);text-align:center}
@@ -9056,6 +9072,8 @@ var WHATS_NEW=[
    desc:"Share your picks and the card now shows where you stand in the season on the Everyone board, like #3 of 12 · 4 pts back. Copy as text adds the same line."}
   ,{id:"2026-12-14-zzz-tv-season",emoji:"📺",title:"Season standings on the TV",
    desc:"TV party mode now shows the season's top 5 beside tonight's standings, updating as each fight is scored, with arrows for who's climbing tonight and a heads-up when it's the season's last card."}
+  ,{id:"2026-12-15-season-race",emoji:"📈",title:"The season race chart",
+   desc:"Under the Season bar, tap The race to see how the leaders got here: a line per player, card by card, with yours in gold. It follows your board, so a room's race counts its own members and bingo points."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17746,6 +17764,96 @@ function seasonEndCheck(rows,room,rule,months,today){
   if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
   return true;
 }
+// The season race: each leader's running total after every card so far, for
+// the chart under the Season bar. score(rows,end) scores a set of rows the way
+// the board does (room, scope and room bingo up to end). The lines are the
+// board's top n plus your own when you sit lower; cards later than today, or
+// with no points for anybody yet, add no step. null with under 2 steps.
+function seasonRaceSeries(rows,s,score,today,n,me){
+  if(!s||typeof score!=="function")return null;
+  var sr=seasonRows(rows,s),dates=[];
+  sr.forEach(function(p){var d=p&&p.event_date;if(d&&(!today||d<=today)&&dates.indexOf(d)<0)dates.push(d);});
+  dates.sort();if(dates.length<2)return null;
+  var steps=[],prevTot=null;
+  dates.forEach(function(d){
+    var st=score(sr.filter(function(p){return p.event_date<=d;}),d)||[],at=Object.create(null),tot=0;
+    st.forEach(function(u){if(u&&u.user_id){var p=userPts(u);at[u.user_id]={p:p,u:u};tot+=p;}});
+    if(tot===prevTot||!(tot>0))return;
+    prevTot=tot;steps.push({date:d,at:at});
+  });
+  if(steps.length<2)return null;
+  var fin=steps[steps.length-1].at,order=Object.keys(fin).map(function(k){return fin[k];});
+  order=order.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){return b.x.p-a.x.p||a.i-b.i;}).map(function(o){return o.x;});
+  n=n||5;
+  var pick=order.slice(0,n);
+  if(me&&!pick.some(function(o){return o.u.user_id===me;}))order.forEach(function(o){if(o.u.user_id===me)pick.push(o);});
+  var max=0;
+  var lines=pick.map(function(o,i){
+    var id=o.u.user_id,pts=steps.map(function(st){var v=st.at[id];return v?v.p:0;});
+    pts.forEach(function(p){if(p>max)max=p;});
+    return {user_id:id,nickname:o.u.nickname||"",me:!!(me&&id===me),pts:pts,slot:i};
+  });
+  if(!(max>0))return null;
+  return {season:s,dates:steps.map(function(st){return st.date;}),lines:lines,max:max};
+}
+// One line on how the race went, for the chart's label and screen readers:
+// who leads, and who has held the lead the longest.
+function seasonRaceSay(sr){
+  if(!sr||!sr.lines.length)return "";
+  var last=sr.dates.length-1,top=sr.lines[0],held=Object.create(null),f=function(x){return x%1===0?String(x):x.toFixed(1);};
+  sr.dates.forEach(function(d,i){
+    var best=-Infinity,who=[];
+    sr.lines.forEach(function(l){if(l.pts[i]>best){best=l.pts[i];who=[l];}else if(l.pts[i]===best)who.push(l);});
+    if(who.length===1)held[who[0].user_id]=(held[who[0].user_id]||0)+1;
+  });
+  var tied=sr.lines.filter(function(l){return l.pts[last]===top.pts[last];});
+  var t=(tied.length>1?tied.map(function(l){return l.nickname;}).join(" & ")+" are level on "+f(top.pts[last]):top.nickname+" leads with "+f(top.pts[last]))+" pts after "+sr.dates.length+" cards";
+  var most=null;sr.lines.forEach(function(l){if((held[l.user_id]||0)>(most?held[most.user_id]:0))most=l;});
+  if(most&&held[most.user_id]>1)t+=" · "+most.nickname+" has led after "+held[most.user_id]+" of them";
+  return t;
+}
+var SEASON_RACE_KEY="ufc_lb_race_open";
+function _seasonRaceOpen(){try{return localStorage.getItem(SEASON_RACE_KEY)==="1";}catch(e){return false;}}
+// The chart itself: an SVG line per player (you in gold and thicker), a dot
+// and points at each line's end, card dates under the x-axis. Text only.
+function seasonRaceEl(sr){
+  if(!sr)return null;
+  var NS="http://www.w3.org/2000/svg",W=320,H=150,L=8,R=58,T=10,B=22;
+  var mk=function(tag,at){var e=document.createElementNS(NS,tag);Object.keys(at||{}).forEach(function(k){e.setAttribute(k,String(at[k]));});return e;};
+  var nd=sr.dates.length,x=function(i){return L+(W-L-R)*(nd>1?i/(nd-1):0);},y=function(p){return T+(H-T-B)*(1-p/sr.max);};
+  var box=document.createElement("details");box.className="lb-szn-race";
+  if(_seasonRaceOpen())box.open=true;
+  box.addEventListener("toggle",function(){try{localStorage.setItem(SEASON_RACE_KEY,box.open?"1":"0");}catch(e){}});
+  var sm=document.createElement("summary");sm.textContent="📈 The race · "+nd+" cards";box.appendChild(sm);
+  var say=seasonRaceSay(sr);
+  var svg=mk("svg",{viewBox:"0 0 "+W+" "+H,role:"img","class":"lb-race-svg"});
+  var ttl=mk("title");ttl.textContent=say;svg.appendChild(ttl);
+  [0,0.5,1].forEach(function(f){svg.appendChild(mk("line",{x1:L,x2:W-R,y1:y(sr.max*f),y2:y(sr.max*f),"class":"lb-race-grid"}));});
+  var lab=function(i,anchor){var t=mk("text",{x:x(i),y:H-6,"text-anchor":anchor,"class":"lb-race-ax"});t.textContent=_seasonDayTxt(sr.dates[i]);svg.appendChild(t);};
+  lab(0,"start");if(nd>2)lab(Math.floor((nd-1)/2),"middle");lab(nd-1,"end");
+  // Your line goes last, so it is drawn on top.
+  var lines=sr.lines.filter(function(l){return !l.me;}).concat(sr.lines.filter(function(l){return l.me;}));
+  var ends=[];
+  lines.forEach(function(l,k){
+    var d=l.pts.map(function(p,i){return (i?"L":"M")+x(i).toFixed(1)+" "+y(p).toFixed(1);}).join(" ");
+    var cls="lb-race-l lb-race-c"+(l.me?"me":l.slot%6);
+    var path=mk("path",{d:d,"class":cls,pathLength:1});path.style.setProperty("--k",String(k));svg.appendChild(path);
+    var ey=+y(l.pts[nd-1]).toFixed(1);
+    svg.appendChild(mk("circle",{cx:x(nd-1),cy:ey,r:l.me?3.5:2.5,"class":"lb-race-dot lb-race-c"+(l.me?"me":l.slot%6)}));
+    ends.push({l:l,y:ey,cls:"lb-race-c"+(l.me?"me":l.slot%6)});
+  });
+  // End labels, nudged apart so close finishes stay readable.
+  ends.sort(function(a,b){return a.y-b.y;});
+  for(var i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<11)ends[i].y=+(ends[i-1].y+11).toFixed(1);
+  ends.forEach(function(e){
+    var t=mk("text",{x:W-R+6,y:+Math.min(H-B+4,e.y+3.5).toFixed(1),"class":"lb-race-nm "+e.cls});
+    var nm=e.l.nickname.length>7?e.l.nickname.slice(0,6)+"…":e.l.nickname;
+    t.textContent=nm+" "+(e.l.pts[nd-1]%1===0?e.l.pts[nd-1]:e.l.pts[nd-1].toFixed(1));svg.appendChild(t);
+  });
+  box.appendChild(svg);
+  if(say){var p=document.createElement("div");p.className="lb-race-say";p.textContent=say;box.appendChild(p);}
+  return box;
+}
 // seasons:end
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
@@ -17881,6 +17989,18 @@ function loadLeaderboard(isLive){
     var medals=["🥇","🥈","🥉"];
     body.innerHTML="";
     if(_sBar)body.appendChild(_sBar);
+    // 📈 The race: how the season's leaders got here, card by card, scored
+    // the way this board is (room, Main Card filter, room bingo).
+    if(_season){
+      try{
+        var _race=seasonRaceSeries(_boardRows,_season,function(rr,end){
+          var st=boardStandings(rr,roomScope({date:null,mainCard:lbScope==="main"}));
+          if(_bgRuleLb&&typeof roomBingoApply==="function")st=roomBingoApply(st,_boardRows,_room,_bgRuleLb,{start:_season.start,end:end});
+          return st;
+        },_today,5,typeof USER_ID!=="undefined"?USER_ID:"");
+        var _raceEl=seasonRaceEl(_race);if(_raceEl)body.appendChild(_raceEl);
+      }catch(e){console.warn("[season race]",e);}
+    }
     if(!anyResolved){
       var note=document.createElement("div");
       note.style.cssText="text-align:center;padding:10px 14px;margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;color:var(--muted)";
