@@ -9077,6 +9077,8 @@ var WHATS_NEW=[
    desc:"Under the Season bar, tap The race to see how the leaders got here: a line per player, card by card, with yours in gold. It follows your board, so a room's race counts its own members and bingo points."}
   ,{id:"2026-12-15-season-rival",emoji:"🎯",title:"Your season rival",
    desc:"The Season tab now names your rival: whoever's just above you (or right behind, if you lead), the gap in points, and how your split calls went this season, the fights you picked opposite sides on and who called each."}
+  ,{id:"2026-12-15-season-zkickoff",emoji:"🚀",title:"Season kickoff card",
+   desc:"When a new season starts, the first time you open a board in its first two weeks a card opens the season: everyone starts at 0, the defending champ, the next card and when the season ends. Rooms get their own."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -17767,6 +17769,69 @@ function seasonEndCheck(rows,room,rule,months,today){
   if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
   return true;
 }
+// The season kickoff card: in a new season's first two weeks, the first time
+// this phone opens a board (Everyone or a room) after the old season's
+// champion card, the reveal card opens the season: everyone starts at 0, the
+// defending champ, the next card and when it ends. Only 2027+ seasons, and
+// only on a board that has picks from before the season.
+var SEASON_KICK_DAYS=14;
+function seasonKickoffCard(rows,room,rule,months,today,events,me){
+  var s=seasonOf(today,months);
+  if(!s||s.start<SEASONS_FROM||today<s.start||_seasonShift(s.start,SEASON_KICK_DAYS)<today)return null;
+  if(!(rows||[]).some(function(p){return p&&p.event_date<s.start;}))return null;
+  var lines=[],prev=seasonBefore(s,months);
+  if(prev&&seasonFinal(prev,today,events,rows)){
+    var pr=seasonRows(rows,prev),champs=pr.length?seasonChampions(seasonBoardStandings(pr,room,rule,prev,rows)):[];
+    if(champs.length)lines.push(["🏆 Defending champ · "+prev.short,champs.map(function(u){return u.nickname;}).join(" & ")]);
+  }
+  var dates=[],next=null;
+  (events||[]).forEach(function(ev){
+    var d=ev&&ev.date;if(!d||d<s.start||d>s.end)return;
+    if(dates.indexOf(d)<0)dates.push(d);
+    if(d>=today&&(!next||d<next.date))next=ev;
+  });
+  if(next)lines.push([(next.date===today?"Tonight":"Next card · "+_seasonDayTxt(next.date)),seasonCardName({name:next.name,date:next.date})]);
+  if(dates.length)lines.push(["Cards on the calendar",dates.length]);
+  lines.push(["Season ends",_seasonDayTxt(s.end)]);
+  var cur=seasonRows(rows,s).filter(function(p){return p.event_date<=today;}),pts=0,mine=null;
+  if(cur.length&&me)seasonBoardStandings(cur,room,rule,s,rows).forEach(function(u){if(!mine&&u&&u.user_id===me)mine=u;});
+  if(mine)pts=userPts(mine);
+  var started=cur.some(function(p){return p&&p.event_date<today;});
+  return {key:"kick|"+s.id+"|"+(room?room.id:"all"),season:s,
+    stamp:"🚀 "+(s.n?"Season "+s.n:s.short)+" is on",
+    pick:s.label+" · "+(room?room.name:"Everyone")+" · "+(started?"Fresh board since "+_seasonDayTxt(s.start):"Everyone starts at 0"),
+    lines:lines,pts:pts};
+}
+function seasonKickoffShow(c){
+  var el=document.getElementById("rv");
+  if(!el||typeof rvBurst!=="function"||!c)return false;
+  document.getElementById("rv-stamp").textContent=c.stamp;
+  document.getElementById("rv-pick").textContent=c.pick;
+  var box=document.getElementById("rv-lines");box.textContent="";
+  c.lines.forEach(function(l,i){
+    var row=document.createElement("div");row.className="rv-line";
+    var a=document.createElement("span");a.textContent=l[0];var b=document.createElement("b");b.textContent=String(l[1]);
+    row.appendChild(a);row.appendChild(b);row.style.animationDelay=(450+i*320)+"ms";box.appendChild(row);
+  });
+  var lbl=document.getElementById("rv-total-lbl");if(lbl)lbl.textContent="Your points";
+  clearTimeout(_rv.timer);
+  el.hidden=true;el.classList.remove("out");void el.offsetWidth;
+  el.className="rv rv-kick";el.hidden=false;
+  rvBurst(document.getElementById("rv-burst"));
+  var num=document.getElementById("rv-num");num.textContent="0";
+  if(c.pts)setTimeout(function(){rvCount(num,c.pts,900);},700);
+  _rv.timer=setTimeout(function(){el.classList.add("out");_rv.timer=setTimeout(rvHide,450);},RV_SHOW_MS+1400);
+  return true;
+}
+function seasonKickoffCheck(rows,room,rule,months,today){
+  var c=seasonKickoffCard(rows,room,rule,months,today,typeof EVENTS!=="undefined"?EVENTS:[],typeof USER_ID!=="undefined"?USER_ID:"");
+  if(!c||seasonEndSeen(c.key))return false;
+  seasonEndMark(c.key);
+  var el=document.getElementById("rv");
+  var go=function(){seasonKickoffShow(c);};
+  if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
+  return true;
+}
 // The season race: each leader's running total after every card so far, for
 // the chart under the Season bar. score(rows,end) scores a set of rows the way
 // the board does (room, scope and room bingo up to end). The lines are the
@@ -17994,7 +18059,8 @@ function loadLeaderboard(isLive){
     _lbSorted=_liveSorted;
     if(fnLive&&fnModeOpen())updateFNLive();
     // The season that just ended crowns its champion once on this phone.
-    try{seasonEndCheck(_boardRows,_room,_bgRuleLb,_seasonM,_today);}catch(e){console.warn("[season end]",e);}
+    // A new season opens with its kickoff card, once the old one has been crowned.
+    try{if(!seasonEndCheck(_boardRows,_room,_bgRuleLb,_seasonM,_today))seasonKickoffCheck(_boardRows,_room,_bgRuleLb,_seasonM,_today);}catch(e){console.warn("[season end]",e);}
     // 🏆 on the season bar swaps the standings for the Hall of Champions,
     // each official season title uses all bouts, even in the filtered view.
     // On the Season tab every player with a title on this board wears 👑 ×N.
