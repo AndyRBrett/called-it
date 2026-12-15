@@ -419,6 +419,22 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the Season board shows it under the race, text only", /seasonRivalText\(seasonRival\(sorted,/.test(lbb) && /_rvE\.textContent="🎯 "\+_rvT/.test(lbb));
 }
 
+// ▲/▼ on the Season board: places moved on the latest card.
+{
+  const pts = { "2027-01-10": { A: 3, B: 1, C: 2 }, "2027-01-24": { A: 3, B: 5, C: 2 } };
+  const score = (rr, end) => Object.entries(pts[end] || {}).map(([k, p]) => ({ user_id: k, nickname: k, correct: p, methods: 0, fotn: 0 }));
+  const rows = [{ user_id: "A", event_date: "2027-01-10" }, { user_id: "B", event_date: "2027-01-24" }];
+  const sr = ctx.seasonRaceSeries(rows, ctx.seasonOf("2027-01-10", 2), score, "2027-02-01", 5, "A");
+  check("B climbs from 3rd to 1st, A and C each slip a place", sr && sr.moves.B === 2 && sr.moves.A === -1 && sr.moves.C === -1 && sr.last === "2027-01-24" && sr.since === "2027-01-10");
+  const tie = { "2027-01-10": { A: 3, B: 1 }, "2027-01-24": { A: 3, B: 3 } };
+  const sr2 = ctx.seasonRaceSeries(rows, ctx.seasonOf("2027-01-10", 2), (rr, end) => Object.entries(tie[end] || {}).map(([k, p]) => ({ user_id: k, nickname: k, correct: p, methods: 0, fotn: 0 })), "2027-02-01", 5, "A");
+  check("drawing level shares the place: B moves up, A holds", sr2 && sr2.moves.B === 1 && !("A" in sr2.moves));
+  const fn = blk.slice(blk.indexOf("function seasonMoveEl("), blk.indexOf("function seasonMoveEl(") + 800);
+  check("the chip is text only", /e\.textContent=\(d>0\?"▲":"▼"\)\+Math\.abs\(d\)/.test(fn) && !/innerHTML/.test(fn));
+  const lb = html.slice(html.indexOf("function loadLeaderboard("));
+  check("each Season row gets its chip from the race above", /if\(_season&&_race\)\{var _mv=seasonMoveEl\(_race,u\.user_id\);if\(_mv\)nameLine\.appendChild\(_mv\);\}/.test(lb));
+}
+
 // The season kickoff card: a new season's first two weeks, once per board.
 {
   const shown = [];
