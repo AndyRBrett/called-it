@@ -3,7 +3,7 @@
 // Guards: how a card date maps to its season (2-month default, every length a
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
-// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, TV mode's season panel, the season race chart, the Hall of Champions, the once-per-phone season-end
+// champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, TV mode's season panel, the season race chart, your season rival, the Hall of Champions, the once-per-phone season-end
 // card, a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
@@ -388,6 +388,32 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const lbb = html.slice(html.indexOf("function loadLeaderboard("));
   check("the board draws it under the Season bar with its own scorer", /seasonRaceSeries\(_boardRows,_season,function\(rr,end\)\{\s*var st=boardStandings\(rr,roomScope\(\{date:null,mainCard:lbScope==="main"\}\)\);/.test(lbb) && /\{start:_season\.start,end:end\}/.test(lbb));
   check("reduced motion skips the draw-in", /@media \(prefers-reduced-motion:reduce\)\{\.lb-race-l\{animation:none/.test(html));
+}
+
+// Your season rival.
+{
+  const vctx = vm.createContext({ console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date, isNaN, parseInt, isFinite, localStorage, USER_ID: "" });
+  vm.runInContext(SCORING, vctx);
+  vm.runInContext(blk, vctx);
+  const P = (d, f1, f2, pick, result, outcome) => ({ evDate: d, f1, f2, pick, result, outcome: outcome || null });
+  const U = (id, correct, picks) => ({ user_id: id, nickname: "N" + id, correct, methods: 0, fotn: 0, picks });
+  const board = [
+    U("A", 5, [P("2027-01-10", "Jon Jones", "Tom Aspinall", "Tom Aspinall", true), P("2027-01-10", "Ali", "Bo", "Ali", false), P("2027-01-24", "Cy", "Di", "Cy", true), P("2027-01-24", "Ed", "Fy", "Ed", true), P("2027-01-24", "Gu", "Ha", "Gu", null), P("2027-01-24", "Io", "Ju", "Io", false, "draw")]),
+    U("ME", 3, [P("2027-01-10", "Tom Aspinall", "Jon Jones", "Jon Jones", false), P("2027-01-10", "Ali", "Bo", "Bo", true), P("2027-01-24", "Cy", "Di", "Cy", true), P("2027-01-24", "Ed", "Fy", "Fy", false), P("2027-01-24", "Gu", "Ha", "Ha", null), P("2027-01-24", "Io", "Ju", "Ju", false, "draw")]),
+    U("C", 1, [P("2027-01-10", "Ali", "Bo", "Ali", false)])
+  ];
+  const r = vctx.seasonRival(board, "ME");
+  check("your rival is the player just above you, with the gap", r && r.nickname === "NA" && r.ahead === true && r.gap === 2);
+  check("split calls: decided fights on opposite sides (either corner order), draws and pending left out", r.split.n === 3 && r.split.me === 1 && r.split.them === 2 && r.same === 1);
+  check("the rival line", vctx.seasonRivalText(r) === "Your rival: NA, 2 pts ahead. You've split on 3 fights: NA called 2, you 1.");
+  const lead = vctx.seasonRival(board, "A");
+  check("leading: the one right behind you is chasing", lead.nickname === "NME" && lead.ahead === false && vctx.seasonRivalText(lead) === "Chasing you: NME, 2 pts back. You've split on 3 fights: you called 2, NME 1.");
+  const level = vctx.seasonRival([U("X", 2, [P("2027-01-10", "Ali", "Bo", "Ali", true)]), U("ME", 2, [P("2027-01-10", "Ali", "Bo", "Ali", true)])], "ME");
+  check("level on points, every call the same", vctx.seasonRivalText(level) === "Your rival: level with NX. You've picked the same side on every fight you both called.");
+  check("nobody to show: not on the board, alone, or nothing decided", vctx.seasonRival(board, "ZZ") === null && vctx.seasonRival([U("ME", 0, [])], "ME") === null && vctx.seasonRival(board, "") === null
+    && vctx.seasonRival([U("X", 0, [P("2027-01-10", "Ali", "Bo", "Ali", null)]), U("ME", 0, [])], "ME") === null && vctx.seasonRivalText(null) === "");
+  const lbb = html.slice(html.indexOf("function loadLeaderboard("));
+  check("the Season board shows it under the race, text only", /seasonRivalText\(seasonRival\(sorted,/.test(lbb) && /_rvE\.textContent="🎯 "\+_rvT/.test(lbb));
 }
 
 // Wiring.
