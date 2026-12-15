@@ -1753,7 +1753,9 @@ Card filter, room bingo up to each card), the top 5 plus your own line in gold,
 only cards up to today that changed somebody's total, built with
 `createElementNS` (text only). The same series gives each row its ▲/▼ chip (`moves`,
 `seasonMoveEl`, `.lb-mv`): places gained or lost between the last two such
-cards, ties sharing a place, from the whole board. Its open state stays on the phone
+cards, ties sharing a place, from the whole board, and the 🔥 chip (`hot`,
+`seasonHotEl`, `.lb-hot`) on whoever gained the most points on that latest card
+(level scorers share it). Its open state stays on the phone
 (`ufc_lb_race_open`). Hidden with under two such cards.
 Under it, `.lb-szn-rival` (🎯) names your rival (`seasonRival`,
 `seasonRivalText`): the player just above you on the board (level counts), or
