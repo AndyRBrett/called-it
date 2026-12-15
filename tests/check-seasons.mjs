@@ -412,6 +412,9 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("level on points, every call the same", vctx.seasonRivalText(level) === "Your rival: level with NX. You've picked the same side on every fight you both called.");
   check("nobody to show: not on the board, alone, or nothing decided", vctx.seasonRival(board, "ZZ") === null && vctx.seasonRival([U("ME", 0, [])], "ME") === null && vctx.seasonRival(board, "") === null
     && vctx.seasonRival([U("X", 0, [P("2027-01-10", "Ali", "Bo", "Ali", null)]), U("ME", 0, [])], "ME") === null && vctx.seasonRivalText(null) === "");
+  vctx.setNameAliases({ "Nicole Caliari": "Nicolle Caliari" });
+  const alias = vctx.seasonRival([U("X", 1, [P("2027-01-10", "Nicolle Caliari", "Ana Ruiz", "Nicolle Caliari", true)]), U("ME", 0, [P("2027-01-10", "Ana Ruiz", "Nicole Caliari", "Ana Ruiz", false)])], "ME");
+  check("another spelling of the same fighter is the same bout", alias.split.n === 1 && alias.split.them === 1);
   const lbb = html.slice(html.indexOf("function loadLeaderboard("));
   check("the Season board shows it under the race, text only", /seasonRivalText\(seasonRival\(sorted,/.test(lbb) && /_rvE\.textContent="🎯 "\+_rvT/.test(lbb));
 }

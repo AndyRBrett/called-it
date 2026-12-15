@@ -17879,7 +17879,9 @@ function seasonRival(sorted,me){
   var ahead=!!rival;
   if(!rival)for(var j=mine+1;j<sorted.length;j++){if(sorted[j]&&sorted[j].user_id){rival=sorted[j];break;}}
   if(!rival)return null;
-  var key=function(p){var a=String(p.f1||"").toLowerCase().trim(),b=String(p.f2||"").toLowerCase().trim();return (p.evDate||"")+"|"+(a<b?a+"|"+b:b+"|"+a);};
+  // The board's bout identity: fighter names through nmKey (aliases and
+  // spellings fold together), in either corner order.
+  var key=function(p){var a=nmKey(p.f1),b=nmKey(p.f2);return (p.evDate||"")+"|"+(a<b?a+"|"+b:b+"|"+a);};
   var decided=function(p){return p&&(p.result===true||p.result===false)&&!p.outcome;};
   var theirs=Object.create(null);(rival.picks||[]).forEach(function(p){if(decided(p))theirs[key(p)]=p;});
   var split={n:0,me:0,them:0},same=0,any=false;

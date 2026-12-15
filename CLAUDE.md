@@ -1757,7 +1757,7 @@ Under it, `.lb-szn-rival` (🎯) names your rival (`seasonRival`,
 `seasonRivalText`): the player just above you on the board (level counts), or
 the one right behind when you lead, the points gap, and your split calls this
 season: decided, non-void fights you both picked on opposite sides (matched by
-card date and both fighters in either corner order) and who called each. Read
+card date and both fighters through `nmKey`, in either corner order) and who called each. Read
 from the board's own `sorted`, so it follows the room and the Main Card filter.
 ‹ › page back through finished seasons with their champion (ties share;
 nobody at 0). From 2027, a season ends only after its last day and once its
