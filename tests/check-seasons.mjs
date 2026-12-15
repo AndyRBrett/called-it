@@ -371,6 +371,14 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the leader and who has led the longest", rctx.seasonRaceSay(rctx.seasonRaceSeries(rows, s, score, "2027-02-10", 5, "")) === "NB leads with 5 pts after 2 cards");
   const tie = [r("A", "2027-01-10", 2), r("B", "2027-01-10", 1), r("A", "2027-01-24", 1), r("B", "2027-01-24", 1), r("A", "2027-02-07", 0), r("B", "2027-02-07", 1)];
   check("level at the top, and a lead held across cards", rctx.seasonRaceSay(rctx.seasonRaceSeries(tie, s, score, "2027-02-10", 5, "")) === "NA & NB are level on 3 pts after 3 cards · NA has led after 2 of them");
+  const swap = [r("A", "2027-01-10", 2), r("B", "2027-01-10", 1), r("A", "2027-01-24", -1), r("B", "2027-01-24", 1)];
+  const sw = rctx.seasonRaceSeries(swap, s, score, "2027-02-10", 5, "");
+  check("a card that swaps the order without changing the sum is still a step", sw && sw.dates.join() === "2027-01-10,2027-01-24" && sw.lines.map((l) => l.nickname + ":" + l.pts.join("/")).join() === "NB:1/2,NA:2/1" && sw.min === 0);
+  // X leads after the first two cards, then falls to the bottom; only A and B are drawn.
+  const fall = [r("X", "2027-01-10", 5), r("A", "2027-01-10", 1), r("B", "2027-01-10", 0), r("X", "2027-01-24", 0), r("A", "2027-01-24", 1), r("B", "2027-01-24", 2),
+    r("X", "2027-02-07", -5), r("A", "2027-02-07", 2), r("B", "2027-02-07", 0)];
+  const fs = rctx.seasonRaceSeries(fall, s, score, "2027-02-10", 2, "");
+  check("lead history comes from the whole board, not just the lines drawn", fs.lines.map((l) => l.nickname).join() === "NA,NB" && rctx.seasonRaceSay(fs) === "NA leads with 4 pts after 3 cards · NX has led after 2 of them");
   check("under two cards: no chart", rctx.seasonRaceSeries(rows, s, score, "2027-01-20", 5, "") === null && rctx.seasonRaceSeries([r("A", "2027-01-10", 0), r("A", "2027-01-24", 0)], s, score, "2027-02-10", 5, "") === null);
   check("no scorer or season: no chart", rctx.seasonRaceSeries(rows, null, score, "2027-02-10") === null && rctx.seasonRaceSeries(rows, s, null, "2027-02-10") === null);
   let ends = [];

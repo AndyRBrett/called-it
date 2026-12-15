@@ -17774,42 +17774,49 @@ function seasonRaceSeries(rows,s,score,today,n,me){
   var sr=seasonRows(rows,s),dates=[];
   sr.forEach(function(p){var d=p&&p.event_date;if(d&&(!today||d<=today)&&dates.indexOf(d)<0)dates.push(d);});
   dates.sort();if(dates.length<2)return null;
-  var steps=[],prevTot=null;
+  var steps=[],prevSig=null;
   dates.forEach(function(d){
-    var st=score(sr.filter(function(p){return p.event_date<=d;}),d)||[],at=Object.create(null),tot=0;
-    st.forEach(function(u){if(u&&u.user_id){var p=userPts(u);at[u.user_id]={p:p,u:u};tot+=p;}});
-    if(tot===prevTot||!(tot>0))return;
-    prevTot=tot;steps.push({date:d,at:at});
+    var st=score(sr.filter(function(p){return p.event_date<=d;}),d)||[],at=Object.create(null),any=false;
+    st.forEach(function(u){if(u&&u.user_id){var p=userPts(u);at[u.user_id]={p:p,u:u};if(p)any=true;}});
+    // A step is a card that changed somebody's total (a missed lock's minus
+    // and another's plus can leave the sum the same).
+    var sig=Object.keys(at).sort().map(function(k){return k+":"+at[k].p;}).join("|");
+    if(sig===prevSig||!any)return;
+    prevSig=sig;steps.push({date:d,at:at});
   });
   if(steps.length<2)return null;
+  // Who led after each card, from the whole board, not just the lines drawn.
+  var held=Object.create(null);
+  steps.forEach(function(st){
+    var best=-Infinity,who=[];
+    Object.keys(st.at).forEach(function(k){var p=st.at[k].p;if(p>best){best=p;who=[k];}else if(p===best)who.push(k);});
+    if(who.length===1){var h=held[who[0]]||(held[who[0]]={n:0,nickname:st.at[who[0]].u.nickname||""});h.n++;}
+  });
   var fin=steps[steps.length-1].at,order=Object.keys(fin).map(function(k){return fin[k];});
   order=order.map(function(x,i){return {x:x,i:i};}).sort(function(a,b){return b.x.p-a.x.p||a.i-b.i;}).map(function(o){return o.x;});
   n=n||5;
   var pick=order.slice(0,n);
   if(me&&!pick.some(function(o){return o.u.user_id===me;}))order.forEach(function(o){if(o.u.user_id===me)pick.push(o);});
-  var max=0;
+  var max=0,min=0;
   var lines=pick.map(function(o,i){
     var id=o.u.user_id,pts=steps.map(function(st){var v=st.at[id];return v?v.p:0;});
-    pts.forEach(function(p){if(p>max)max=p;});
+    pts.forEach(function(p){if(p>max)max=p;if(p<min)min=p;});
     return {user_id:id,nickname:o.u.nickname||"",me:!!(me&&id===me),pts:pts,slot:i};
   });
   if(!(max>0))return null;
-  return {season:s,dates:steps.map(function(st){return st.date;}),lines:lines,max:max};
+  return {season:s,dates:steps.map(function(st){return st.date;}),lines:lines,max:max,min:min,held:held};
 }
 // One line on how the race went, for the chart's label and screen readers:
 // who leads, and who has held the lead the longest.
 function seasonRaceSay(sr){
   if(!sr||!sr.lines.length)return "";
-  var last=sr.dates.length-1,top=sr.lines[0],held=Object.create(null),f=function(x){return x%1===0?String(x):x.toFixed(1);};
-  sr.dates.forEach(function(d,i){
-    var best=-Infinity,who=[];
-    sr.lines.forEach(function(l){if(l.pts[i]>best){best=l.pts[i];who=[l];}else if(l.pts[i]===best)who.push(l);});
-    if(who.length===1)held[who[0].user_id]=(held[who[0].user_id]||0)+1;
-  });
+  var last=sr.dates.length-1,top=sr.lines[0],held=sr.held||{},f=function(x){return x%1===0?String(x):x.toFixed(1);};
   var tied=sr.lines.filter(function(l){return l.pts[last]===top.pts[last];});
   var t=(tied.length>1?tied.map(function(l){return l.nickname;}).join(" & ")+" are level on "+f(top.pts[last]):top.nickname+" leads with "+f(top.pts[last]))+" pts after "+sr.dates.length+" cards";
-  var most=null;sr.lines.forEach(function(l){if((held[l.user_id]||0)>(most?held[most.user_id]:0))most=l;});
-  if(most&&held[most.user_id]>1)t+=" · "+most.nickname+" has led after "+held[most.user_id]+" of them";
+  // Most cards in the lead; a tie goes to whoever stands higher now.
+  var rank=function(id){var r=-1;sr.lines.forEach(function(l,i){if(r<0&&l.user_id===id)r=i;});return r<0?Infinity:r;};
+  var most=null;Object.keys(held).forEach(function(id){if(!most||held[id].n>held[most].n||(held[id].n===held[most].n&&rank(id)<rank(most)))most=id;});
+  if(most&&held[most].n>1)t+=" · "+held[most].nickname+" has led after "+held[most].n+" of them";
   return t;
 }
 var SEASON_RACE_KEY="ufc_lb_race_open";
@@ -17820,7 +17827,7 @@ function seasonRaceEl(sr){
   if(!sr)return null;
   var NS="http://www.w3.org/2000/svg",W=320,H=150,L=8,R=58,T=10,B=22;
   var mk=function(tag,at){var e=document.createElementNS(NS,tag);Object.keys(at||{}).forEach(function(k){e.setAttribute(k,String(at[k]));});return e;};
-  var nd=sr.dates.length,x=function(i){return L+(W-L-R)*(nd>1?i/(nd-1):0);},y=function(p){return T+(H-T-B)*(1-p/sr.max);};
+  var nd=sr.dates.length,x=function(i){return L+(W-L-R)*(nd>1?i/(nd-1):0);},lo=sr.min||0,y=function(p){return T+(H-T-B)*(1-(p-lo)/(sr.max-lo));};
   var box=document.createElement("details");box.className="lb-szn-race";
   if(_seasonRaceOpen())box.open=true;
   box.addEventListener("toggle",function(){try{localStorage.setItem(SEASON_RACE_KEY,box.open?"1":"0");}catch(e){}});
@@ -17828,7 +17835,7 @@ function seasonRaceEl(sr){
   var say=seasonRaceSay(sr);
   var svg=mk("svg",{viewBox:"0 0 "+W+" "+H,role:"img","class":"lb-race-svg"});
   var ttl=mk("title");ttl.textContent=say;svg.appendChild(ttl);
-  [0,0.5,1].forEach(function(f){svg.appendChild(mk("line",{x1:L,x2:W-R,y1:y(sr.max*f),y2:y(sr.max*f),"class":"lb-race-grid"}));});
+  [0,0.5,1].forEach(function(f){var g=y(lo+(sr.max-lo)*f).toFixed(1);svg.appendChild(mk("line",{x1:L,x2:W-R,y1:g,y2:g,"class":"lb-race-grid"}));});
   var lab=function(i,anchor){var t=mk("text",{x:x(i),y:H-6,"text-anchor":anchor,"class":"lb-race-ax"});t.textContent=_seasonDayTxt(sr.dates[i]);svg.appendChild(t);};
   lab(0,"start");if(nd>2)lab(Math.floor((nd-1)/2),"middle");lab(nd-1,"end");
   // Your line goes last, so it is drawn on top.
