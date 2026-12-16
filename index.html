@@ -17506,6 +17506,9 @@ function seasonIntroDue(s){
 function seasonIntro(s){
   if(!seasonIntroDue(s))return false;
   var box=document.getElementById("szn-intro");if(!box)return false;
+  // TV mode goes fullscreen on #fnMode, the top layer: the stage plays inside it
+  // or a fullscreen TV would hide it behind and the once-only intro is lost.
+  var host=document.getElementById("fnMode");if(host&&box.parentNode!==host)host.appendChild(box);
   try{localStorage.setItem(SEASON_INTRO_KEY,s.id);}catch(e){return false;}
   var done=false,timer=0;
   var close=function(){if(done)return;done=true;clearTimeout(timer);box.hidden=true;box.textContent="";};

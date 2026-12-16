@@ -541,6 +541,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   delete store.ufc_szn_intro;
   const intro = blk.slice(blk.indexOf("function seasonIntro("), blk.indexOf("function seasonHallEl("));
   check("the intro marks itself seen before it plays, mutes, honours reduced motion and always closes", /localStorage\.setItem\(SEASON_INTRO_KEY,s\.id\)[\s\S]*v\.play\(\)/.test(intro) && /v\.muted=true/.test(intro) && /prefers-reduced-motion: reduce/.test(intro) && /timer=setTimeout\(close,9000\)/.test(intro) && /box\.onclick=close/.test(intro));
+  check("the intro plays inside the fullscreen TV element, mounted before it is marked seen", /getElementById\("fnMode"\);if\(host&&box\.parentNode!==host\)host\.appendChild\(box\)[\s\S]*localStorage\.setItem\(SEASON_INTRO_KEY/.test(intro));
   const tvb2 = html.slice(html.indexOf("function tvRenderSeason()"), html.indexOf("// seasons:start"));
   check("the bar, the Hall and TV mode wear the badge; the Hall wears the trophy", /className="lb-szn-n";seasonNameInto\(n,season,"🏁"\)/.test(blk) && /className="lb-hall-s";seasonNameInto\(a,x\.season,""\)/.test(blk) && /seasonArtInto\(h,"season-art\/hall-trophy\.svg","szn-trophy","🏆","Hall of Champions · "\+boardName\)/.test(blk) && /seasonNameInto\(hd,t\.season,"🏁"\)/.test(tvb2) && /seasonIntro\(t\.season\)/.test(tvb2));
   check("the intro's stage is in the page", /<div id="szn-intro" class="szn-intro"[^>]*hidden><\/div>/.test(html));
