@@ -1,9 +1,17 @@
 {
-  "generated_at": "2026-12-15T06:28:39Z",
+  "generated_at": "2026-12-16T04:15:41Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 0
+    "warn": 1
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "card-shrink",
+      "message": "UFC Fight Night: Pyfer vs. Nickal dropped from 8 bouts to 7 \u2014 publishing it as a withdrawal; confirm the bout really came off the card",
+      "event": "UFC Fight Night: Pyfer vs. Nickal",
+      "date": "2027-02-13"
+    }
+  ]
 }
