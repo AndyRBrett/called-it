@@ -4,7 +4,7 @@
 // host can pick, month ends and leap years, 2026 as its own year-long season),
 // paging back and forth, a season's own rows, when a season counts as over,
 // champions (ties share, nobody at 0 points), the running season's race line, your season's recap, the hall's season awards, the Share card's season line, TV mode's season panel, the season race chart, your season rival, the Hall of Champions, the once-per-phone season-end
-// card, a room's plan (a new length never re-cuts a finished season), where a
+// card, 2027's season art (badges, the Hall's trophy, Season 1's TV intro), a room's plan (a new length never re-cuts a finished season), where a
 // host's change starts, and the wiring: Season is the default tab, only the season's rows
 // score it, the belt keeps every row, and trash talk never asks for "season".
 import vm from "node:vm";
@@ -511,6 +511,40 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the room's length is read from the rooms table", /season_months,season_cuts,room_members\(user_id\)/.test(html) && /season_months:seasonMonths\(r\),season_cuts:Array\.isArray\(r\.season_cuts\)/.test(html));
   check("the host's picker calls set_room_season_months", /_roomRpc\("set_room_season_months",\{p_room:id,p_months:months,p_from:from\}\)/.test(html) && /from=seasonChangeFrom\(r,today,months\)/.test(html) && /aria-label","Season length"/.test(html));
   check("the database takes only the lengths the app offers", /season_months in \(1,\s*2,\s*3,\s*4,\s*6,\s*12\)/.test(MIG) && /jsonb_typeof\(season_cuts\) = 'array'/.test(MIG) && /pf = cs and t - cs < p_months\) or pf = ne/.test(MIG) && /\[1,2,3,4,6,12\]/.test(blk));
+}
+
+// 2027's season art: a badge for each 2-month season, the Hall's trophy, and
+// Season 1's once-per-phone TV intro. Art sits beside the label, never instead.
+{
+  const B = (d, plan) => ctx.seasonBadge(ctx.seasonOf(d, plan));
+  check("each 2027 two-month season gets its own badge", ["2027-01-10", "2027-03-10", "2027-05-10", "2027-07-10", "2027-09-10", "2027-11-10"].map((d) => B(d, 2)).join() === [1, 2, 3, 4, 5, 6].map((n) => "season-art/s" + n + "-2027.svg").join());
+  check("no badge for 2026, 2028 or another length", B("2026-12-12", 2) === null && B("2028-01-10", 2) === null && B("2027-01-10", 1) === null && B("2027-01-10", 3) === null && B("2027-01-10", 12) === null && ctx.seasonBadge(null) === null);
+  const shifted = ctx.seasonPlan({ season_cuts: [{ from: "2027-01-01", months: 1 }, { from: "2027-02-01", months: 2 }] });
+  check("a season whose number and months disagree gets none", B("2027-02-10", shifted) === null);
+  const mk = (tag) => ({ tag, className: "", textContent: "", children: [], attrs: {}, parentNode: null,
+    setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { c.parentNode = this; this.children.push(c); return c; },
+    replaceChild(n, o) { const i = this.children.indexOf(o); this.children[i] = n; n.parentNode = this; } });
+  ctx.document = { createElement: mk, createTextNode: (t) => ({ tag: "#text", textContent: t }) };
+  const el = mk("div");
+  ctx.seasonNameInto(el, ctx.seasonOf("2027-01-10", 2), "🏁");
+  const [img, txt] = el.children;
+  check("the badge is decorative and the label stays text", el.children.length === 2 && img.tag === "img" && img.alt === "" && img.attrs["aria-hidden"] === "true" && img.src === "season-art/s1-2027.svg" && txt.textContent === "Season 1 · Jan–Feb 2027");
+  img.onerror();
+  check("a missing badge falls back to the mark", el.children[0].textContent === "🏁 " && el.children[1].textContent === "Season 1 · Jan–Feb 2027");
+  const plain = mk("div");
+  ctx.seasonNameInto(plain, ctx.seasonOf("2026-06-01", 2), "🏁");
+  check("no badge: the mark and the label as before", plain.children.length === 0 && plain.textContent === "🏁 2026 season");
+  delete store.ufc_szn_intro;
+  check("Season 1's intro is due once on this phone, and only for Season 1", ctx.seasonIntroDue(ctx.seasonOf("2027-01-10", 2)) && !ctx.seasonIntroDue(ctx.seasonOf("2027-03-10", 2)) && !ctx.seasonIntroDue(ctx.seasonOf("2027-01-10", 1)) && !ctx.seasonIntroDue(null));
+  store.ufc_szn_intro = "2027-01-01_2m";
+  check("once seen, never again (not on reload or reconnect)", !ctx.seasonIntroDue(ctx.seasonOf("2027-01-10", 2)));
+  delete store.ufc_szn_intro;
+  const intro = blk.slice(blk.indexOf("function seasonIntro("), blk.indexOf("function seasonHallEl("));
+  check("the intro marks itself seen before it plays, mutes, honours reduced motion and always closes", /localStorage\.setItem\(SEASON_INTRO_KEY,s\.id\)[\s\S]*v\.play\(\)/.test(intro) && /v\.muted=true/.test(intro) && /prefers-reduced-motion: reduce/.test(intro) && /timer=setTimeout\(close,9000\)/.test(intro) && /box\.onclick=close/.test(intro));
+  check("the intro plays inside the fullscreen TV element, mounted before it is marked seen", /getElementById\("fnMode"\);if\(host&&box\.parentNode!==host\)host\.appendChild\(box\)[\s\S]*localStorage\.setItem\(SEASON_INTRO_KEY/.test(intro));
+  const tvb2 = html.slice(html.indexOf("function tvRenderSeason()"), html.indexOf("// seasons:start"));
+  check("the bar, the Hall and TV mode wear the badge; the Hall wears the trophy", /className="lb-szn-n";seasonNameInto\(n,season,"🏁"\)/.test(blk) && /className="lb-hall-s";seasonNameInto\(a,x\.season,""\)/.test(blk) && /seasonArtInto\(h,"season-art\/hall-trophy\.svg","szn-trophy","🏆","Hall of Champions · "\+boardName\)/.test(blk) && /seasonNameInto\(hd,t\.season,"🏁"\)/.test(tvb2) && /seasonIntro\(t\.season\)/.test(tvb2));
+  check("the intro's stage is in the page", /<div id="szn-intro" class="szn-intro"[^>]*hidden><\/div>/.test(html));
 }
 
 if (failures) { console.error(`\ncheck:seasons: ${failures} failing`); process.exit(1); }
