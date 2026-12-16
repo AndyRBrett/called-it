@@ -1,0 +1,6 @@
+# Picked Fight · 2027 seasons
+Six original octagonal badges, one for each 2027 two-month season; 480×480 RGBA PNG. Labels and distinct side glyphs differentiate badges without relying on color. Square and 16:9 Hall of Champions title artwork; 1080×1080 and 1920×1080.
+The Jan–Feb Season 1 intro is 5 seconds, 30 fps, H.264 MP4, silent; square 720×720 and TV 1280×720. No external font, logo, music, image or data dependencies at runtime.
+Use the static poster for reduced motion or when playback is unavailable. Intro title is readable through the final hold. The trophy is decorative if paired with live title text; actual champion names/results should remain app text. TV art is safe-area inset. Use once per actual intro, not on reload or reconnect. Graphics only; no leaderboard, deployment or scoring changes.
+
+SVGs: the six badges plus square and 16:9 Hall art are available as vector stills. `hall-trophy.svg` is isolated trophy artwork on transparent canvas. The 5-second silent transparent VP9 WebM is an **overlay**, containing only the moving badge and text/rule; place it over a dark TV background and use the full MP4 or static poster when alpha playback is unavailable. Original full-frame PNG/MP4 files remain unchanged.
