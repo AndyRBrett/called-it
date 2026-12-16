@@ -1409,6 +1409,15 @@ path.lb-race-l{fill:none}
 @media (prefers-reduced-motion:reduce){.lb-race-l{animation:none;stroke-dashoffset:0}}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
 .lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
+/* 2027 season art (season-art/): the season's badge beside its name, the Hall's trophy, and Season 1's once-per-phone TV intro. */
+.szn-badge{width:1.6em;height:1.6em;vertical-align:middle;margin-right:.35em;flex:none}
+.lb-hall-h .szn-trophy{width:1.7em;height:1.7em;vertical-align:middle;margin-right:.3em}
+.fn-tv .fnl-szn-hd .szn-badge{width:2em;height:2em}
+.szn-intro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b0809;cursor:pointer}
+.szn-intro[hidden]{display:none}
+.szn-intro video,.szn-intro img{width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:no-preference){.szn-intro{animation:sznIn .4s ease-out}}
+@keyframes sznIn{from{opacity:0}to{opacity:1}}
 .lb-hall-titles{font-size:12px;color:var(--muted);text-align:center}
 .lb-hall-e{text-align:center;padding:14px;font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:10px}
 .lb-hall-row{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--text);cursor:pointer;font:inherit}
@@ -9085,6 +9094,8 @@ var WHATS_NEW=[
    desc:"On the Season tab, each player who changed places on the latest card now shows ▲ or ▼ and how many places, so you can see who climbed and who slipped at a glance."}
   ,{id:"2026-12-15-season-zzhot",emoji:"🔥",title:"Top scorer of the last card",
    desc:"On the Season tab, whoever scored the most points on the latest card gets a 🔥 with the points they banked. Level scorers share it."}
+  ,{id:"2026-12-16-season-art",emoji:"🏅",title:"2027 season badges",
+   desc:"Each 2027 season on the Season tab, in the Hall of Champions and in TV mode wears its own badge, S1 through S6. The first time TV mode shows Season 1, a short intro plays once."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -16463,7 +16474,9 @@ function tvRenderSeason(){
   function put(parent,cls,txt){
     var x=document.createElement("div");x.className=cls;x.textContent=txt;parent.appendChild(x);return x;
   }
-  put(el,"fnl-szn-hd","🏁 "+t.season.label);
+  var hd=put(el,"fnl-szn-hd","");
+  if(typeof seasonNameInto==="function")seasonNameInto(hd,t.season,"🏁");else hd.textContent="🏁 "+t.season.label;
+  if(typeof seasonIntro==="function")seasonIntro(t.season);
   var list=put(el,"fnl-szn-list","");
   var line=function(u){
     var x=put(list,"fnl-szn-row"+(u.me?" me":""),"");
@@ -17463,9 +17476,59 @@ function seasonTitles(hist){
   });});
   return out.sort(function(a,b){return b.titles-a.titles||a.latest-b.latest;});
 }
+// 2027's art (season-art/, drawn by Dot): an octagon badge for each of the
+// six 2-month seasons, the Hall's trophy and Season 1's 5-second TV intro.
+// A room on another length keeps the 🏁: the badges name Jan–Feb, Mar–Apr…
+function seasonBadge(s){
+  if(!s||s.months!==2||s.year!==2027)return null;
+  var mo=parseInt(String(s.start||"").slice(5,7),10);
+  if(!(mo>=1&&mo<=11)||(mo-1)%2||s.n!==(mo-1)/2+1)return null;
+  return "season-art/s"+s.n+"-2027.svg";
+}
+// Decorative art before a text label; the label is always the text, so a
+// screen reader reads the name and a missing file falls back to the mark.
+function seasonArtInto(el,src,cls,mark,label){
+  el.textContent="";
+  if(!src){el.textContent=(mark?mark+" ":"")+label;return el;}
+  var i=document.createElement("img");i.className=cls;i.alt="";i.setAttribute("aria-hidden","true");i.decoding="async";
+  i.onerror=function(){if(i.parentNode)i.parentNode.replaceChild(document.createTextNode(mark?mark+" ":""),i);};
+  i.src=src;el.appendChild(i);el.appendChild(document.createTextNode(label));
+  return el;
+}
+function seasonNameInto(el,s,mark){return seasonArtInto(el,seasonBadge(s),"szn-badge",mark,s.label);}
+// Season 1's intro plays once on this phone, the first time TV mode shows
+// Season 1 (not on a reload or a reconnect). Reduced motion gets the still.
+var SEASON_INTRO_KEY="ufc_szn_intro";
+function seasonIntroDue(s){
+  if(!s||s.id!=="2027-01-01_2m")return false;
+  try{return localStorage.getItem(SEASON_INTRO_KEY)!==s.id;}catch(e){return false;}
+}
+function seasonIntro(s){
+  if(!seasonIntroDue(s))return false;
+  var box=document.getElementById("szn-intro");if(!box)return false;
+  try{localStorage.setItem(SEASON_INTRO_KEY,s.id);}catch(e){return false;}
+  var done=false,timer=0;
+  var close=function(){if(done)return;done=true;clearTimeout(timer);box.hidden=true;box.textContent="";};
+  var still=function(ms){
+    box.textContent="";
+    var i=document.createElement("img");i.alt="";i.src="season-art/season-1-poster.png";i.onerror=close;box.appendChild(i);
+    clearTimeout(timer);timer=setTimeout(close,ms);
+  };
+  box.textContent="";box.onclick=close;box.hidden=false;
+  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(calm){still(4000);return true;}
+  var v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="season-art/season-1-poster.png";
+  v.onended=function(){still(1500);};
+  v.onerror=function(){still(4000);};
+  v.src="season-art/season-1-intro.mp4";box.appendChild(v);
+  var p=v.play();if(p&&p.catch)p.catch(function(){still(4000);});
+  timer=setTimeout(close,9000);
+  return true;
+}
 function seasonHallEl(hist,boardName,me){
   var box=document.createElement("div");box.className="lb-hall";
-  var h=document.createElement("div");h.className="lb-hall-h";h.textContent="🏆 Hall of Champions · "+boardName;box.appendChild(h);
+  var h=document.createElement("div");h.className="lb-hall-h";seasonArtInto(h,"season-art/hall-trophy.svg","szn-trophy","🏆","Hall of Champions · "+boardName);box.appendChild(h);
   if(!hist.length){
     var e=document.createElement("div");e.className="lb-hall-e";
     e.textContent="No season has finished on this board yet. The first champion lands here.";
@@ -17479,7 +17542,7 @@ function seasonHallEl(hist,boardName,me){
     var b=document.createElement("button");b.type="button";b.className="lb-hall-row";
     var won=me&&x.champs.some(function(u){return u.user_id===me;});
     if(won)b.classList.add("mine");
-    var a=document.createElement("div");a.className="lb-hall-s";a.textContent=x.season.label;
+    var a=document.createElement("div");a.className="lb-hall-s";seasonNameInto(a,x.season,"");
     var c=document.createElement("div");c.className="lb-hall-c";
     c.textContent="🏆 "+x.champs.map(function(u){return u.nickname;}).join(" & ")+" · "+x.pts+" pts";
     var bits=[];
@@ -17722,7 +17785,7 @@ function seasonBarEl(season,sNow,months,rows,sorted,today,history){
   var prev=seasonBefore(season,months),next=seasonAfter(season,months);
   bar.appendChild(mkB("‹","Earlier season",!!(rng.first&&prev&&prev.end>=rng.first.start),function(){lbSeasonHall=false;lbSeasonAt=prev.start;loadLeaderboard();}));
   var t=document.createElement("div");t.className="lb-szn-t";
-  var n=document.createElement("div");n.className="lb-szn-n";n.textContent="🏁 "+season.label;
+  var n=document.createElement("div");n.className="lb-szn-n";seasonNameInto(n,season,"🏁");
   var sub=document.createElement("div");sub.className="lb-szn-s";
   var evs=typeof EVENTS!=="undefined"?EVENTS:[];
   var fin=seasonFinal(season,today,evs,rows);
@@ -20696,5 +20759,6 @@ _roomsBoot();
 })();
 // diag-ui:end
 </script>
+<div id="szn-intro" class="szn-intro" role="img" aria-label="Season 1 of 2027 starts" hidden></div>
 </body>
 </html>

@@ -23,7 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 # Published. A directory ships whole: sounds/ names its files at runtime
-# (sounds/season-<month>.mp3), lab/ holds the Lab's modules and card art.
+# (sounds/season-<month>.mp3), lab/ holds the Lab's modules and card art,
+# season-art/ the 2027 season badges, Hall trophy and Season 1 TV intro.
 SITE = {
     # pages
     "index.html", "lab.html", "privacy.html", "terms.html", "support.html",
@@ -35,7 +36,7 @@ SITE = {
     # install / icons
     "manifest.json", "icon-192-v3.png", "icon-512-v3.png", "apple-touch-icon-180.png",
     # assets
-    "fonts", "sounds", "lab",
+    "fonts", "sounds", "lab", "season-art",
 }
 
 # Not published, each for a reason. Server functions read the committed files
