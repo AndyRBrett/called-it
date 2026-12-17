@@ -37,7 +37,7 @@ vm.runInContext([
   "var STATS={};function stOf(f){return f.s||STATS[f.n]||null;}",
   "function etOffset(){return 5;}", fn("_segMs"),
   "var RS_FIVE_ROUNDS={};function _rsBoutKey(a,b){return a+'|'+b;}", fn("roundCount"),
-  clock, "this.walkoutClock=walkoutClock;this.walkFightMinutes=walkFightMinutes;this.STATS=STATS;"
+  clock, fn("_walkHold"), "this._walkHold=_walkHold;this.walkoutClock=walkoutClock;this.walkFightMinutes=walkFightMinutes;this.STATS=STATS;"
 ].join("\n"), ctx);
 
 const R = (how, rd, n) => Array.from({ length: n }, () => "W " + how + " R" + rd + " 2025");
@@ -83,6 +83,27 @@ const over = ctx.walkoutClock(feed, now, espn({ post: true }));
 check("live feed: a bout the feed says is over (result not in) holds no slot", over.bouts.length === 2 && over.bouts[0].f.f1.n === "Bomber" && over.bouts[0].at < r1.bouts[0].at);
 check("before the card the feed is never read", ctx.walkoutClock(card(), start - 3600000, () => { throw new Error("read"); }).bouts.length === 4);
 
+// Feed outage: fcLiveRound keeps the last round it saw as {period, held}.
+// The clock must not treat that as "in round 1 right now" and slide later
+// every minute; it falls back to the plan, which stays put.
+const quiet = card();
+quiet.fights[3].winner = "Gamma";
+const held = espn({ period: 1, held: true });
+const q1 = ctx.walkoutClock(quiet, now, held), q2 = ctx.walkoutClock(quiet, now + 60 * 60000, held);
+check("feed outage: the clock says it's going by the plan", q1 && q1.stale && q1.live);
+check("feed outage: the bout seen on the feed holds no slot", q1.bouts.length === 2 && q1.bouts[0].f.f1.n === "Bomber");
+check("feed outage: an hour later the times haven't slid", q1.main.at === q2.main.at && q1.bouts[0].at === q2.bouts[0].at);
+check("feed outage: plan times still run forward on five-minute marks", q1.bouts.every((b, i) => b.at % 300000 === 0 && (i === 0 || b.at > q1.bouts[i - 1].at)));
+check("fresh feed: not stale", r1.stale === false);
+const mem = {};
+const fresh = ctx._walkHold(ctx.walkoutClock(quiet, now, espn({ period: 2, live: true })), mem, quiet);
+const kept = ctx._walkHold(ctx.walkoutClock(quiet, now + 60 * 60000, held), mem, quiet);
+check("feed outage after a live estimate: the last live estimate is held", kept.held && kept.main.at === fresh.main.at && kept.bouts.length === fresh.bouts.length);
+const quietLater = card(); quietLater.fights[3].winner = "Gamma"; quietLater.fights[1].winner = "Bomber";
+const kept2 = ctx._walkHold(ctx.walkoutClock(quietLater, now + 70 * 60000, held), mem, quietLater);
+check("held estimate drops bouts decided since, matched by name on a rebuilt card", kept2.bouts.length === 1 && kept2.main && kept2.main.f.f1.n === "Grinder");
+check("no live estimate yet: the plan is shown", ctx._walkHold(q1, {}, quiet) === q1);
+
 const done = card(); done.fights[0].winner = "Grinder";
 check("main event over: no clock", ctx.walkoutClock(done, start + 3 * 3600000) === null);
 check("no main card time: no clock", ctx.walkoutClock({ ...card(), time: "TBD" }, start) === null);
@@ -91,6 +112,7 @@ check("no fights: no clock", ctx.walkoutClock({ date: "2027-01-16", time: "22:00
 
 check("UI: built with DOM calls only", !/innerHTML/.test(ui) && /_spEl\("details","ev-walk"\)/.test(ui));
 check("UI: says it's an estimate", /An estimate, not a schedule/.test(ui));
+check("UI: says when the live feed has gone quiet", /live feed has gone quiet/.test(ui) && /_walkHold\(walkoutClock\(/.test(ui));
 check("UI: reads the same live round as round calls", /fcLiveRound\(ev\.date,f\)/.test(ui) && /walkoutClock\(ev,Date\.now\(\),_walkLive\(ev\)\)/.test(ui));
 check("UI: re-reads every minute and drops cards no longer on the page", /setInterval\(_walkTick,60000\)/.test(ui) && /x\.el\.isConnected/.test(ui) && /clearInterval\(_walkTimer\)/.test(ui));
 check("wired under the Watch Plan", /var walkClock=makeWalkoutClock\(ev\);\n {2}if\(walkClock\)fw\.appendChild\(walkClock\);/.test(html));

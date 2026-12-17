@@ -9469,6 +9469,8 @@ var WHATS_NEW=[
    desc:"Every card now shows when the main event should walk out, with a time for each main card bout. It's worked out from how long each pair's fights usually last and keeps updating once the card is live. An estimate, not a schedule."}
   ,{id:"2026-12-17-zsim",emoji:"🎲",title:"Fight Sim",
    desc:"Tap 🎲 Sim it under the model's numbers on any bout. It plays the fight 5,000 times from the model's win chance and each fighter's record: how each one wins, which round it ends in, the most common ending and one run told round by round. For fun, not a pick."}
+  ,{id:"2026-12-17-zwalk-quiet",emoji:"🕰️",title:"Walkout clock holds steady",
+   desc:"If the live feed drops out mid-card, the walkout clock holds its last live estimate, or the plan from the main card's start, instead of sliding later every minute."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -9722,8 +9724,10 @@ function walkFightMinutes(f){
 function _walkBoutMin(f,main){return (main?WALK_IN_MAIN_MIN:WALK_IN_MIN)+walkFightMinutes(f)+WALK_OUT_MIN;}
 // {bouts:[{f,at,main}], main} for the main card's undecided bouts in running
 // order, or null: no main card start, the main event over, or the card more
-// than two weeks out. liveOf(f) is the live reading for a bout: {period} once
-// a round has started, {post:true} once it's over, else null.
+// than two weeks out. liveOf(f) is the live reading for a bout: {period,live}
+// once a round has started, {post:true} once it's over, {period,held} when
+// the feed saw it earlier but can't now, else null. stale is true when the
+// times come from the plan because the feed went quiet.
 function walkoutClock(ev,now,liveOf){
   if(!ev||!Array.isArray(ev.fights)||!ev.fights.length)return null;
   var top=ev.fights[0];
@@ -9731,11 +9735,17 @@ function walkoutClock(ev,now,liveOf){
   var start=_segMs(ev,ev.time);
   if(!Number.isFinite(start)||start-now>WALK_AHEAD_MS)return null;
   var order=segmentRunOrder(ev,top),t,live=now>=start;
+  var read=function(f){return live&&typeof liveOf==="function"?liveOf(f):null;};
+  // A held reading (the feed saw this bout earlier but can't see it now)
+  // means the feed has gone quiet. Counting from now would slide every
+  // minute, so fall back to the plan from the main card's start instead.
+  var stale=live&&order.some(function(f){var r=!boutDecided(f)&&read(f);return !!(r&&r.held&&!r.post);});
+  if(stale)return _walkPlan(order,top,start,read);
   t=live?now:start+WALK_FIRST_MIN*60000;
   var bouts=[],first=true;
   order.forEach(function(f){
     if(boutDecided(f))return;
-    var reading=live&&typeof liveOf==="function"?liveOf(f):null;
+    var reading=read(f);
     if(reading&&reading.post)return;   // over on the live feed, result not in yet
     var main=f===top,len=_walkBoutMin(f,main),round=reading&&Number(reading.period)||0;
     if(live&&first&&(round>0||f.state==="in")){
@@ -9752,24 +9762,60 @@ function walkoutClock(ev,now,liveOf){
   });
   if(!bouts.length)return null;
   var last=bouts[bouts.length-1];
-  return {bouts:bouts,main:last.main?last:null,live:live};
+  return {bouts:bouts,main:last.main?last:null,live:live,stale:false};
+}
+// The clock from the main card's start, with every bout's time counted, for
+// when the live feed has gone quiet: bouts over or seen on the feed hold no
+// slot, and the times stay put rather than sliding with the clock.
+function _walkPlan(order,top,start,read){
+  var t=start+WALK_FIRST_MIN*60000,bouts=[];
+  order.forEach(function(f){
+    var main=f===top,at=t;
+    t+=_walkBoutMin(f,main)*60000;
+    if(boutDecided(f)||read(f))return;   // over, or already started
+    bouts.push({f:f,at:Math.round(at/WALK_SLOT_MS)*WALK_SLOT_MS,main:main});
+  });
+  if(!bouts.length)return null;
+  var last=bouts[bouts.length-1];
+  return {bouts:bouts,main:last.main?last:null,live:true,stale:true};
 }
 // walkout-clock:end
 // walkout-clock-ui:start
 // Each card's clock re-reads every minute, so it goes live at the main card's
 // start and keeps running from now while a bout goes long. A card rebuilt by
 // render() drops out of the list (its element is no longer on the page).
-var _walkEls=[],_walkTimer=0;
+var _walkEls=[],_walkTimer=0,_walkMem={};   // _walkMem: last live clock per card date, kept across re-renders
 function _walkLive(ev){return function(f){return typeof fcLiveRound==="function"?fcLiveRound(ev.date,f):null;};}
-function _walkFill(el,ev){
-  var clock=walkoutClock(ev,Date.now(),_walkLive(ev));
+// While the live feed is quiet, a card that had a live estimate keeps it
+// (bouts decided since then dropped) rather than jumping to the plan.
+// Bouts are matched by name on the card as it is now, since a data refresh
+// rebuilds the card.
+function _walkHold(clock,mem,ev){
+  if(!clock)return clock;
+  if(!clock.stale){if(mem&&clock.live)mem.last=clock;return clock;}
+  var last=mem&&mem.last;
+  if(!last)return clock;
+  var now={};
+  ((ev&&ev.fights)||[]).forEach(function(f){if(f&&f.f1&&f.f2)now[f.f1.n+"|"+f.f2.n]=f;});
+  var bouts=[];
+  last.bouts.forEach(function(b){
+    var f=now[b.f.f1.n+"|"+b.f.f2.n];
+    if(f&&!boutDecided(f))bouts.push({f:f,at:b.at,main:b.main});
+  });
+  if(!bouts.length)return clock;
+  var tail=bouts[bouts.length-1];
+  return {bouts:bouts,main:tail.main?tail:null,live:true,stale:true,held:true};
+}
+function _walkFill(el,ev,mem){
+  var clock=_walkHold(walkoutClock(ev,Date.now(),_walkLive(ev)),mem,ev);
   if(!clock||!clock.main){el.hidden=true;return false;}
   el.hidden=false;
   var local=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"});
   var sum=_spEl("summary","ev-walk-summary");
   sum.append(_spEl("span","ev-walk-icon","🕰️"),_spEl("strong","","Main event walkout"),_spEl("span","ev-walk-time","≈ "+local.format(clock.main.at)));
   var body=_spEl("div","ev-walk-body");
-  body.appendChild(_spEl("p","ev-walk-note",(clock.live?"Running from now, ":"From the main card's start, ")+"using how long each pair's fights usually last. An estimate, not a schedule."));
+  var how=clock.held?"The live feed has gone quiet, so this holds the last live estimate, ":clock.stale?"The live feed has gone quiet, so this goes by the plan from the main card's start, ":clock.live?"Running from now, ":"From the main card's start, ";
+  body.appendChild(_spEl("p","ev-walk-note",how+"using how long each pair's fights usually last. An estimate, not a schedule."));
   var list=_spEl("ol","ev-walk-list");
   clock.bouts.forEach(function(b){
     var li=_spEl("li",b.main?"is-main":"");
@@ -9782,13 +9828,13 @@ function _walkFill(el,ev){
 }
 function _walkTick(){
   _walkEls=_walkEls.filter(function(x){return x.el.isConnected;});
-  _walkEls.forEach(function(x){_walkFill(x.el,x.ev);});
+  _walkEls.forEach(function(x){_walkFill(x.el,x.ev,x.mem);});
   if(!_walkEls.length){clearInterval(_walkTimer);_walkTimer=0;}
 }
 function makeWalkoutClock(ev){
-  var el=_spEl("details","ev-walk");
-  if(!_walkFill(el,ev))return null;
-  _walkEls.push({el:el,ev:ev});
+  var el=_spEl("details","ev-walk"),mem=_walkMem[ev.date]||(_walkMem[ev.date]={});
+  if(!_walkFill(el,ev,mem))return null;
+  _walkEls.push({el:el,ev:ev,mem:mem});
   if(!_walkTimer)_walkTimer=setInterval(_walkTick,60000);
   return el;
 }
