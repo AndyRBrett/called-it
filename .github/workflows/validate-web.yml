@@ -36,6 +36,7 @@
 #   check:announcer — ring-announcer intros read the same words in the browser and the pro voice, built from the card only; the pro voice is hosts-only, capped and kept
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:mycards   — My Cards reports each card's record, points and finish the way the card-scoped board scored it
+#   check:sim       — the Fight Sim follows the model's win chance, adds up, keeps finishes inside the bout's rounds, is the same on every open and writes text only
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:firstcard — the first card guide offers an open bout, says truly when it locks, re-checks the lock at the pick, and ships switched off
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
@@ -209,6 +210,9 @@ jobs:
       - name: My Cards test
         if: inputs.scope != 'data'
         run: npm run check:mycards
+      - name: Fight Sim test
+        if: inputs.scope != 'data'
+        run: npm run check:sim
       - name: Lock scoring test
         if: inputs.scope != 'data'
         run: npm run check:locks

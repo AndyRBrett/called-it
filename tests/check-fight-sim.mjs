@@ -1,0 +1,98 @@
+// Guard: the Fight Sim must tell the model's story, not a different one.
+//
+// The sim replays a bout 5,000 times from the model's own win chance and each
+// fighter's record. Its failure modes are quiet: a split that doesn't add up
+// to 100, a finish in round 4 of a three-rounder, a KO artist who mostly wins
+// on the cards, a different answer on every open, or a "story" whose ending
+// contradicts its own last line. So this runs the real block in a sandbox and
+// checks each of those, then checks the wiring (button, sheet, Escape, no
+// innerHTML).
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(join(ROOT, "index.html"), "utf8");
+
+let failures = 0;
+const fail = (m) => { console.error("  ✗ " + m); failures++; };
+const check = (name, cond) => cond ? console.log("  ✓ " + name) : fail(name);
+
+function block(name) {
+  const a = html.indexOf(`// ${name}:start`), b = html.indexOf(`// ${name}:end`);
+  if (a < 0 || b < 0) {
+    console.error(`  ✗ index.html: no // ${name}:start … // ${name}:end block — renamed or removed?`);
+    process.exit(1);
+  }
+  return html.slice(a, b);
+}
+
+const sim = block("fight-sim");
+const ui = block("fight-sim-ui");
+const ctx = { FIGHTER_STATS: {}, console };
+vm.createContext(ctx);
+vm.runInContext(sim + "\nthis.simFight=simFight;this.simProfile=simProfile;this.SIM_RUNS=SIM_RUNS;", ctx);
+
+const form = (arr) => arr.map(([r, m]) => ({ r, m }));
+const STATS = {
+  "Kay Ohh": { rec: "20-2-0", ko: 16, sub: 1, slpm: 6.1, td: 0.3,
+    res: ["W KO/TKO R1 2026", "W KO/TKO R2 2025", "W KO/TKO R1 2025", "L Dec R3 2024", "W KO/TKO R1 2024"],
+    form: form([["W", "TKO"], ["W", "TKO"], ["W", "TKO"], ["L", "Dec"], ["W", "TKO"]]) },
+  "Dee Cision": { rec: "15-6-0", ko: 1, sub: 1, slpm: 3.2, td: 0.8,
+    res: ["W Dec R3 2026", "L KO/TKO R2 2025", "W Dec R3 2025", "L KO/TKO R1 2024"],
+    form: form([["W", "Dec"], ["L", "TKO"], ["W", "Dec"], ["L", "TKO"]]) },
+  "Gee Rappler": { rec: "18-3-0", ko: 2, sub: 12, slpm: 2.5, td: 4.2,
+    res: ["W Sub R1 2026", "W Sub R2 2025", "W Dec R3 2025"],
+    form: form([["W", "Sub"], ["W", "Sub"], ["W", "Dec"]]) },
+};
+const fight = (a, b, extra = {}) => ({ f1: { n: a }, f2: { n: b }, ...extra });
+const run = (f, p1) => ctx.simFight(f, p1, STATS);
+
+const a = run(fight("Kay Ohh", "Dee Cision"), 0.7);
+const a2 = run(fight("Kay Ohh", "Dee Cision"), 0.7);
+check("result exists for two fighters with records", !!a);
+check("same bout, same answer (seeded, not random per open)", JSON.stringify(a) === JSON.stringify(a2));
+check("runs is SIM_RUNS", a.runs === ctx.SIM_RUNS && ctx.SIM_RUNS >= 1000);
+const near = (x, y) => Math.abs(x - y) <= 0.3;
+check("win split adds to 100", near(a.win[0] + a.win[1], 100));
+check("win split follows the model (70% ± 2)", Math.abs(a.win[0] - 70) <= 2);
+for (const i of [0, 1]) {
+  const h = a.how[i];
+  check(`fighter ${i + 1}'s methods add to their win %`, near(h.ko + h.sub + h.dec, a.win[i]));
+}
+check("round histogram (distance + rounds) adds to 100", near(a.finishRound.reduce((s, x) => s + x, 0), 100));
+check("three-rounder: no round past 3", a.rounds === 3 && a.finishRound.length === 4);
+check("distance is the histogram's slot 0", a.distance === a.finishRound[0]);
+check("KO artist wins mostly by KO", a.how[0].ko > a.how[0].dec && a.how[0].ko > a.how[0].sub);
+check("decision fighter's wins lean decision", a.how[1].dec > a.how[1].sub);
+const g = run(fight("Gee Rappler", "Dee Cision"), 0.6);
+check("grappler wins mostly by submission", g.how[0].sub > g.how[0].ko);
+check("top outcome belongs to a real side, method and round",
+  [0, 1].includes(a.top.side) && ["ko", "sub", "dec"].includes(a.top.method) &&
+  (a.top.method === "dec" ? a.top.round === 0 : a.top.round >= 1 && a.top.round <= a.rounds));
+const five = run(fight("Kay Ohh", "Dee Cision", { title: true }), 0.7);
+check("title fight: five rounds", five.rounds === 5 && five.finishRound.length === 6);
+check("five-rounder finishes more than the same bout over three", 100 - five.distance > 100 - a.distance);
+check("no stats → null", ctx.simFight(fight("Kay Ohh", "Nobody"), 0.5, STATS) === null);
+check("bad win chance → null", run(fight("Kay Ohh", "Dee Cision"), 1) === null && run(fight("Kay Ohh", "Dee Cision"), NaN) === null);
+
+// The story is one run; its last line names the winner and the method it ended by.
+check("story has lines", Array.isArray(a.story) && a.story.length >= 2);
+const lastLine = a.story[a.story.length - 1];
+check("story's last line ends with a winner and a method",
+  /(Ohh|Cision) by (KO\/TKO|submission|decision)\.$/.test(lastLine));
+const story5 = five.story.join(" ");
+const rMatch = story5.match(/R(\d) \d:\d\d/);
+check("story's finish clock sits inside the bout", !rMatch || +rMatch[1] <= five.rounds);
+
+// Wiring.
+check("model row offers 🎲 Sim it", /className="sim-btn";sb\.textContent="🎲 Sim it"/.test(html));
+check("the button doesn't also toggle the bout row", /sb\.onclick=function\(ev2\)\{if\(ev2\)ev2\.stopPropagation\(\);openSim\(fight\);\}/.test(html));
+check("sheet is a labelled modal dialog", /id="sim-panel" role="dialog" aria-modal="true" aria-labelledby="sim-heading"/.test(html));
+check("Escape closes the sheet", /\["sim-overlay",function\(\)\{closeSim\(\);\}\]/.test(html));
+check("sheet writes text only (no innerHTML)", !/innerHTML/.test(sim + ui));
+check("sheet says it's for fun, not a pick", /For fun, not a pick\./.test(ui));
+
+if (failures) { console.error(`\n${failures} fight sim check(s) failed`); process.exit(1); }
+console.log("\nFight sim checks passed");
