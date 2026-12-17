@@ -1818,6 +1818,25 @@ body.tv-on .tabbar{display:none}
 .model-val{font-size:12px;font-weight:600;color:var(--muted2)}
 .model-val.mr{text-align:right}
 .model-val.mlean{color:var(--text)}
+.sim-btn{display:block;margin:4px auto 0;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:3px 9px;font:600 11px var(--font-body);letter-spacing:0;text-transform:none;cursor:pointer}
+#sim-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#sim-overlay.open{display:flex}
+#sim-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
+#sim-body{overflow-y:auto}
+.sim-odds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 10px}
+.sim-side{text-align:center;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px}
+.sim-side.lead{border-color:var(--gold)}
+.sim-pct{font:700 26px var(--font-body);color:var(--text)}.sim-side.lead .sim-pct{color:var(--gold)}
+.sim-nm{font-size:12px;color:var(--muted);font-weight:600}
+.sim-top{font-size:13px;font-weight:600;text-align:center;margin-bottom:6px}
+.sim-hd{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:12px 0 4px}
+.sim-bar{display:grid;grid-template-columns:84px 1fr 48px;gap:8px;align-items:center;font-size:12px;padding:2px 0}
+.sim-bar-t{height:8px;border-radius:999px;background:var(--border);overflow:hidden}
+.sim-bar-f{display:block;height:100%;border-radius:999px;background:var(--gold)}
+.sim-bar.rd .sim-bar-f{background:var(--muted)}
+.sim-bar-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sim-story p{margin:0 0 6px;font-size:13px;line-height:1.4}
+.sim-note{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
 .model-ctr{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:0 8px}
 .model-mkt{font-weight:500;color:var(--muted)}
 .model-gap{font-size:10px;font-weight:700;margin-left:4px;padding:1px 4px;border-radius:4px;vertical-align:middle;color:var(--gold);border:1px solid var(--gold);opacity:.85}
@@ -8772,9 +8791,209 @@ function makeModelRow(fight,ev){
     flag.textContent="WIDEST GAP";
     ctr.appendChild(flag);
   }
+  if(typeof openSim==="function"){
+    var sb=document.createElement("button");sb.type="button";sb.className="sim-btn";sb.textContent="🎲 Sim it";
+    sb.setAttribute("aria-label","Simulate "+fight.f1.n+" vs "+fight.f2.n+" "+SIM_RUNS.toLocaleString()+" times");
+    sb.onclick=function(ev2){if(ev2)ev2.stopPropagation();openSim(fight);};
+    ctr.appendChild(sb);
+  }
   row.appendChild(v1);row.appendChild(ctr);row.appendChild(v2);
   return row;
 }
+
+// fight-sim:start
+// The Fight Sim (🎲 on the model row): the model's win probability (kernel.js)
+// played out SIM_RUNS times, with each finish's method and round drawn from the
+// two fighters' own records: how the winner usually wins (KO/TKO, submission,
+// decision, and in which round) and how the loser usually loses. The same bout
+// gives the same numbers on every phone (the runs are seeded from the bout),
+// and one of the runs is told round by round. A second opinion for fun, not a
+// pick: nothing here touches scoring.
+var SIM_RUNS=5000;
+// FNV-1a over a string: the seed for a bout.
+function _simHash(s){var h=2166136261;s=String(s||"");for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+// mulberry32: a repeatable random source.
+function _simRng(seed){var a=seed>>>0;return function(){a=(a+0x6d2b79f5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function _simRec(rec){var m=/^(\d+)-(\d+)-(\d+)/.exec(String(rec||""));return m?{w:+m[1],l:+m[2]}:{w:0,l:0};}
+function _simN(v){return typeof v==="number"&&isFinite(v)&&v>0?v:0;}
+// One result line ("W KO/TKO R1 2026", or a form entry {r:"W",m:"TKO"}) as
+// {r:"W"|"L", how:"ko"|"sub"|"dec"|null, round}.
+function _simRes(x){
+  if(x&&typeof x==="object")return {r:x.r,how:/ko|tko/i.test(x.m||"")?"ko":/sub/i.test(x.m||"")?"sub":/dec/i.test(x.m||"")?"dec":null,round:0};
+  var s=String(x||""),m=/^([WL])\s+(\S+).*?\bR(\d)/.exec(s);
+  if(!m)return {r:null,how:null,round:0};
+  return {r:m[1],how:/ko|tko/i.test(m[2])?"ko":/sub/i.test(m[2])?"sub":/dec/i.test(m[2])?"dec":null,round:+m[3]};
+}
+// A fighter's profile from the stats cache: the share of wins by KO/TKO and by
+// submission (career), the share of losses by each (recent results), and which
+// rounds the finishes came in.
+function simProfile(st){
+  if(!st)return null;
+  var rec=_simRec(st.rec),w=rec.w;
+  var ko=w?Math.min(1,_simN(st.ko)/w):0,sub=w?Math.min(1-ko,_simN(st.sub)/w):0;
+  var lines=(Array.isArray(st.res)&&st.res.length?st.res:Array.isArray(st.form)?st.form:[]).map(_simRes);
+  var losses=lines.filter(function(x){return x.r==="L"&&x.how;});
+  var lko=losses.filter(function(x){return x.how==="ko";}).length,lsub=losses.filter(function(x){return x.how==="sub";}).length;
+  // A thin loss record leans on the division-wide habit (about a third of
+  // losses by KO, a fifth by submission) rather than claiming a granite chin.
+  var n=losses.length,prior=3;
+  var rounds=[0,0,0,0,0];
+  lines.forEach(function(x){if(x.r==="W"&&(x.how==="ko"||x.how==="sub")&&x.round>=1&&x.round<=5)rounds[x.round-1]++;});
+  return {ko:ko,sub:sub,dec:Math.max(0,1-ko-sub),
+          lko:(lko+0.33*prior)/(n+prior),lsub:(lsub+0.2*prior)/(n+prior),
+          rounds:rounds,slpm:_simN(st.slpm),td:_simN(st.td),name:""};
+}
+// How the winner finishes the loser: [ko, sub, dec] weights, from how the
+// winner wins (two thirds) and how the loser loses (one third).
+function simMethods(win,lose,rounds){
+  var ko=0.65*win.ko+0.35*lose.lko,sub=0.65*win.sub+0.35*lose.lsub;
+  if(rounds===5){ko*=1.1;sub*=1.1;}
+  var fin=Math.min(0.92,ko+sub),dec=1-fin,k=ko+sub?fin/(ko+sub):0;
+  return [ko*k,sub*k,dec];
+}
+// Which round a finish lands in: the winner's own finishing rounds, smoothed
+// toward an early-heavy spread, cut to the bout's length.
+function simRoundWeights(win,rounds){
+  var base=[1,0.8,0.6,0.45,0.35],out=[];
+  for(var r=0;r<rounds;r++)out.push(base[r]+2*(win.rounds[r]||0));
+  return out;
+}
+function _simPick(ws,x){var t=0,i;for(i=0;i<ws.length;i++)t+=ws[i];var at=x*t;for(i=0;i<ws.length;i++){at-=ws[i];if(at<0)return i;}return ws.length-1;}
+// The sim: p1 is fighter 1's win probability (the model's), stats the stats
+// cache. null when either fighter is missing (no profile, no sim).
+function simFight(fight,p1,stats,runs){
+  if(!fight||!fight.f1||!fight.f2||!(p1>0&&p1<1))return null;
+  var S=stats||(typeof FIGHTER_STATS!=="undefined"?FIGHTER_STATS:{});
+  var a=simProfile(S[fight.f1.n]),b=simProfile(S[fight.f2.n]);
+  if(!a||!b)return null;
+  var rounds=typeof roundCount==="function"?roundCount(fight):(fight.title||/main event/i.test(fight.lbl||"")?5:3);
+  runs=runs||SIM_RUNS;
+  var rnd=_simRng(_simHash(fight.f1.n+"|"+fight.f2.n+"|"+rounds));
+  var m=[simMethods(a,b,rounds),simMethods(b,a,rounds)],rw=[simRoundWeights(a,rounds),simRoundWeights(b,rounds)];
+  var wins=[0,0],how=[[0,0,0],[0,0,0]],cells=Object.create(null),byRound=[];
+  for(var r=0;r<=rounds;r++)byRound.push(0);
+  for(var i=0;i<runs;i++){
+    var s=rnd()<p1?0:1,k=_simPick(m[s],rnd()),rd=k===2?0:_simPick(rw[s],rnd())+1;
+    wins[s]++;how[s][k]++;byRound[rd]++;
+    var key=s+"|"+k+"|"+rd;cells[key]=(cells[key]||0)+1;
+  }
+  var pct=function(n){return Math.round(1000*n/runs)/10;};
+  var top=Object.keys(cells).sort(function(x,y){return cells[y]-cells[x]||(x<y?-1:1);})[0].split("|");
+  return {runs:runs,rounds:rounds,
+          win:[pct(wins[0]),pct(wins[1])],
+          how:how.map(function(h){return {ko:pct(h[0]),sub:pct(h[1]),dec:pct(h[2])};}),
+          // byRound[0] is the distance; 1..rounds a finish in that round.
+          finishRound:byRound.map(pct),
+          distance:pct(byRound[0]),
+          top:{side:+top[0],method:["ko","sub","dec"][+top[1]],round:+top[2],pct:pct(cells[top.join("|")])},
+          story:simStory(fight,a,b,p1,m,rw,rounds,_simRng(_simHash("story|"+fight.f1.n+"|"+fight.f2.n)))};
+}
+var SIM_METHOD_TXT={ko:"KO/TKO",sub:"submission",dec:"decision"};
+function _simLast(n){return String(n||"").trim().split(/\s+/).pop()||"";}
+// One run told round by round: a line a round, then how it ended. The lines
+// lean on how each fighter fights (strikes landed a minute, takedowns).
+function simStory(fight,a,b,p1,m,rw,rounds,rnd){
+  var n=[_simLast(fight.f1.n),_simLast(fight.f2.n)],P=[a,b];
+  var s=rnd()<p1?0:1,k=_simPick(m[s],rnd()),end=k===2?rounds:_simPick(rw[s],rnd())+1;
+  var w=n[s],l=n[1-s];
+  var said=function(i){
+    var me=n[i],you=n[1-i],p=P[i];
+    var grap=p.td>=2&&p.td>=p.slpm/2;
+    var opts=grap?[me+" shoots early and drags it to the mat",me+" chains takedowns and grinds on top",me+" pins "+you+" on the fence and works for the shot"]
+      :[me+" walks "+you+" down behind the jab",me+" lands the cleaner shots in the pocket",me+" chops the lead leg and times the counter"];
+    // Rotate through a fighter's lines so a round never repeats the last one.
+    if(used[i]<0)used[i]=Math.floor(rnd()*opts.length);else used[i]=(used[i]+1)%opts.length;
+    return opts[used[i]];
+  };
+  var used=[-1,-1];
+  var out=[];
+  for(var r=1;r<=end;r++){
+    var who=r===end&&k!==2?s:(rnd()<(s===0?p1:1-p1)*0.9+0.05?s:1-s);
+    if(r<end||k===2)out.push("R"+r+": "+said(who)+".");
+  }
+  var t=Math.floor(rnd()*240)+30,clock=Math.floor(t/60)+":"+(t%60<10?"0":"")+(t%60);
+  if(k===0)out.push("R"+end+" "+clock+": "+w+" lands flush, "+l+" goes down and the referee waves it off. "+w+" by KO/TKO.");
+  else if(k===1){
+    var subs=[w+" takes the back, sinks the choke and "+l+" taps",w+" snatches a guillotine in the scramble and "+l+" taps",w+" isolates an arm on the mat and "+l+" taps to the armbar"];
+    out.push("R"+end+" "+clock+": "+subs[Math.floor(rnd()*subs.length)]+". "+w+" by submission.");
+  }
+  else out.push("After "+rounds+" rounds the cards go to "+w+". "+w+" by decision.");
+  return out;
+}
+// fight-sim:end
+// fight-sim-ui:start
+// The sim's sheet: opened from 🎲 on a bout's model row. Text only.
+var _simPrevFocus=null,_simLocked=false;
+function _simEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _simBar(label,v,cls){
+  var r=_simEl("div","sim-bar"+(cls?" "+cls:""));
+  r.appendChild(_simEl("span","sim-bar-l",label));
+  var t=_simEl("span","sim-bar-t"),f=_simEl("span","sim-bar-f");f.style.width=Math.max(0,Math.min(100,v))+"%";t.appendChild(f);r.appendChild(t);
+  r.appendChild(_simEl("span","sim-bar-v",v+"%"));
+  return r;
+}
+function renderSim(fight,sim){
+  var n=[fight.f1.n,fight.f2.n],last=[_simLast(n[0]),_simLast(n[1])];
+  document.getElementById("sim-sub").textContent=n[0]+" vs "+n[1]+" · "+sim.runs.toLocaleString()+" sims · "+sim.rounds+" rounds";
+  var body=document.getElementById("sim-body");body.textContent="";
+  var odds=_simEl("div","sim-odds");
+  [0,1].forEach(function(i){
+    var c=_simEl("div","sim-side"+(sim.win[i]>=sim.win[1-i]?" lead":""));
+    c.appendChild(_simEl("div","sim-pct",sim.win[i]+"%"));
+    c.appendChild(_simEl("div","sim-nm",last[i]));
+    odds.appendChild(c);
+  });
+  body.appendChild(odds);
+  var t=sim.top;
+  body.appendChild(_simEl("div","sim-top","Most common ending: "+last[t.side]+" by "+SIM_METHOD_TXT[t.method]+(t.method==="dec"?"":" in round "+t.round)+" ("+t.pct+"% of sims)"));
+  // Each fighter's methods as a share of that fighter's own wins.
+  [0,1].forEach(function(i){
+    var w=sim.win[i];if(!(w>0))return;
+    var sh=function(v){return Math.round(1000*v/w)/10;};
+    body.appendChild(_simEl("div","sim-hd","When "+last[i]+" wins, it's by"));
+    body.appendChild(_simBar("KO/TKO",sh(sim.how[i].ko)));
+    body.appendChild(_simBar("Submission",sh(sim.how[i].sub)));
+    body.appendChild(_simBar("Decision",sh(sim.how[i].dec)));
+  });
+  body.appendChild(_simEl("div","sim-hd","When it ends"));
+  for(var r=1;r<=sim.rounds;r++)body.appendChild(_simBar("Round "+r,sim.finishRound[r],"rd"));
+  body.appendChild(_simBar("Distance",sim.distance,"rd"));
+  body.appendChild(_simEl("div","sim-hd","One of the "+sim.runs.toLocaleString()));
+  var st=_simEl("div","sim-story");
+  sim.story.forEach(function(l){st.appendChild(_simEl("p","",l));});
+  body.appendChild(st);
+  body.appendChild(_simEl("div","sim-note","From the model's win chance and each fighter's own record. For fun, not a pick."));
+}
+function openSim(fight){
+  var e=typeof modelEdge==="function"?modelEdge(fight):null;
+  var sim=e?simFight(fight,e.model.p1):null;
+  if(!sim){toast("Not enough on these two to simulate yet");return;}
+  renderSim(fight,sim);
+  _simPrevFocus=document.activeElement;
+  document.getElementById("sim-overlay").classList.add("open");
+  _simLocked=document.body.style.position!=="fixed";
+  if(_simLocked)lockScroll();
+  try{document.getElementById("sim-close-btn").focus();}catch(err){}
+}
+function _simTrapFocus(e){
+  if(e.key!=="Tab")return;
+  var p=document.getElementById("sim-panel");if(!p)return;
+  var f=p.querySelectorAll("button:not([disabled]),[tabindex]:not([tabindex='-1'])");
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
+  else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
+}
+function closeSim(){
+  var ov=document.getElementById("sim-overlay");
+  if(!ov||!ov.classList.contains("open"))return;
+  ov.classList.remove("open");
+  if(_simLocked)unlockScroll();
+  _simLocked=false;
+  try{if(_simPrevFocus&&document.documentElement.contains(_simPrevFocus))_simPrevFocus.focus();}catch(e){}
+  _simPrevFocus=null;
+}
+// fight-sim-ui:end
 
 // The moneyline row (odds, ▲/▼ movement against `po`, the opening line, and what
 // a correct call on each dog is worth). Shared by the UFC rows and the other
@@ -9248,6 +9467,8 @@ var WHATS_NEW=[
    desc:"Quick Pick now draws each bout's style clash under the Tale of the Tape: both fighters on one web across volume, accuracy, wrestling, takedown defense, power and grappling (50 = a typical UFC fighter), with each one's biggest edges spelled out."}
   ,{id:"2026-12-17-walkout-clock",emoji:"🕰️",title:"Walkout clock",
    desc:"Every card now shows when the main event should walk out, with a time for each main card bout. It's worked out from how long each pair's fights usually last and keeps updating once the card is live. An estimate, not a schedule."}
+  ,{id:"2026-12-17-zsim",emoji:"🎲",title:"Fight Sim",
+   desc:"Tap 🎲 Sim it under the model's numbers on any bout. It plays the fight 5,000 times from the model's win chance and each fighter's record: how each one wins, which round it ends in, the most common ending and one run told round by round. For fun, not a pick."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -19591,6 +19812,7 @@ var _escClosers=[
   ["safetyBg",function(){closeSafety();}],
   ["wr-overlay",function(){closeWrapped();}],
   ["mc-overlay",function(){closeMyCards();}],
+  ["sim-overlay",function(){closeSim();}],
   ["lbInfoModal",function(){document.getElementById("lbInfoModal").classList.remove("open");}],
   ["trashSheet",function(){closeTrashSheet();}],
   ["wheelSheet",function(){closeWheelSheet();}],
@@ -20215,6 +20437,18 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="rc-body" id="rc-body"></div>
     <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
     <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+  </div>
+</div>
+<!-- 🎲 The Fight Sim. User-opened from a bout's model row, so the X, Escape
+     and a tap outside all close it (see openSim / _escClosers). -->
+<div id="sim-overlay" onclick="if(event.target===this)closeSim()">
+  <div id="sim-panel" role="dialog" aria-modal="true" aria-labelledby="sim-heading" onkeydown="_simTrapFocus(event)">
+    <div class="wn-hdr">
+      <div class="wn-title" id="sim-heading">🎲 Fight Sim</div>
+      <button type="button" class="wn-close" id="sim-close-btn" onclick="closeSim()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="rc-ev" id="sim-sub"></div>
+    <div class="rc-body" id="sim-body"></div>
   </div>
 </div>
 <!-- 📈 My Cards. User-opened from the board, so the X, Escape and a tap

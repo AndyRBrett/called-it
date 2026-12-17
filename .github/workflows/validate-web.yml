@@ -38,6 +38,7 @@
 #   check:mycards   — My Cards reports each card's record, points and finish the way the card-scoped board scored it
 #   check:clash     — Quick Pick's style clash ranks each fighter against the roster, keeps only shared axes, names the real edges and draws with DOM calls only
 #   check:walkclock — the walkout clock skips bouts that are over, runs forward on five-minute marks, follows a live card and costs a five-rounder longer
+#   check:sim       — the Fight Sim follows the model's win chance, adds up, keeps finishes inside the bout's rounds, is the same on every open and writes text only
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:firstcard — the first card guide offers an open bout, says truly when it locks, re-checks the lock at the pick, and ships switched off
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
@@ -217,6 +218,9 @@ jobs:
       - name: Walkout clock test
         if: inputs.scope != 'data'
         run: npm run check:walkclock
+      - name: Fight Sim test
+        if: inputs.scope != 'data'
+        run: npm run check:sim
       - name: Lock scoring test
         if: inputs.scope != 'data'
         run: npm run check:locks
