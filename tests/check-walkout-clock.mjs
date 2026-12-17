@@ -37,7 +37,7 @@ vm.runInContext([
   "var STATS={};function stOf(f){return f.s||STATS[f.n]||null;}",
   "function etOffset(){return 5;}", fn("_segMs"),
   "var RS_FIVE_ROUNDS={};function _rsBoutKey(a,b){return a+'|'+b;}", fn("roundCount"),
-  clock, fn("_walkHold"), "this._walkHold=_walkHold;this.walkoutClock=walkoutClock;this.walkFightMinutes=walkFightMinutes;this.STATS=STATS;"
+  clock, fn("_walkHold"), fn("_walkLive"), "this._walkLive=_walkLive;this._walkHold=_walkHold;this.walkoutClock=walkoutClock;this.walkFightMinutes=walkFightMinutes;this.STATS=STATS;"
 ].join("\n"), ctx);
 
 const R = (how, rd, n) => Array.from({ length: n }, () => "W " + how + " R" + rd + " 2025");
@@ -79,7 +79,7 @@ const espn = (reading) => (f) => (f.f1.n === "Alpha" ? reading : null);
 const r1 = ctx.walkoutClock(feed, now, espn({ period: 1 })), r3 = ctx.walkoutClock(feed, now, espn({ period: 3 }));
 check("live feed: a bout in round 1 holds no slot and the next walks out after it", r1.bouts.length === 2 && r1.bouts[0].f.f1.n === "Bomber");
 check("live feed: a bout already in round 3 has less left than one in round 1", r3.bouts[0].at <= r1.bouts[0].at);
-const over = ctx.walkoutClock(feed, now, espn({ post: true }));
+const over = ctx.walkoutClock(feed, now, espn({ post: true, live: true }));
 check("live feed: a bout the feed says is over (result not in) holds no slot", over.bouts.length === 2 && over.bouts[0].f.f1.n === "Bomber" && over.bouts[0].at < r1.bouts[0].at);
 check("before the card the feed is never read", ctx.walkoutClock(card(), start - 3600000, () => { throw new Error("read"); }).bouts.length === 4);
 
@@ -107,6 +107,25 @@ const qp = ctx.walkoutClock(quiet, now, preFeed);
 check("feed outage while upcoming bouts still read pre-fight: they keep their slots", qp && qp.stale && qp.bouts.length === 2 && qp.main && qp.main.f.f1.n === "Grinder");
 check("no live estimate yet: the plan is shown", ctx._walkHold(q1, {}, quiet) === q1);
 
+const cold1 = ctx.walkoutClock(card(), now, () => null);
+const cold2 = ctx.walkoutClock(card(), now + 60 * 60000, () => null);
+check("cold open with no readings: use the fixed schedule, not the current minute",
+  cold1.stale && cold1.unavailable && cold1.main.at === pre.main.at && cold2.main.at === cold1.main.at);
+const freshPre = espn({ period: 0, live: true });
+check("a fresh pre-fight reading permits live timing again",
+  ctx.walkoutClock(card(), now + 60 * 60000, freshPre).stale === false);
+ctx.fcLiveRound = () => ({ post: true });
+ctx.fcEspnRound = () => null;
+const cachedPost = ctx._walkLive(card())(card().fights[2]);
+check("a cached completion does not restore live timing",
+  cachedPost.post && !cachedPost.live && ctx.walkoutClock(card(), now, espn(cachedPost)).unavailable);
+ctx.fcEspnRound = () => ({ post: true });
+const newPost = ctx._walkLive(card())(card().fights[2]);
+check("a freshly reported completion restores live timing",
+  newPost.live && ctx.walkoutClock(card(), now, espn(newPost)).stale === false);
+check("a warm phone still holds the last live estimate after all readings disappear",
+  ctx._walkHold(cold2, mem, card()).main.at === fresh.main.at);
+
 const done = card(); done.fights[0].winner = "Grinder";
 check("main event over: no clock", ctx.walkoutClock(done, start + 3 * 3600000) === null);
 check("no main card time: no clock", ctx.walkoutClock({ ...card(), time: "TBD" }, start) === null);
@@ -115,6 +134,7 @@ check("no fights: no clock", ctx.walkoutClock({ date: "2027-01-16", time: "22:00
 
 check("UI: built with DOM calls only", !/innerHTML/.test(ui) && /_spEl\("details","ev-walk"\)/.test(ui));
 check("UI: says it's an estimate", /An estimate, not a schedule/.test(ui));
+check("UI: labels the missing-live-timing schedule estimate", /Live timing unavailable/.test(ui));
 check("UI: says when the live feed has gone quiet", /live feed has gone quiet/.test(ui) && /_walkHold\(walkoutClock\(/.test(ui));
 check("UI: reads the same live round as round calls", /fcLiveRound\(ev\.date,f\)/.test(ui) && /walkoutClock\(ev,Date\.now\(\),_walkLive\(ev\)\)/.test(ui));
 check("UI: re-reads every minute and drops cards no longer on the page", /setInterval\(_walkTick,60000\)/.test(ui) && /x\.el\.isConnected/.test(ui) && /clearInterval\(_walkTimer\)/.test(ui));

@@ -9781,12 +9781,27 @@ function walkoutClock(ev,now,liveOf){
   var start=_segMs(ev,ev.time);
   if(!Number.isFinite(start)||start-now>WALK_AHEAD_MS)return null;
   var order=segmentRunOrder(ev,top),t,live=now>=start;
-  var read=function(f){return live&&typeof liveOf==="function"?liveOf(f):null;};
-  // A held reading (the feed saw this bout earlier but can't see it now)
-  // means the feed has gone quiet. Counting from now would slide every
-  // minute, so fall back to the plan from the main card's start instead.
-  var stale=live&&order.some(function(f){var r=!boutDecided(f)&&read(f);return !!(r&&r.held&&!r.post);});
-  if(stale)return _walkPlan(order,top,start,read);
+  // Snapshot readings once per tick so stale/fresh checks and estimates
+  // agree, including when fcLiveRound updates its cached progress.
+  var readings=new Map();
+  if(live&&typeof liveOf==="function")order.forEach(function(f){
+    if(!boutDecided(f))readings.set(f,liveOf(f));
+  });
+  var read=function(f){return readings.get(f)||null;};
+  var held=false,fresh=false;
+  if(live)order.forEach(function(f){
+    if(boutDecided(f))return;
+    var r=read(f);
+    if(r&&r.held&&!r.post)held=true;
+    if(f.state==="in"||r&&!r.held&&(r.live===true||!r.post&&Number(r.period)>0))fresh=true;
+  });
+  // No round is held on a cold open during an outage. That lack of live
+  // observations must not turn the local clock into a rolling new estimate.
+  if(live&&(held||!fresh)){
+    var plan=_walkPlan(order,top,start,read);
+    if(plan&&!held)plan.unavailable=true;
+    return plan;
+  }
   t=live?now:start+WALK_FIRST_MIN*60000;
   var bouts=[],first=true;
   order.forEach(function(f){
@@ -9832,7 +9847,13 @@ function _walkPlan(order,top,start,read){
 // start and keeps running from now while a bout goes long. A card rebuilt by
 // render() drops out of the list (its element is no longer on the page).
 var _walkEls=[],_walkTimer=0,_walkMem={};   // _walkMem: last live clock per card date, kept across re-renders
-function _walkLive(ev){return function(f){return typeof fcLiveRound==="function"?fcLiveRound(ev.date,f):null;};}
+function _walkLive(ev){return function(f){
+  var reading=typeof fcLiveRound==="function"?fcLiveRound(ev.date,f):null;
+  // A completed bout stays recorded after ESPN goes quiet. Only its
+  // current ESPN status can make that cached completion fresh for timing.
+  if(reading&&reading.post&&typeof fcEspnRound==="function"&&fcEspnRound(f)?.post)return {post:true,live:true};
+  return reading;
+};}
 // While the live feed is quiet, a card that had a live estimate keeps it
 // (bouts decided since then dropped) rather than jumping to the plan.
 // Bouts are matched by name on the card as it is now, since a data refresh
@@ -9861,7 +9882,7 @@ function _walkFill(el,ev,mem){
   var sum=_spEl("summary","ev-walk-summary");
   sum.append(_spEl("span","ev-walk-icon","🕰️"),_spEl("strong","","Main event walkout"),_spEl("span","ev-walk-time","≈ "+local.format(clock.main.at)));
   var body=_spEl("div","ev-walk-body");
-  var how=clock.held?"The live feed has gone quiet, so this holds the last live estimate, ":clock.stale?"The live feed has gone quiet, so this goes by the plan from the main card's start, ":clock.live?"Running from now, ":"From the main card's start, ";
+  var how=clock.held?"The live feed has gone quiet, so this holds the last live estimate, ":clock.unavailable?"Live timing unavailable. This uses the plan from the main card's start, ":clock.stale?"The live feed has gone quiet, so this goes by the plan from the main card's start, ":clock.live?"Running from now, ":"From the main card's start, ";
   body.appendChild(_spEl("p","ev-walk-note",how+"using how long each pair's fights usually last. An estimate, not a schedule."));
   var list=_spEl("ol","ev-walk-list");
   clock.bouts.forEach(function(b){
