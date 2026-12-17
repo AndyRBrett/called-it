@@ -93,7 +93,7 @@ check("UI: built with DOM calls only", !/innerHTML/.test(ui) && /_spEl\("details
 check("UI: says it's an estimate", /An estimate, not a schedule/.test(ui));
 check("UI: reads the same live round as round calls", /fcLiveRound\(ev\.date,f\)/.test(ui) && /walkoutClock\(ev,Date\.now\(\),_walkLive\(ev\)\)/.test(ui));
 check("UI: re-reads every minute and drops cards no longer on the page", /setInterval\(_walkTick,60000\)/.test(ui) && /x\.el\.isConnected/.test(ui) && /clearInterval\(_walkTimer\)/.test(ui));
-check("wired under the Watch Plan", /var walkClock=makeWalkoutClock\(ev\);\n  if\(walkClock\)fw\.appendChild\(walkClock\);/.test(html));
+check("wired under the Watch Plan", /var walkClock=makeWalkoutClock\(ev\);\n {2}if\(walkClock\)fw\.appendChild\(walkClock\);/.test(html));
 
 if (failures) { console.error(`\n${failures} walkout clock check(s) failed`); process.exit(1); }
 console.log("\nWalkout clock checks passed");
