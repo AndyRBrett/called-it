@@ -76,6 +76,15 @@ check("title fight: five rounds", five.rounds === 5 && five.finishRound.length =
 check("five-rounder finishes more than the same bout over three", 100 - five.distance > 100 - a.distance);
 check("no stats → null", ctx.simFight(fight("Kay Ohh", "Nobody"), 0.5, STATS) === null);
 check("bad win chance → null", run(fight("Kay Ohh", "Dee Cision"), 1) === null && run(fight("Kay Ohh", "Dee Cision"), NaN) === null);
+const pico = ctx.simProfile({ rec: "15-5-0", ko: 1, sub: 0, res: ["W KO/TKO R1 2026", "W U-Dec 2026", "L KO/TKO R1 2025", "W DQ R1 2025"] });
+check("finish share uses recorded UFC wins, includes a decision without a round, and excludes DQ", pico.ko === 0.5 && pico.sub === 0 && pico.dec === 0.5);
+const noHistory = ctx.simProfile({ rec: "15-5-0", ko: 12, sub: 3, res: ["W R1 2026"] });
+check("missing usable win history uses neutral method shares, not assumed decisions", near(noHistory.ko, 0.33) && noHistory.ko > 0 && noHistory.sub > 0 && noHistory.dec < 0.5);
+const changedMethods = ctx.simFight(fight("Kay Ohh", "Dee Cision"), 0.7, {
+  ...STATS, "Kay Ohh": { ...STATS["Kay Ohh"], res: ["W Dec R3 2026"] }
+});
+check("changing finish history changes KO estimates", changedMethods.how[0].ko < a.how[0].ko);
+check("changing finish history never changes the sampled win split", JSON.stringify(changedMethods.win) === JSON.stringify(a.win));
 
 // The story is one run; its last line names the winner and the method it ended by.
 check("story has lines", Array.isArray(a.story) && a.story.length >= 2);
