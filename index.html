@@ -1837,6 +1837,10 @@ body.tv-on .tabbar{display:none}
 .sim-bar-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .sim-story p{margin:0 0 6px;font-size:13px;line-height:1.4}
 .sim-note{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
+/* Fight Sim art (sim-art/, drawn by Dot): the badge atop the sheet, and the sting that plays once per phone the first time a sim opens. */
+.sim-badge{display:block;height:44px;width:auto;margin:0 auto 8px}
+.sim-sting{position:relative;aspect-ratio:16/9;margin:0 0 10px;border-radius:12px;overflow:hidden;background:#131b19;cursor:pointer}
+.sim-sting video,.sim-sting img{display:block;width:100%;height:100%;object-fit:cover}
 .model-ctr{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:0 8px}
 .model-mkt{font-weight:500;color:var(--muted)}
 .model-gap{font-size:10px;font-weight:700;margin-left:4px;padding:1px 4px;border-radius:4px;vertical-align:middle;color:var(--gold);border:1px solid var(--gold);opacity:.85}
@@ -8932,10 +8936,45 @@ function _simBar(label,v,cls){
   r.appendChild(_simEl("span","sim-bar-v",v+"%"));
   return r;
 }
+// Dot's art. The badge is decorative (the sheet's heading names it) and a
+// missing file just drops it. The sting plays once on this phone, the first
+// time someone opens a sim, never on a reload or in the picks flow; reduced
+// motion gets the still. A tap skips it.
+var SIM_STING_KEY="ufc_sim_sting";
+function simBadgeEl(){
+  var i=_simEl("img","sim-badge");i.alt="";i.setAttribute("aria-hidden","true");i.decoding="async";
+  i.onerror=function(){if(i.parentNode)i.parentNode.removeChild(i);};
+  i.src="sim-art/badge.svg";return i;
+}
+function simStingDue(){try{return localStorage.getItem(SIM_STING_KEY)!=="1";}catch(e){return false;}}
+function simStingEl(){
+  if(!simStingDue())return null;
+  try{localStorage.setItem(SIM_STING_KEY,"1");}catch(e){return null;}
+  var box=_simEl("div","sim-sting");box.setAttribute("role","img");box.setAttribute("aria-label","Fight Sim: simulation, not a pick");
+  var done=false,timer=0;
+  var close=function(){if(done)return;done=true;clearTimeout(timer);if(box.parentNode)box.parentNode.removeChild(box);};
+  var still=function(ms){
+    box.textContent="";
+    var i=document.createElement("img");i.alt="";i.src="sim-art/fight-sim-poster.png";i.onerror=close;box.appendChild(i);
+    clearTimeout(timer);timer=setTimeout(close,ms);
+  };
+  box.onclick=close;
+  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(calm){still(2500);return box;}
+  var v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="sim-art/fight-sim-poster.png";
+  v.onended=function(){still(1200);};
+  v.onerror=function(){still(2500);};
+  v.src="sim-art/fight-sim-sting.mp4";box.appendChild(v);
+  var p=v.play();if(p&&p.catch)p.catch(function(){still(2500);});
+  timer=setTimeout(close,7000);
+  return box;
+}
 function renderSim(fight,sim){
   var n=[fight.f1.n,fight.f2.n],last=[_simLast(n[0]),_simLast(n[1])];
   document.getElementById("sim-sub").textContent=n[0]+" vs "+n[1]+" · "+sim.runs.toLocaleString()+" sims · "+sim.rounds+" rounds";
   var body=document.getElementById("sim-body");body.textContent="";
+  var sting=simStingEl();body.appendChild(sting||simBadgeEl());
   var odds=_simEl("div","sim-odds");
   [0,1].forEach(function(i){
     var c=_simEl("div","sim-side"+(sim.win[i]>=sim.win[1-i]?" lead":""));
@@ -9469,6 +9508,8 @@ var WHATS_NEW=[
    desc:"Every card now shows when the main event should walk out, with a time for each main card bout. It's worked out from how long each pair's fights usually last and keeps updating once the card is live. An estimate, not a schedule."}
   ,{id:"2026-12-17-zsim",emoji:"🎲",title:"Fight Sim",
    desc:"Tap 🎲 Sim it under the model's numbers on any bout. It plays the fight 5,000 times from the model's win chance and each fighter's record: how each one wins, which round it ends in, the most common ending and one run told round by round. For fun, not a pick."}
+  ,{id:"2026-12-17-zsim-art",emoji:"🎲",title:"Fight Sim art",
+   desc:"Fight Sim wears its own badge now, and the first sim you open on this phone plays a short dice-to-octagon sting (a still if you've turned on reduced motion). Art by Dot."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
