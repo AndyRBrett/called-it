@@ -7,7 +7,7 @@
 // contradicts its own last line. So this runs the real block in a sandbox and
 // checks each of those, then checks the wiring (button, sheet, Escape, no
 // innerHTML).
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import vm from "node:vm";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -76,6 +76,15 @@ check("title fight: five rounds", five.rounds === 5 && five.finishRound.length =
 check("five-rounder finishes more than the same bout over three", 100 - five.distance > 100 - a.distance);
 check("no stats → null", ctx.simFight(fight("Kay Ohh", "Nobody"), 0.5, STATS) === null);
 check("bad win chance → null", run(fight("Kay Ohh", "Dee Cision"), 1) === null && run(fight("Kay Ohh", "Dee Cision"), NaN) === null);
+const pico = ctx.simProfile({ rec: "15-5-0", ko: 1, sub: 0, res: ["W KO/TKO R1 2026", "W U-Dec 2026", "L KO/TKO R1 2025", "W DQ R1 2025"] });
+check("finish share uses recorded UFC wins, includes a decision without a round, and excludes DQ", pico.ko === 0.5 && pico.sub === 0 && pico.dec === 0.5);
+const noHistory = ctx.simProfile({ rec: "15-5-0", ko: 12, sub: 3, res: ["W R1 2026"] });
+check("missing usable win history uses neutral method shares, not assumed decisions", near(noHistory.ko, 0.33) && noHistory.ko > 0 && noHistory.sub > 0 && noHistory.dec < 0.5);
+const changedMethods = ctx.simFight(fight("Kay Ohh", "Dee Cision"), 0.7, {
+  ...STATS, "Kay Ohh": { ...STATS["Kay Ohh"], res: ["W Dec R3 2026"] }
+});
+check("changing finish history changes KO estimates", changedMethods.how[0].ko < a.how[0].ko);
+check("changing finish history never changes the sampled win split", JSON.stringify(changedMethods.win) === JSON.stringify(a.win));
 
 // The story is one run; its last line names the winner and the method it ended by.
 check("story has lines", Array.isArray(a.story) && a.story.length >= 2);
@@ -93,6 +102,30 @@ check("sheet is a labelled modal dialog", /id="sim-panel" role="dialog" aria-mod
 check("Escape closes the sheet", /\["sim-overlay",function\(\)\{closeSim\(\);\}\]/.test(html));
 check("sheet writes text only (no innerHTML)", !/innerHTML/.test(sim + ui));
 check("sheet says it's for fun, not a pick", /For fun, not a pick\./.test(ui));
+
+// Dot's art: badge atop the sheet, the sting once per phone, the still for
+// reduced motion, and the files actually shipped to Pages.
+function artRun(calm, store = {}) {
+  const made = [];
+  const el = (tag) => { const e = { tag, children: [], attrs: {}, className: "", setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.children.push(c); c.parentNode = this; return c; }, removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentNode = null; }, set textContent(v) { this.children = []; } }; if (tag === "video") e.play = () => ({ catch() {} }); made.push(e); return e; };
+  const c = { document: { createElement: el }, localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } }, window: { matchMedia: () => ({ matches: calm }) }, setTimeout: () => 1, clearTimeout() {} };
+  vm.createContext(c);
+  vm.runInContext(ui + "\nthis.simStingEl=simStingEl;this.simBadgeEl=simBadgeEl;", c);
+  return { c, made, store };
+}
+{
+  const { c, store } = artRun(false);
+  const first = c.simStingEl(), again = c.simStingEl();
+  check("sting: plays the first time a sim opens, as Dot's mp4 with the still as poster", first && first.children[0].tag === "video" && first.children[0].src === "sim-art/fight-sim-sting.mp4" && first.children[0].poster === "sim-art/fight-sim-poster.png" && first.children[0].muted === true);
+  check("sting: once per phone, never again", again === null && store.ufc_sim_sting === "1");
+  check("sting: labelled for screen readers as a simulation, not a pick", first.attrs.role === "img" && first.attrs["aria-label"] === "Fight Sim: simulation, not a pick");
+  const calm = artRun(true).c.simStingEl();
+  check("sting: reduced motion gets the still, no video", calm && calm.children.length === 1 && calm.children[0].tag === "img" && calm.children[0].src === "sim-art/fight-sim-poster.png");
+  const b = c.simBadgeEl();
+  check("badge: decorative, from sim-art/", b.src === "sim-art/badge.svg" && b.alt === "" && b.attrs["aria-hidden"] === "true");
+}
+check("the sheet opens with the sting, or the badge once it's played", /var sting=simStingEl\(\);body\.appendChild\(sting\|\|simBadgeEl\(\)\);/.test(ui));
+check("the art ships to Pages", /"sim-art"/.test(readFileSync(join(ROOT, "scripts/site_files.py"), "utf8")) && ["badge.svg", "fight-sim-sting.mp4", "fight-sim-poster.png"].every((f) => existsSync(join(ROOT, "sim-art", f))));
 
 if (failures) { console.error(`\n${failures} fight sim check(s) failed`); process.exit(1); }
 console.log("\nFight sim checks passed");
