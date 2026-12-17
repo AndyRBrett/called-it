@@ -52,6 +52,9 @@ check("the wrestler's edges are wrestling or grappling", edges[1].length > 0 && 
 check("an edge line quotes the leader's number first", edges[1].some((e) => /^Wrestling: 6 vs 0\.2 takedowns\/15$/.test(e.text)) || edges[1].some((e) => /^Grappling: 50% vs 0% of wins by submission$/.test(e.text)));
 check("a fighter with no fight data gets no web (not a row of zeros)", ctx.styleClash(ROSTER.Striker, ROSTER.Empty, ROSTER) === null);
 check("no stats object → no web", ctx.styleClash(ROSTER.Striker, null, ROSTER) === null);
+const noHistory = { ...ROSTER.Middle, res: [] };
+const scoped = ctx.styleClash(ROSTER.Striker, noHistory, ROSTER);
+check("no UFC fight history: no power or grappling share (the pro record counts other promotions)", scoped && !scoped.some((a) => a.k === "pow" || a.k === "sub"));
 const noKo = { ...ROSTER.Middle, ko: null, sub: null };
 const fewer = ctx.styleClash(ROSTER.Striker, noKo, ROSTER);
 check("an axis one side lacks is left out for both", fewer && fewer.length === 4 && !fewer.some((a) => a.k === "pow" || a.k === "sub"));

@@ -7320,7 +7320,8 @@ function _fnInfo(f){
 // overlapping webs under Quick Pick's Tale of the Tape, with the biggest
 // edges spelled out. Rates (slpm, acc, td, tdd) as the tape shows them;
 // power and grappling are the share of their UFC wins by KO/TKO and by
-// submission. An axis a fighter has no number for is left out for both.
+// submission (UFC wins only, from res). An axis a fighter has no number for
+// is left out for both.
 var CLASH_AXES=[
   {k:"vol",lbl:"Volume",unit:" strikes/min",raw:function(s){return _clashNum(s.slpm);}},
   {k:"acc",lbl:"Accuracy",pc:1,unit:" of strikes land",raw:function(s){return _clashNum(s.acc);}},
@@ -7331,10 +7332,12 @@ var CLASH_AXES=[
 ];
 var CLASH_EDGE=20;      // percentile points before an edge is worth a line
 function _clashNum(v){var n=parseFloat(v);return isFinite(n)?n:null;}
+// UFC wins from the fight history (res), the same fights the ko and sub
+// counts cover. No history, no share: the pro record (rec) counts other
+// promotions too, so it would understate both.
 function _clashWins(s){
   var w=0;((s&&s.res)||[]).forEach(function(r){if(/^W\b/.test(String(r)))w++;});
-  if(w)return w;
-  var m=String((s&&s.rec)||"").match(/^(\d+)-/);return m?+m[1]:0;
+  return w;
 }
 function _clashShare(s,key){
   var w=_clashWins(s),n=_clashNum(s&&s[key]);
