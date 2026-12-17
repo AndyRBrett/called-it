@@ -1,17 +1,9 @@
 {
-  "generated_at": "2026-12-17T05:16:46Z",
+  "generated_at": "2026-12-17T14:58:14Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 1
+    "warn": 0
   },
-  "findings": [
-    {
-      "severity": "WARN",
-      "check": "card-shrink",
-      "message": "UFC Fight Night: Rodriguez vs. Garcia dropped from 14 bouts to 13 \u2014 publishing it as a withdrawal; confirm the bout really came off the card",
-      "event": "UFC Fight Night: Rodriguez vs. Garcia",
-      "date": "2027-01-16"
-    }
-  ]
+  "findings": []
 }
