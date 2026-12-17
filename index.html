@@ -1090,6 +1090,17 @@ body.sport-other .ps-all{display:none}
 .ev-watch-poster button{min-height:44px;width:100%}
 .ev-watch-actions button:focus-visible,.ev-watch-poster button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .ev-watch-copy:not([hidden]){width:100%;min-height:85px;margin-top:8px;font-size:16px}
+.ev-walk{margin:0 16px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--btn-bg);color:var(--text)}
+.ev-walk-summary{cursor:pointer;min-height:44px;padding:11px 12px;line-height:22px;display:flex;align-items:center;gap:8px}
+.ev-walk-time{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+.ev-walk-summary:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.ev-walk-body{padding:0 12px 10px}
+.ev-walk-note{margin:4px 0 8px;color:var(--muted2);font-size:12px}
+.ev-walk-list{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.ev-walk-list li{display:flex;gap:12px;align-items:baseline}
+.ev-walk-at{min-width:72px;font-variant-numeric:tabular-nums;color:var(--muted2)}
+.ev-walk-list li.is-main{font-weight:800}
+.ev-walk-list li.is-main .ev-walk-at{color:var(--text)}
 /* Fight Week Intel — curated links out to interviews/breakdowns/camp pieces.
    Served from the static intel.json, so rendering it costs no API call. */
 .intel-wrap{border-bottom:1px solid var(--border)}
@@ -9234,6 +9245,8 @@ var WHATS_NEW=[
    desc:"Each 2027 season on the Season tab, in the Hall of Champions and in TV mode wears its own badge, S1 through S6. The first time TV mode shows Season 1, a short intro plays once."}
   ,{id:"2026-12-17-style-clash",emoji:"🕸️",title:"Style clash",
    desc:"Quick Pick now draws each bout's style clash under the Tale of the Tape: both fighters on one web across volume, accuracy, wrestling, takedown defense, power and grappling (50 = a typical UFC fighter), with each one's biggest edges spelled out."}
+  ,{id:"2026-12-17-walkout-clock",emoji:"🕰️",title:"Walkout clock",
+   desc:"Every card now shows when the main event should walk out, with a time for each main card bout. It's worked out from how long each pair's fights usually last and keeps updating once the card is live. An estimate, not a schedule."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -9445,6 +9458,98 @@ function intelAgo(iso){
   if(h<24)return h+"h ago";
   var d=Math.round(h/24);return d+"d ago";
 }
+// walkout-clock:start
+// 🕰️ Walkout clock: when each main-card bout should walk out, so a watch
+// party knows when the main event really starts. Each bout's length comes
+// from the two fighters' own records (how often their fights went the
+// distance, and the round their finishes came in) and its scheduled rounds;
+// every bout adds the break, walkouts, intros and the result read (about
+// a quarter hour on a broadcast). Before the card
+// the clock runs from the main card's start; once it's live it runs from
+// now, past bouts dropped and the one in the cage half done. Estimates only,
+// rounded to five minutes.
+var WALK_IN_MIN=12,WALK_IN_MAIN_MIN=15,WALK_OUT_MIN=4,WALK_FIRST_MIN=2;
+var WALK_SLOT_MS=5*60000,WALK_AHEAD_MS=14*24*3600000;
+// One fighter's past bouts from res ("W KO/TKO R1 2026", "L U-Dec R3 2025"):
+// how many went the distance, and the round of each finish.
+function _walkRecord(s){
+  var out={n:0,dist:0,fin:[]};
+  if(!s||!Array.isArray(s.res))return out;
+  s.res.forEach(function(r){
+    var m=String(r||"").match(/^[WLD]\s+(\S+)\s+R(\d)\b/);
+    if(!m)return;
+    out.n++;
+    if(/dec/i.test(m[1]))out.dist++;
+    else if(!/nc|overturn|dq/i.test(m[1]))out.fin.push(Number(m[2]));
+  });
+  return out;
+}
+// Expected minutes from first bell to last: a decision runs every round
+// (plus the minute between rounds); a finish lands mid-round in the round
+// these two tend to finish in. With no records, even odds and round two.
+function walkFightMinutes(f){
+  var R=roundCount(f),a=_walkRecord(stOf((f&&f.f1)||{})),b=_walkRecord(stOf((f&&f.f2)||{}));
+  var pDist=(a.dist+b.dist+1)/(a.n+b.n+2);
+  var fin=a.fin.concat(b.fin);
+  var fr=fin.length?fin.reduce(function(s,x){return s+x;},0)/fin.length:2;
+  fr=Math.max(1,Math.min(R,fr));
+  var full=R*5+(R-1),early=(fr-1)*6+2.5;
+  return Math.round((pDist*full+(1-pDist)*early)*10)/10;
+}
+function _walkBoutMin(f,main){return (main?WALK_IN_MAIN_MIN:WALK_IN_MIN)+walkFightMinutes(f)+WALK_OUT_MIN;}
+// {bouts:[{f,at,main}], main} for the main card's undecided bouts in running
+// order, or null: no main card start, the main event over, or the card more
+// than two weeks out.
+function walkoutClock(ev,now){
+  if(!ev||!Array.isArray(ev.fights)||!ev.fights.length)return null;
+  var top=ev.fights[0];
+  if(!isMainCardBout(top)||boutDecided(top))return null;
+  var start=_segMs(ev,ev.time);
+  if(!Number.isFinite(start)||start-now>WALK_AHEAD_MS)return null;
+  var order=segmentRunOrder(ev,top),t,live=now>=start;
+  t=live?now:start+WALK_FIRST_MIN*60000;
+  var bouts=[],first=true;
+  order.forEach(function(f){
+    if(boutDecided(f))return;
+    var main=f===top,len=_walkBoutMin(f,main);
+    if(live&&first&&f.state==="in"){
+      // In the cage now: about half of it is left.
+      t+=(walkFightMinutes(f)/2+WALK_OUT_MIN)*60000;
+      first=false;return;
+    }
+    // Live, between bouts: the next walkout is a few minutes off.
+    if(live&&first)t+=WALK_OUT_MIN*60000;
+    first=false;
+    bouts.push({f:f,at:Math.round(t/WALK_SLOT_MS)*WALK_SLOT_MS,main:main});
+    t+=len*60000;
+  });
+  if(!bouts.length)return null;
+  var last=bouts[bouts.length-1];
+  return {bouts:bouts,main:last.main?last:null,live:live};
+}
+// walkout-clock:end
+// walkout-clock-ui:start
+function makeWalkoutClock(ev){
+  var clock=walkoutClock(ev,Date.now());
+  if(!clock||!clock.main)return null;
+  var local=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"});
+  var el=_spEl("details","ev-walk");
+  var sum=_spEl("summary","ev-walk-summary");
+  sum.append(_spEl("span","ev-walk-icon","🕰️"),_spEl("strong","","Main event walkout"),_spEl("span","ev-walk-time","≈ "+local.format(clock.main.at)));
+  el.appendChild(sum);
+  var body=_spEl("div","ev-walk-body");
+  body.appendChild(_spEl("p","ev-walk-note",(clock.live?"Running from now, ":"From the main card's start, ")+"using how long each pair's fights usually last. An estimate, not a schedule."));
+  var list=_spEl("ol","ev-walk-list");
+  clock.bouts.forEach(function(b){
+    var li=_spEl("li",b.main?"is-main":"");
+    li.append(_spEl("span","ev-walk-at",local.format(b.at)),_spEl("span","ev-walk-bout",_psSurname(b.f.f1.n)+" vs "+_psSurname(b.f.f2.n)));
+    list.appendChild(li);
+  });
+  body.appendChild(list);
+  el.appendChild(body);
+  return el;
+}
+// walkout-clock-ui:end
 // watch-plan:start
 // UTC conversion uses the same card-date Eastern offset as the lock clocks.
 function watchPlanSlots(ev,now){
@@ -9670,6 +9775,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   })(ev,ei);
   var watchPlan=makeWatchPlan(ev);
   if(watchPlan)fw.appendChild(watchPlan);
+  var walkClock=makeWalkoutClock(ev);
+  if(walkClock)fw.appendChild(walkClock);
   // Fight Week Intel sits between the toolbar and the card. Populated async from
   // the static intel.json, and left entirely absent when there is nothing for
   // this event — an empty "no intel" box every week is worse than no box.
