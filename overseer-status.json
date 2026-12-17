@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-16T19:24:43Z",
+  "generated_at": "2026-12-17T05:16:47Z",
   "events_tracked": 9,
-  "stale_events": 3,
+  "stale_events": 1,
   "parse_failure_events": 0,
-  "awaiting_card_events": 3,
+  "awaiting_card_events": 1,
   "odds_unavailable_events": 0,
   "odds_budget_exhausted": false,
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 16,
+    "resets_in_days": 15,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -64,7 +64,7 @@
       "has_data": true,
       "bout_count": 12,
       "line_movement": -27,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -74,7 +74,7 @@
       "has_data": true,
       "bout_count": 14,
       "line_movement": 3,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
@@ -84,37 +84,37 @@
       "has_data": true,
       "bout_count": 13,
       "line_movement": -5,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
-      "status": "awaiting-card",
-      "last_changed_at": "2026-12-16T19:24:43Z",
+      "status": "ok",
+      "last_changed_at": "2026-12-17T05:16:47Z",
       "is_stale": false,
-      "has_data": false,
-      "bout_count": 14,
+      "has_data": true,
+      "bout_count": 13,
       "line_movement": 0,
-      "odds_market_priced": null
+      "odds_market_priced": true
     },
     {
       "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
       "status": "ok",
-      "last_changed_at": "2026-12-07T21:20:56Z",
-      "is_stale": true,
+      "last_changed_at": "2026-12-17T05:16:47Z",
+      "is_stale": false,
       "has_data": true,
       "bout_count": 10,
-      "line_movement": -4,
-      "odds_market_priced": null
+      "line_movement": -7,
+      "odds_market_priced": true
     },
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2026-12-08T16:50:50Z",
-      "is_stale": true,
+      "last_changed_at": "2026-12-17T05:16:47Z",
+      "is_stale": false,
       "has_data": true,
       "bout_count": 9,
-      "line_movement": -1,
-      "odds_market_priced": null
+      "line_movement": -12,
+      "odds_market_priced": true
     },
     {
       "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
@@ -122,29 +122,29 @@
       "last_changed_at": "2026-11-19T00:25:43Z",
       "is_stale": true,
       "has_data": true,
-      "bout_count": 5,
+      "bout_count": 8,
       "line_movement": -63,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-16T19:24:43Z",
+      "last_changed_at": "2026-12-17T05:16:47Z",
       "is_stale": false,
       "has_data": false,
-      "bout_count": 7,
+      "bout_count": 8,
       "line_movement": 0,
-      "odds_market_priced": null
+      "odds_market_priced": false
     },
     {
       "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
-      "status": "awaiting-card",
-      "last_changed_at": "2026-12-16T19:24:43Z",
+      "status": "ok",
+      "last_changed_at": "2026-12-17T05:16:47Z",
       "is_stale": false,
-      "has_data": false,
-      "bout_count": 2,
+      "has_data": true,
+      "bout_count": 11,
       "line_movement": 0,
-      "odds_market_priced": null
+      "odds_market_priced": true
     }
   ],
   "alerts": [
@@ -163,6 +163,22 @@
       "f1_prob_shift": 64.1,
       "f2_prob_shift": -63.5,
       "priority": 3680.0
+    },
+    {
+      "event_id": "2027-01-30:ufc-336-van-vs-kape",
+      "f1": "Joshua Van",
+      "f2": "Manel Kape",
+      "f1_movement": -12,
+      "f2_movement": 213,
+      "magnitude": 213,
+      "main_event": true,
+      "tier": "main-event",
+      "threshold": 20,
+      "low_confidence": false,
+      "wc": "Flyweight",
+      "f1_prob_shift": 2.3,
+      "f2_prob_shift": -3.1,
+      "priority": 532.5
     },
     {
       "event_id": "2026-11-21:ufc-fight-night-prochazka-vs-stirling",

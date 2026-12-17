@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T19:24:43Z",
+  "generated_at": "2026-12-17T05:16:47Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27795,6 +27795,32 @@
       ]
     },
     {
+      "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
+      "concluded": false,
+      "bouts": [
+        {
+          "f1": "Yair Rodriguez",
+          "f2": "Steve Garcia",
+          "lbl": "Main Event",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-17T05:16:47Z",
+              "f1_odds": 105,
+              "f2_odds": -125
+            }
+          ],
+          "open": {
+            "at": "2026-12-17T05:16:47Z",
+            "f1_odds": 105,
+            "f2_odds": -125
+          },
+          "close": null,
+          "clv": null
+        }
+      ]
+    },
+    {
       "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
       "concluded": false,
       "bouts": [
@@ -27802,7 +27828,7 @@
           "f1": "Gabriel Bonfim",
           "f2": "Sean Brady",
           "lbl": "Main Event",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-26T07:41:05Z",
@@ -27833,6 +27859,11 @@
               "at": "2026-12-07T21:20:56Z",
               "f1_odds": -156,
               "f2_odds": 127
+            },
+            {
+              "at": "2026-12-17T05:16:47Z",
+              "f1_odds": -159,
+              "f2_odds": 126
             }
           ],
           "open": {
@@ -27853,7 +27884,7 @@
           "f1": "Joshua Van",
           "f2": "Manel Kape",
           "lbl": "Main Event",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -27874,6 +27905,11 @@
               "at": "2026-12-08T16:50:50Z",
               "f1_odds": -124,
               "f2_odds": -103
+            },
+            {
+              "at": "2026-12-17T05:16:47Z",
+              "f1_odds": -135,
+              "f2_odds": 110
             }
           ],
           "open": {
@@ -27888,7 +27924,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 9,
+          "points": 10,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -27934,6 +27970,11 @@
               "at": "2026-12-07T21:20:56Z",
               "f1_odds": -179,
               "f2_odds": 144
+            },
+            {
+              "at": "2026-12-17T05:16:47Z",
+              "f1_odds": -186,
+              "f2_odds": 149
             }
           ],
           "open": {
@@ -28036,6 +28077,52 @@
             "at": "2026-11-09T06:00:44Z",
             "f1_odds": 120,
             "f2_odds": -140
+          },
+          "close": null,
+          "clv": null
+        }
+      ]
+    },
+    {
+      "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
+      "concluded": false,
+      "bouts": [
+        {
+          "f1": "Sean Strickland",
+          "f2": "Nassourdine Imavov",
+          "lbl": "Main Event",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-17T05:16:47Z",
+              "f1_odds": -139,
+              "f2_odds": 114
+            }
+          ],
+          "open": {
+            "at": "2026-12-17T05:16:47Z",
+            "f1_odds": -139,
+            "f2_odds": 114
+          },
+          "close": null,
+          "clv": null
+        },
+        {
+          "f1": "Jorge Masvidal",
+          "f2": "Mike Perry",
+          "lbl": "Co-Main",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-17T05:16:47Z",
+              "f1_odds": 148,
+              "f2_odds": -182
+            }
+          ],
+          "open": {
+            "at": "2026-12-17T05:16:47Z",
+            "f1_odds": 148,
+            "f2_odds": -182
           },
           "close": null,
           "clv": null
@@ -29059,6 +29146,15 @@
         "open": 129,
         "close": 129,
         "clv": 0
+      },
+      {
+        "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
+        "opponent": "Yair Rodriguez",
+        "side": "f2",
+        "points": 1,
+        "open": -125,
+        "close": null,
+        "clv": null
       }
     ],
     "Manel Kape": [
@@ -29075,7 +29171,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Joshua Van",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": -103,
         "close": null,
         "clv": null
@@ -32735,7 +32831,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Manel Kape",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -123,
         "close": null,
         "clv": null
@@ -34794,7 +34890,7 @@
         "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
         "opponent": "Sean Brady",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -152,
         "close": null,
         "clv": null
@@ -34814,7 +34910,7 @@
         "event_id": "2027-01-23:ufc-fight-night-bonfim-vs-brady",
         "opponent": "Gabriel Bonfim",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": 130,
         "close": null,
         "clv": null
@@ -35845,12 +35941,23 @@
         "clv": 0
       }
     ],
+    "Yair Rodriguez": [
+      {
+        "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
+        "opponent": "Steve Garcia",
+        "side": "f1",
+        "points": 1,
+        "open": 105,
+        "close": null,
+        "clv": null
+      }
+    ],
     "Carlos Prates": [
       {
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 9,
+        "points": 10,
         "open": -173,
         "close": null,
         "clv": null
@@ -35861,7 +35968,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 9,
+        "points": 10,
         "open": 138,
         "close": null,
         "clv": null
@@ -35874,6 +35981,50 @@
         "side": "f1",
         "points": 5,
         "open": 120,
+        "close": null,
+        "clv": null
+      }
+    ],
+    "Sean Strickland": [
+      {
+        "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
+        "opponent": "Nassourdine Imavov",
+        "side": "f1",
+        "points": 1,
+        "open": -139,
+        "close": null,
+        "clv": null
+      }
+    ],
+    "Nassourdine Imavov": [
+      {
+        "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
+        "opponent": "Sean Strickland",
+        "side": "f2",
+        "points": 1,
+        "open": 114,
+        "close": null,
+        "clv": null
+      }
+    ],
+    "Jorge Masvidal": [
+      {
+        "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
+        "opponent": "Mike Perry",
+        "side": "f1",
+        "points": 1,
+        "open": 148,
+        "close": null,
+        "clv": null
+      }
+    ],
+    "Mike Perry": [
+      {
+        "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
+        "opponent": "Jorge Masvidal",
+        "side": "f2",
+        "points": 1,
+        "open": -182,
         "close": null,
         "clv": null
       }

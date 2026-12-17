@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-14T00:44:42Z",
+ "generated_at": "2026-12-17T05:16:47Z",
  "promotions": [
   {
    "id": "pfl",
@@ -44,7 +44,10 @@
      "label": "",
      "division": "Middleweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": 182,
+      "b": -225
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -55,7 +58,10 @@
      "label": "",
      "division": "Welterweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -427,
+      "b": 312
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -66,7 +72,10 @@
      "label": "",
      "division": "Welterweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -232,
+      "b": 187
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -77,7 +86,10 @@
      "label": "",
      "division": "Middleweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -245,
+      "b": 195
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -110,7 +122,10 @@
      "label": "",
      "division": "Bantamweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": 199,
+      "b": -251
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -165,7 +180,10 @@
      "label": "",
      "division": "Lightweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -183,
+      "b": 150
+     },
      "winner": "",
      "method": "",
      "round": null
