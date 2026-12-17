@@ -8814,24 +8814,26 @@ var SIM_RUNS=5000;
 function _simHash(s){var h=2166136261;s=String(s||"");for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 // mulberry32: a repeatable random source.
 function _simRng(seed){var a=seed>>>0;return function(){a=(a+0x6d2b79f5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
-function _simRec(rec){var m=/^(\d+)-(\d+)-(\d+)/.exec(String(rec||""));return m?{w:+m[1],l:+m[2]}:{w:0,l:0};}
 function _simN(v){return typeof v==="number"&&isFinite(v)&&v>0?v:0;}
 // One result line ("W KO/TKO R1 2026", or a form entry {r:"W",m:"TKO"}) as
 // {r:"W"|"L", how:"ko"|"sub"|"dec"|null, round}.
 function _simRes(x){
   if(x&&typeof x==="object")return {r:x.r,how:/ko|tko/i.test(x.m||"")?"ko":/sub/i.test(x.m||"")?"sub":/dec/i.test(x.m||"")?"dec":null,round:0};
-  var s=String(x||""),m=/^([WL])\s+(\S+).*?\bR(\d)/.exec(s);
+  var s=String(x||""),m=/^([WL])\s+(\S+)/.exec(s),rd=/\bR([1-5])\b/.exec(s);
   if(!m)return {r:null,how:null,round:0};
-  return {r:m[1],how:/ko|tko/i.test(m[2])?"ko":/sub/i.test(m[2])?"sub":/dec/i.test(m[2])?"dec":null,round:+m[3]};
+  return {r:m[1],how:/ko|tko/i.test(m[2])?"ko":/sub/i.test(m[2])?"sub":/dec/i.test(m[2])?"dec":null,round:rd?+rd[1]:0};
 }
-// A fighter's profile from the stats cache: the share of wins by KO/TKO and by
-// submission (career), the share of losses by each (recent results), and which
-// rounds the finishes came in.
+// Derive win-method shares from the same UFC result rows on both sides of
+// the fraction. An all-promotions record would misclassify unobserved wins.
+var SIM_PRIOR_KO=0.33,SIM_PRIOR_SUB=0.20;
 function simProfile(st){
   if(!st)return null;
-  var rec=_simRec(st.rec),w=rec.w;
-  var ko=w?Math.min(1,_simN(st.ko)/w):0,sub=w?Math.min(1-ko,_simN(st.sub)/w):0;
-  var lines=(Array.isArray(st.res)&&st.res.length?st.res:Array.isArray(st.form)?st.form:[]).map(_simRes);
+  var history=(Array.isArray(st.res)?st.res:[]).map(_simRes);
+  var wins=history.filter(function(x){return x.r==="W"&&x.how;});
+  var w=wins.length;
+  var ko=w?wins.filter(function(x){return x.how==="ko";}).length/w:SIM_PRIOR_KO;
+  var sub=w?wins.filter(function(x){return x.how==="sub";}).length/w:SIM_PRIOR_SUB;
+  var lines=history.length?history:(Array.isArray(st.form)?st.form:[]).map(_simRes);
   var losses=lines.filter(function(x){return x.r==="L"&&x.how;});
   var lko=losses.filter(function(x){return x.how==="ko";}).length,lsub=losses.filter(function(x){return x.how==="sub";}).length;
   // A thin loss record leans on the division-wide habit (about a third of
@@ -8840,7 +8842,7 @@ function simProfile(st){
   var rounds=[0,0,0,0,0];
   lines.forEach(function(x){if(x.r==="W"&&(x.how==="ko"||x.how==="sub")&&x.round>=1&&x.round<=5)rounds[x.round-1]++;});
   return {ko:ko,sub:sub,dec:Math.max(0,1-ko-sub),
-          lko:(lko+0.33*prior)/(n+prior),lsub:(lsub+0.2*prior)/(n+prior),
+          lko:(lko+SIM_PRIOR_KO*prior)/(n+prior),lsub:(lsub+SIM_PRIOR_SUB*prior)/(n+prior),
           rounds:rounds,slpm:_simN(st.slpm),td:_simN(st.td),name:""};
 }
 // How the winner finishes the loser: [ko, sub, dec] weights, from how the
@@ -8873,7 +8875,10 @@ function simFight(fight,p1,stats,runs){
   var wins=[0,0],how=[[0,0,0],[0,0,0]],cells=Object.create(null),byRound=[];
   for(var r=0;r<=rounds;r++)byRound.push(0);
   for(var i=0;i<runs;i++){
-    var s=rnd()<p1?0:1,k=_simPick(m[s],rnd()),rd=k===2?0:_simPick(rw[s],rnd())+1;
+    var s=rnd()<p1?0:1,k=_simPick(m[s],rnd()),roundDraw=rnd();
+    // Consume the same draws on a decision or a finish so the sampled win
+    // split cannot change when only the finish profile changes.
+    var rd=k===2?0:_simPick(rw[s],roundDraw)+1;
     wins[s]++;how[s][k]++;byRound[rd]++;
     var key=s+"|"+k+"|"+rd;cells[key]=(cells[key]||0)+1;
   }
