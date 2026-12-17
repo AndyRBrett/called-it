@@ -71,6 +71,18 @@ check("live: finished and in-cage bouts hold no slot", lv.live && lv.bouts.lengt
 check("live: the clock runs from now, not the scheduled start", lv.bouts[0].at > now && lv.bouts[0].at - now < 20 * 60000);
 check("live: a card running behind pushes the main event later", lv.main.at > pre.main.at);
 
+// The live feed is what marks a bout in the cage: the card's own data only
+// ever goes from "pre" to a result.
+const feed = card();
+feed.fights[3].winner = "Gamma";
+const espn = (reading) => (f) => (f.f1.n === "Alpha" ? reading : null);
+const r1 = ctx.walkoutClock(feed, now, espn({ period: 1 })), r3 = ctx.walkoutClock(feed, now, espn({ period: 3 }));
+check("live feed: a bout in round 1 holds no slot and the next walks out after it", r1.bouts.length === 2 && r1.bouts[0].f.f1.n === "Bomber");
+check("live feed: a bout already in round 3 has less left than one in round 1", r3.bouts[0].at <= r1.bouts[0].at);
+const over = ctx.walkoutClock(feed, now, espn({ post: true }));
+check("live feed: a bout the feed says is over (result not in) holds no slot", over.bouts.length === 2 && over.bouts[0].f.f1.n === "Bomber" && over.bouts[0].at < r1.bouts[0].at);
+check("before the card the feed is never read", ctx.walkoutClock(card(), start - 3600000, () => { throw new Error("read"); }).bouts.length === 4);
+
 const done = card(); done.fights[0].winner = "Grinder";
 check("main event over: no clock", ctx.walkoutClock(done, start + 3 * 3600000) === null);
 check("no main card time: no clock", ctx.walkoutClock({ ...card(), time: "TBD" }, start) === null);
@@ -79,6 +91,8 @@ check("no fights: no clock", ctx.walkoutClock({ date: "2027-01-16", time: "22:00
 
 check("UI: built with DOM calls only", !/innerHTML/.test(ui) && /_spEl\("details","ev-walk"\)/.test(ui));
 check("UI: says it's an estimate", /An estimate, not a schedule/.test(ui));
+check("UI: reads the same live round as round calls", /fcLiveRound\(ev\.date,f\)/.test(ui) && /walkoutClock\(ev,Date\.now\(\),_walkLive\(ev\)\)/.test(ui));
+check("UI: re-reads every minute and drops cards no longer on the page", /setInterval\(_walkTick,60000\)/.test(ui) && /x\.el\.isConnected/.test(ui) && /clearInterval\(_walkTimer\)/.test(ui));
 check("wired under the Watch Plan", /var walkClock=makeWalkoutClock\(ev\);\n  if\(walkClock\)fw\.appendChild\(walkClock\);/.test(html));
 
 if (failures) { console.error(`\n${failures} walkout clock check(s) failed`); process.exit(1); }
