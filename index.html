@@ -1623,6 +1623,20 @@ body.tv-on .tabbar{display:none}
 .bg-race-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bg-race-more{font:500 11px var(--font-body);color:rgba(255,255,255,.45);padding-top:2px}
 .fnl-more .fnl-tape{margin:0}
+.clash{padding:0 0 6px}
+.clash-web{display:block;width:min(260px,80%);margin:2px auto 0;overflow:visible}
+.clash-ring{fill:none;stroke:rgba(255,255,255,.08);stroke-width:1}.clash-ring.mid{stroke:rgba(255,255,255,.2);stroke-dasharray:3 3}
+.clash-spoke{stroke:rgba(255,255,255,.08);stroke-width:1}
+.clash-lbl{fill:var(--muted);font:600 9px var(--font-body);letter-spacing:.04em}
+.clash-shape{stroke-width:2;stroke-linejoin:round}
+.clash-shape.s1{fill:rgba(232,25,44,.22);stroke:#e8192c}.clash-shape.s2{fill:rgba(201,168,76,.22);stroke:#c9a84c}
+.clash-key{display:flex;justify-content:center;gap:14px;font-size:11px;font-weight:600;margin-top:2px}
+.clash-k::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.clash-k.s1::before{background:#e8192c}.clash-k.s2::before{background:#c9a84c}
+.clash-edge{font-size:12px;margin:8px 4px 0;padding-left:8px;border-left:3px solid}
+.clash-edge.s1{border-color:#e8192c}.clash-edge.s2{border-color:#c9a84c}
+.clash-edge b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.clash-even,.clash-note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
 .fnl-tape-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:9px 0 5px;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-tape-row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font:600 12px var(--font-body)}
 .fnl-tape-v1{color:var(--red);width:80px;flex-shrink:0;text-align:left}
@@ -7298,7 +7312,129 @@ function _fnInfo(f){
     tape.appendChild(mk("div","fnl-tape-hdr","Tale of the Tape"));
     _tapeAppend(tape,rows);_tapeRatesNotes(tape,f,rows);tbox.appendChild(tape);
   }
+  if(typeof clashInto==="function")clashInto(tbox,f);
 }
+// style-clash:start
+// 🕸️ Style clash: each fighter's game on six axes, as a percentile of every
+// fighter on file with fight data (50 = a typical UFC fighter), drawn as two
+// overlapping webs under Quick Pick's Tale of the Tape, with the biggest
+// edges spelled out. Rates (slpm, acc, td, tdd) as the tape shows them;
+// power and grappling are the share of their UFC wins by KO/TKO and by
+// submission (UFC wins only, from res). An axis a fighter has no number for
+// is left out for both.
+var CLASH_AXES=[
+  {k:"vol",lbl:"Volume",unit:" strikes/min",raw:function(s){return _clashNum(s.slpm);}},
+  {k:"acc",lbl:"Accuracy",pc:1,unit:" of strikes land",raw:function(s){return _clashNum(s.acc);}},
+  {k:"td",lbl:"Wrestling",unit:" takedowns/15",raw:function(s){return _clashNum(s.td);}},
+  {k:"tdd",lbl:"TD defense",pc:1,unit:" of takedowns stopped",raw:function(s){return _clashNum(s.tdd);}},
+  {k:"pow",lbl:"Power",pc:1,unit:" of wins by KO/TKO",raw:function(s){return _clashShare(s,"ko");}},
+  {k:"sub",lbl:"Grappling",pc:1,unit:" of wins by submission",raw:function(s){return _clashShare(s,"sub");}}
+];
+var CLASH_EDGE=20;      // percentile points before an edge is worth a line
+function _clashNum(v){var n=parseFloat(v);return isFinite(n)?n:null;}
+// UFC wins from the fight history (res), the same fights the ko and sub
+// counts cover. No history, no share: the pro record (rec) counts other
+// promotions too, so it would understate both.
+function _clashWins(s){
+  var w=0;((s&&s.res)||[]).forEach(function(r){if(/^W\b/.test(String(r)))w++;});
+  return w;
+}
+function _clashShare(s,key){
+  var w=_clashWins(s),n=_clashNum(s&&s[key]);
+  if(!w||n==null)return null;
+  return Math.round(Math.min(1,n/w)*100);
+}
+function _clashHas(s){return !!s&&!noFightData(s)&&!noRates(s);}
+var _clashPool=null;
+function clashPool(stats){
+  if(!stats&&_clashPool)return _clashPool;
+  var S=stats||(typeof FIGHTER_STATS!=="undefined"?FIGHTER_STATS:{}),pool={};
+  CLASH_AXES.forEach(function(a){pool[a.k]=[];});
+  Object.keys(S).forEach(function(n){
+    var s=S[n];if(!_clashHas(s))return;
+    CLASH_AXES.forEach(function(a){var v=a.raw(s);if(v!=null)pool[a.k].push(v);});
+  });
+  CLASH_AXES.forEach(function(a){pool[a.k].sort(function(x,y){return x-y;});});
+  if(!stats)_clashPool=pool;
+  return pool;
+}
+// The share of the pool at or below v, as 0-100 (ties count half).
+function clashPct(v,sorted){
+  if(v==null||!sorted||!sorted.length)return null;
+  var lo=0,eq=0;
+  for(var i=0;i<sorted.length;i++){if(sorted[i]<v)lo++;else if(sorted[i]===v)eq++;}
+  return Math.round((lo+eq/2)/sorted.length*100);
+}
+// The two fighters' percentiles and raw numbers per axis, keeping only the
+// axes both have; null with fewer than four shared axes.
+function styleClash(s1,s2,stats){
+  if(!_clashHas(s1)||!_clashHas(s2))return null;
+  var pool=clashPool(stats),axes=[];
+  CLASH_AXES.forEach(function(a){
+    var r1=a.raw(s1),r2=a.raw(s2);
+    if(r1==null||r2==null)return;
+    axes.push({k:a.k,lbl:a.lbl,unit:a.unit,pc:!!a.pc,raw:[r1,r2],pct:[clashPct(r1,pool[a.k]),clashPct(r2,pool[a.k])]});
+  });
+  return axes.length>=4?axes:null;
+}
+// Up to two edges per fighter, biggest first: "Wrestling: 6.9 vs 1.2
+// takedowns/15", "Power: 50% vs 0% of wins by KO/TKO".
+function clashEdges(axes){
+  var out=[[],[]];
+  (axes||[]).forEach(function(a){
+    var d=a.pct[0]-a.pct[1];if(Math.abs(d)<CLASH_EDGE)return;
+    var i=d>0?0:1,fmt=function(v){return Math.round(v*10)/10+(a.pc?"%":"");};
+    out[i].push({k:a.k,gap:Math.abs(d),text:a.lbl+": "+fmt(a.raw[i])+" vs "+fmt(a.raw[1-i])+a.unit});
+  });
+  return out.map(function(l){return l.sort(function(x,y){return y.gap-x.gap;}).slice(0,2);});
+}
+// style-clash:end
+// style-clash-ui:start
+// The web: one SVG drawn with DOM calls (no markup strings), fighter 1 in
+// red and fighter 2 in gold like the tape's own columns, then the edges.
+var _CLASH_NS="http://www.w3.org/2000/svg";
+function _clashSvg(tag,attrs){var e=document.createElementNS(_CLASH_NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function _clashPt(i,n,r,c){var t=-Math.PI/2+i*2*Math.PI/n;return [Math.round((c+r*Math.cos(t))*10)/10,Math.round((c+r*Math.sin(t))*10)/10];}
+function clashInto(box,f){
+  if(!box||!f||!f.f1||!f.f2)return false;
+  var axes=styleClash(stOf(f.f1),stOf(f.f2));
+  if(!axes)return false;
+  var wrap=document.createElement("div");wrap.className="clash";
+  var hd=document.createElement("div");hd.className="fnl-tape-hdr";hd.textContent="Style clash";wrap.appendChild(hd);
+  var n=axes.length,R=70,C=110,svg=_clashSvg("svg",{viewBox:"0 0 220 220",class:"clash-web",role:"img"});
+  var last=function(x){return String(x.n||"").trim().split(/\s+/).pop();};
+  svg.setAttribute("aria-label","Style clash: "+axes.map(function(a){return a.lbl+" "+last(f.f1)+" "+a.pct[0]+", "+last(f.f2)+" "+a.pct[1];}).join("; ")+" (percentiles; 50 is a typical UFC fighter)");
+  [0.25,0.5,0.75,1].forEach(function(q){
+    var pts=[];for(var i=0;i<n;i++)pts.push(_clashPt(i,n,R*q,C).join(","));
+    svg.appendChild(_clashSvg("polygon",{points:pts.join(" "),class:"clash-ring"+(q===0.5?" mid":"")}));
+  });
+  axes.forEach(function(a,i){
+    var p=_clashPt(i,n,R,C),l=_clashPt(i,n,R+22,C);
+    svg.appendChild(_clashSvg("line",{x1:C,y1:C,x2:p[0],y2:p[1],class:"clash-spoke"}));
+    var t=_clashSvg("text",{x:l[0],y:l[1]+3,class:"clash-lbl","text-anchor":"middle"});t.textContent=a.lbl;svg.appendChild(t);
+  });
+  [0,1].forEach(function(side){
+    var pts=axes.map(function(a,i){return _clashPt(i,n,R*Math.max(4,a.pct[side])/100,C).join(",");});
+    svg.appendChild(_clashSvg("polygon",{points:pts.join(" "),class:"clash-shape s"+(side+1)}));
+  });
+  wrap.appendChild(svg);
+  var key=document.createElement("div");key.className="clash-key";
+  [f.f1,f.f2].forEach(function(x,i){var s=document.createElement("span");s.className="clash-k s"+(i+1);s.textContent=x.n;key.appendChild(s);});
+  wrap.appendChild(key);
+  var edges=clashEdges(axes);
+  [0,1].forEach(function(i){
+    if(!edges[i].length)return;
+    var d=document.createElement("div");d.className="clash-edge s"+(i+1);
+    var b=document.createElement("b");b.textContent=last(i?f.f2:f.f1)+"'s edge";d.appendChild(b);
+    edges[i].forEach(function(e){var li=document.createElement("div");li.textContent=e.text;d.appendChild(li);});
+    wrap.appendChild(d);
+  });
+  if(!edges[0].length&&!edges[1].length){var ev=document.createElement("div");ev.className="clash-even";ev.textContent="Evenly matched: no edge of "+CLASH_EDGE+" points or more anywhere.";wrap.appendChild(ev);}
+  var nt=document.createElement("div");nt.className="clash-note";nt.textContent="Percentiles against every fighter on file (50 = typical).";wrap.appendChild(nt);
+  box.appendChild(wrap);
+  return true;
+}
+// style-clash-ui:end
 // Method of victory and the 🔒 lock for the bout on screen, the same choices
 // (and the same setters) as the card row, once a pick is in and the bout is open.
 function _fnExtras(f,myPick,closed){
@@ -9096,6 +9232,8 @@ var WHATS_NEW=[
    desc:"On the Season tab, whoever scored the most points on the latest card gets a 🔥 with the points they banked. Level scorers share it."}
   ,{id:"2026-12-16-season-art",emoji:"🏅",title:"2027 season badges",
    desc:"Each 2027 season on the Season tab, in the Hall of Champions and in TV mode wears its own badge, S1 through S6. The first time TV mode shows Season 1, a short intro plays once."}
+  ,{id:"2026-12-17-style-clash",emoji:"🕸️",title:"Style clash",
+   desc:"Quick Pick now draws each bout's style clash under the Tale of the Tape: both fighters on one web across volume, accuracy, wrestling, takedown defense, power and grappling (50 = a typical UFC fighter), with each one's biggest edges spelled out."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
