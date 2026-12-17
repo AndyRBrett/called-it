@@ -9772,7 +9772,8 @@ function _walkPlan(order,top,start,read){
   order.forEach(function(f){
     var main=f===top,at=t;
     t+=_walkBoutMin(f,main)*60000;
-    if(boutDecided(f)||read(f))return;   // over, or already started
+    var r=read(f);
+    if(boutDecided(f)||(r&&(r.post||Number(r.period)>0)))return;   // over, or already started (a pre-fight reading still walks out)
     bouts.push({f:f,at:Math.round(at/WALK_SLOT_MS)*WALK_SLOT_MS,main:main});
   });
   if(!bouts.length)return null;

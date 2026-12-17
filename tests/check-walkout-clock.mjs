@@ -102,6 +102,9 @@ check("feed outage after a live estimate: the last live estimate is held", kept.
 const quietLater = card(); quietLater.fights[3].winner = "Gamma"; quietLater.fights[1].winner = "Bomber";
 const kept2 = ctx._walkHold(ctx.walkoutClock(quietLater, now + 70 * 60000, held), mem, quietLater);
 check("held estimate drops bouts decided since, matched by name on a rebuilt card", kept2.bouts.length === 1 && kept2.main && kept2.main.f.f1.n === "Grinder");
+const preFeed = (f) => (f.f1.n === "Alpha" ? { period: 1, held: true } : { period: 0, live: true });
+const qp = ctx.walkoutClock(quiet, now, preFeed);
+check("feed outage while upcoming bouts still read pre-fight: they keep their slots", qp && qp.stale && qp.bouts.length === 2 && qp.main && qp.main.f.f1.n === "Grinder");
 check("no live estimate yet: the plan is shown", ctx._walkHold(q1, {}, quiet) === q1);
 
 const done = card(); done.fights[0].winner = "Grinder";
