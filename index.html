@@ -1840,6 +1840,12 @@ body.tv-on .tabbar{display:none}
 .sim-bar-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
 .sim-story p{margin:0 0 6px;font-size:13px;line-height:1.4}
 .sim-note{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
+.sg{margin-top:14px;padding-top:4px;border-top:1px solid var(--border)}
+.sg-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sg-btn{flex:1 1 auto;min-width:52px;min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font:600 13px/1 inherit;cursor:pointer}
+.sg-btn.on{background:#c9a84c;border-color:#c9a84c;color:#111}
+.sg-note{font-size:11px;color:var(--muted);margin-top:6px}
+.sg-line{font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}.sg-line.me{font-weight:700}
 /* Fight Sim art (sim-art/, drawn by Dot): the badge atop the sheet, and the sting that plays once per phone the first time a sim opens. */
 .sim-badge{display:block;height:44px;width:auto;margin:0 auto 8px}
 .sim-sting{position:relative;aspect-ratio:16/9;margin:0 0 10px;border-radius:12px;overflow:hidden;background:#131b19;cursor:pointer}
@@ -8829,7 +8835,7 @@ function makeModelRow(fight,ev){
   if(typeof openSim==="function"){
     var sb=document.createElement("button");sb.type="button";sb.className="sim-btn";sb.textContent="🎲 Sim it";
     sb.setAttribute("aria-label","Simulate "+fight.f1.n+" vs "+fight.f2.n+" "+SIM_RUNS.toLocaleString()+" times");
-    sb.onclick=function(ev2){if(ev2)ev2.stopPropagation();openSim(fight);};
+    sb.onclick=function(ev2){if(ev2)ev2.stopPropagation();openSim(fight,ev);};
     ctr.appendChild(sb);
   }
   row.appendChild(v1);row.appendChild(ctr);row.appendChild(v2);
@@ -9006,7 +9012,7 @@ function simStingEl(){
   timer=setTimeout(close,7000);
   return box;
 }
-function renderSim(fight,sim){
+function renderSim(fight,sim,ev){
   var n=[fight.f1.n,fight.f2.n],last=[_simLast(n[0]),_simLast(n[1])];
   document.getElementById("sim-sub").textContent=n[0]+" vs "+n[1]+" · "+sim.runs.toLocaleString()+" sims · "+sim.rounds+" rounds";
   var body=document.getElementById("sim-body");body.textContent="";
@@ -9037,13 +9043,14 @@ function renderSim(fight,sim){
   var st=_simEl("div","sim-story");
   sim.story.forEach(function(l){st.appendChild(_simEl("p","",l));});
   body.appendChild(st);
+  if(ev&&typeof sgAttach==="function")sgAttach(body,fight,ev);
   body.appendChild(_simEl("div","sim-note","From the model's win chance and each fighter's own record. For fun, not a pick."));
 }
-function openSim(fight){
+function openSim(fight,ev){
   var e=typeof modelEdge==="function"?modelEdge(fight):null;
   var sim=e?simFight(fight,e.model.p1):null;
   if(!sim){toast("Not enough on these two to simulate yet");return;}
-  renderSim(fight,sim);
+  renderSim(fight,sim,ev);
   _simPrevFocus=document.activeElement;
   document.getElementById("sim-overlay").classList.add("open");
   _simLocked=document.body.style.position!=="fixed";
@@ -9069,6 +9076,203 @@ function closeSim(){
   _simPrevFocus=null;
 }
 // fight-sim-ui:end
+// sim-guess:start
+// 🎯 Sim Showdown: a room game on each card's main event, opened from the
+// Fight Sim sheet and kept apart from picks. Before the main event starts,
+// each player calls how it ends: a finish in round 1 to N, or the distance.
+// The right round of a finish is 3, the distance on a decision or draw 2,
+// anything else 0, and a no contest voids it. Calls live on the device
+// (ufc_sim_guess) and, for an email account, in sim_guesses (0037) through
+// guess_sim_end, refused once the bout's pick lock passes or a round bell
+// rang for it in any of the player's rooms. room_sim_guesses(room, date) returns members' calls, shown
+// only once the bout starts. Never touches picks, scoring.js or standings.
+var SG_KEY="ufc_sim_guess",SG_FIN=3,SG_DIST=2,SG_POLL_MS=30000;
+var _sg={c:null,off:false,warned:false,cur:null,room:{key:"",rows:null,state:"",at:0}};
+// The card's main event: the bout labelled so, else the first bout.
+function sgMainEvent(ev){
+  var fs=(ev&&ev.fights)||[];
+  for(var i=0;i<fs.length;i++)if(fs[i]&&/main event/i.test(fs[i].lbl||""))return fs[i];
+  return fs[0]||null;
+}
+function sgIsMain(ev,f){
+  var m=sgMainEvent(ev);
+  return !!(m&&m.f1&&m.f2&&f&&f.f1&&f.f2&&_rsBoutKey(m.f1.n,m.f2.n)===_rsBoutKey(f.f1.n,f.f2.n));
+}
+// 0 is the distance, 1..rounds a finish in that round.
+function sgValid(f,end){
+  var n=Number(end);
+  return end!==null&&end!==""&&n===Math.floor(n)&&n>=0&&n<=roundCount(f);
+}
+function sgLabel(end){return Number(end)===0?"Distance":"Round "+end;}
+// Points for a call once the result is in; null while pending or void.
+function sgScore(f,end){
+  if(!f||!boutDecided(f)||end==null||end==="")return null;
+  var m=String(f.method||"");
+  if(!f.winner&&!/draw/i.test(m))return null;   // no contest: void
+  var cards=/decision|draw/i.test(m);
+  if(Number(end)===0)return cards?SG_DIST:0;
+  return !cards&&Number(f.round)===Number(end)?SG_FIN:0;
+}
+// Open until the bout starts: its pick lock (the same moment picks on it
+// lock, no live feed needed), ESPN's round, a bell or the result closes it.
+function sgOpen(f,espn,bellMax,locked){
+  if(!f||boutDecided(f)||locked)return false;
+  if(espn&&(espn.post||Number(espn.period)>0))return false;
+  return !(Number(bellMax)>=1);
+}
+// The room's calls by bout: {key: [{user_id, nick, end}]}.
+function sgRoomIndex(rows){
+  var by={};
+  (rows||[]).forEach(function(x){
+    if(!x||!x.f1||!x.f2||!x.user_id)return;
+    var e=Number(x.ending);if(!(e>=0&&e<=5))return;
+    (by[_rsBoutKey(x.f1,x.f2)]||(by[_rsBoutKey(x.f1,x.f2)]=[])).push({user_id:x.user_id,nick:x.nickname||"",end:e});
+  });
+  return by;
+}
+// Everyone's call on the bout, mine from this phone, best score first:
+// [{name, isMe, end, pts}].
+function sgBoard(f,entries,mine,me){
+  var out=[];
+  if(mine!=null&&mine!=="")out.push({name:"You",isMe:true,end:Number(mine),pts:sgScore(f,mine)});
+  (entries||[]).forEach(function(x){
+    if(x.user_id===me)return;
+    out.push({name:_fnNameShort(x.nick)||"Someone",isMe:false,end:x.end,pts:sgScore(f,x.end)});
+  });
+  return out.sort(function(a,b){return (b.pts||0)-(a.pts||0)||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
+}
+function _sgLoad(){
+  if(_sg.c)return _sg.c;
+  var c=null;try{c=JSON.parse(localStorage.getItem(SG_KEY)||"null");}catch(e){}
+  _sg.c=c&&typeof c==="object"?c:{};
+  return _sg.c;
+}
+function _sgSave(){
+  var c=_sgLoad(),dates=Object.keys(c).sort();
+  while(dates.length>6)delete c[dates.shift()];
+  try{localStorage.setItem(SG_KEY,JSON.stringify(c));}catch(e){}
+}
+function sgMine(date,f){var v=(_sgLoad()[date]||{})[_rsBoutKey(f.f1.n,f.f2.n)];return v==null?null:Number(v);}
+function _sgSet(date,f,end){
+  var c=_sgLoad(),d=c[date]||(c[date]={}),k=_rsBoutKey(f.f1.n,f.f2.n);
+  if(end==null)delete d[k];else d[k]=Number(end);
+  _sgSave();
+}
+function _sgOn(){return !!_sessEmail()&&!_sg.off;}
+function _sgIsOpen(ev,f){
+  var tonight=typeof fnEv!=="undefined"&&fnEv&&fnEv.date===ev.date;
+  var espn=typeof fcLiveRound==="function"?fcLiveRound(ev.date,f):null;
+  return sgOpen(f,espn,tonight&&typeof _fcBellMax==="function"?_fcBellMax(f):0,typeof fightLocked==="function"&&fightLocked(ev,f));
+}
+// A tap on an ending: the same one again clears it.
+function sgCall(ev,f,end){
+  if(!ev||!f||!sgValid(f,end)||!_sgIsOpen(ev,f))return;
+  var next=sgMine(ev.date,f)===Number(end)?null:Number(end);
+  _sgSet(ev.date,f,next);
+  sgRedraw(f,ev);
+  if(navigator.vibrate)try{navigator.vibrate(10);}catch(e){}
+  if(!_sgOn())return;
+  _roomRpc("guess_sim_end",{p_date:ev.date,p_f1:f.f1.n,p_f2:f.f2.n,p_end:next,p_nick:userName||""}).then(function(){
+    sgLoadRoom(ev,true);
+  }).catch(function(err){
+    var m=(err&&err.message)||"";
+    if(/guess_sim_end|does not exist|schema cache|rooms 404/i.test(m)){_sg.off=true;return;}
+    if(/bout started/i.test(m)){_sgSet(ev.date,f,null);toast("The main event already started, so that call didn't count");sgRedraw(f,ev);return;}
+    if(!_sg.warned){_sg.warned=true;toast("Your Sim Showdown call is saved on this phone, but couldn't reach your room");}
+  });
+}
+function sgLoadRoom(ev,force){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||!ev||!_sgOn()){_sg.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
+  var key=r.id+"|"+ev.date,cur=_sg.room;
+  if(cur.key===key&&(cur.state==="loading"||cur.state==="off"))return Promise.resolve(cur.rows);
+  if(!force&&cur.key===key&&Date.now()-cur.at<SG_POLL_MS)return Promise.resolve(cur.rows);
+  _sg.room={key:key,rows:cur.key===key?cur.rows:null,state:"loading",at:Date.now()};
+  return _roomRpc("room_sim_guesses",{p_room:r.id,p_date:ev.date}).then(function(rows){
+    if(_sg.room.key!==key)return null;
+    _sg.room={key:key,rows:Array.isArray(rows)?rows:[],state:"ok",at:Date.now()};
+    return _sg.room.rows;
+  }).catch(function(err){
+    if(_sg.room.key!==key)return null;
+    _sg.room.state=/room_sim_guesses|does not exist|schema cache|rooms 404/i.test((err&&err.message)||"")?"off":"error";
+    _sg.room.at=Date.now();
+    return null;
+  });
+}
+function _sgRoomEntries(ev,f){
+  var r=typeof _curRoom==="function"?_curRoom():null;
+  if(!r||_sg.room.key!==r.id+"|"+ev.date||!_sg.room.rows)return null;
+  return sgRoomIndex(_sg.room.rows)[_rsBoutKey(f.f1.n,f.f2.n)]||[];
+}
+// The game's box in the sim sheet, built with DOM calls only.
+function sgPanel(f,ev){
+  var box=document.createElement("div");box.className="sg";box.id="sg-panel";
+  var hd=document.createElement("div");hd.className="sim-hd";hd.textContent="🎯 Sim Showdown: how does it end?";box.appendChild(hd);
+  var mine=sgMine(ev.date,f),open=_sgIsOpen(ev,f),entries=_sgRoomEntries(ev,f);
+  if(open){
+    var row=document.createElement("div");row.className="sg-row";row.setAttribute("role","group");row.setAttribute("aria-label","Call how the main event ends");
+    for(var r=0;r<=roundCount(f);r++)(function(end){
+      var b=document.createElement("button");b.type="button";b.className="sg-btn"+(mine===end?" on":"");
+      b.textContent=end?"R"+end:"Distance";b.setAttribute("aria-pressed",mine===end?"true":"false");
+      b.setAttribute("aria-label",sgLabel(end));
+      b.onclick=function(){sgCall(ev,f,end);};
+      row.appendChild(b);
+    })(r===roundCount(f)?0:r+1);
+    box.appendChild(row);
+    var others=entries?entries.filter(function(x){return x.user_id!==USER_ID;}).length:0;
+    var tip=document.createElement("div");tip.className="sg-note";
+    tip.textContent="Right round of a finish: "+SG_FIN+" · the distance on a decision: "+SG_DIST+". Separate from your picks."+(others?" "+others+" in your room "+(others===1?"has":"have")+" called it.":"");
+    box.appendChild(tip);
+  }else{
+    var list=sgBoard(f,entries||[],mine,USER_ID);
+    if(!list.length){var none=document.createElement("div");none.className="sg-note";none.textContent="Calls closed when the main event started.";box.appendChild(none);}
+    list.forEach(function(x){
+      var li=document.createElement("div");li.className="sg-line"+(x.isMe?" me":"");
+      li.textContent=x.name+": "+sgLabel(x.end)+(x.pts==null?"":x.pts>0?" ✓ +"+x.pts:" ✗");
+      box.appendChild(li);
+    });
+  }
+  if(_sgOn()&&typeof _curRoom==="function"&&_curRoom()&&_sg.room.state==="off"){
+    var off=document.createElement("div");off.className="sg-note";off.textContent="The room game isn't on yet: your call stays on this phone.";box.appendChild(off);
+  }
+  return box;
+}
+function sgRedraw(f,ev){
+  var old=document.getElementById("sg-panel");
+  if(old&&old.parentNode)old.parentNode.replaceChild(sgPanel(f,ev),old);
+}
+// The card and bout as the latest data has them (a result lands by reloading
+// EVENTS), else the ones the sheet opened with.
+function sgFresh(ev,f){
+  var list=typeof EVENTS!=="undefined"&&Array.isArray(EVENTS)?EVENTS:[],k=_rsBoutKey(f.f1.n,f.f2.n);
+  for(var i=0;i<list.length;i++){
+    var e=list[i];if(!e||e.date!==ev.date)continue;
+    var fs=e.fights||[];
+    for(var j=0;j<fs.length;j++)if(fs[j]&&fs[j].f1&&fs[j].f2&&_rsBoutKey(fs[j].f1.n,fs[j].f2.n)===k)return {ev:e,f:fs[j]};
+  }
+  return {ev:ev,f:f};
+}
+// While the sheet is open: re-read the room's calls, check whether the bout
+// has started or finished, and redraw, so calls close and results show
+// without reopening it.
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  var cur=_sg.cur,ov=document.getElementById("sim-overlay");
+  if(!cur||!ov||!ov.classList.contains("open")||!document.getElementById("sg-panel"))return;
+  var now=sgFresh(cur.ev,cur.f);
+  if(typeof espnLiveRefresh==="function"&&typeof fightLocked==="function"&&fightLocked(now.ev,now.f)&&!boutDecided(now.f))espnLiveRefresh(now.ev);
+  sgLoadRoom(now.ev,false).then(function(){if(_sg.cur===cur&&document.getElementById("sg-panel"))sgRedraw(now.f,now.ev);});
+},15000);
+// The sheet adds the game on a main event, then refreshes it once the
+// room's calls are in.
+function sgAttach(body,f,ev){
+  if(!body||!ev||!sgIsMain(ev,f)){_sg.cur=null;return false;}
+  var cur=_sg.cur={f:f,ev:ev};
+  body.appendChild(sgPanel(f,ev));
+  sgLoadRoom(ev,false).then(function(){if(_sg.cur===cur&&document.getElementById("sg-panel"))sgRedraw(f,ev);});
+  return true;
+}
+// sim-guess:end
 
 // The moneyline row (odds, ▲/▼ movement against `po`, the opening line, and what
 // a correct call on each dog is worth). Shared by the UFC rows and the other
@@ -9550,6 +9754,8 @@ var WHATS_NEW=[
    desc:"If the live feed drops out mid-card, the walkout clock holds its last live estimate, or the plan from the main card's start, instead of sliding later every minute."}
   ,{id:"2026-12-18-clash-durability",emoji:"🛡️",title:"Durability in the style clash",
    desc:"Under each bout's style clash, a Durability line now says how often each fighter has been stopped (by KO/TKO or submission) in their recorded UFC bouts. It shows only when both have at least 5 bouts on file."}
+  ,{id:"2026-12-18-sim-showdown",emoji:"🎯",title:"Sim Showdown",
+   desc:"Open 🎲 Sim it on a card's main event and call how it ends: the round of a finish, or the distance. The right round scores 3, the distance on a decision 2. Your room sees everyone's calls once the fight starts. A side game, separate from your picks."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;

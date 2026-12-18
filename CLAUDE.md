@@ -1510,6 +1510,27 @@ has rung in any room the player is in. `room_finish_calls(room, date)` returns
 members' calls plus the room's bells (null user_id, call `bell`), re-read every
 15 seconds while the panel is up. No spend.
 
+## Sim Showdown (0037)
+
+`// sim-guess:start … :end` in index.html, `sgAttach` from the Fight Sim sheet
+(`renderSim`, which now gets the card) on the card's main event only
+(`sgMainEvent`: the bout labelled Main Event, else the first). Before it
+starts, each player calls how it ends: a finish in round 1 to N or the
+distance (0). The same call again clears it. It closes at the bout's pick
+lock (`fightLocked`; the server checks `pick_lock_at`), ESPN's round 1, a bell
+(`_fcBellMax` on fight night) or the result. While the sheet is open it
+re-reads the room, the live feed and the latest data every 15 seconds and
+redraws. Scoring: 3 for the right
+round of a finish, 2 for the distance on a decision or draw, 0 otherwise; a
+no contest voids it. Kept on the device (`ufc_sim_guess`) and, for an email
+account, in `sim_guesses` through `guess_sim_end` (cards from yesterday to
+two weeks ahead, 30 a card, refused once the bout's pick lock passes or a
+bell for it has rung in any of the player's rooms). `room_sim_guesses(room, date)` returns members'
+calls; the sheet shows only a count while it's open and everyone's call and
+points once it closes. A side game: never touches picks, scoring.js or the
+standings. In 0014's lists and `privacy.html` (re-apply 0014 with 0037).
+`check:sim` holds the rules and wiring. No spend.
+
 ## Between-round hedges (0034)
 
 `// hedges:start … :end` in index.html, `hgRender` from `updateFNLive` into
@@ -1851,7 +1872,8 @@ select m, ok from (values
   ('0033 survivor',                exists(select 1 from pg_proc where proname='survivor_pick')),
   ('0034 hedges',                  exists(select 1 from pg_proc where proname='hedge_bout')),
   ('0035 room bingo points',       exists(select 1 from pg_proc where proname='set_room_bingo_points')),
-  ('0036 room season length',      exists(select 1 from pg_proc where proname='set_room_season_months'))
+  ('0036 room season length',      exists(select 1 from pg_proc where proname='set_room_season_months')),
+  ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end'))
 ) t(m, ok);
 ```
 
