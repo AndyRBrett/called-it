@@ -1157,7 +1157,7 @@ MENU (tap your avatar, top left)
 - Your account is at the top: tap your name (or Edit Profile, once signed in) to change your name and emoji, where Delete my account also is; Sign In / Link Email is right above it.
 - Notifications (the 🔔 bell) opens a sheet: a Push notifications switch for this device, then one switch per kind, each on until you turn it off. Fight night: Card starting, Fight results, Fight changes, Friday Fight Week Brief. From other players: Trash talk, Challenges, Nudges, Friends' picks. The switches follow your account to other phones. Turning Trash talk off stops the notification, but roasts still show in the app. On iPhone, notifications only work from the home-screen app.
 - Result Spoilers (in the Notifications sheet, under Fight results): on shows the winner in result notifications; off keeps them spoiler-free.
-- Privacy & Safety: the privacy policy, the AI features switch, and the players you've blocked (with Unblock).
+- Privacy & Safety: the privacy policy, the AI features switch, the players you've blocked (with Unblock), and 📸 Photo credits (who took each fighter photo from Wikimedia Commons, its license and a link to its page).
 - Challenges and Rooms: shortcuts to your challenge inbox and your Watch Party rooms.
 - Invite friends: your own invite link (email accounts only). It shows how many people joined through it and how many are playing (picks on 2 cards); never names. Someone new who opens it and signs up counts as yours.
 - 🎖️ Founding member: the badge next to a name on Ranks. Every email account created before 1 January 2027 is a founding member; it is automatic, nothing to tap.
@@ -1193,7 +1193,7 @@ export const GUIDE_UI_LABELS = [
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 Everyone",
   "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Fight Lab", "Year Wrapped",
   "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Watch Party", "Hub",
-  "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "👀 Show picks before lock",
+  "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "📸 Photo credits", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "👀 Show picks before lock",
   "🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents", "📝 Your scorecard",
 ];
 
