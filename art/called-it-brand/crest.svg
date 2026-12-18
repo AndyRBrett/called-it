@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+<title id="title">Called It! MMA Picks evergreen C!T crest</title>
+<defs>
+ <radialGradient id="bg" cx=".5" cy=".44" r=".76"><stop stop-color="#153d32"/><stop offset=".68" stop-color="#071f19"/><stop offset="1" stop-color="#030f0b"/></radialGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#45866d"/><stop offset=".19" stop-color="#183f34"/><stop offset=".42" stop-color="#3a8468"/><stop offset=".56" stop-color="#0c2e23"/><stop offset=".8" stop-color="#205b46"/><stop offset="1" stop-color="#071b15"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".86" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff2be"/><stop offset=".28" stop-color="#e3bb63"/><stop offset=".55" stop-color="#946629"/><stop offset=".72" stop-color="#f1ca77"/><stop offset="1" stop-color="#bc8842"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fcfffd"/><stop offset=".28" stop-color="#d7e2dd"/><stop offset=".47" stop-color="#9eb5ae"/><stop offset=".52" stop-color="#eef4ee"/><stop offset="1" stop-color="#a2b8ad"/></linearGradient>
+ <pattern id="mesh" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M-21 21 21-21M0 42 42 0M21 63 63 21M-21 21l42 42M0 0l42 42M21-21l42 42" stroke="#96cbb5" stroke-opacity=".13" stroke-width="1.2"/></pattern>
+ <clipPath id="field"><path d="M337 182H687L842 337V687L687 842H337L182 687V337Z"/></clipPath>
+ <path id="c" d="M298 350H449L480 381L465 437H404L408 416H319L263 585H355L371 536H432L398 643L369 667H223L193 636L271 377Z"/>
+ <path id="ex" d="M503 350H591L535 560H469ZM462 592H525L505 667H440Z"/>
+ <path id="t" d="M618 350H832L812 420H745L672 667H599L672 420H598Z"/>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g id="crest">
+ <path d="M326 112H698L912 326V698L698 912H326L112 698V326Z" fill="#020c09" stroke="#020c09" stroke-width="24" transform="translate(0 11)"/>
+ <path d="M326 112H698L912 326V698L698 912H326L112 698V326Z" fill="url(#green)" stroke="url(#gold)" stroke-width="9"/>
+ <path d="M333 134H691L890 333V691L691 890H333L134 691V333Z" fill="none" stroke="#8cc6a7" stroke-opacity=".44" stroke-width="2"/>
+ <path d="M337 168H687L856 337V687L687 856H337L168 687V337Z" fill="#0a241b" stroke="#051511" stroke-width="14"/>
+ <path d="M337 182H687L842 337V687L687 842H337L182 687V337Z" fill="url(#bg)" stroke="url(#gold)" stroke-width="7"/>
+ <g clip-path="url(#field)"><rect x="182" y="182" width="660" height="660" fill="url(#mesh)"/></g>
+ <path d="M395 258h234M420 766h184" stroke="#d2ae62" stroke-opacity=".50" stroke-width="2"/>
+ <path d="M498 258l14-14 14 14-14 14zM505 766l7-7 7 7-7 7z" fill="#ddb96f"/>
+ <g xmlns:xlink="http://www.w3.org/1999/xlink" transform="translate(4 14)" fill="#03120d" stroke="#03120d" stroke-width="12" stroke-linejoin="round">
+  <use xlink:href="#c"/><use xlink:href="#ex"/><use xlink:href="#t"/>
+ </g>
+ <g xmlns:xlink="http://www.w3.org/1999/xlink" stroke-linejoin="round">
+  <use xlink:href="#c" fill="url(#silver)" stroke="#e9f5ef" stroke-width="2.5"/>
+  <use xlink:href="#ex" fill="url(#gold)" stroke="#ffe1a1" stroke-width="2.5"/>
+  <use xlink:href="#t" fill="url(#silver)" stroke="#e9f5ef" stroke-width="2.5"/>
+ </g>
+</g>
+</svg>
