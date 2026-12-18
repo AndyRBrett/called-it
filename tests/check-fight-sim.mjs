@@ -160,6 +160,12 @@ check("the art ships to Pages", /"sim-art"/.test(readFileSync(join(ROOT, "script
   check("showdown: the room index keeps real calls only, by bout", entries.length === 2 && entries[0].end === 2);
   const board = c.sgBoard(ko2, entries, 3, "me");
   check("showdown: my call comes from this phone, not my server row; best score first", board.length === 2 && board[0].name === "🥊 Sam" && board[0].pts === 3 && board[1].isMe && board[1].end === 3 && board[1].pts === 0);
+  const pending = c.sgRoomIndex([
+    { user_id: null, nickname: null, ending: null, f1: "Ann Lee", f2: "Bea Cruz" },
+    { user_id: null, nickname: null, ending: null, f1: "Bea Cruz", f2: "Ann Lee" },
+    { user_id: "me", nickname: "Me", ending: 0, f1: "Ann Lee", f2: "Bea Cruz" }
+  ])["ann lee|bea cruz"];
+  check("showdown: redacted calls count before lock but are never scored or listed", pending.filter((x) => x.user_id !== "me").length === 2 && c.sgBoard(ko2, pending, 0, "me").length === 1);
   check("showdown: labels read plainly", c.sgLabel(0) === "Distance" && c.sgLabel(3) === "Round 3");
   check("showdown: the sheet adds it on the main event only, built with DOM calls", /if\(ev&&typeof sgAttach==="function"\)sgAttach\(body,fight,ev\);/.test(ui) && /if\(!body\|\|!ev\|\|!sgIsMain\(ev,f\)\)\{_sg\.cur=null;return false;\}/.test(sg) && !/innerHTML/.test(sg));
   check("showdown: the button passes the card through", /openSim\(fight,ev\);/.test(html));
@@ -171,6 +177,63 @@ check("the art ships to Pages", /"sim-art"/.test(readFileSync(join(ROOT, "script
   const del = readFileSync(join(ROOT, "supabase/migrations/0014_delete_account.sql"), "utf8");
   check("0014: deleting an account removes its Sim Showdown calls", /'sim_guesses:user_id'/.test(del) && /'hedges', 'sim_guesses'\]/.test(del));
   check("privacy.html names the calls", /Sim Showdown calls/.test(readFileSync(join(ROOT, "privacy.html"), "utf8")));
+}
+
+// Execute the production reader SQL as a signed-in caller against fake
+// rooms and guesses. No hosted database, auth tokens, picks or live data.
+{
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create schema auth;
+      create function auth.uid() returns text language sql stable as
+        $$ select current_setting('test.account_id', true) $$;
+      create table room_members (room_id uuid, user_id text);
+      create function public.is_room_member(r uuid) returns boolean
+      language sql stable as $$ select exists (
+         select 1 from room_members where room_id = r and user_id = auth.uid()
+      ) $$;
+      create table sim_guesses (
+         user_id text, event_date text, f1 text, f2 text, ending smallint, nickname text
+      );
+      create table pick_locks (event_date text, a text, b text, lock_at timestamptz);
+      create table round_bells (room_id uuid, event_date text, f1 text, f2 text);
+      create table card_bells (event_date text, first_bell timestamptz);
+      insert into room_members values
+         ('00000000-0000-0000-0000-000000000001','me'),
+         ('00000000-0000-0000-0000-000000000001','peer'),
+         ('00000000-0000-0000-0000-000000000002','me');
+      insert into sim_guesses values
+         ('me','2099-01-01','Ann Lee','Bea Cruz',2,'Me'),
+         ('peer','2099-01-01','Ann Lee','Bea Cruz',0,'Peer'),
+         ('outsider','2099-01-01','Ann Lee','Bea Cruz',1,'Outsider');
+      insert into card_bells values ('2099-01-01',now() - interval '1 hour');
+      insert into round_bells values
+         ('00000000-0000-0000-0000-000000000002','2099-01-01','Ann Lee','Bea Cruz');
+      set test.account_id = 'me';
+    `);
+    await db.exec(readFileSync(join(ROOT, "supabase/migrations/0038_sim_guess_privacy.sql"), "utf8"));
+    const read = () => db.query("select * from room_sim_guesses('00000000-0000-0000-0000-000000000001', '2099-01-01')");
+    await db.exec("set role authenticated");
+    let rows = (await read()).rows;
+    check("0038: caller sees own guess and one fully redacted count row; card opener and another room's bell do not reveal it",
+      rows.length === 2 && rows.some((r) => r.user_id === "me" && r.ending === 2) &&
+      rows.some((r) => r.user_id === null && r.nickname === null && r.ending === null));
+    await db.exec("set test.account_id = 'outsider'");
+    check("0038: non-members see neither calls nor counts", (await read()).rows.length === 0);
+    await db.exec("reset role; set test.account_id = 'me'; insert into pick_locks values ('2099-01-01','ann lee','bea cruz',now() - interval '1 minute'); set role authenticated");
+    rows = (await read()).rows;
+    check("0038: the exact bout's server lock reveals both room members, not outsiders",
+      rows.length === 2 && rows.some((r) => r.user_id === "peer" && r.nickname === "Peer" && r.ending === 0));
+    await db.exec("reset role; delete from pick_locks; insert into round_bells values ('00000000-0000-0000-0000-000000000001','2099-01-01','Ann Lee','Bea Cruz'); set role authenticated");
+    check("0038: the same room's exact bout bell reveals its own calls",
+      (await read()).rows.some((r) => r.user_id === "peer" && r.ending === 0));
+  } finally {
+    await db.close();
+  }
 }
 
 if (failures) { console.error(`\n${failures} fight sim check(s) failed`); process.exit(1); }

@@ -9124,7 +9124,12 @@ function sgOpen(f,espn,bellMax,locked){
 function sgRoomIndex(rows){
   var by={};
   (rows||[]).forEach(function(x){
-    if(!x||!x.f1||!x.f2||!x.user_id)return;
+    if(!x||!x.f1||!x.f2)return;
+    if(x.user_id===null&&x.nickname===null&&x.ending===null){
+      (by[_rsBoutKey(x.f1,x.f2)]||(by[_rsBoutKey(x.f1,x.f2)]=[])).push({hidden:true});
+      return;
+    }
+    if(!x.user_id||x.ending==null)return;
     var e=Number(x.ending);if(!(e>=0&&e<=5))return;
     (by[_rsBoutKey(x.f1,x.f2)]||(by[_rsBoutKey(x.f1,x.f2)]=[])).push({user_id:x.user_id,nick:x.nickname||"",end:e});
   });
@@ -9136,7 +9141,7 @@ function sgBoard(f,entries,mine,me){
   var out=[];
   if(mine!=null&&mine!=="")out.push({name:"You",isMe:true,end:Number(mine),pts:sgScore(f,mine)});
   (entries||[]).forEach(function(x){
-    if(x.user_id===me)return;
+    if(x.hidden||x.user_id===me)return;
     out.push({name:_fnNameShort(x.nick)||"Someone",isMe:false,end:x.end,pts:sgScore(f,x.end)});
   });
   return out.sort(function(a,b){return (b.pts||0)-(a.pts||0)||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
@@ -9225,6 +9230,9 @@ function sgPanel(f,ev){
     box.appendChild(tip);
   }else{
     var list=sgBoard(f,entries||[],mine,USER_ID);
+    if(entries&&entries.some(function(x){return x.hidden;})){
+      var held=document.createElement("div");held.className="sg-note";held.textContent="Room calls reveal after the bout lock is confirmed.";box.appendChild(held);
+    }
     if(!list.length){var none=document.createElement("div");none.className="sg-note";none.textContent="Calls closed when the main event started.";box.appendChild(none);}
     list.forEach(function(x){
       var li=document.createElement("div");li.className="sg-line"+(x.isMe?" me":"");
