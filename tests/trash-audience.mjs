@@ -61,6 +61,8 @@ const SETUP = () => {
     { user_id: "u-t", nickname: "T" },
     { user_id: "u-dereko", nickname: "Dereko" },
   ];
+  // What opening the sheet sets: the players on the board on screen.
+  window._trashBoardIds = window._trashOpponents.map((o) => o.user_id);
   window._trashPersona = "Chael Sonnen";
   window.renderTrashTargets();
 };
@@ -128,7 +130,8 @@ async function main() {
     await page.evaluate(`window.fireTrashTalk()`);
     await page.waitForFunction((n) => window.__pushes.length > n, before, { timeout: 10000 });
     push = (await page.evaluate("window.__pushes")).slice(-1)[0];
-    assert("'whole group' broadcasts (no include list)", !push.include_user_ids);
+    assert("'whole group' goes to the board's players, never a broadcast to every subscriber",
+      JSON.stringify(push.include_user_ids) === JSON.stringify(["u-jpeso", "u-t", "u-dereko"]));
     assert("'whole group' still excludes the sender", !!push.exclude_user_id);
 
     // Selecting everyone as the TARGET collapses the distinction — the row
