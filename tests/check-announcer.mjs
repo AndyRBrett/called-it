@@ -79,9 +79,9 @@ for (const f of odd) check("same words: " + (f.f1.n || "(empty)") + " vs " + f.f
 
 // What it says.
 const main = shared.anIntroLines(odd[0], n => ({ ht: n === "Diego Lopes" ? `5' 11"` : `6' 0"` }));
-check("main event billing and title line", main[0] === "Ladies and gentlemen... this is the main event of the evening!" && main[1] === "And it is for the UFC lightweight championship of the world!");
+check("main event billing and title line", main[0] === "Ladies and gentlemen... this is the main event of the evening!" && main[1] === "And it is for the lightweight championship of the world!");
 check("blue corner first, red corner last", main.indexOf("Diego... Lopes!") < main.indexOf("Charles... Oliveira!") && main[main.length - 1] === "Charles... Oliveira!");
-check("the champion is introduced as one", main.includes("The reigning, defending UFC lightweight champion of the world."));
+check("the champion is introduced as one", main.includes("The reigning, defending lightweight champion of the world.") && !main.some(l => /\bUFC\b/.test(l)));
 check("heights and records read naturally", main.includes("Standing 5 feet 11 inches tall.") && main.includes("Standing 6 feet tall.") && main.includes("With a professional record of 37 wins, 11 losses."));
 check("draws and a single loss", shared.anRecord("10-1-1") === "10 wins, 1 loss, 1 draw" && shared.anRecord("bad") === "");
 check("a rank from RANKINGS", shared.anIntroLines(odd[1], () => null, n => n === "Ana Ruiz" ? 7 : 0).includes("Ranked number 7 in the division."));

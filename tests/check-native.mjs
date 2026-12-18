@@ -9,7 +9,7 @@
 //     with send-push as platform "ios", a tapped notification routes like
 //     sw.js's notificationclick, and switching push off forgets the device.
 // The server half (send-push's APNs path) is check:pushauth's.
-/* global _nativeApp, enablePush, _prefsGranted, _syncLivePref, togglePush -- page globals, used inside page.evaluate */
+/* global _nativeApp, espnLiveRefresh, _espnPhotoUrl, enablePush, _prefsGranted, _syncLivePref, togglePush -- page globals, used inside page.evaluate */
 import http from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -28,6 +28,15 @@ check("the store build's roast asks for the filtered roast (store: true), the we
 const outside = html.replace(/\/\/ native:start[\s\S]+?\/\/ native:end/, "");
 check("every hook outside the block survives being lifted without it (typeof guard)",
   !/[^"]_nativeApp\(\)/.test(outside.replace(/typeof _nativeApp==="function"&&_nativeApp\(\)/g, "")));
+
+// The App Store build leaves ESPN out (its feeds are unlicensed): no live
+// round and clock, no headshots. The website keeps both.
+const fnBody = (name) => { const i = html.indexOf("function " + name + "("); return i < 0 ? "" : html.slice(i, html.indexOf("\n}", i)); };
+check("the iPhone app never asks ESPN for the live round (espnLiveRefresh returns first)",
+  /^function espnLiveRefresh\(ev\)\{\n(?:\s*\/\/[^\n]*\n)*\s*if\(typeof _nativeApp==="function"&&_nativeApp\(\)\)return;/.test(fnBody("espnLiveRefresh")));
+check("...nor draws an ESPN headshot (_espnPhotoUrl is null)",
+  /^function _espnPhotoUrl\(name\)\{\n(?:\s*\/\/[^\n]*\n)*\s*if\(typeof _nativeApp==="function"&&_nativeApp\(\)\)return null;/.test(fnBody("_espnPhotoUrl")));
+check("...and nothing else builds an ESPN address", (html.match(/espncdn\.com\/combiner|ESPN_LIVE_URL\+/g) || []).length === 2);
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css" };
 const server = http.createServer((req, res) => {
@@ -92,6 +101,7 @@ try {
     await page.waitForTimeout(300);
     check("...the bell never takes the native path", (await page.evaluate(() => window.__nativeHit)) === false);
     check("...and no iPhone registration is ever sent", !posts.some((p) => p.platform === "ios"));
+    check("...and the website still uses ESPN's headshots", (await page.evaluate(() => { const m = window.FIGHTER_ESPN || {}; const k = Object.keys(m)[0]; return !k || /espncdn/.test(_espnPhotoUrl(k) || ""); })));
     check("...and the page boots without errors", errs.length === 0);
     await page.close();
   }
@@ -103,6 +113,10 @@ try {
       (await page.evaluate(() => _nativeApp())) === true &&
       (await page.evaluate(() => Object.keys(window.__cap.L).sort().join())) === "pushNotificationActionPerformed,pushNotificationReceived,registration,registrationError");
     check("...and the page boots without errors", errs.length === 0);
+    check("...no ESPN headshot or live-round request in the iPhone app",
+      (await page.evaluate(() => { let hit = false; const f = window.fetch; window.fetch = (u, o) => { if (/espn/.test(String(u))) hit = true; return f(u, o); };
+        try { espnLiveRefresh({ date: "2026-12-19" }); } finally { window.fetch = f; }
+        return !hit && _espnPhotoUrl(Object.keys(window.FIGHTER_ESPN || { x: 1 })[0]) === null; })));
     check("nothing registers before the user turns push on", !posts.some((p) => p.type === "register"));
 
     await page.evaluate(() => enablePush());

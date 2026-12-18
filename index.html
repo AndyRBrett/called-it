@@ -2796,7 +2796,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <header class="hdr">
   <!-- The avatar opens the menu drawer (#moreMenu, below), as on iOS. -->
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-  <div class="logo"><div class="logo-oct">UFC</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
+  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
     <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters" title="Search fighters">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
@@ -5753,7 +5753,7 @@ function nocheGrito(el){
     }
     else{_nocheSynth();}
   }catch(e){try{_nocheSynth();}catch(e2){}}
-  try{toast(["¡AY, AY, AY!","VIVA MEXICO","ARRIBA","NOCHE UFC","¡ESO!"][Math.floor(Math.random()*5)]);}catch(e){}
+  try{toast(["¡AY, AY, AY!","VIVA MEXICO","ARRIBA","¡QUÉ NOCHE!","¡ESO!"][Math.floor(Math.random()*5)]);}catch(e){}
 }
 // The synthesised charro laugh — fallback when the recording is unavailable.
 function _nocheSynth(){
@@ -7130,6 +7130,8 @@ function espnLiveStatus(f){
   return "";
 }
 function espnLiveRefresh(ev){
+  // Never in the App Store build: ESPN's feed is unlicensed. The bells stand in.
+  if(typeof _nativeApp==="function"&&_nativeApp())return;
   if(!ev||!ev.date||_espnLive.busy||typeof fetch!=="function")return;
   if(typeof document!=="undefined"&&document.hidden)return;
   var key=String(ev.date).replace(/-/g,"");
@@ -8366,7 +8368,7 @@ function _shareSeasonTxt(){
 // Plain-text fallback, scoped to the single current card.
 function copyPicksText(ev){
   ev=ev||shareEvent();if(!ev)return;
-  var lines=["My UFC picks — "+ev.name],st=_shareSeasonTxt();
+  var lines=["My picks — "+ev.name],st=_shareSeasonTxt();
   if(st)lines.push("🏁 "+st);
   ev.fights.forEach(function(f){
     var k=pk(ev,f);if(!preds[k])return;
@@ -8580,8 +8582,8 @@ function checkNotifSchedule(){
     var dp=ev.date.split("-"),eto=etOffset(ev.date);
     function evTime(t){var p=(t||"0:0").split(":");return Date.UTC(+dp[0],+dp[1]-1,+dp[2],+p[0]+eto,+(p[1]||0),0);}
     var mainT=evTime(ev.time);var diff=mainT-now;
-    if(diff>0&&diff<=HOUR_MS&&!ev._notifMain){ev._notifMain=true;if(_notifOn("start"))setTimeout(function(){if(_notifOn("start"))fireNotif("UFC Main Card Starting",ev.name+" main card begins in 30 min!");},Math.max(0,diff-30*MIN_MS));_triggerPush(ev.date,"main","🥊 "+ev.name.split(":")[0]+" — Main Card","Starting in under 1 hour. Lock in your picks!");}
-    if(ev.prelimTime){var preT=evTime(ev.prelimTime);var pd=preT-now;if(pd>0&&pd<=HOUR_MS&&!ev._notifPre){ev._notifPre=true;if(_notifOn("start"))setTimeout(function(){if(_notifOn("start"))fireNotif("UFC Prelims Starting",ev.name+" prelims begin in 30 min!");},Math.max(0,pd-30*MIN_MS));_triggerPush(ev.date,"prelim","🥊 "+ev.name.split(":")[0]+" — Prelims","Starting in under 1 hour.");}}
+    if(diff>0&&diff<=HOUR_MS&&!ev._notifMain){ev._notifMain=true;if(_notifOn("start"))setTimeout(function(){if(_notifOn("start"))fireNotif("Main card starting",ev.name+" main card begins in 30 min!");},Math.max(0,diff-30*MIN_MS));_triggerPush(ev.date,"main","🥊 "+ev.name.split(":")[0]+" — Main Card","Starting in under 1 hour. Lock in your picks!");}
+    if(ev.prelimTime){var preT=evTime(ev.prelimTime);var pd=preT-now;if(pd>0&&pd<=HOUR_MS&&!ev._notifPre){ev._notifPre=true;if(_notifOn("start"))setTimeout(function(){if(_notifOn("start"))fireNotif("Prelims starting",ev.name+" prelims begin in 30 min!");},Math.max(0,pd-30*MIN_MS));_triggerPush(ev.date,"prelim","🥊 "+ev.name.split(":")[0]+" — Prelims","Starting in under 1 hour.");}}
   });
 }
 setInterval(checkNotifSchedule,5*60*1000);
@@ -8639,6 +8641,9 @@ function _setPhoto(container,src,onfail){
 // sharing one must not borrow that face. A headshot that fails to load falls
 // through to the Wikipedia lookup below.
 function _espnPhotoUrl(name){
+  // Never in the App Store build: ESPN's headshots are unlicensed, so the
+  // iPhone app shows the credited Wikimedia photo or initials.
+  if(typeof _nativeApp==="function"&&_nativeApp())return null;
   var m=typeof FIGHTER_ESPN!=="undefined"&&FIGHTER_ESPN?FIGHTER_ESPN:{};
   var id=Object.prototype.hasOwnProperty.call(m,name)?String(m[name]):"";
   if(!/^\d{1,12}$/.test(id))return null;
@@ -10300,7 +10305,7 @@ function drawWatchPlanPoster(canvas,ev,slots){
   var c=canvas.getContext("2d");
   if(!c)return null;
   var h=1350,main=(ev.fights||[]).find(function(f){return f.lbl==="Main Event"&&f.f1&&f.f2&&f.f1.n&&f.f2.n;});
-  var number=/^UFC\s+(\d+)/i.exec(ev.name||""),title=number?"UFC "+number[1]:/^UFC Fight Night/i.test(ev.name||"")?"UFC FIGHT NIGHT":"FIGHT NIGHT";
+  var number=/^UFC\s+(\d+)/i.exec(ev.name||""),title=number?"UFC "+number[1]:"FIGHT NIGHT";
   var paper="#f2ecde",ink="#121217",red="#c52e42",accent="#ff6975",muted="#bcb3ac";
   function poly(pts,color){
     c.fillStyle=color;c.beginPath();
@@ -10331,7 +10336,7 @@ function drawWatchPlanPoster(canvas,ev,slots){
     text(String(main.f2.n).toUpperCase(),78,739,112,paper,924,900);
   }else{
     text("ON THE CARD",78,428,29,muted);
-    text(String(ev.name||"UFC").toUpperCase(),78,597,86,paper,924,900);
+    text(String(ev.name||"Fight night").toUpperCase(),78,597,86,paper,924,900);
   }
   c.fillStyle=paper;c.fillRect(0,820,1080,530);
   text("BROADCAST WINDOWS",78,900,36,ink);
@@ -16959,13 +16964,13 @@ function anIntroLines(f,stats,rankOf){
   else lines.push("Ladies and gentlemen... our next bout"+(div?" is a "+div+" contest":"")+"!");
   var belt=_anClean(f.belt,20);
   if(belt)lines.push("And it is for the "+belt+" title!");
-  else if(f.title&&div)lines.push("And it is for the UFC "+div+" championship of the world!");
+  else if(f.title&&div)lines.push("And it is for the "+div+" championship of the world!");
   var corner=function(side,first){
     var x=f[side],st=(typeof stats==="function"&&stats(_anClean(x.n)))||null,bits=[];
     bits.push(first?"Introducing first... fighting out of the blue corner.":"And across the Octagon... fighting out of the red corner.");
     var rk=String(x.rk||"").trim();
     var rn=Number(/^\d{1,2}$/.test(rk)?rk:(typeof rankOf==="function"&&rankOf(_anClean(x.n)))||0);
-    if(/^c$/i.test(rk))bits.push(belt?"The reigning, defending "+belt+" champion.":f.title?"The reigning, defending UFC "+(div?div+" ":"")+"champion of the world.":"The UFC champion.");
+    if(/^c$/i.test(rk))bits.push(belt?"The reigning, defending "+belt+" champion.":f.title?"The reigning, defending "+(div?div+" ":"")+"champion of the world.":"The champion.");
     else if(rn>=1&&rn<=15)bits.push("Ranked number "+rn+" in the division.");
     var h=anHeight(st&&st.ht);
     if(h)bits.push("Standing "+h+" tall.");
@@ -17657,8 +17662,9 @@ function renderSportBar(){
     });
   });
   document.body.classList.toggle("sport-other",cur!=="ufc");
-  // The header's octagon names the sport on screen.
-  var oct=document.querySelector(".hdr .logo-oct");if(oct)oct.textContent=cur==="ufc"?"UFC":_sportName(cur).slice(0,4);
+  // The header's badge is the app's own mark on every sport, never a
+  // promotion's name dressed as a logo (the switcher already says which).
+  var oct=document.querySelector(".hdr .logo-oct");if(oct)oct.textContent="C!T";
 }
 function setSport(id){
   SPORT=id||"ufc";

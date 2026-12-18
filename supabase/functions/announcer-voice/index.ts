@@ -32,7 +32,7 @@ export const INSTRUCTIONS = "You are a legendary combat sports ring announcer in
   + "Booming, theatrical and building to a roar, with long pauses at each ellipsis and the fighter's surname stretched out "
   + "on the final word. Read the text exactly; never add or skip words.";
 // Bump when INSTRUCTIONS change, so kept clips aren't served in the old style.
-const STYLE_VERSION = "v1";
+const STYLE_VERSION = "v2";   // v2: no promotion name in the intro
 const MAX_CHARS = 1200;
 const KEEP_DAYS = 30;
 const num = (k: string, d: number) => {
