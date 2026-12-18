@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T20:24:43Z",
+  "generated_at": "2026-12-18T04:42:54Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27877,6 +27877,32 @@
       ]
     },
     {
+      "event_id": "2027-01-23:ufc-fight-night-brady-vs-bonfim",
+      "concluded": false,
+      "bouts": [
+        {
+          "f1": "Sean Brady",
+          "f2": "Gabriel Bonfim",
+          "lbl": "Main Event",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-18T04:42:54Z",
+              "f1_odds": 126,
+              "f2_odds": -159
+            }
+          ],
+          "open": {
+            "at": "2026-12-18T04:42:54Z",
+            "f1_odds": 126,
+            "f2_odds": -159
+          },
+          "close": null,
+          "clv": null
+        }
+      ]
+    },
+    {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "concluded": false,
       "bouts": [
@@ -34894,6 +34920,15 @@
         "open": -152,
         "close": null,
         "clv": null
+      },
+      {
+        "event_id": "2027-01-23:ufc-fight-night-brady-vs-bonfim",
+        "opponent": "Sean Brady",
+        "side": "f2",
+        "points": 1,
+        "open": -159,
+        "close": null,
+        "clv": null
       }
     ],
     "Sean Brady": [
@@ -34912,6 +34947,15 @@
         "side": "f2",
         "points": 7,
         "open": 130,
+        "close": null,
+        "clv": null
+      },
+      {
+        "event_id": "2027-01-23:ufc-fight-night-brady-vs-bonfim",
+        "opponent": "Gabriel Bonfim",
+        "side": "f1",
+        "points": 1,
+        "open": 126,
         "close": null,
         "clv": null
       }
