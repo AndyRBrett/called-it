@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T04:42:54Z",
+  "generated_at": "2026-12-18T14:48:51Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27802,12 +27802,17 @@
           "f1": "Yair Rodriguez",
           "f2": "Steve Garcia",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
               "f1_odds": 105,
               "f2_odds": -125
+            },
+            {
+              "at": "2026-12-18T14:48:51Z",
+              "f1_odds": 114,
+              "f2_odds": -135
             }
           ],
           "open": {
@@ -28117,11 +28122,16 @@
           "f1": "Sean Strickland",
           "f2": "Nassourdine Imavov",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
               "f1_odds": -139,
+              "f2_odds": 114
+            },
+            {
+              "at": "2026-12-18T14:48:51Z",
+              "f1_odds": -136,
               "f2_odds": 114
             }
           ],
@@ -28137,12 +28147,17 @@
           "f1": "Jorge Masvidal",
           "f2": "Mike Perry",
           "lbl": "Co-Main",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
               "f1_odds": 148,
               "f2_odds": -182
+            },
+            {
+              "at": "2026-12-18T14:48:51Z",
+              "f1_odds": 153,
+              "f2_odds": -185
             }
           ],
           "open": {
@@ -29177,7 +29192,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Yair Rodriguez",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -125,
         "close": null,
         "clv": null
@@ -35990,7 +36005,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Steve Garcia",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 105,
         "close": null,
         "clv": null
@@ -36034,7 +36049,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Nassourdine Imavov",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -139,
         "close": null,
         "clv": null
@@ -36045,7 +36060,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Sean Strickland",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 114,
         "close": null,
         "clv": null
@@ -36056,7 +36071,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Mike Perry",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 148,
         "close": null,
         "clv": null
@@ -36067,7 +36082,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Jorge Masvidal",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -182,
         "close": null,
         "clv": null

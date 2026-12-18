@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-17T05:16:47Z",
+ "generated_at": "2026-12-18T14:48:51Z",
  "promotions": [
   {
    "id": "pfl",
@@ -33,7 +33,10 @@
      "label": "Main Event",
      "division": "Bantamweight",
      "title": true,
-     "odds": null,
+     "odds": {
+      "a": -241,
+      "b": 195
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -45,8 +48,8 @@
      "division": "Middleweight",
      "title": false,
      "odds": {
-      "a": 182,
-      "b": -225
+      "a": 195,
+      "b": -240
      },
      "winner": "",
      "method": "",
@@ -59,8 +62,8 @@
      "division": "Welterweight",
      "title": false,
      "odds": {
-      "a": -427,
-      "b": 312
+      "a": -303,
+      "b": 242
      },
      "winner": "",
      "method": "",
@@ -73,8 +76,8 @@
      "division": "Welterweight",
      "title": false,
      "odds": {
-      "a": -232,
-      "b": 187
+      "a": -245,
+      "b": 198
      },
      "winner": "",
      "method": "",
@@ -87,8 +90,8 @@
      "division": "Middleweight",
      "title": false,
      "odds": {
-      "a": -245,
-      "b": 195
+      "a": -233,
+      "b": 189
      },
      "winner": "",
      "method": "",
@@ -123,8 +126,8 @@
      "division": "Bantamweight",
      "title": false,
      "odds": {
-      "a": 199,
-      "b": -251
+      "a": 189,
+      "b": -232
      },
      "winner": "",
      "method": "",
@@ -154,11 +157,14 @@
     },
     {
      "a": "Ciaran Clarke",
-     "b": "Mate Sanikidze",
+     "b": "Gocha Shainidze",
      "label": "",
      "division": "Bantamweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": 122,
+      "b": -145
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -181,8 +187,8 @@
      "division": "Lightweight",
      "title": false,
      "odds": {
-      "a": -183,
-      "b": 150
+      "a": -201,
+      "b": 166
      },
      "winner": "",
      "method": "",
