@@ -38,11 +38,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 // (2027) have the App Store share an age range with apps, and the app act on
 // it. Called It! is for adults, so:
 //   - Apple says the law doesn't apply here (isEligibleForAgeFeatures false),
-//     iOS before 26.2, or the check itself errors: the app opens as before.
+//     iOS before 26.2, or Apple can't answer at all (notAvailable,
+//     invalidRequest): the app opens as before.
 //   - 18 or over: the app opens.
 //   - Under 18: an "adults only" screen, and the web app is never loaded.
-//   - The person declines to share: a screen asking them to share, with Try
-//     again. The app can't confirm an adult, so it doesn't open.
+//   - The person declines to share, declines Apple's age-sharing setup, or
+//     any other error: a screen asking them to share, with Try again. The
+//     app can't confirm an adult, so it doesn't open.
 // Nothing is stored or sent anywhere: the answer is read, used and dropped
 // (Texas asks apps to delete it once the check is done).
 
@@ -80,6 +82,19 @@ enum AgeCheck {
             // its own gates where a law sets them, so check the number too.
             if let lower = range.lowerBound, lower >= 18 { return .allowed }
             return .minor
+        } catch let error as AgeRangeService.Error {
+            // Only the two errors that mean Apple can't give an answer at all
+            // open the app. Any other (on iOS 27: the person declined Apple's
+            // age-sharing setup, a network failure, an account that can't share)
+            // leaves adulthood unconfirmed, so it gets Try again, not the app.
+            // Listed this way because the iOS 27 cases don't exist in the
+            // iOS 26 SDK CI builds with.
+            switch error {
+            case .notAvailable, .invalidRequest:
+                return .allowed
+            default:
+                return .unconfirmed
+            }
         } catch {
             return .allowed
         }

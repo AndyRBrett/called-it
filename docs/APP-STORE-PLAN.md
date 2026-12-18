@@ -138,12 +138,14 @@ What the iPhone app does about it (no cost, no new service):
   `native/ios/App/App/SceneDelegate.swift` (`AgeCheck`,
   `AgeGateViewController`), compiled by `ios-build.yml`:
   - Apple says the law doesn't apply to this account
-    (`isEligibleForAgeFeatures` false), an older iOS, or the check errors:
-    the app opens. Nobody outside the covered states is asked anything.
+    (`isEligibleForAgeFeatures` false), an older iOS, or Apple can't answer
+    at all (`notAvailable`, `invalidRequest`): the app opens. Nobody outside the covered states is asked anything.
   - 18+: the app opens.
   - Under 18: a "Called It! is for adults" screen, and the web app is never
     loaded.
-  - Declines to share: a "Confirm you're 18 or over" screen with Try again.
+  - Declines to share, declines Apple's age-sharing setup (iOS 27's
+    `declinedOnboarding`) or any other error: a "Confirm you're 18 or over"
+    screen with Try again.
     Where the law applies, an unconfirmed account isn't treated as an adult.
 - The check needs the Declared Age Range capability on
   `com.andyrbrett.calledit` (already in `App.entitlements`); Andy ticks it
