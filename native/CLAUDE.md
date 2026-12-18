@@ -1,4 +1,4 @@
-# Picked Fight iOS app (`native/`) — working notes for Claude / contributors
+# Called It! MMA Picks iOS app (`native/`) — working notes for Claude / contributors
 
 This folder is the App Store build: a Capacitor shell around the live web app
 (see `README.md` here for setup and the Apple-side steps). It lives in the

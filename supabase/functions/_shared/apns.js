@@ -71,7 +71,7 @@ export function resetProviderToken() { _tok = null; }
 // for Apple's limit is shortened (the roast inbox still holds the whole one).
 export function apnsPayload(msg) {
   const build = (body) => JSON.stringify({
-    aps: { alert: { title: msg.title || "Picked Fight", body }, sound: "default" },
+    aps: { alert: { title: msg.title || "Called It!", body }, sound: "default" },
     ...(msg.url ? { url: msg.url } : {}),
     ...(msg.kind ? { kind: msg.kind } : {}),
     title: msg.title || "",

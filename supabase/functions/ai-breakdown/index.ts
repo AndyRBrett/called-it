@@ -1101,7 +1101,7 @@ ${d.card}`;
 //     fails too, instead of FightBot sending people to a button that's gone.
 // Keep the wording to what the app really does; when unsure, leave it out and
 // let FightBot say it doesn't know.
-export const APP_GUIDE = `APP: "Picked Fight", a UFC picks game for a group of friends. It is a web app (add it to your home screen to use it like an app). Anyone can browse; making picks needs an email account (one-time code, no password), so tapping a pick without one asks for an email first.
+export const APP_GUIDE = `APP: "Called It! MMA Picks" (Called It! for short), a UFC picks game for a group of friends. It is a web app (add it to your home screen to use it like an app). Anyone can browse; making picks needs an email account (one-time code, no password), so tapping a pick without one asks for an email first.
 
 HOME SCREEN
 - Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open, locked, right or wrong; tap a bout to pick it; See all past picks opens the full My Picks list), Live (opens FN Mode, the fight-night view), League (opens Ranks, the leaderboard) and FightBot.
@@ -1162,7 +1162,7 @@ MENU (tap your avatar, top left)
 - Invite friends: your own invite link (email accounts only). It shows how many people joined through it and how many are playing (picks on 2 cards); never names. Someone new who opens it and signs up counts as yours.
 - 🎖️ Founding member: the badge next to a name on Ranks. Every email account created before 1 January 2027 is a founding member; it is automatic, nothing to tap.
 - Sign In / Link Email: sign in with an email (one-time code). It is required to make picks, and it means your picks and stats survive a new phone or a cleared browser. Linking keeps the same account and picks. To move to a new phone, sign in there with the same email. If the menu says "Signed out · Tap to sign back in", the sign-in on that phone expired: sign in again with the same email and your picks, rooms and name are all still there (nothing is lost).
-- Fight Lab, Year Wrapped (listed in December only), themes (Picked Fight, the default; Apex Neon, Stars & Stripes, Noche, Silver Bullet, Seasonal), and Add to Home Screen.
+- Fight Lab, Year Wrapped (listed in December only), themes (Called It!, the default; Apex Neon, Stars & Stripes, Noche, Silver Bullet, Seasonal), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
 FIGHT LAB (Menu → Fight Lab; it only reads, never changes picks)
@@ -1210,7 +1210,7 @@ export const GUIDE_MAX_TURNS = 6, GUIDE_MAX_TURN = 600, GUIDE_MAX_SCREEN = 40;
 // stat it wasn't handed is a claim about a real fighter the app can't back,
 // so every answer goes through numbersInvented (see the handler).
 export function buildGuide(d: ReqBody): { system: string; user: string } {
-  const system = `You are FightBot, the friendly in-app guide for the "Picked Fight" UFC picks app. You are a general MMA assistant as well as the app guide. Answer questions about any MMA promotion, fighter, history, rules, judging, techniques, styles, training concepts and news, and about this app (from the app guide below). The selected card provides context; it never limits the topics or fighters you can discuss.
+  const system = `You are FightBot, the friendly in-app guide for the "Called It! MMA Picks" UFC picks app. You are a general MMA assistant as well as the app guide. Answer questions about any MMA promotion, fighter, history, rules, judging, techniques, styles, training concepts and news, and about this app (from the app guide below). The selected card provides context; it never limits the topics or fighters you can discuss.
 
 ${PICK_RECOMMENDATION_RULES}
 

@@ -14,7 +14,7 @@ self.addEventListener('install', function(e) {
   // Precache the app shell so the PWA opens offline. Each URL is cached
   // independently — one miss must not block install.
   e.waitUntil(caches.open(CACHE).then(function(c) {
-    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-13-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v3.png'];
+    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-13-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v4.png'];
     // No sounds. Each mascot's recording (the USA eagle, the Noche grito, the
     // seasonal month's cue) is fetched by the page only once its theme is on,
     // and the fetch handler below runtime-caches same-origin responses, so a
@@ -201,10 +201,10 @@ self.addEventListener('push', function(e) {
   // clients.matchAll() ahead of it to tell open pages a push had arrived; a
   // friend's phone then got a roast Apple had accepted but showed no banner.
   // Telling the page now runs beside it, and can't delay or block it.
-  var shown = self.registration.showNotification(data.title || 'Picked Fight', {
+  var shown = self.registration.showNotification(data.title || 'Called It!', {
     body: displayBody,
-    icon: './icon-192-v3.png',
-    badge: './icon-192-v3.png',
+    icon: './icon-192-v4.png',
+    badge: './icon-192-v4.png',
     data: { url: data.url || './', kind: data.kind || '', fullMessage: fullMessage }
   });
   // Tell any open page a push arrived, so it reads the roast inbox right away

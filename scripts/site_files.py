@@ -35,7 +35,7 @@ SITE = {
     "data.js", "fighter-stats.js", "intel.json", "odds-series.json",
     "events-extra.json", "overseer-status.json",
     # install / icons
-    "manifest.json", "icon-192-v3.png", "icon-512-v3.png", "apple-touch-icon-180.png",
+    "manifest.json", "icon-192-v4.png", "icon-512-v4.png", "apple-touch-icon-180.png",
     # assets
     "fonts", "sounds", "lab", "season-art", "sim-art",
 }

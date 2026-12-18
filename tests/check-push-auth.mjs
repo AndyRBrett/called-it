@@ -478,7 +478,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   const { generateKeyPairSync, createVerify } = await import("node:crypto");
   const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
   const pem = privateKey.export({ type: "pkcs8", format: "pem" });
-  Object.assign(ENV, { APNS_KEY: pem.replace(/\n/g, "\\n"), APNS_KEY_ID: "KEY1234567", APNS_TEAM_ID: "TEAM123456", APNS_TOPIC: "app.pickedfight" });
+  Object.assign(ENV, { APNS_KEY: pem.replace(/\n/g, "\\n"), APNS_KEY_ID: "KEY1234567", APNS_TEAM_ID: "TEAM123456", APNS_TOPIC: "com.andyrbrett.calledit" });
   const cfg = apnsMod.apnsConfig((k) => ENV[k]);
   const jwtStr = await apnsMod.apnsJwt(cfg, NOW);
   const [h64, c64, s64] = jwtStr.split(".");
@@ -517,7 +517,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("a result push reaches only the iPhones of the people it is for (Alice), on the right APNs host",
     res.status === 200 && APPLE.length === 1 && APPLE[0].token === tokA && APPLE[0].host === "sandbox");
   check("...spoiler-free unless that device opted in, with the bundle id as topic and a bearer provider token",
-    APPLE[0].payload.aps.alert.title === "🥊 Fight result is in" && APPLE[0].headers["apns-topic"] === "app.pickedfight" &&
+    APPLE[0].payload.aps.alert.title === "🥊 Fight result is in" && APPLE[0].headers["apns-topic"] === "com.andyrbrett.calledit" &&
     /^bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(APPLE[0].headers.authorization) && APPLE[0].headers["apns-push-type"] === "alert");
   check("...and counted with the web sends", res.j && res.j.sent === 2);
   APPLE = [];
