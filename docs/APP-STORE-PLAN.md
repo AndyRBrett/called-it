@@ -89,8 +89,15 @@ merges**, and the listing gets it before each submission:
   author and license credited (📸 Photo credits), else initials. No ESPN,
   UFC.com or getty images. Screenshots for the listing use initials or
   credited photos only.
-- **Data:** ESPN is website-only. UFCStats numbers are facts, but scraping
-  needs a look at its terms before submission (open item).
+- **Data:** ESPN is website-only. Fighter records, height, reach and fight
+  history come from Wikipedia. The strike and takedown rates (`slpm`, `acc`,
+  `td`, `tdd`) are left over from UFC Stats, read until 2026-11-26 and only
+  carried since; 607 of 647 fighters still had them on 2026-12-18. UFC's site
+  terms (ufc.com/terms, modified 2026-10-27) bar scraping and using its pages
+  "to construct any kind of database", and cover sites linked to ufc.com by
+  Zuffa; UFC Stats itself showed a browser check, not a terms page. **Andy's
+  decision (2026-12-18): keep them, on the website and in the iPhone app.**
+  The scraper does not read UFC Stats again.
 - **The listing (Dot drafts it):** no promotion or fighter name in the app
   name, subtitle or keywords (Apple 2.3.7 and 5.2.1); the description may say
   it covers UFC and other MMA cards, plus "Not affiliated with, endorsed by
@@ -102,6 +109,36 @@ merges**, and the listing gets it before each submission:
   with friends" (24 characters; Apple allows 30), Andy's pick of a trim of
   Muse's "Private MMA pick'em with friends". The app icon is Dot's C!T icon pack, which Dot is pushing to the
   repo; its art must follow the marks rule above.
+
+## Age checks: 18+ under the state app store laws
+
+The app is rated 18+ and offered in the US only. Four state laws make the
+App Store share an age category (under 13, 13-15, 16-17, 18+) with apps,
+and expect the app to act on it:
+
+- **Texas SB 2420:** enforceable since 2026-06-04 (the Fifth Circuit stayed
+  the injunction), attorney general, up to $10,000 a violation.
+- **California AB 1043:** 2027-01-01; the app must ask for the age signal at
+  download and launch, and treats it as knowing the user's age.
+- **Utah SB 142:** 2027-05-06. **Louisiana HB 977:** 2027-07-01.
+
+What the iPhone app does about it (no cost, no new service):
+
+- Set the rating to 18+ in App Store Connect and keep it current; a rating
+  change counts as a significant change in Texas.
+- At launch, ask Apple's Declared Age Range API for the age category, through
+  a small native plugin in `native/` (compiled by `ios-build.yml`). Under 18:
+  show a "Called It! is for adults" screen and load nothing else. 18+ or no
+  answer (an account the laws don't cover): carry on.
+- Keep no copy of the answer: Texas says to delete app-store age data once
+  the check is done, so it is read, used and dropped in memory.
+- No parental-consent flow (Significant Change API): an 18+ app lets no
+  minor in, so there is nothing for a parent to approve.
+- `terms.html` says the app is for adults, so the age rule stands on the
+  terms too.
+
+The website is not an app store app, so these laws don't reach it; its
+sign-up keeps the 18+ line in `terms.html`.
 
 Open items that are Andy's (dashboard or account settings):
 
@@ -123,7 +160,8 @@ Open items that are Andy's (dashboard or account settings):
    runner on every change to it, so no Mac is needed to know it builds.
 2. **Before any Apple spend (free):** clear the code-side blockers in the
    checklist: ESPN results backup, live round, start times and headshots;
-   per-image Wikimedia credit; the account-deletion fix above; a contact email
+   per-image Wikimedia credit; the account-deletion fix above; the
+   age-check plugin (see Age checks); a contact email
    on `support.html`; filtering of user-typed text (names, room names, roast
    angles) for guideline 1.2.
 3. **Apple Developer Program ($99 a year, Andy's call):** enrol, register
@@ -136,7 +174,7 @@ Open items that are Andy's (dashboard or account settings):
 5. **A second native feature** for the 4.2 "more than a website" case:
    a fight-night Live Activity or a Home Screen widget, then Universal Links
    for room and invite links.
-6. **Submit**, with the privacy label from `privacy.html`, a 17+ rating, and
+6. **Submit**, with the privacy label from `privacy.html`, an 18+ rating, and
    screenshots. If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).
 
