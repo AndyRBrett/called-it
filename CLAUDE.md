@@ -869,7 +869,10 @@ enough to push any title and body to every subscriber. Now each caller is one of
   sender only**, with server-written text: a challenge is read from its row
   (only its challenger announces it, only its target accepts it), a nudge must
   name its sender and one target (≤3 a day), and a roast's text is the
-  sender's but its title names them. Per-sender cap `SENDER_LIMIT`/hour.
+  sender's but its title names them. **A roast always names its recipients**
+  (the people roasted, or the board on screen: a room's members, a sport's
+  board); one with no `include_user_ids` is a 400, never a broadcast, since a
+  public app would otherwise roast strangers. Per-sender cap `SENDER_LIMIT`/hour.
   **And only from an established player**: UFC picks on `SOCIAL_MIN_CARDS` (2)
   real cards (dates `data.js` lists) dated ≥2 days ago, else 403 (503 if
   `picks` or `data.js` can't be read: fail closed). Only real dates: a pick on
