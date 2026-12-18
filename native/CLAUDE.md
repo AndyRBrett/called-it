@@ -13,14 +13,21 @@ What is specific to this folder:
   `send-push` / `_shared/apns.js`, not here. `check:native` and
   `check:pushauth` hold them.
 - **The Xcode project is generated** by `npx cap add ios` and then edited by
-  hand in three places, which a regeneration would lose: `App/App.entitlements`
-  (push), the two push hooks in `AppDelegate.swift`, and `Info.plist`
+  hand in five places, which a regeneration would lose: `App/App.entitlements`
+  (push, Declared Age Range), the two push hooks in `AppDelegate.swift`,
+  `SceneDelegate.swift` (the 18+ age check runs before the bridge is
+  created), `OTHER_LDFLAGS` in the App target (`-weak_framework
+  DeclaredAgeRange`, so iOS 15-25 still launch), and `Info.plist`
   (`WKAppBoundDomains`, iPhone portrait, `ITSAppUsesNonExemptEncryption`).
+- **The age check opens the app only for an adult or where no law applies.**
+  Under 18 never loads the web app; a decline where the law applies doesn't
+  either. Keep the answer in memory only: nothing is stored or sent.
   Prefer `npx cap sync ios` to `cap add`.
 - **Capacitor versions are pinned** in `package.json` and `package-lock.json`;
   bump them on purpose, in a commit that says so.
-- **Building and signing need a Mac with Xcode** and the Apple Developer
-  account. Nothing here can be built or run in CI or a cloud session.
+- **Signing and running need a Mac with Xcode** and the Apple Developer
+  account. `ios-build.yml` compiles the project unsigned for the simulator on
+  every change here, so a Swift error shows up in CI.
 
 ## Codex PR review
 

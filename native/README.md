@@ -17,6 +17,7 @@ native code path in `index.html` (`// native:start … :end`) checks
 | push registration | `index.html` native block | asks iOS for permission, gets an APNs device token, registers it with `send-push` (`type: "register", platform: "ios"`) |
 | device tokens | `apns_devices` (`supabase/migrations/0022_apns_devices.sql`) | one row per phone, keyed on the token; deleted with the account |
 | delivery | `send-push` + `supabase/functions/_shared/apns.js` | every push goes to the web subscribers **and** the iPhones, by the same audience, blocks and per-kind switches |
+| age check | `SceneDelegate.swift` (`AgeCheck`, `AgeGateViewController`) | before the web app loads, asks Apple's Declared Age Range (iOS 26.2+, only where a state law applies): under 18 gets an adults-only screen and never loads the app; a decline gets Try again; nothing is stored |
 | filtered roast | `ai-breakdown` (`roastFiltered`) | the app sends `store: true`, so its roasts are Claude's, without the unfiltered Grok rule (Apple 1.1 / 1.2) |
 
 The app loads the live site (`server.url`) rather than a bundled copy, so it
@@ -33,7 +34,8 @@ is what lets the service worker run inside the web view. A bundled build
 1. **Apple Developer Program** ($99/yr) at developer.apple.com, as an
    individual or an organisation.
 2. **Register the bundle id** `com.andyrbrett.calledit` (Certificates, IDs &
-   Profiles → Identifiers), with the **Push Notifications** capability ticked.
+   Profiles → Identifiers), with the **Push Notifications** and **Declared Age Range** capabilities
+   ticked (Declared Age Range is the 18+ age check, see the table above).
    To use a different id, change `appId` in `capacitor.config.json` and
    `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project, and use it as `APNS_TOPIC`.
 3. **Create an APNs key** (Keys → +, Apple Push Notifications service). Download
