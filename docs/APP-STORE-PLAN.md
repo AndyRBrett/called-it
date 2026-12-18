@@ -98,6 +98,10 @@ merges**, and the listing gets it before each submission:
   preview video.
 - **Already in place:** the disclaimer in More, `terms.html` and the
   listing line above.
+- **Listing choices so far (2026-12-18):** the subtitle is "MMA pick'em
+  with friends" (24 characters; Apple allows 30), Andy's pick of a trim of
+  Muse's "Private MMA pick'em with friends". The app icon is Dot's C!T icon pack, which Dot is pushing to the
+  repo; its art must follow the marks rule above.
 
 Open items that are Andy's (dashboard or account settings):
 
