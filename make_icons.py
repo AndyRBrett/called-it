@@ -58,7 +58,7 @@ def make_icon(size):
     bb = d.textbbox((0, 0), "C", font=f)
     y = c - (bb[1] + bb[3]) / 2
     sh = max(2, big * 0.008)
-    for ch, w in zip("C!T", widths):
+    for ch, w in zip("C!T", widths, strict=True):
         col = GOLD if ch == "!" else SILVER
         d.text((x + sh, y + sh), ch, font=f, fill=SHADOW)
         d.text((x, y), ch, font=f, fill=col)
