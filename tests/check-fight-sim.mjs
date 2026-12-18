@@ -97,7 +97,7 @@ check("story's finish clock sits inside the bout", !rMatch || +rMatch[1] <= five
 
 // Wiring.
 check("model row offers 🎲 Sim it", /className="sim-btn";sb\.textContent="🎲 Sim it"/.test(html));
-check("the button doesn't also toggle the bout row", /sb\.onclick=function\(ev2\)\{if\(ev2\)ev2\.stopPropagation\(\);openSim\(fight\);\}/.test(html));
+check("the button doesn't also toggle the bout row", /sb\.onclick=function\(ev2\)\{if\(ev2\)ev2\.stopPropagation\(\);openSim\(fight,ev\);\}/.test(html));
 check("sheet is a labelled modal dialog", /id="sim-panel" role="dialog" aria-modal="true" aria-labelledby="sim-heading"/.test(html));
 check("Escape closes the sheet", /\["sim-overlay",function\(\)\{closeSim\(\);\}\]/.test(html));
 check("sheet writes text only (no innerHTML)", !/innerHTML/.test(sim + ui));
@@ -126,6 +126,46 @@ function artRun(calm, store = {}) {
 }
 check("the sheet opens with the sting, or the badge once it's played", /var sting=simStingEl\(\);body\.appendChild\(sting\|\|simBadgeEl\(\)\);/.test(ui));
 check("the art ships to Pages", /"sim-art"/.test(readFileSync(join(ROOT, "scripts/site_files.py"), "utf8")) && ["badge.svg", "fight-sim-sting.mp4", "fight-sim-poster.png"].every((f) => existsSync(join(ROOT, "sim-art", f))));
+
+// 🎯 Sim Showdown: the room game on a card's main event.
+{
+  const sg = block("sim-guess");
+  const rs = html.slice(html.indexOf("function _rsPair("), html.indexOf("function _rsLoad("));
+  const rc = html.slice(html.indexOf("var RS_FIVE_ROUNDS="), html.indexOf("// The player's card for a bout as"));
+  const c = { console, _fnNameShort: (n) => String(n || "").trim(), localStorage: { getItem: () => null, setItem() {} } };
+  vm.createContext(c);
+  vm.runInContext(readFileSync(join(ROOT, "scoring.js"), "utf8").match(/function boutDecided[^\n]*/)[0] + "\n" + rs + rc + sg +
+    "\nthis.sgMainEvent=sgMainEvent;this.sgIsMain=sgIsMain;this.sgValid=sgValid;this.sgScore=sgScore;this.sgOpen=sgOpen;this.sgRoomIndex=sgRoomIndex;this.sgBoard=sgBoard;this.sgLabel=sgLabel;", c);
+  const bout = (a, b, extra = {}) => ({ f1: { n: a }, f2: { n: b }, ...extra });
+  const main = bout("Ann Lee", "Bea Cruz", { lbl: "Main Event" });
+  const ev = { date: "2026-12-19", fights: [bout("Cy Do", "Di Ew", { lbl: "Co-Main" }), main] };
+  check("showdown: the main event is the bout labelled so", c.sgMainEvent(ev) === main && c.sgIsMain(ev, bout("bea cruz", "ann lee")) && !c.sgIsMain(ev, ev.fights[0]));
+  check("showdown: no label, the first bout", c.sgMainEvent({ fights: [ev.fights[0]] }) === ev.fights[0] && c.sgMainEvent(null) === null);
+  check("showdown: a five-rounder takes rounds 1-5 and the distance (0), nothing else", [0, 1, 5].every((e) => c.sgValid(main, e)) && !c.sgValid(main, 6) && !c.sgValid(main, -1) && !c.sgValid(main, 1.5) && !c.sgValid(main, null) && !c.sgValid(bout("X Y", "Z W"), 4));
+  const ko2 = { ...main, winner: "Ann Lee", method: "KO/TKO", round: 2 };
+  const dec = { ...main, winner: "Bea Cruz", method: "Decision - Unanimous", round: 5 };
+  const nc = { ...main, method: "No Contest", round: 1, state: "post" };
+  check("showdown: the right round of a finish is 3, a wrong one 0", c.sgScore(ko2, 2) === 3 && c.sgScore(ko2, 3) === 0 && c.sgScore(ko2, 0) === 0);
+  check("showdown: the distance on a decision is 2, a finish call on a decision 0", c.sgScore(dec, 0) === 2 && c.sgScore(dec, 5) === 0);
+  check("showdown: a draw went the distance", c.sgScore({ ...main, method: "Draw - Split", round: 5, state: "post" }, 0) === 2);
+  check("showdown: pending or a no contest scores nothing (null)", c.sgScore(main, 2) === null && c.sgScore(nc, 1) === null && c.sgScore(ko2, null) === null);
+  check("showdown: open until ESPN's round 1, a bell or the result", c.sgOpen(main, null, 0) && c.sgOpen(main, { period: 0 }, 0) && !c.sgOpen(main, { period: 1 }, 0) && !c.sgOpen(main, { post: true }, 0) && !c.sgOpen(main, null, 1) && !c.sgOpen(ko2, null, 0));
+  const idx = c.sgRoomIndex([{ user_id: "u1", nickname: "🥊 Sam", f1: "Ann Lee", f2: "Bea Cruz", ending: 2 }, { user_id: "me", f1: "Ann Lee", f2: "Bea Cruz", ending: 0 }, { user_id: "u2", f1: "Ann Lee", f2: "Bea Cruz", ending: 9 }, { f1: "Ann Lee", f2: "Bea Cruz", ending: 1 }]);
+  const entries = idx["ann lee|bea cruz"];
+  check("showdown: the room index keeps real calls only, by bout", entries.length === 2 && entries[0].end === 2);
+  const board = c.sgBoard(ko2, entries, 3, "me");
+  check("showdown: my call comes from this phone, not my server row; best score first", board.length === 2 && board[0].name === "🥊 Sam" && board[0].pts === 3 && board[1].isMe && board[1].end === 3 && board[1].pts === 0);
+  check("showdown: labels read plainly", c.sgLabel(0) === "Distance" && c.sgLabel(3) === "Round 3");
+  check("showdown: the sheet adds it on the main event only, built with DOM calls", /if\(ev&&typeof sgAttach==="function"\)sgAttach\(body,fight,ev\);/.test(ui) && /if\(!body\|\|!ev\|\|!sgIsMain\(ev,f\)\)return false;/.test(sg) && !/innerHTML/.test(sg));
+  check("showdown: the button passes the card through", /openSim\(fight,ev\);/.test(html));
+  check("showdown: others' calls stay hidden until it closes (only a count while open)", /var others=entries\?entries\.filter/.test(sg) && /if\(open\)\{[\s\S]*\}else\{\s*var list=sgBoard/.test(sg));
+  check("showdown: never writes picks", !/preds\[|setPick|savePreds/.test(sg));
+  const mig = readFileSync(join(ROOT, "supabase/migrations/0037_sim_guesses.sql"), "utf8");
+  check("0037: writes only through guess_sim_end, refused after a bell, members-only reads", /revoke all on public\.sim_guesses from anon, authenticated;/.test(mig) && /raise exception 'bout started'/.test(mig) && /public\.is_room_member\(p_room\)/.test(mig));
+  const del = readFileSync(join(ROOT, "supabase/migrations/0014_delete_account.sql"), "utf8");
+  check("0014: deleting an account removes its Sim Showdown calls", /'sim_guesses:user_id'/.test(del) && /'hedges', 'sim_guesses'\]/.test(del));
+  check("privacy.html names the calls", /Sim Showdown calls/.test(readFileSync(join(ROOT, "privacy.html"), "utf8")));
+}
 
 if (failures) { console.error(`\n${failures} fight sim check(s) failed`); process.exit(1); }
 console.log("\nFight sim checks passed");
