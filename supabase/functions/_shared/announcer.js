@@ -47,14 +47,14 @@ export function anIntroLines(f, stats, rankOf) {
   // the division's championship.
   const belt = clean(f.belt, 20);
   if (belt) lines.push("And it is for the " + belt + " title!");
-  else if (f.title && div) lines.push("And it is for the UFC " + div + " championship of the world!");
+  else if (f.title && div) lines.push("And it is for the " + div + " championship of the world!");
   const corner = (side, first) => {
     const x = f[side], st = (typeof stats === "function" && stats(clean(x.n))) || null;
     const bits = [];
     bits.push(first ? "Introducing first... fighting out of the blue corner." : "And across the Octagon... fighting out of the red corner.");
     const rk = String(x.rk || "").trim();
     const rn = Number(/^\d{1,2}$/.test(rk) ? rk : (typeof rankOf === "function" && rankOf(clean(x.n))) || 0);
-    if (/^c$/i.test(rk)) bits.push(belt ? "The reigning, defending " + belt + " champion." : f.title ? "The reigning, defending UFC " + (div ? div + " " : "") + "champion of the world." : "The UFC champion.");
+    if (/^c$/i.test(rk)) bits.push(belt ? "The reigning, defending " + belt + " champion." : f.title ? "The reigning, defending " + (div ? div + " " : "") + "champion of the world." : "The champion.");
     else if (rn >= 1 && rn <= 15) bits.push("Ranked number " + rn + " in the division.");
     const h = anHeight(st && st.ht);
     if (h) bits.push("Standing " + h + " tall.");

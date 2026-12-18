@@ -1,4 +1,4 @@
-# Taking Picked Fight to the App Store: the plan
+# Taking Called It! MMA Picks to the App Store: the plan
 
 Decided 2026-12-18. The checklist of what blocks a submission stays in
 `docs/MODERNIZATION.md` ("App Store checklist"); this file records the two
@@ -17,10 +17,13 @@ Why not copy the code into a new repo for the store:
 - The store-only differences are already small and switchable inside one code
   base: the `// native:start … :end` block (runs only in the shell), the
   `store: true` roast (Claude, no Grok), APNs push beside web push.
-- The things that must go before submission (ESPN results backup, ESPN live
-  round, ESPN start times, ESPN headshots, per-image Wikimedia credit) are
-  data-source changes. They have to change for the website too, so a copy
-  wouldn't spare that work.
+- The things that must go before submission are data-source changes, and
+  Andy chose (2026-12-18) to take ESPN out of the iPhone app only: the
+  website keeps it. The live round and the headshots are already off in the
+  shell (`espnLiveRefresh` and `_espnPhotoUrl` return first when
+  `_nativeApp()`; `check:native` holds it). The results backup and the start
+  times are scraper-side and reach both through `data.js`; see the brand
+  check below.
 
 What would change this: Apple rejecting the remote-URL shell under 4.2 or
 2.5.2. The fallback is still this repo: a bundled build (`webDir` with the app
@@ -65,6 +68,50 @@ Revisit the split if the picks app grows past the Pro project's Micro compute,
 or Andy wants the picks app to stand alone (sold, transferred, or run by a
 company).
 
+## The brand check: every feature, before it ships
+
+The app is an independent fan game. Nothing a user sees may look like it
+comes from, or is approved by, the UFC (Zuffa / TKO), another promotion, a
+broadcaster or a fighter. **Every new feature gets this check before its PR
+merges**, and the listing gets it before each submission:
+
+- **Names:** promotion and event names only where they identify a real card
+  or bout ("UFC 335", "the UFC board", "Fight Night: Lopes vs. Silva"),
+  never as our own name, a logo, a badge, a push title or a share headline.
+  Plain words otherwise: "MMA", "fight night", "main card", "the board".
+- **Marks:** no promotion's logo, wordmark, belt design, official poster or
+  event art, and no octagon-with-a-promotion's-name. Our own mark is the
+  C!T badge. "The Octagon" is a UFC word mark: don't use it as a feature or
+  theme name (internal ids may stay).
+- **Voices and lines:** no announcer catchphrases ("It's time!" is a
+  registered mark), no promotion name in voiced intros.
+- **Pictures:** in the iPhone app, only Wikimedia Commons photos with their
+  author and license credited (📸 Photo credits), else initials. No ESPN,
+  UFC.com or getty images. Screenshots for the listing use initials or
+  credited photos only.
+- **Data:** ESPN is website-only. UFCStats numbers are facts, but scraping
+  needs a look at its terms before submission (open item).
+- **The listing (Dot drafts it):** no promotion or fighter name in the app
+  name, subtitle or keywords (Apple 2.3.7 and 5.2.1); the description may say
+  it covers UFC and other MMA cards, plus "Not affiliated with, endorsed by
+  or sponsored by any fight promotion." No UFC art in screenshots or the
+  preview video.
+- **Already in place:** the disclaimer in More, `terms.html` and the
+  listing line above.
+
+Open items that are Andy's (dashboard or account settings):
+
+- The sign-in code email (Supabase → Auth → Email Templates), shared with
+  D&D Table Live: Andy chose (2026-12-18) to have it read "Called It! MMA
+  Picks" for both apps, and changes it himself. No "UFC" in the subject or
+  body.
+- The web address `andyrbrett.github.io/ufc-dashboard/` shows in invite
+  links, the Watch Plan and share text. A custom domain or a repo rename
+  would drop "ufc" from it; a rename moves installed home-screen apps, so it
+  needs a plan first.
+- The Instagram, Slack and repo names aren't user-facing in the app and are
+  out of scope.
+
 ## Order of work
 
 1. **Now (free):** this plan; the `iOS build` workflow
@@ -76,7 +123,7 @@ company).
    on `support.html`; filtering of user-typed text (names, room names, roast
    angles) for guideline 1.2.
 3. **Apple Developer Program ($99 a year, Andy's call):** enrol, register
-   `com.andyrbrett.pickedfight`, make the APNs key and an App Store Connect
+   `com.andyrbrett.calledit`, make the APNs key and an App Store Connect
    API key, set the `APNS_*` Supabase secrets. Add a manual signed-archive job
    to `ios-build.yml` that uploads to TestFlight, so building still needs no
    Mac.
