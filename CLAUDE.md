@@ -1510,7 +1510,7 @@ has rung in any room the player is in. `room_finish_calls(room, date)` returns
 members' calls plus the room's bells (null user_id, call `bell`), re-read every
 15 seconds while the panel is up. No spend.
 
-## Sim Showdown (0037)
+## Sim Showdown (0037, 0038)
 
 `// sim-guess:start … :end` in index.html, `sgAttach` from the Fight Sim sheet
 (`renderSim`, which now gets the card) on the card's main event only
@@ -1526,8 +1526,9 @@ no contest voids it. Kept on the device (`ufc_sim_guess`) and, for an email
 account, in `sim_guesses` through `guess_sim_end` (cards from yesterday to
 two weeks ahead, 30 a card, refused once the bout's pick lock passes or a
 bell for it has rung in any of the player's rooms). `room_sim_guesses(room, date)` returns members'
-calls; the sheet shows only a count while it's open and everyone's call and
-points once it closes. A side game: never touches picks, scoring.js or the
+calls, with other members’ names and choices masked server-side until the
+bout-specific lock, a bell for that bout in the room, or the historical day
+cutoff. The sheet counts masked rows but never displays or scores them. A side game: never touches picks, scoring.js or the
 standings. In 0014's lists and `privacy.html` (re-apply 0014 with 0037).
 `check:sim` holds the rules and wiring. No spend.
 
