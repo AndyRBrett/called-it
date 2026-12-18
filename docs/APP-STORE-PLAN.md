@@ -178,6 +178,29 @@ Open items that are Andy's (dashboard or account settings):
    screenshots. If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).
 
+## Later: paid sources for photos, stats and live rounds (on hold)
+
+Andy's call (2026-12-18): hold, "$49 a month is expensive". Nothing is bought
+or signed up. The options as read from each provider's own page that day:
+
+1. **UFCalendar, free key:** 100 calls a month, no card. A way to test the
+   feed before spending anything; Andy makes the account.
+2. **UFCalendar Pro:** $49 a month, or $490 a year. Live round, clock and
+   strike totals over a WebSocket, result webhooks, career and per-round
+   stats, and Wikimedia Commons photos with the credit its license needs.
+   Commercial display allowed; no passing the data on as a feed. It calls
+   itself "not an official or rights-cleared feed".
+3. **Sportradar:** the official UFC data (round, clock, strikes, control
+   time), priced by its sales team only; no published price.
+4. **Ruled out:** FighterAPI (no live feed), Cito / ufcapi.dev (unofficial,
+   full prices and photo license not published), SportsDataIO (sales-quoted;
+   its self-serve plan is non-commercial).
+
+No provider sells rights-cleared UFC headshots for an app; those belong to
+UFC and Getty. Any paid feed would sit behind a Supabase function so its key
+never ships in the app, and buying one first needs Andy to change his saved
+rule against paying for services for his free hobby apps.
+
 ## Apple guidelines this rests on (read 2026-12-18, last updated 2026-10-16)
 
 - 4.2: "elevate it beyond a repackaged website"; 4.2.2 no "web clippings".
