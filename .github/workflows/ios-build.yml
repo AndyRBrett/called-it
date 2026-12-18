@@ -1,0 +1,55 @@
+# Builds the iOS app (native/) on GitHub's macOS runner, unsigned, for the
+# simulator. It proves the Xcode project and its Swift packages still compile
+# without anyone needing a Mac. Free: standard GitHub-hosted runners cost
+# nothing on a public repo.
+#
+# It signs nothing, uploads nothing and touches no Apple account. Signing and
+# a TestFlight upload come later, once the Apple Developer account exists
+# (docs/APP-STORE-PLAN.md, step 3), as a separate manual job.
+#
+# Runs only when native/ or this file changes, or by hand. It never gates the
+# web deploy: pages.yml doesn't depend on it.
+name: iOS build
+
+on:
+  pull_request:
+    paths:
+      - "native/**"
+      - ".github/workflows/ios-build.yml"
+  push:
+    branches: [main]
+    paths:
+      - "native/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Install Capacitor (pinned in native/package-lock.json)
+        working-directory: native
+        run: npm ci --ignore-scripts
+      - name: Sync the Capacitor config and offline page into Xcode
+        working-directory: native
+        run: npx cap sync ios
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build for the simulator, unsigned
+        run: |
+          xcodebuild \
+            -project native/ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
