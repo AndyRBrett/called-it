@@ -170,6 +170,8 @@ fast path) and keep Wikipedia as the fallback. Not before the deploy is fast.
 
 ## App Store checklist
 
+The plan and the order of work: `docs/APP-STORE-PLAN.md`.
+
 What blocks a submission, and where each item stands (updated 2026-10-12).
 
 ### Done
@@ -203,4 +205,5 @@ What blocks a submission, and where each item stands (updated 2026-10-12).
 | Universal Links | — | Room and invite links open Safari, not the app; needs `apple-app-site-association` on the Pages host and Associated Domains |
 | Odds and "Parlay Picks" | 5.3 | No real money, but expect questions; keep it clearly a game |
 | Privacy nutrition label, privacy manifest | 5.1 | Filled in App Store Connect / the wrapper, from `privacy.html` |
+| Shared login with DnD Table Live | 5.1.1(v) | `delete_my_account()` deletes the `auth.users` row, which cascades to the caller's `dnd_rooms` / `dnd_hosts` and leaves their other `dnd_*` rows behind. Pick one of the two options in `docs/APP-STORE-PLAN.md` (Choice 2) before submitting |
 | Scale before a wider launch | — | Items 5 (client error reporting) and 6 (live polling) above |

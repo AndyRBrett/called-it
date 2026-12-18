@@ -1648,6 +1648,9 @@ body.tv-on .tabbar{display:none}
 .clash-edge{font-size:12px;margin:8px 4px 0;padding-left:8px;border-left:3px solid}
 .clash-edge.s1{border-color:#e8192c}.clash-edge.s2{border-color:#c9a84c}
 .clash-edge b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.clash-dur{font-size:12px;margin:10px 4px 0;text-align:left}
+.clash-dur b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.clash-dur .clash-k{display:block}
 .clash-even,.clash-note{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
 .fnl-tape-hdr{font:600 9px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:9px 0 5px;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-tape-row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05);font:600 12px var(--font-body)}
@@ -7429,6 +7432,27 @@ function clashEdges(axes){
   });
   return out.map(function(l){return l.sort(function(x,y){return y.gap-x.gap;}).slice(0,2);});
 }
+// 🛡️ Durability: how often each fighter has been stopped (lost by KO/TKO or
+// submission) in their recorded UFC bouts (res: wins, losses and draws; no
+// contests left out). Only shown when both have CLASH_DUR_MIN such bouts,
+// so one early loss doesn't read as a glass chin.
+var CLASH_DUR_MIN=5;
+function clashDurability(s){
+  var n=0,k=0;
+  ((s&&s.res)||[]).forEach(function(r){
+    var m=/^([WLD])\s+(\S+)/.exec(String(r));if(!m)return;
+    n++;if(m[1]==="L"&&(m[2]==="KO/TKO"||m[2]==="Sub"))k++;
+  });
+  return n>=CLASH_DUR_MIN?{stopped:k,bouts:n}:null;
+}
+function clashDurText(d){
+  return d.stopped?"Stopped in "+d.stopped+" of "+d.bouts+" recorded UFC bouts":"Never stopped in "+d.bouts+" recorded UFC bouts";
+}
+// Both fighters' durability, or null when either has too few bouts on file.
+function clashDurabilities(s1,s2){
+  var a=clashDurability(s1),b=clashDurability(s2);
+  return a&&b?[a,b]:null;
+}
 // style-clash:end
 // style-clash-ui:start
 // The web: one SVG drawn with DOM calls (no markup strings), fighter 1 in
@@ -7470,6 +7494,13 @@ function clashInto(box,f){
     edges[i].forEach(function(e){var li=document.createElement("div");li.textContent=e.text;d.appendChild(li);});
     wrap.appendChild(d);
   });
+  var dur=clashDurabilities(stOf(f.f1),stOf(f.f2));
+  if(dur){
+    var dw=document.createElement("div");dw.className="clash-dur";
+    var dh=document.createElement("b");dh.textContent="Durability";dw.appendChild(dh);
+    dur.forEach(function(d,i){var li=document.createElement("div");li.className="clash-k s"+(i+1);li.textContent=last(i?f.f2:f.f1)+": "+clashDurText(d);dw.appendChild(li);});
+    wrap.appendChild(dw);
+  }
   if(!edges[0].length&&!edges[1].length){var ev=document.createElement("div");ev.className="clash-even";ev.textContent="Evenly matched: no edge of "+CLASH_EDGE+" points or more anywhere.";wrap.appendChild(ev);}
   var nt=document.createElement("div");nt.className="clash-note";nt.textContent="Percentiles against every fighter on file (50 = typical).";wrap.appendChild(nt);
   box.appendChild(wrap);
@@ -9721,6 +9752,8 @@ var WHATS_NEW=[
    desc:"Fight Sim wears its own badge now, and the first sim you open on this phone plays a short dice-to-octagon sting (a still if you've turned on reduced motion). Art by Dot."}
   ,{id:"2026-12-17-zwalk-quiet",emoji:"🕰️",title:"Walkout clock holds steady",
    desc:"If the live feed drops out mid-card, the walkout clock holds its last live estimate, or the plan from the main card's start, instead of sliding later every minute."}
+  ,{id:"2026-12-18-clash-durability",emoji:"🛡️",title:"Durability in the style clash",
+   desc:"Under each bout's style clash, a Durability line now says how often each fighter has been stopped (by KO/TKO or submission) in their recorded UFC bouts. It shows only when both have at least 5 bouts on file."}
   ,{id:"2026-12-18-sim-showdown",emoji:"🎯",title:"Sim Showdown",
    desc:"Open 🎲 Sim it on a card's main event and call how it ends: the round of a finish, or the distance. The right round scores 3, the distance on a decision 2. Your room sees everyone's calls once the fight starts. A side game, separate from your picks."}
 ];
