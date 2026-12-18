@@ -346,7 +346,10 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("roast inbox: the roast is left for exactly its recipient, with the server's title and the sent text",
     roast.inbox.length === 1 && roast.inbox[0].recipient_id === "b0b00000-0000-4000-8000-000000000002"
     && roast.inbox[0].title === "🎤 Joe Rogan (via alice)" && roast.inbox[0].body === roast.sent[0].body);
-  const group = await send({ event_date: "2026-10-03", type: "trash-talk-40", body: "Group roast. — Joe Rogan" }, { auth: jwt("alice") });
+  const bare = await send({ event_date: "2026-10-03", type: "trash-talk-39", body: "Group roast. — Joe Rogan" }, { auth: jwt("alice") });
+  check("a roast that names nobody is refused, never broadcast to every subscriber (400, nothing sent, no inbox rows)",
+    bare.status === 400 && bare.sent.length === 0 && bare.inbox.length === 0);
+  const group = await send({ event_date: "2026-10-03", type: "trash-talk-40", body: "Group roast. — Joe Rogan", include_user_ids: [...SUBS.map((s) => s.user_id)] }, { auth: jwt("alice") });
   check("roast inbox: a whole-group roast leaves a row for everyone it pushed to, never the sender",
     group.status === 200 && group.inbox.map((r) => r.recipient_id).sort().join() === group.to.join() && !group.inbox.some((r) => r.recipient_id === "a11ce000-0000-4000-8000-000000000001"));
   check("roast inbox: nothing but a roast is written there", nudge.inbox.length === 0);
@@ -378,16 +381,16 @@ for (const t of ["brief", "swap-old-bout"]) {
   }
   // 2026-10-01 is exactly SOCIAL_CARD_AGE_DAYS before NOW (2026-10-03): it counts.
   HISTORY.push({ user_id: EVE, event_date: "2026-10-01", f1: "Old A", f2: "Old B", pick: "Old A", nickname: "Eve" });
-  const ok = await send({ event_date: "2026-10-03", type: "trash-talk-20", body: "Nice pick. — Joe Rogan" }, { auth: jwt("eve") });
+  const ok = await send({ event_date: "2026-10-03", type: "trash-talk-20", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("eve") });
   check("...and can once a second real card, exactly two days old, is on record (to every other subscriber)", ok.status === 200 && ok.sent.length === SUBS.length && !ok.to.includes(EVE));
   picksDown = true;
-  const down = await send({ event_date: "2026-10-03", type: "trash-talk-21", body: "Nice pick. — Joe Rogan" }, { auth: jwt("alice") });
+  const down = await send({ event_date: "2026-10-03", type: "trash-talk-21", body: "Nice pick. — Joe Rogan", include_user_ids: ["b0b00000-0000-4000-8000-000000000002"] }, { auth: jwt("alice") });
   check("the gate fails closed: an unreadable history sends nothing", down.status === 503 && down.sent.length === 0);
   picksDown = false;
   // loadCards caches for a minute from its last read (an earlier test read it
   // at MAIN - 50min); step past every read so the outage is actually seen.
   const was = NOW; NOW = MAIN + 3600_000; dataDown = true;
-  const noCards = await send({ event_date: "2026-10-03", type: "trash-talk-22", body: "Nice pick. — Joe Rogan" }, { auth: jwt("alice") });
+  const noCards = await send({ event_date: "2026-10-03", type: "trash-talk-22", body: "Nice pick. — Joe Rogan", include_user_ids: ["b0b00000-0000-4000-8000-000000000002"] }, { auth: jwt("alice") });
   check("...and so does an unreadable data.js (no list of real cards, nothing sent)", noCards.status === 503 && noCards.sent.length === 0);
   dataDown = false; NOW = was;
 }
@@ -403,7 +406,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   const only = await send({ event_date: "2026-10-03", type: "trash-talk-31", body: "Nice pick. — Joe Rogan", include_user_ids: [B] }, { auth: jwt("alice") });
   check("...aimed only at them, nothing is sent (never widened to a broadcast)", only.status === 200 && only.sent.length === 0);
   check("...and its dedup key isn't spent", ![...log].some((l) => l.includes("trash-talk-31")));
-  const group = await send({ event_date: "2026-10-03", type: "trash-talk-32", body: "Nice pick. — Joe Rogan" }, { auth: jwt("alice") });
+  const group = await send({ event_date: "2026-10-03", type: "trash-talk-32", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("alice") });
   check("...a whole-group roast reaches everyone but the sender and the one who blocked them",
     group.status === 200 && !group.to.includes(B) && !group.to.includes(A) && group.sent.length === 2);
   const picking = await send({ event_date: "2026-10-03", type: "pick-first-" + A }, { auth: jwt("alice") });
@@ -417,10 +420,10 @@ for (const t of ["brief", "swap-old-bout"]) {
   const brief = await send({ event_date: "2026-10-03", type: "brief", title: "b", body: "b" }, { service: SERVICE });
   check("...nor our own functions' pushes", brief.status === 200 && brief.sent.length === 4);
   blocksState = "down";
-  const down = await send({ event_date: "2026-10-03", type: "trash-talk-33", body: "Nice pick. — Joe Rogan" }, { auth: jwt("carol") });
+  const down = await send({ event_date: "2026-10-03", type: "trash-talk-33", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("carol") });
   check("an unreadable block list fails closed (503, nothing sent)", down.status === 503 && down.sent.length === 0);
   blocksState = "missing";
-  const missing = await send({ event_date: "2026-10-03", type: "trash-talk-34", body: "Nice pick. — Joe Rogan" }, { auth: jwt("carol") });
+  const missing = await send({ event_date: "2026-10-03", type: "trash-talk-34", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("carol") });
   check("...but a missing table (0013 not applied) means nobody has blocked anyone", missing.status === 200 && missing.sent.length === 3);
   blocksState = "ok"; BLOCKS = [];
 }
@@ -525,7 +528,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("a challenge reaches the target's iPhone with the tap route (kind, url) the app reads",
     chal.status === 200 && APPLE.length === 1 && APPLE[0].token === tokA && APPLE[0].payload.kind === "challenge" && APPLE[0].payload.url === "./?inbox=1");
   APPLE = []; BLOCKS = [{ blocker_id: C, blocked_id: A }]; PREFS_OFF = { [B]: ["roast"] };
-  const roast = await send({ event_date: "2026-10-03", type: "trash-talk-77", body: "Nice pick. — Joe Rogan" }, { auth: jwt("alice") });
+  const roast = await send({ event_date: "2026-10-03", type: "trash-talk-77", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("alice") });
   check("a roast skips the sender's own iPhone, a blocker's and one switched off; the inbox still has everyone not blocked",
     roast.status === 200 && APPLE.length === 0 && roast.inbox.map((r) => r.recipient_id).includes(B));
   check("...and a blocker's iPhone never puts the roast in their inbox either",

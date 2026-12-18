@@ -442,11 +442,15 @@ async function buildMsg(
   if (!text) return { ok: false, status: 400, error: "Empty trash talk" };
   const dash = text.lastIndexOf("—");
   const persona = clean(dash >= 0 ? text.slice(dash + 1) : "", 40) || "A famous voice";
-  let to: string[] | null = null;
-  if (Array.isArray(body.include_user_ids) && body.include_user_ids.length) {
-    to = body.include_user_ids.filter((u) => typeof u === "string" && UID_RE.test(u) && u !== me).slice(0, 60);
-    if (!to.length) return { ok: false, status: 400, error: "No valid targets" };
+  // A roast always names who gets it: the people roasted, or the players on
+  // the board the sender is looking at (a room's members, a sport's board).
+  // It is never a broadcast to every subscriber: once the app is public, an
+  // untargeted roast would reach strangers who never saw that board.
+  if (!Array.isArray(body.include_user_ids) || !body.include_user_ids.length) {
+    return { ok: false, status: 400, error: "Pick who gets the roast" };
   }
+  const to = body.include_user_ids.filter((u) => typeof u === "string" && UID_RE.test(u) && u !== me).slice(0, 60);
+  if (!to.length) return { ok: false, status: 400, error: "No valid targets" };
   return { ok: true, msg: { title: `🎤 ${persona} (via ${nick})`, body: text, include_user_ids: to, exclude_user_id: me } };
 }
 

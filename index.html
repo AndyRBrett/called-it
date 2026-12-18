@@ -4092,7 +4092,7 @@ var _trashText="",_trashPersona="",_trashMe=null,_trashOpponents=[],_trashMyRank
 // (the original behaviour, still the default); "group" delivers to everyone on
 // the board except the sender, while the roast stays written about the targets.
 var _trashAudience="targets";
-var _trashBoardIds=null;   // a sport board's players: its roast's "Everyone" (null on UFC = every subscriber)
+var _trashBoardIds=null;   // the players on the board on screen: a roast's "Everyone" (a room's members, a sport's board); never every subscriber
 // Which leaderboard the trash talk is about, captured when the sheet opens.
 var _trashLbMode="current",_trashLbEvName=null,_lbCtxEvName=null,_lbCtxEvDate=null;
 var _trashPersonas=["Conor McGregor","Chael Sonnen","Colby Covington","Sean Strickland","Nate Diaz","Jorge Masvidal","Israel Adesanya","Jon Jones","Michael Bisping","Dominick Cruz","Daniel Cormier","Rampage Jackson","Tito Ortiz","Kevin Holland","Paddy Pimblett","Sean O'Malley","Dustin Poirier","Justin Gaethje","Kamaru Usman","Henry Cejudo","Ben Askren","Matt Serra","Donald Cerrone","Khabib Nurmagomedov","Max Holloway","Muhammad Ali","Mike Tyson","Floyd Mayweather Jr.","Tyson Fury","Deontay Wilder","Shannon Briggs","Ric Flair","Dwayne Johnson","Stone Cold Steve Austin","John Cena","CM Punk","Triple H","The Miz","MJF","Paul Heyman","Randy Savage","Roddy Piper","Hulk Hogan","Kurt Angle","Booker T","Chris Jericho","Kevin Garnett","Gary Payton","Charles Barkley","Draymond Green","Richard Sherman","Deion Sanders","Terrell Owens","Chad Johnson","Dennis Rodman","Pat McAfee","Marshawn Lynch","Cam Newton","Jalen Ramsey","Shannon Sharpe","Joe Rogan","Bill Burr","Andrew Schulz","Kevin Hart","Theo Von","Don Rickles","Larry David","Howard Stern","Gordon Ramsay","Simon Cowell","Samuel L. Jackson","Katt Williams","Tony Stark","Deadpool","Ron Swanson","Tyler Durden","Trevor Philips","Kratos","Duke Nukem","Sterling Archer","The Joker","Captain Jack Sparrow","Johnny Lawrence","Homelander","Bender Bending Rodríguez","Kenny Powers","Ron Burgundy","Ricky Bobby","Shooter McGavin","Happy Gilmore","Eric Cartman","Rick Sanchez","Stewie Griffin","Saul Goodman","Walter White","Tony Montana","Dave Chappelle","Ricky Gervais","Yosemite Sam","Patrick Bateman","Frank Reynolds","Dr. Cox","Michael Scott","GOB Bluth","Bugs Bunny","Daffy Duck","Foghorn Leghorn","Marvin the Martian","Taz"];
@@ -6349,7 +6349,7 @@ function acctVerify(){
 // account's own login (Supabase user metadata, owner-only, erased with the
 // login by delete_my_account). Bump TERMS_VERSION when terms.html changes in
 // substance, so the next sign-in records the new version.
-var TERMS_VERSION="2026-10-07";
+var TERMS_VERSION="2026-12-18";
 // Accounts signed in before the tick existed: the boot check reads the login's
 // metadata, and only a positive "no acceptance of this version" sets
 // _termsNeeded (an unreadable answer locks nobody out). Picks then wait on the
@@ -9855,6 +9855,8 @@ var WHATS_NEW=[
    desc:"Open 🎲 Sim it on a card's main event and call how it ends: the round of a finish, or the distance. The right round scores 3, the distance on a decision 2. Your room sees everyone's calls once the fight starts. A side game, separate from your picks."}
   ,{id:"2026-12-18-zcalled-it",emoji:"🥊",title:"We're Called It! MMA Picks now",
    desc:"Same game, same picks, same leaderboard, new name to match our Instagram, @calleditmmapicks. The default theme takes the new name too. If you added the app to your Home Screen it keeps working; re-add it from the Share menu for the new name and the C!T icon."}
+  ,{id:"2026-12-18-zroast-board",emoji:"🎤",title:"Roasts stay on your board",
+   desc:"Sending a roast to the whole group now reaches the players on the board you're looking at (your room's members when you've picked a room), not everyone who uses the app. Updated Terms and Privacy too: the app is for adults 18 and over in the US, and you'll be asked to agree to the new Terms once."}
   ,{id:"2026-12-18-zzphoto-credits",emoji:"📸",title:"Photo credits",
    desc:"Fighter photos from Wikimedia Commons now credit the person who took each one, with its license and a link to its page. Find them in Menu → Privacy & Safety → 📸 Photo credits."}
 ];
@@ -11265,16 +11267,11 @@ function toggleTrashTarget(chip){
 function fireTrashTalk(){
   if(!_trashText||_selectedTargets.size===0)return;
   var btn=document.getElementById("trashSendBtn");btn.disabled=true;
-  // null = every subscriber except the sender. "Whole group" takes that path
-  // deliberately even though only some of them are being roasted.
-  var includeIds=(_trashAudience==="group"||_selectedTargets.has("__all__"))?null:Array.from(_selectedTargets);
-  // A sport board's roast is about that board, so its "Everyone" / whole group
-  // is that board's players, never every subscriber. Never an empty list:
-  // send-push reads an untargeted push as a broadcast.
-  if(!includeIds&&_trashBoardIds){
-    if(!_trashBoardIds.length){btn.disabled=false;toast("Nobody on this board to send it to");return;}
-    includeIds=_trashBoardIds.slice();
-  }
+  // "Whole group" / Everyone is the players on the board on screen (a room's
+  // members when a room is picked), never every subscriber: send-push refuses
+  // a roast with no recipients, so a public app can't roast strangers.
+  var includeIds=(_trashAudience==="group"||_selectedTargets.has("__all__"))?(_trashBoardIds||[]).slice():Array.from(_selectedTargets);
+  if(!includeIds.length){btn.disabled=false;toast("Nobody on this board to send it to");return;}
   // Send the AI text once — duplicating it (with a \n---\n split + persona prefix)
   // roughly doubled the body and pushed typical 2-3 sentence roasts past the
   // server's 600-char MAX_BODY guard, which silently rejected them. The SW shows
@@ -11289,7 +11286,7 @@ function fireTrashTalk(){
   var fxSender=_trashMe?_trashMe.nickname:"Someone";
   var req={event_date:new Date().toISOString().slice(0,10),type:"trash-talk-"+Date.now(),
     title:"🎤 "+fxPersona+" (via "+fxSender+")",body:pushBody,exclude_user_id:USER_ID};
-  if(includeIds)req.include_user_ids=includeIds;
+  req.include_user_ids=includeIds;
   var send=function(){
     _pushPost(req).then(function(r){
       // Don't claim success on a server rejection (e.g. 400/429) — surface it
@@ -11481,8 +11478,11 @@ function openTrashTalk(){
     pool=_lbSorted||[];
     if(lbMode==="current"){
       var cutoff=new Date(Date.now()-TRASH_ACTIVE_DAYS*DAY_MS).toISOString().slice(0,10);
-      var evAll=_lbCtxEvDate?boardStandings(_lbRows,{date:_lbCtxEvDate}):[];
-      pool=_trashPool(pool,evAll,boardStandings(_lbRows),cutoff);
+      // A room on screen keeps the wider pool inside the room: "Everyone"
+      // means this board's players, never the whole app.
+      var rs=typeof roomScope==="function"?roomScope:function(x){return x||{};};
+      var evAll=_lbCtxEvDate?boardStandings(_lbRows,rs({date:_lbCtxEvDate})):[];
+      pool=_trashPool(pool,evAll,boardStandings(_lbRows,rs({})),cutoff);
     }
   }
   var me=null,myRank=0,opponents=[];
@@ -11499,7 +11499,7 @@ function openTrashTalk(){
   if(!opponents.length){toast(sport?"Nobody else to roast on the "+_sportName(sport)+" board yet":"Nobody else on the board to roast yet!");return;}
   _trashMe=me;_trashOpponents=opponents;_trashMyRank=myRank;_trashPersona="";
   _trashLbMode=mode;_trashLbEvName=evName;
-  _trashBoardIds=sport?opponents.map(function(o){return o.user_id;}).filter(Boolean):null;
+  _trashBoardIds=opponents.map(function(o){return o.user_id;}).filter(Boolean);
   var shuffled=_trashPersonas.slice().sort(function(){return Math.random()-.5;});
   var picks=shuffled.slice(0,3);
   var cardsDiv=document.getElementById("trashPickerCards");
