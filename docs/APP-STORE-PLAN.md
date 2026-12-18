@@ -82,7 +82,10 @@ merges**, and the listing gets it before each submission:
 - **Marks:** no promotion's logo, wordmark, belt design, official poster or
   event art, and no octagon-with-a-promotion's-name. Our own mark is the
   C!T badge. "The Octagon" is a UFC word mark: don't use it as a feature or
-  theme name (internal ids may stay).
+  theme name (internal ids may stay), or in voiced or written copy. Zuffa
+  also holds a US registration for an octagon-shaped cage as a 3D mark
+  (Reg. 4,706,148, class 41), so no octagon frame or chain-link fence
+  pattern in our icon, badges or listing art.
 - **Voices and lines:** no announcer catchphrases ("It's time!" is a
   registered mark), no promotion name in voiced intros.
 - **Pictures:** in the iPhone app, only Wikimedia Commons photos with their
@@ -107,8 +110,12 @@ merges**, and the listing gets it before each submission:
   listing line above.
 - **Listing choices so far (2026-12-18):** the subtitle is "MMA pick'em
   with friends" (24 characters; Apple allows 30), Andy's pick of a trim of
-  Muse's "Private MMA pick'em with friends". The app icon is Dot's C!T icon pack, which Dot is pushing to the
-  repo; its art must follow the marks rule above.
+  Muse's "Private MMA pick'em with friends". The app icon is Dot's C!T
+  crest in a **rounded-square badge with no octagon and no fence pattern**
+  (Andy's pick, 2026-12-18, of three versions; Dot's first pack used an
+  octagon with a cage-fence fill). Dot draws the final pack on
+  `dot/called-it-brand`; it gets the marks check above before it is wired
+  into `native/` and the web manifest.
 
 ## Age checks: 18+ under the state app store laws
 
