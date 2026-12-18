@@ -64,6 +64,7 @@ other.
 | `npm run check:bold-calls` | Bold calls taken after the card starts, votes before it or on your own call, a verdict settled on too few votes or a tie, a non-member reading or voting, calls or votes surviving account deletion, a ticker line or badge for an open call, or a call written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:mycards` | My Cards reporting a card's record, points or finish the card-scoped board doesn't, putting another player's card or another promotion's pick in your history, or counting a card still in progress in your totals or best card |
+| `npm run check:filter` | a slur or hate term getting through a nickname, room name, stake, bold call or roast (in the app, send-push or the database), the three copies of the filter disagreeing, or a real name or place blocked |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:firstcard` | The first card guide offering a locked or finished bout, giving a lock time the lock rules don't, letting a pick through after the bout locked during sign-in, writing a pick any way but `pick()`, calling a pick saved before the account has it, or shipping switched on |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
@@ -1878,7 +1879,8 @@ select m, ok from (values
   ('0034 hedges',                  exists(select 1 from pg_proc where proname='hedge_bout')),
   ('0035 room bingo points',       exists(select 1 from pg_proc where proname='set_room_bingo_points')),
   ('0036 room season length',      exists(select 1 from pg_proc where proname='set_room_season_months')),
-  ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end'))
+  ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
+  ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable'))
 ) t(m, ok);
 ```
 
@@ -1899,6 +1901,27 @@ asserts it for every function that reads them): since 0017 an anon read inside
 a bout's lock grace returns nobody, and a result push built from that would be
 deduped away by `notif_log` for good. `check-results` read with the anon key
 until 2026-10-04.
+
+## One text filter for what people type (0039, App Store 1.2)
+
+Apple's guideline 1.2 asks an app with user content to filter objectionable
+material, not only let people report it. Nicknames, room names, challenge
+stakes, bold calls, roast angles and the roasts themselves go through one
+rule, `textObjectionable`: it blocks slurs and hate or abuse terms, **not
+swearing** (the roast stays gloves-off; `check:provider` still holds that).
+It is kept three times and they must agree: `_shared/textfilter.js`
+(send-push), the `// text-filter:start … :end` block in `index.html` (the app's
+hooks, each behind `typeof textObjectionable==="function"`), and SQL
+`text_objectionable()` in 0039, whose `text_filter` triggers refuse a write as
+anon or authenticated (including through a security-definer RPC) on every
+table that stores a name or typed text. The word lists are ROT13 so the source
+doesn't print them. Matching is by whole word (plus s/es), with leetspeak,
+accents and stretched letters folded, and a few strong terms also as
+substrings; don't loosen it to plain substrings, which blocks real names and
+places. A new table or column that stores typed text gets the trigger in its
+migration, and a new text box gets a hook. `check:filter` runs all three
+copies over the same corpus (PGlite for the SQL), the trigger by role, and the
+hooks. The migration is applied by hand.
 
 ## Report, block and the privacy policy (App Store groundwork)
 

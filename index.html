@@ -6188,6 +6188,7 @@ function deleteAccount(){
 function selectEmoji(btn){document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.remove("selected");b.setAttribute("aria-pressed","false");});btn.classList.add("selected");btn.setAttribute("aria-pressed","true");}
 function saveName(){
   var v=document.getElementById("nmInput").value.trim().replace(/[<>]/g,"");if(!v)return;
+  if(typeof textObjectionable==="function"&&textObjectionable(v)){var tfErr=document.getElementById("nmErr");tfErr.textContent=TF_MSG;tfErr.style.display="block";return;}
   var selBtn=document.querySelector(".nm-emoji-btn.selected");
   var emoji=selBtn?selBtn.dataset.e:"🥊";
   var errEl=document.getElementById("nmErr");var btn=document.getElementById("nmBtn");
@@ -11127,6 +11128,7 @@ function addChallenge(){
   var lIn=document.getElementById("wheelAddLabel");
   var label=(lIn.value||"").trim();
   if(!label)return;
+  if(typeof textObjectionable==="function"&&textObjectionable(label)){toast(TF_MSG);return;}
   var emoji=(eIn.value||"").trim()||"🎲";
   _wheelChallenges.push({label:label,emoji:emoji,on:true});
   saveWheelChallenges();
@@ -11675,6 +11677,7 @@ function _trashFacts(me,opponents){
 function generateTrashTalk(){
   if(_trashGenerating)return;
   var hint=document.getElementById("trashHintInput").value.trim();
+  if(hint&&typeof textObjectionable==="function"&&textObjectionable(hint)){toast(TF_MSG);return;}
   var me=_trashMe,opponents=_trashOpponents,persona=_trashPersona,myRank=_trashMyRank;
   if(!me)return;
   // Generation follows target selection now, so scope the roast to whoever's
@@ -11701,6 +11704,16 @@ function generateTrashTalk(){
   // the short variable parts.
   _aiFetch(JSON.stringify({action:"trash-talk",persona:persona,myNickname:myName,myRank:myRank,myRecord:myRecord,targets:targets.slice(0,20).map(function(o){return o.nickname;}),lbMode:_trashLbMode,evName:_trashLbEvName,card:facts,hint:hint,store:(typeof _nativeApp==="function"&&_nativeApp())||undefined})).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){
     _trashText=data.breakdown||"No trash talk generated.";
+    // The same text filter as names and stakes (text-filter block): a roast
+    // that came back with a slur isn't offered for sending, and send-push
+    // would refuse it anyway.
+    if(typeof textObjectionable==="function"&&textObjectionable(_trashText)){
+      _trashText="";
+      var tf=document.getElementById("trashText");
+      if(tf){tf.textContent="That one came out too rough to send. Generate another.";tf.style.display="block";}
+      var hs=document.getElementById("trashHintSection");if(hs)hs.style.display="block";
+      return;
+    }
     var t=document.getElementById("trashText");
     if(t){
       t.textContent=_trashText;t.style.display="block";
@@ -13451,11 +13464,12 @@ function _fcgRender(){
 function createRoom(name){
   name=String(name||"").trim().slice(0,40);
   if(!name){toast("Give the room a name");return Promise.resolve(null);}
+  if(typeof textObjectionable==="function"&&textObjectionable(name)){toast(TF_MSG);return Promise.resolve(null);}
   if(!_sessEmail()){_needAccount("Link an email to create a room.");return Promise.resolve(null);}
   return _roomRpc("create_room",{p_name:name}).then(function(r){
     return roomsLoad().then(function(){selectRoom(r.id);toast("Room created — share the invite 👥");return r;});
   }).catch(function(e){
-    toast(/room limit/i.test((e&&e.message)||"")?"You can own up to 10 rooms":"Couldn't create the room — try again");
+    toast(typeof tfRefused==="function"&&tfRefused(e)?TF_MSG:/room limit/i.test((e&&e.message)||"")?"You can own up to 10 rooms":"Couldn't create the room — try again");
     return null;
   });
 }
@@ -15923,6 +15937,7 @@ function bcSave(text){
   if(picksLocked(fnEv)){toast("The card has started: bold calls are locked");return Promise.resolve(false);}
   var said=String(text||"").replace(/\s+/g," ").trim();
   if(said&&(said.length<3||said.length>BC_MAX)){toast("Say it in 3 to "+BC_MAX+" characters");return Promise.resolve(false);}
+  if(said&&typeof textObjectionable==="function"&&textObjectionable(said)){toast(TF_MSG);return Promise.resolve(false);}
   _bc.busy=true;
   return _roomRpc("make_bold_call",{p_room:r.id,p_date:fnEv.date,p_call:said,p_nick:userName||""}).then(function(){
     _bc.busy=false;_bc.draft=null;toast(said?"🎯 Bold call locked in":"Bold call taken back");
@@ -15930,7 +15945,7 @@ function bcSave(text){
   }).catch(function(err){
     _bc.busy=false;
     var m=(err&&err.message)||"";
-    toast(/card started/i.test(m)?"The card has started: bold calls are locked":/does not exist|schema cache/i.test(m)?"Bold calls aren't on yet":"Couldn't save your bold call");
+    toast(/objectionable text/i.test(m)?"That wording isn't allowed here. Try something else.":/card started/i.test(m)?"The card has started: bold calls are locked":/does not exist|schema cache/i.test(m)?"Bold calls aren't on yet":"Couldn't save your bold call");
     bcRenderAll();return false;
   });
 }
@@ -19543,6 +19558,44 @@ function loadLeaderboard(isLive){
 var _challenges=[],_chalTarget=null,_chalEvent=null,_chalFightSel=null,_chalStake="Loser spins the wheel 🎡";
 var CHAL_STAKES=["Loser spins the wheel 🎡","$5 💵","Loser buys drinks 🍺"];
 
+// text-filter:start
+// The app's copy of the text filter in supabase/functions/_shared/textfilter.js
+// (read its header): slurs and hate or abuse terms in a nickname, room name,
+// challenge stake, bold call or roast angle are refused here with a message,
+// and by the database (0039) for anything that gets past. check:filter holds
+// this copy, the shared one and the SQL one to the same lists and answers.
+var TF_MSG="That wording isn't allowed here. Try something else.";
+var _TF_ROT="avttre avttn avttnu avtyrg fnaqavttre puvax tbbx fcvp fcvpx jrgonpx ornare xvxr xlxr pbba wvtnobb cbepuzbaxrl enturnq gbjryurnq cnxv puvanzna mvccreurnq qntb urro tbyyvjbt snttbg snt qlxr genaal furznyr ergneq ergneqrq gneq encr encrq encvfg crqb crqbcuvyr cnrqb cnrqbcuvyr zbyrfgre anmv uvgyre urvy xxx fvrturvy juvgrcbjre";
+var _TF_ROT_STRONG="avttre avttn snttbg jrgonpx cbepuzbaxrl wvtnobb fvrturvy juvgrcbjre mvccreurnq gbjryurnq enturnq crqbcuvyr cnrqbcuvyr";
+var _TF_FROM="áàâäãåéèêëíìîïóòôöõúùûüñçÁÀÂÄÃÅÉÈÊËÍÌÎÏÓÒÔÖÕÚÙÛÜÑÇ013457@$!|";
+var _TF_TO="aaaaaaeeeeiiiiooooouuuuncaaaaaaeeeeiiiiooooouuuuncoieastasii";
+function _tfRot13(s){return s.replace(/[a-z]/g,function(c){return String.fromCharCode((c.charCodeAt(0)-97+13)%26+97);});}
+function _tfSqueeze(s){return s.replace(/(.)\1+/g,"$1");}
+var TF_TERMS=_TF_ROT.split(" ").map(_tfRot13);
+var TF_STRONG=_TF_ROT_STRONG.split(" ").map(_tfRot13);
+function tfNormal(t){
+  var out="",chars=Array.from(String(t==null?"":t).toLowerCase());
+  for(var k=0;k<chars.length;k++){var i=_TF_FROM.indexOf(chars[k]);out+=i<0?chars[k]:_TF_TO[i];}
+  return out;
+}
+function textObjectionable(t){
+  var words=tfNormal(t).split(/[^a-z]+/).filter(Boolean);
+  if(!words.length)return false;
+  for(var a=0;a<words.length;a++){
+    var w=words[a],sw=_tfSqueeze(w);
+    for(var b=0;b<TF_TERMS.length;b++){
+      var term=TF_TERMS[b];
+      if(w===term||w===term+"s"||w===term+"es")return true;
+      var st=_tfSqueeze(term);
+      if(sw!==w&&st.length>=4&&(sw===st||sw===st+"s"))return true;
+    }
+  }
+  var joined=words.join("");
+  return TF_STRONG.some(function(x){return joined.indexOf(x)>=0;});
+}
+// A refusal from the database's filter (0039), however the RPC wrapped it.
+function tfRefused(e){return /objectionable text/i.test(String((e&&(e.message||e.hint||e))||""));}
+// text-filter:end
 // safety:start
 // Report and block (supabase/migrations/0013_safety.sql). Roasts, challenges,
 // nudges and nicknames are other people's words on your phone, so anything
@@ -20016,6 +20069,7 @@ function fireChallenge(){
   if(!_chalTarget||!_chalEvent)return;
   var stake=(document.getElementById("chalStakeInput").value.trim()||_chalStake||"").slice(0,60);
   if(!stake){toast("Pick the stakes!");return;}
+  if(typeof textObjectionable==="function"&&textObjectionable(stake)){toast(TF_MSG);return;}
   var btn=document.getElementById("chalSendBtn");btn.disabled=true;
   var row={challenger_id:USER_ID,challenger_name:userName,target_id:_chalTarget.user_id,target_name:_chalTarget.nickname,
     event_date:_chalEvent.date,event_name:_chalEvent.name,

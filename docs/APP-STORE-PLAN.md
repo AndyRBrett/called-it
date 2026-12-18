@@ -185,7 +185,8 @@ Open items that are Andy's (dashboard or account settings):
    per-image Wikimedia credit; the account-deletion fix above; the
    age-check plugin (see Age checks); a contact email
    on `support.html`; filtering of user-typed text (names, room names, roast
-   angles) for guideline 1.2.
+   angles) for guideline 1.2 (done: 0039 and `check:filter`, slurs and hate
+   terms blocked in the app, send-push and the database; swearing allowed).
 3. **Apple Developer Program ($99 a year, Andy's call):** enrol, register
    `com.andyrbrett.calledit`, make the APNs key and an App Store Connect
    API key, set the `APNS_*` Supabase secrets. Add a manual signed-archive job

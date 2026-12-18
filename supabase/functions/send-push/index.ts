@@ -2,6 +2,7 @@
 // don't depend on deno.land being up.
 import webpush from "npm:web-push@3.6.7";
 import { secretEquals } from "../_shared/secret.js";
+import { textObjectionable } from "../_shared/textfilter.js";
 import { apnsConfig, apnsPayload, sendApns, APNS_TOKEN_RE } from "../_shared/apns.js";
 // v3 — spoiler-free by default: safe_title/safe_body go to everyone except
 // subscribers with live_results = true (also supports include_user_ids targeting)
@@ -811,6 +812,13 @@ Deno.serve(async (req) => {
     // Everything that reaches a phone now comes from the server; only the
     // device's own endpoint (a self-exclusion filter) is still taken as given.
     body = { type: body.type, event_date: body.event_date, exclude_endpoint: body.exclude_endpoint ?? null, ...built.msg };
+    // What a player sends another (a roast's text, a stake, a nickname in a
+    // title) passes the same text filter as the database's (0039,
+    // _shared/textfilter.js): slurs and hate terms are refused, swearing isn't.
+    if (caller.kind === "user" && SOCIAL.test(body.type) &&
+        (textObjectionable(body.title) || textObjectionable(body.body))) {
+      return new Response(JSON.stringify({ error: "objectionable text" }), { status: 400, headers: CORS });
+    }
     if (caller.kind === "user" && SOCIAL.test(body.type)) {
       blocked = await blockedWith(SUPABASE_URL, sbHeaders, caller.uid);
       if (!blocked) return new Response(JSON.stringify({ error: "Could not check blocks" }), { status: 503, headers: CORS });
