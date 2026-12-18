@@ -83,6 +83,16 @@ async function main() {
   const checks = [];
   const assert = (name, cond) => checks.push({ name, cond: !!cond });
 
+  // A room on screen keeps the roast inside it: the "This Event" pool widens
+  // to the card's and the whole board's players, but only through roomScope.
+  {
+    const src = readFileSync(join(ROOT, "index.html"), "utf8");
+    const open = src.slice(src.indexOf("pool=_lbSorted||[];"), src.indexOf("var me=null,myRank=0,opponents=[];"));
+    assert("the widened UFC pool stays inside a selected room",
+      /boardStandings\(_lbRows,rs\(\{date:_lbCtxEvDate\}\)\)/.test(open) && /boardStandings\(_lbRows,rs\(\{\}\)\)/.test(open) &&
+      !/boardStandings\(_lbRows\)/.test(open));
+  }
+
   try {
     await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
     await page.waitForTimeout(700);

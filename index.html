@@ -11387,8 +11387,11 @@ function openTrashTalk(){
     pool=_lbSorted||[];
     if(lbMode==="current"){
       var cutoff=new Date(Date.now()-TRASH_ACTIVE_DAYS*DAY_MS).toISOString().slice(0,10);
-      var evAll=_lbCtxEvDate?boardStandings(_lbRows,{date:_lbCtxEvDate}):[];
-      pool=_trashPool(pool,evAll,boardStandings(_lbRows),cutoff);
+      // A room on screen keeps the wider pool inside the room: "Everyone"
+      // means this board's players, never the whole app.
+      var rs=typeof roomScope==="function"?roomScope:function(x){return x||{};};
+      var evAll=_lbCtxEvDate?boardStandings(_lbRows,rs({date:_lbCtxEvDate})):[];
+      pool=_trashPool(pool,evAll,boardStandings(_lbRows,rs({})),cutoff);
     }
   }
   var me=null,myRank=0,opponents=[];
