@@ -84,6 +84,9 @@ function boot(store = {}, opts = {}) {
     _saveJSON: (k, o) => { saved[k] = JSON.parse(JSON.stringify(o)); },
     Date: { now: () => opts.now || 1e12 },
     FIGHTER_PHOTOS: store.photos || {}, FIGHTER_PHOTO_MISS: store.miss || {},
+    // Enough of DOMParser for the credits: Commons' author is HTML, read as text.
+    DOMParser: function () { this.parseFromString = (h) => ({ body: { textContent: String(h).replace(/<[^>]*>/g, "") } }); },
+    document: opts.document || { getElementById: () => null },
     fetch: opts.fetch || ((url) => {
       calls.push(decodeURIComponent(url));
       if (opts.fail) return Promise.reject(new Error("offline"));
@@ -92,7 +95,7 @@ function boot(store = {}, opts = {}) {
       return Promise.resolve({ ok: true, json: async () => reply(sp.get("titles")) });
     }),
   };
-  const fn = new Function(...Object.keys(ctx), block + "\nreturn {_photoInto, _photoCandidates, _photoFromReply, FIGHTER_PHOTOS, FIGHTER_PHOTO_MISS};");
+  const fn = new Function(...Object.keys(ctx), block + "\nreturn {_photoInto, _photoCandidates, _photoFromReply, photoCreditRows, _photoCreditsFetch, _photoCredits, FIGHTER_PHOTOS, FIGHTER_PHOTO_MISS};");
   return Object.assign(fn(...Object.values(ctx)), { ctx });
 }
 const settle = () => new Promise((r) => setTimeout(r, 20));
@@ -233,6 +236,38 @@ check("legacy ufc_photos hits are discarded, not migrated (they were never check
   const n = boot(), sn = slot();
   n._photoInto(sn, "Nobody Atall"); await settle(); await settle();
   check("a name with no page anywhere is a miss after the search", sn.photo === null && n.ctx.calls.length === 2 && !!n.FIGHTER_PHOTO_MISS["Nobody Atall"]);
+}
+
+// 10. only free Commons photos, and each one credited (App Store prep, 2026-12-18)
+{
+  const m = boot();
+  const local = m._photoFromReply({ query: { pages: [{ title: "X", description: "American boxer", thumbnail: { source: "https://upload.wikimedia.org/wikipedia/en/thumb/a/ab/X.jpg/120px-X.jpg" } }] } }, ["X"]);
+  check("an English Wikipedia local file (often non-free fair use) is refused", local === null);
+  const old = boot({ photos: { "Old Hit": "https://upload.wikimedia.org/wikipedia/en/a/ab/Old.jpg" } }), so = slot();
+  old._photoInto(so, "Old Hit"); await settle();
+  check("...and a cached one from before is never drawn", !/wikipedia\/en\//.test(so.photo || ""));
+  const c = boot({ photos: { "Alex Pereira": THUMB("AP").source, "Old Hit": "https://upload.wikimedia.org/wikipedia/en/a/ab/Old.jpg", "Bad": "https://evil.example/x.png" } }, {
+    fetch: (url) => {
+      m.ctx.calls.push(url);
+      const titles = new URL(url).searchParams.get("titles");
+      return Promise.resolve({ ok: true, json: async () => ({ query: { pages: titles.split("|").map((t) => ({ title: t, imageinfo: [{ extmetadata: {
+        Artist: { value: '<a href="//commons.wikimedia.org/wiki/User:Pat">Pat <b>Lens</b></a>' }, LicenseShortName: { value: "CC BY-SA 4.0" } } }] })) } }) });
+    } });
+  const rows = c.photoCreditRows();
+  check("the credits list each Commons photo this phone has, and only those", rows.length === 1 && rows[0].name === "Alex Pereira" && rows[0].file === "AP.png");
+  check("...each linked to its own Commons file page", rows[0].page === "https://commons.wikimedia.org/wiki/File:AP.png");
+  await c._photoCreditsFetch(rows.map((r) => r.file));
+  const got = c._photoCredits["AP.png"];
+  check("the author and license come from the file's Commons page, as plain text", !!got && got.artist === "Pat Lens" && got.licence === "CC BY-SA 4.0");
+  check("...asked of Wikipedia's API for the File: title, in one request", m.ctx.calls.length === 1 && /en\.wikipedia\.org\/w\/api\.php/.test(m.ctx.calls[0]) && /titles=File%3AAP\.png/.test(m.ctx.calls[0]));
+  const many = boot({ photos: Object.fromEntries(Array.from({ length: 120 }, (_, i) => ["F" + i, THUMB("P" + i).source])) }, { fetch: (url) => { many.n = (many.n || 0) + 1; return Promise.resolve({ ok: true, json: async () => ({ query: { pages: [] } }) }); } });
+  await many._photoCreditsFetch(many.photoCreditRows().map((r) => r.file));
+  check("120 photos are credited in 3 requests of at most 50", many.n === 3);
+  const blk = block.slice(block.indexOf("function renderPhotoCredits"));
+  check("the credits sheet writes text, never HTML", !/innerHTML/.test(blk) && /textContent/.test(blk));
+  check("Privacy & Safety opens the credits, and Escape closes them first",
+    /onclick="openPhotoCredits\(\)"/.test(html) && /id="creditsBg"/.test(html) &&
+    html.indexOf('["creditsBg"') > 0 && html.indexOf('["creditsBg"') < html.indexOf('["safetyBg"'));
 }
 
 if (failures) { console.error("\ncheck:photos — " + failures + " failure(s)"); process.exit(1); }
