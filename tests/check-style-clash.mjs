@@ -26,7 +26,7 @@ const clash = block("style-clash"), ui = block("style-clash-ui");
 const ctx = {};
 vm.createContext(ctx);
 vm.runInContext(readFileSync(join(ROOT, "fighter-stats.js"), "utf8") + "\n" + helpers + "\n" + clash +
-  "\nthis.styleClash=styleClash;this.clashEdges=clashEdges;this.clashPct=clashPct;this.clashPool=clashPool;this.S=FIGHTER_STATS;", ctx);
+  "\nthis.clashDurability=clashDurability;this.clashDurText=clashDurText;this.clashDurabilities=clashDurabilities;this.styleClash=styleClash;this.clashEdges=clashEdges;this.clashPct=clashPct;this.clashPool=clashPool;this.S=FIGHTER_STATS;", ctx);
 
 const W = (n, how) => Array.from({ length: n }, () => "W " + how + " R1 2025");
 const ROSTER = {
@@ -58,6 +58,18 @@ check("no UFC fight history: no power or grappling share (the pro record counts 
 const noKo = { ...ROSTER.Middle, ko: null, sub: null };
 const fewer = ctx.styleClash(ROSTER.Striker, noKo, ROSTER);
 check("an axis one side lacks is left out for both", fewer && fewer.length === 4 && !fewer.some((a) => a.k === "pow" || a.k === "sub"));
+
+// 🛡️ Durability: stoppage losses over recorded UFC bouts, both sides or neither.
+const L = (n, how) => Array.from({ length: n }, () => "L " + how + " R2 2024");
+const tough = ctx.clashDurability({ res: [...W(4, "U-Dec"), ...L(1, "KO/TKO"), ...L(1, "Sub"), ...L(1, "S-Dec"), "D M-Dec R3 2023", "NC Overturned R1 2022"] });
+check("durability counts KO/TKO and submission losses over W/L/D bouts (no contests out)", tough && tough.stopped === 2 && tough.bouts === 8);
+check("durability line reads plainly", ctx.clashDurText(tough) === "Stopped in 2 of 8 recorded UFC bouts" && ctx.clashDurText({ stopped: 0, bouts: 6 }) === "Never stopped in 6 recorded UFC bouts");
+check("a decision or DQ loss isn't a stoppage", ctx.clashDurability({ res: [...L(4, "U-Dec"), ...L(1, "DQ")] }).stopped === 0);
+check("fewer than 5 bouts on file: no durability", ctx.clashDurability({ res: W(4, "KO/TKO") }) === null && ctx.clashDurability(null) === null);
+check("durability shows for both fighters or neither", ctx.clashDurabilities(ROSTER.Striker, { res: W(3, "Sub") }) === null && ctx.clashDurabilities(ROSTER.Striker, ROSTER.Wrestler)?.length === 2);
+const realDur = Object.values(ctx.S).map((s) => ctx.clashDurability(s)).filter(Boolean);
+check("real fighters: stopped never exceeds bouts", realDur.length > 50 && realDur.every((d) => d.stopped >= 0 && d.stopped <= d.bouts));
+check("the UI draws durability with DOM calls under the edges", /clashDurabilities\(stOf\(f\.f1\),stOf\(f\.f2\)\)/.test(ui) && /li\.textContent=last\(i\?f\.f2:f\.f1\)\+": "\+clashDurText\(d\)/.test(ui) && !/innerHTML/.test(ui));
 check("same fighter twice: no edges", ctx.clashEdges(ctx.styleClash(ROSTER.Middle, ROSTER.Middle, ROSTER)).every((l) => !l.length));
 // The real roster: percentiles stay in range for a few real bouts.
 const real = Object.keys(ctx.S).filter((k) => ctx.S[k].slpm);
