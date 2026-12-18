@@ -133,10 +133,23 @@ What the iPhone app does about it (no cost, no new service):
 
 - Set the rating to 18+ in App Store Connect and keep it current; a rating
   change counts as a significant change in Texas.
-- At launch, ask Apple's Declared Age Range API for the age category, through
-  a small native plugin in `native/` (compiled by `ios-build.yml`). Under 18:
-  show a "Called It! is for adults" screen and load nothing else. 18+ or no
-  answer (an account the laws don't cover): carry on.
+- At launch, before the web app loads, ask Apple's Declared Age Range API
+  (iOS 26.2+) for the age range. Built 2026-12-18 in
+  `native/ios/App/App/SceneDelegate.swift` (`AgeCheck`,
+  `AgeGateViewController`), compiled by `ios-build.yml`:
+  - Apple says the law doesn't apply to this account
+    (`isEligibleForAgeFeatures` false), an older iOS, or the check errors:
+    the app opens. Nobody outside the covered states is asked anything.
+  - 18+: the app opens.
+  - Under 18: a "Called It! is for adults" screen, and the web app is never
+    loaded.
+  - Declines to share: a "Confirm you're 18 or over" screen with Try again.
+    Where the law applies, an unconfirmed account isn't treated as an adult.
+- The check needs the Declared Age Range capability on
+  `com.andyrbrett.calledit` (already in `App.entitlements`); Andy ticks it
+  when he registers the bundle id. Before TestFlight, try it with Apple's
+  sandbox age settings for Texas: an 18+ account, an under-18 one, and a
+  decline.
 - Keep no copy of the answer: Texas says to delete app-store age data once
   the check is done, so it is read, used and dropped in memory.
 - No parental-consent flow (Significant Change API): an 18+ app lets no
