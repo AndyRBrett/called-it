@@ -98,6 +98,11 @@ merges**, and the listing gets it before each submission:
   preview video.
 - **Already in place:** the disclaimer in More, `terms.html` and the
   listing line above.
+- **Listing choices so far (2026-12-18):** Andy picked Muse's subtitle,
+  "Private MMA pick'em with friends". It runs 32 characters and Apple's
+  subtitle limit is 30, so it needs trimming before submission (Andy's
+  pick). The app icon is Dot's C!T icon pack, which Dot is pushing to the
+  repo; its art must follow the marks rule above.
 
 Open items that are Andy's (dashboard or account settings):
 

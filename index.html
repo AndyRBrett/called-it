@@ -3037,14 +3037,17 @@ function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
 // other half: missing, it is the same failure with the same fix.
 function _dataOk(){return typeof EVENTS!=="undefined"&&typeof FIGHTER_STATS!=="undefined";}
+// Only this app's caches ("ufc-") and service worker (its own scope): the
+// D&D app is served from the same site, so a blanket purge would wipe its
+// files too. check:own-storage holds it.
 if(!_dataOk()||!_scoringOk()){
   (function(){
     try{if(sessionStorage.getItem("_selfHealed"))return;sessionStorage.setItem("_selfHealed","1");}catch(_){}
     var done=function(){location.reload();};
     try{
       var jobs=[];
-      if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
-      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
+      if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("ufc-")===0;}).map(function(k){return caches.delete(k);}));}));
+      if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){var own=new URL("./",location.href).href;return Promise.all(rs.filter(function(r){return r.scope.indexOf(own)===0;}).map(function(r){return r.unregister();}));}));
       Promise.all(jobs).then(done,done);
       setTimeout(done,3000); // reload even if the purge hangs
     }catch(_){done();}
@@ -6144,6 +6147,16 @@ function openEditName(){
 }
 function confirmDeleteAccount(){document.getElementById("delBg").classList.add("open");}
 function closeDeleteConfirm(){document.getElementById("delBg").classList.remove("open");}
+// Removes this app's own keys ("ufc_") from localStorage and sessionStorage,
+// nothing else: the D&D app keeps its data under the same site.
+function _clearOwnStorage(){
+  [window.localStorage,window.sessionStorage].forEach(function(st){
+    try{
+      var ks=[];for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf("ufc_")===0)ks.push(k);}
+      ks.forEach(function(k){st.removeItem(k);});
+    }catch(e){}
+  });
+}
 function deleteAccount(){
   var btn=document.getElementById("delConfirmBtn");
   btn.disabled=true;btn.textContent="Deleting…";
@@ -6159,10 +6172,13 @@ function deleteAccount(){
       if(!r.ok)throw new Error("delete account "+r.status);
     });
   }).then(function(){
-    // Best-effort: drop the browser push subscription, then wipe all local state.
+    // Best-effort: drop the browser push subscription, then wipe this app's
+    // local state. Only keys starting "ufc_": the D&D app shares this site's
+    // storage, and deleting a picks account must leave its saved data alone
+    // (check:own-storage holds it).
     try{if((typeof _nativeApp==="function"&&_nativeApp())){var NP=_nativePush();if(NP)NP.unregister().catch(function(){});}}catch(e){}
     try{if('serviceWorker'in navigator)navigator.serviceWorker.ready.then(function(reg){reg.pushManager.getSubscription().then(function(s){if(s)s.unsubscribe();});}).catch(function(){});}catch(e){}
-    try{localStorage.clear();}catch(e){}
+    _clearOwnStorage();
     location.reload(); // reboots a fresh anonymous session + shows the join screen
   }).catch(function(){
     btn.disabled=false;btn.textContent="Delete forever";
@@ -20377,8 +20393,8 @@ document.addEventListener("DOMContentLoaded",function(){
       var _bust=function(){location.reload();};
       try{
         var jobs=[];
-        if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
-        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
+        if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("ufc-")===0;}).map(function(k){return caches.delete(k);}));}));
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){var own=new URL("./",location.href).href;return Promise.all(rs.filter(function(r){return r.scope.indexOf(own)===0;}).map(function(r){return r.unregister();}));}));
         Promise.all(jobs).then(_bust,_bust);
         setTimeout(_bust,3000); // reload even if the purge hangs
       }catch(_){_bust();}

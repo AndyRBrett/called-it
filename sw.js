@@ -2,7 +2,7 @@
 // Bump SW_VERSION on every deploy: changing this file's bytes makes browsers
 // detect a SW update, which (via the controllerchange listener in index.html)
 // auto-reloads open clients onto the latest code.
-const SW_VERSION = "2026-12-18-10";
+const SW_VERSION = "2026-12-18-11";
 const CACHE = 'ufc-' + SW_VERSION;
 // Handoff caches that must survive SW upgrades: 'ufc-push-id' carries the push
 // identity used by pushsubscriptionchange while the app is closed, 'ufc-tap'
@@ -27,11 +27,13 @@ self.addEventListener('install', function(e) {
   }));
 });
 
+// Old caches of this app only ("ufc-"): the D&D app shares this site and
+// keeps its own "dnd-" caches, which aren't ours to delete.
 self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys()
       .then(function(keys) {
-        return Promise.all(keys.filter(function(k) { return k !== CACHE && KEEP_CACHES.indexOf(k) < 0; })
+        return Promise.all(keys.filter(function(k) { return k.indexOf('ufc-') === 0 && k !== CACHE && KEEP_CACHES.indexOf(k) < 0; })
           .map(function(k) { return caches.delete(k); }));
       })
       .then(function() { return self.clients.claim(); })

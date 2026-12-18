@@ -29,6 +29,7 @@
 #   check:walkout — the walkout intro plays once per bout on deck in TV mode (after the upset siren), 🎬 plays it anywhere, and it writes text only
 #   check:labels — every text field, select and checkbox has a name a screen reader can say (a label, aria-label or title)
 #   check:contrast — every colour theme's text, greys and accents are readable on its own backgrounds (WCAG AA)
+#   check:own-storage — Delete my account, the self-heal purges and sw.js clear only this app's keys, caches and service worker, never the D&D app's on the same site
 #   check:reveal — the pick reveal card itemizes the same points the float shows (winner, method, underdog, lock), falls back to the float, and writes text only
 #   check:trivia — between-bout trivia asks the same question on every phone from the card and fighter data, closes when the bout starts, takes one answer and races the room 3/2/1
 #   check:survivor — the survivor pool puts a player out on a loss or a missed card, not on a draw, no contest or cancelled bout, crowns the last one in, never takes a fighter twice and hides picks until the card starts
@@ -315,6 +316,9 @@ jobs:
       - name: Theme contrast
         if: inputs.scope != 'data'
         run: npm run check:contrast
+      - name: Own storage only
+        if: inputs.scope != 'data'
+        run: npm run check:own-storage
       - name: Between-bout trivia
         if: inputs.scope != 'data'
         run: npm run check:trivia

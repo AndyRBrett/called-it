@@ -96,6 +96,7 @@ other.
 | `npm run check:results` | the app's live poll or check-results reading a Wikipedia results page differently from scrape.py, a private copy of the parser coming back, check-results reading a PPV's redirect stub or missing an accented Fight Night's recorded slug, its data.js pass leaving a decided bout's group unsent (or sending one logged under another spelling), a fired safety net not reported, losing pickers past row 1,000, or the app pushing results |
 | `npm run check:sw` | an installed app re-downloading an unchanged page or `data.js` on every open (the service worker's network-first fetch must revalidate, `cache: 'no-cache'`, never `'reload'`), a changed file served stale, or a mascot's recording fetched for a theme that doesn't show it |
 | `npm run check:site` | the site Pages publishes (`scripts/site_files.py`, not the whole repo) missing a file the app, the Lab or the service worker requests: builds it as the deploy does, boots both pages from it and fails on any 404 |
+| `npm run check:own-storage` | Delete my account, a self-heal purge or the service worker clearing the D&D app's saved data, caches or service worker (both apps share andyrbrett.github.io): only `ufc_` keys, `ufc-` caches and this app's own scope |
 | `npm run check:migrations` | a migration that can't apply to what the ones before it built, the rebuilt core tables drifting from production's catalog, or `config.toml`'s JWT settings drifting from the deploy |
 
 **Never push a change that fails `verify`.** If you touched `index.html`,
