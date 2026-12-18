@@ -1,4 +1,4 @@
-# Picked Fight for iOS (App Store build)
+# Called It! MMA Picks for iOS (App Store build)
 
 A [Capacitor](https://capacitorjs.com) shell around the live web app. It loads
 `https://andyrbrett.github.io/ufc-dashboard/` in a native web view and adds
@@ -32,7 +32,7 @@ is what lets the service worker run inside the web view. A bundled build
 
 1. **Apple Developer Program** ($99/yr) at developer.apple.com, as an
    individual or an organisation.
-2. **Register the bundle id** `com.andyrbrett.pickedfight` (Certificates, IDs &
+2. **Register the bundle id** `com.andyrbrett.calledit` (Certificates, IDs &
    Profiles → Identifiers), with the **Push Notifications** capability ticked.
    To use a different id, change `appId` in `capacitor.config.json` and
    `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project, and use it as `APNS_TOPIC`.

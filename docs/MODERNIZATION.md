@@ -178,7 +178,7 @@ What blocks a submission, and where each item stands (updated 2026-10-12).
 
 | Item | Guideline | What shipped |
 | ---- | --------- | ------------ |
-| "UFC" in the app's name | 5.2.1 | Renamed **Picked Fight** (#290): manifest, page and Home Screen titles, PICKED / FIGHT icons, header wordmark, share and Wrapped images, legal pages, FightBot, sign-in email sender. "UFC" remains only where it names the promotion's events |
+| "UFC" in the app's name | 5.2.1 | Renamed **Picked Fight** (#290), then **Called It! MMA Picks** to match the Instagram page (Dec 2026; bundle id `com.andyrbrett.calledit`): manifest, page and Home Screen titles, PICKED / FIGHT icons, header wordmark, share and Wrapped images, legal pages, FightBot, sign-in email sender. "UFC" remains only where it names the promotion's events |
 | Terms of use, agreed at sign-in | 1.2 | `terms.html` (zero tolerance, report and block, no wagering), plus a required Terms tap at sign-in (#289, #293) |
 | Report and block, privacy policy | 1.2 / 5.1 | `0013_safety.sql`, `privacy.html` (earlier) |
 | Delete my account | 5.1.1(v) | `0014_delete_account.sql`, now covering invites too (0020) |

@@ -1,6 +1,6 @@
 {
-  "appId": "com.andyrbrett.pickedfight",
-  "appName": "Picked Fight",
+  "appId": "com.andyrbrett.calledit",
+  "appName": "Called It!",
   "webDir": "www",
   "server": {
     "url": "https://andyrbrett.github.io/ufc-dashboard/",

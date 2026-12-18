@@ -1,103 +1,79 @@
 #!/usr/bin/env python3
 """
-Generate Picked Fight PWA icons.
-Design: red background, "PICKED" bold on top half, thin white divider, "FIGHT" bold on bottom half.
-Both words are contained well within the maskable safe zone (center 80%).
+Generate the Called It! MMA Picks PWA and Home Screen icons.
+
+Design (an interim stand-in for the C!T crest on the Instagram page):
+a deep green field, a gold-trimmed green octagon badge, and "C!T" in
+silver with a gold "!". Everything that matters sits inside the maskable
+safe zone (the centre 80%), so Android's round and squircle masks never
+clip the badge.
 """
 from PIL import Image, ImageDraw, ImageFont
+import math
 import os
 
-RED    = (232, 25, 44)
-WHITE  = (255, 255, 255)
-DARK   = (7, 7, 10)
-TOP, BOTTOM = "PICKED", "FIGHT"
+FIELD  = (10, 38, 26)      # outside the badge
+GREEN  = (19, 92, 58)      # badge face
+GREEN2 = (12, 66, 41)      # inner ring
+GOLD   = (214, 172, 72)
+SILVER = (226, 231, 236)
+SHADOW = (6, 24, 16)
 
 FONT_PATH = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 
+
+def octagon(cx, cy, r):
+    # flat top and bottom, like the octagon on the crest
+    return [(cx + r * math.cos(math.radians(22.5 + 45 * i)),
+             cy + r * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
+
+
 def make_icon(size):
-    img = Image.new("RGB", (size, size), RED)
-    draw = ImageDraw.Draw(img)
+    S = 4  # draw big, then scale down for smooth edges
+    big = size * S
+    img = Image.new("RGB", (big, big), FIELD)
+    d = ImageDraw.Draw(img)
+    c = big / 2
+    safe_r = big * 0.40          # radius of the maskable safe zone
+    r_out = safe_r * 0.98
+    d.polygon(octagon(c, c, r_out), fill=GOLD)
+    d.polygon(octagon(c, c, r_out * 0.92), fill=GREEN2)
+    d.polygon(octagon(c, c, r_out * 0.86), fill=GOLD)
+    d.polygon(octagon(c, c, r_out * 0.83), fill=GREEN)
 
-    # Safe zone: 80% of size centered
-    safe = int(size * 0.80)
-    margin = (size - safe) // 2  # pixels from edge to safe zone
+    # C ! T, sized to fill about 70% of the badge's width
+    target_w = r_out * 1.18
+    lo, hi, best = 8, big, 8
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        f = ImageFont.truetype(FONT_PATH, mid)
+        w = sum(d.textlength(ch, font=f) for ch in "C!T")
+        if w <= target_w:
+            best, lo = mid, mid + 1
+        else:
+            hi = mid - 1
+    f = ImageFont.truetype(FONT_PATH, best)
+    widths = [d.textlength(ch, font=f) for ch in "C!T"]
+    x = c - sum(widths) / 2
+    bb = d.textbbox((0, 0), "C", font=f)
+    y = c - (bb[1] + bb[3]) / 2
+    sh = max(2, big * 0.008)
+    for ch, w in zip("C!T", widths):
+        col = GOLD if ch == "!" else SILVER
+        d.text((x + sh, y + sh), ch, font=f, fill=SHADOW)
+        d.text((x, y), ch, font=f, fill=col)
+        x += w
+    return img.resize((size, size), Image.LANCZOS)
 
-    # Extra inner padding so text doesn't sit right at safe-zone edge
-    pad = int(size * 0.06)
-
-    # Available area for text
-    avail_w = safe - 2 * pad
-    avail_h = safe - 2 * pad
-
-    # Divider thickness
-    div_h = max(2, int(size * 0.015))
-
-    # Vertical split: top half for UFC, bottom half for PICKS (equal)
-    text_area_h = (avail_h - div_h) // 2
-
-    def fit_font(text, max_w, max_h):
-        """Find the largest font size that fits text within max_w x max_h."""
-        lo, hi = 8, size
-        best = 8
-        while lo <= hi:
-            mid = (lo + hi) // 2
-            try:
-                f = ImageFont.truetype(FONT_PATH, mid)
-            except Exception:
-                break
-            bb = draw.textbbox((0, 0), text, font=f)
-            tw = bb[2] - bb[0]
-            th = bb[3] - bb[1]
-            if tw <= max_w and th <= max_h:
-                best = mid
-                lo = mid + 1
-            else:
-                hi = mid - 1
-        return ImageFont.truetype(FONT_PATH, best)
-
-    # Target: text fills ~90% of available width, capped by height
-    target_w = int(avail_w * 0.90)
-
-    ufc_font  = fit_font(TOP, target_w, text_area_h)
-    pick_font = fit_font(BOTTOM, target_w, text_area_h)
-
-    # UFC bounding box
-    ubb = draw.textbbox((0, 0), TOP, font=ufc_font)
-    utw, uth = ubb[2] - ubb[0], ubb[3] - ubb[1]
-
-    # PICKS bounding box
-    pbb = draw.textbbox((0, 0), BOTTOM, font=pick_font)
-    ptw, pth = pbb[2] - pbb[0], pbb[3] - pbb[1]
-
-    # Top of safe zone content
-    top_y = margin + pad
-
-    # UFC: vertically centered in top half
-    ufc_y = top_y + (text_area_h - uth) // 2 - ubb[1]
-    ufc_x = (size - utw) // 2 - ubb[0]
-    draw.text((ufc_x, ufc_y), TOP, font=ufc_font, fill=WHITE)
-
-    # Divider
-    div_y = top_y + text_area_h
-    div_x0 = margin + pad
-    div_x1 = size - margin - pad
-    draw.rectangle([div_x0, div_y, div_x1, div_y + div_h], fill=WHITE)
-
-    # PICKS: vertically centered in bottom half
-    picks_top = div_y + div_h
-    picks_y = picks_top + (text_area_h - pth) // 2 - pbb[1]
-    picks_x = (size - ptw) // 2 - pbb[0]
-    draw.text((picks_x, picks_y), BOTTOM, font=pick_font, fill=WHITE)
-
-    return img
 
 def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
-    for size, name in [(192, "icon-192-v3.png"), (512, "icon-512-v3.png")]:
+    for size, name in [(192, "icon-192-v4.png"), (512, "icon-512-v4.png")]:
         img = make_icon(size)
         img.save(name, "PNG", optimize=True)
         print(f"Saved {name}: {os.path.getsize(name)} bytes")
-    make_icon(512).resize((180, 180), Image.LANCZOS).save("apple-touch-icon-180.png", "PNG", optimize=True)
+    make_icon(180).save("apple-touch-icon-180.png", "PNG", optimize=True)
+
 
 if __name__ == "__main__":
     main()
