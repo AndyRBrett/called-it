@@ -13,8 +13,8 @@
 --   - an email-linked account (is_account());
 --   - a card dated from yesterday (Eastern) to two weeks ahead;
 --   - an ending of 0 (the distance) to 5 (null clears the call);
---   - the bout hasn't started: a round-1 bell (0029) in any room the player
---     is in refuses it;
+--   - the bout hasn't started: its pick lock (0010's pick_lock_at) has not
+--     passed and no round bell (0029) rang for it in any room the player is in;
 --   - at most 30 calls per player per card.
 -- A room's members read each other's calls through room_sim_guesses(room,
 -- date), members only, like 0029's room_finish_calls.
@@ -73,8 +73,11 @@ begin
   -- Stored alphabetically (case-insensitive), as 0029 does, so a flip in the
   -- scrape's order updates the same row.
   if lower(a) collate "C" > lower(b) collate "C" then t := a; a := b; b := t; end if;
-  if exists (select 1 from round_bells g join room_members m on m.room_id = g.room_id and m.user_id = me
-              where g.event_date = p_date and g.f1 = a and g.f2 = b) then
+  -- The bout's pick lock (0010: its scheduled start, else the card's first
+  -- bell) closes calls with no live feed needed, and so does a bell.
+  if now() >= public.pick_lock_at(p_date, a, b)
+     or exists (select 1 from round_bells g join room_members m on m.room_id = g.room_id and m.user_id = me
+                 where g.event_date = p_date and g.f1 = a and g.f2 = b) then
     raise exception 'bout started';
   end if;
   if p_end is null then

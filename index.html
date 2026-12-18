@@ -9052,11 +9052,11 @@ function closeSim(){
 // The right round of a finish is 3, the distance on a decision or draw 2,
 // anything else 0, and a no contest voids it. Calls live on the device
 // (ufc_sim_guess) and, for an email account, in sim_guesses (0037) through
-// guess_sim_end, refused once a round bell rang for the bout in any of the
-// player's rooms. room_sim_guesses(room, date) returns members' calls, shown
+// guess_sim_end, refused once the bout's pick lock passes or a round bell
+// rang for it in any of the player's rooms. room_sim_guesses(room, date) returns members' calls, shown
 // only once the bout starts. Never touches picks, scoring.js or standings.
 var SG_KEY="ufc_sim_guess",SG_FIN=3,SG_DIST=2,SG_POLL_MS=30000;
-var _sg={c:null,off:false,warned:false,room:{key:"",rows:null,state:"",at:0}};
+var _sg={c:null,off:false,warned:false,cur:null,room:{key:"",rows:null,state:"",at:0}};
 // The card's main event: the bout labelled so, else the first bout.
 function sgMainEvent(ev){
   var fs=(ev&&ev.fights)||[];
@@ -9082,9 +9082,10 @@ function sgScore(f,end){
   if(Number(end)===0)return cards?SG_DIST:0;
   return !cards&&Number(f.round)===Number(end)?SG_FIN:0;
 }
-// Open until the bout starts: ESPN's round, a bell or the result closes it.
-function sgOpen(f,espn,bellMax){
-  if(!f||boutDecided(f))return false;
+// Open until the bout starts: its pick lock (the same moment picks on it
+// lock, no live feed needed), ESPN's round, a bell or the result closes it.
+function sgOpen(f,espn,bellMax,locked){
+  if(!f||boutDecided(f)||locked)return false;
   if(espn&&(espn.post||Number(espn.period)>0))return false;
   return !(Number(bellMax)>=1);
 }
@@ -9130,7 +9131,7 @@ function _sgOn(){return !!_sessEmail()&&!_sg.off;}
 function _sgIsOpen(ev,f){
   var tonight=typeof fnEv!=="undefined"&&fnEv&&fnEv.date===ev.date;
   var espn=typeof fcLiveRound==="function"?fcLiveRound(ev.date,f):null;
-  return sgOpen(f,espn,tonight&&typeof _fcBellMax==="function"?_fcBellMax(f):0);
+  return sgOpen(f,espn,tonight&&typeof _fcBellMax==="function"?_fcBellMax(f):0,typeof fightLocked==="function"&&fightLocked(ev,f));
 }
 // A tap on an ending: the same one again clears it.
 function sgCall(ev,f,end){
@@ -9209,12 +9210,35 @@ function sgRedraw(f,ev){
   var old=document.getElementById("sg-panel");
   if(old&&old.parentNode)old.parentNode.replaceChild(sgPanel(f,ev),old);
 }
+// The card and bout as the latest data has them (a result lands by reloading
+// EVENTS), else the ones the sheet opened with.
+function sgFresh(ev,f){
+  var list=typeof EVENTS!=="undefined"&&Array.isArray(EVENTS)?EVENTS:[],k=_rsBoutKey(f.f1.n,f.f2.n);
+  for(var i=0;i<list.length;i++){
+    var e=list[i];if(!e||e.date!==ev.date)continue;
+    var fs=e.fights||[];
+    for(var j=0;j<fs.length;j++)if(fs[j]&&fs[j].f1&&fs[j].f2&&_rsBoutKey(fs[j].f1.n,fs[j].f2.n)===k)return {ev:e,f:fs[j]};
+  }
+  return {ev:ev,f:f};
+}
+// While the sheet is open: re-read the room's calls, check whether the bout
+// has started or finished, and redraw, so calls close and results show
+// without reopening it.
+setInterval(function(){
+  if(typeof document!=="undefined"&&document.hidden)return;
+  var cur=_sg.cur,ov=document.getElementById("sim-overlay");
+  if(!cur||!ov||!ov.classList.contains("open")||!document.getElementById("sg-panel"))return;
+  var now=sgFresh(cur.ev,cur.f);
+  if(typeof espnLiveRefresh==="function"&&typeof fightLocked==="function"&&fightLocked(now.ev,now.f)&&!boutDecided(now.f))espnLiveRefresh(now.ev);
+  sgLoadRoom(now.ev,false).then(function(){if(_sg.cur===cur&&document.getElementById("sg-panel"))sgRedraw(now.f,now.ev);});
+},15000);
 // The sheet adds the game on a main event, then refreshes it once the
 // room's calls are in.
 function sgAttach(body,f,ev){
-  if(!body||!ev||!sgIsMain(ev,f))return false;
+  if(!body||!ev||!sgIsMain(ev,f)){_sg.cur=null;return false;}
+  var cur=_sg.cur={f:f,ev:ev};
   body.appendChild(sgPanel(f,ev));
-  sgLoadRoom(ev,false).then(function(){if(document.getElementById("sg-panel"))sgRedraw(f,ev);});
+  sgLoadRoom(ev,false).then(function(){if(_sg.cur===cur&&document.getElementById("sg-panel"))sgRedraw(f,ev);});
   return true;
 }
 // sim-guess:end
