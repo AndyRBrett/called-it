@@ -214,6 +214,16 @@ await db.exec(`insert into auth.sessions (id, user_id, created_at) values ('${S_
 await claims({ is_anonymous: false, session_id: S_NEW });
 check("a fresh sign-in after the delete starts over and writes normally",
   !(await refused(as("authenticated", C, `insert into user_prefs (user_id) values ('${C}')`))));
+await claims({ is_anonymous: false, session_id: S_OLD });
+check("the old session can't delete again, wiping what the fresh sign-in added",
+  await deniedAsDeleted(as("authenticated", C, `select public.delete_my_account()`)) &&
+  await count(`select count(*)::int n from user_prefs where user_id = '${C}'`) === 1);
+check("...nor delete it row by row",
+  await deniedAsDeleted(as("authenticated", C, `delete from user_prefs where user_id = '${C}'`)) &&
+  await count(`select count(*)::int n from user_prefs where user_id = '${C}'`) === 1);
+check("...and the stale check isn't an RPC", await refused(as("authenticated", C, `select public.account_session_stale()`)));
+await claims({ is_anonymous: false, session_id: S_NEW });
+check("the fresh session can still delete its own rows", !(await refused(as("authenticated", C, `delete from user_prefs where user_id = '${C}'`))));
 check("the deletion record is service-only", await refused(as("authenticated", C, `select * from public.account_deletions`)));
 const resA2 = (await as("authenticated", B, `select 1 r`)).rows[0].r;
 check("a login nothing else uses is still deleted (Alice, above)", res.login === 1 && resA2 === 1 &&
