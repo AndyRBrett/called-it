@@ -16976,14 +16976,14 @@ function anIntroLines(f,stats,rankOf){
   if(!f||!f.f1||!f.f2||!_anClean(f.f1.n)||!_anClean(f.f2.n))return [];
   var wc=_anClean(f.wc,40),div=wc.toLowerCase(),lbl=String(f.lbl||""),lines=[];
   if(/^main event/i.test(lbl))lines.push("Ladies and gentlemen... this is the main event of the evening!");
-  else if(/^co-main/i.test(lbl))lines.push("Ladies and gentlemen... it is time for the co-main event!");
+  else if(/^co-main/i.test(lbl))lines.push("Ladies and gentlemen... next up, the co-main event!");
   else lines.push("Ladies and gentlemen... our next bout"+(div?" is a "+div+" contest":"")+"!");
   var belt=_anClean(f.belt,20);
   if(belt)lines.push("And it is for the "+belt+" title!");
   else if(f.title&&div)lines.push("And it is for the "+div+" championship of the world!");
   var corner=function(side,first){
     var x=f[side],st=(typeof stats==="function"&&stats(_anClean(x.n)))||null,bits=[];
-    bits.push(first?"Introducing first... fighting out of the blue corner.":"And across the Octagon... fighting out of the red corner.");
+    bits.push(first?"Introducing first... fighting out of the blue corner.":"And in the opposite corner... fighting out of the red corner.");
     var rk=String(x.rk||"").trim();
     var rn=Number(/^\d{1,2}$/.test(rk)?rk:(typeof rankOf==="function"&&rankOf(_anClean(x.n)))||0);
     if(/^c$/i.test(rk))bits.push(belt?"The reigning, defending "+belt+" champion.":f.title?"The reigning, defending "+(div?div+" ":"")+"champion of the world.":"The champion.");

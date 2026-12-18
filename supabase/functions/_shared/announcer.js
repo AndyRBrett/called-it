@@ -4,7 +4,7 @@
 // voice; check:announcer holds the two to the same output. The announcer-voice
 // edge function voices these lines and nothing a caller sends.
 //
-// Blue corner first, red corner last, as in the Octagon. No round counts (a
+// Blue corner first, red corner last, as arena intros go. No round counts (a
 // co-main booked for five isn't marked in the data) and no pronouns.
 
 // eslint-disable-next-line no-control-regex
@@ -41,7 +41,7 @@ export function anIntroLines(f, stats, rankOf) {
   const lbl = String(f.lbl || "");
   const lines = [];
   if (/^main event/i.test(lbl)) lines.push("Ladies and gentlemen... this is the main event of the evening!");
-  else if (/^co-main/i.test(lbl)) lines.push("Ladies and gentlemen... it is time for the co-main event!");
+  else if (/^co-main/i.test(lbl)) lines.push("Ladies and gentlemen... next up, the co-main event!");
   else lines.push("Ladies and gentlemen... our next bout" + (div ? " is a " + div + " contest" : "") + "!");
   // A non-UFC belt on the line (the BMF title) is named as itself, never as
   // the division's championship.
@@ -51,7 +51,7 @@ export function anIntroLines(f, stats, rankOf) {
   const corner = (side, first) => {
     const x = f[side], st = (typeof stats === "function" && stats(clean(x.n))) || null;
     const bits = [];
-    bits.push(first ? "Introducing first... fighting out of the blue corner." : "And across the Octagon... fighting out of the red corner.");
+    bits.push(first ? "Introducing first... fighting out of the blue corner." : "And in the opposite corner... fighting out of the red corner.");
     const rk = String(x.rk || "").trim();
     const rn = Number(/^\d{1,2}$/.test(rk) ? rk : (typeof rankOf === "function" && rankOf(clean(x.n))) || 0);
     if (/^c$/i.test(rk)) bits.push(belt ? "The reigning, defending " + belt + " champion." : f.title ? "The reigning, defending " + (div ? div + " " : "") + "champion of the world." : "The champion.");
