@@ -31,6 +31,7 @@ declare
   out jsonb := '{}'::jsonb;
   n integer;
   t text;
+  c text;
 begin
   if me is null then raise exception 'not signed in'; end if;
 
@@ -61,6 +62,45 @@ begin
   for t in select c.relname from pg_class c join pg_namespace s on s.oid = c.relnamespace
            where s.nspname = 'public' and c.relkind = 'r' and c.relname like 'picks\_backup\_%' loop
     execute format('delete from public.%I where user_id = $1', t) using me;
+  end loop;
+
+  -- The DnD app signs in to this same project, so this login is its login
+  -- too, and deleting it here deletes it there. Its rows go with it, so
+  -- nothing of the player's is left behind under a dead uid: games they host
+  -- (with every scene, line, map and note in them: the room's foreign keys
+  -- cascade, and the room-scoped notes are cleared by code), their lines,
+  -- seats, reactions, side quests and usage counts in anyone's game, and
+  -- their host status. Shared campaign notes they saved stay for the rest of
+  -- the party, without their name on them. The app's delete screen says so.
+  if to_regclass('public.dnd_rooms') is not null then
+    for c in select code from public.dnd_rooms where host_id::text = me loop
+      foreach t in array array['dnd_journal', 'dnd_party_hp', 'dnd_party_resources'] loop
+        if to_regclass('public.' || t) is not null then
+          execute format('delete from public.%I where scope = $1', t) using 'room:' || c;
+        end if;
+      end loop;
+      if to_regclass('public.dnd_voice_clips') is not null then
+        delete from public.dnd_voice_clips where code = c;
+      end if;
+    end loop;
+    delete from public.dnd_rooms where host_id::text = me;
+    get diagnostics n = row_count; out := out || jsonb_build_object('dnd_rooms.host_id', n);
+  end if;
+  foreach t in array array['dnd_actions:user_id', 'dnd_ai_usage:user_id', 'dnd_voice_usage:user_id',
+                           'dnd_side_quests:user_id', 'dnd_hosts:user_id', 'dnd_presence:account',
+                           'dnd_spectators:account', 'dnd_mood:account', 'dnd_chants:account'] loop
+    if to_regclass('public.' || split_part(t, ':', 1)) is not null then
+      execute format('delete from public.%I where %I::text = $1', split_part(t, ':', 1), split_part(t, ':', 2)) using me;
+      get diagnostics n = row_count;
+      out := out || jsonb_build_object(replace(t, ':', '.'), n);
+    end if;
+  end loop;
+  foreach t in array array['dnd_hosts:added_by', 'dnd_campaigns:updated_by', 'dnd_campaign_versions:saved_by',
+                           'dnd_party_hp:updated_by', 'dnd_party_resources:updated_by'] loop
+    if to_regclass('public.' || split_part(t, ':', 1)) is not null then
+      execute format('update public.%I set %I = null where %I::text = $1',
+                     split_part(t, ':', 1), split_part(t, ':', 2), split_part(t, ':', 2)) using me;
+    end if;
   end loop;
 
   -- The login itself. Only a real auth uid has one.
@@ -102,7 +142,10 @@ begin
   foreach t in array array['picks', 'user_prefs', 'challenges', 'rooms', 'room_members',
                            'user_blocks', 'content_reports', 'push_subs', 'room_join_misses',
                            'roast_inbox', 'invite_codes', 'invites', 'fantasy_picks', 'fantasy_queue', 'round_scores', 'finish_calls',
-                           'bold_calls', 'bold_votes', 'trivia_answers', 'survivor_picks', 'hedges', 'sim_guesses'] loop
+                           'bold_calls', 'bold_votes', 'trivia_answers', 'survivor_picks', 'hedges', 'sim_guesses',
+                           -- the DnD app's tables written as the player (same login)
+                           'dnd_rooms', 'dnd_actions', 'dnd_side_quests', 'dnd_presence', 'dnd_spectators',
+                           'dnd_mood', 'dnd_chants'] loop
     if to_regclass('public.' || t) is not null then
       execute format('drop trigger if exists refuse_deleted_account on public.%I', t);
       execute format('create trigger refuse_deleted_account before insert or update on public.%I

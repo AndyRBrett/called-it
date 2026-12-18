@@ -54,7 +54,30 @@ await db.exec(`
 `);
 for (const m of ["0003_challenges.sql", "0004_user_prefs.sql", "0006_rooms.sql", "0008_rooms_codes_throttle.sql",
   "0009_ai_quota.sql", "0010_picks_lock.sql", "0013_safety.sql", "0014_delete_account.sql", "0016_roast_inbox.sql", "0022_apns_devices.sql", "0025_room_fantasy.sql", "0026_round_scores.sql"]) await db.exec(mig(m));
-await db.exec(mig("0014_delete_account.sql"));   // re-runnable
+// The DnD app's tables (its own repo's migrations; the same login signs in to
+// both apps): just the columns the delete touches, as production has them.
+await db.exec(`
+  create table public.dnd_rooms (code text primary key, host_id uuid not null, party jsonb);
+  create table public.dnd_actions (id bigserial primary key, code text references public.dnd_rooms(code) on delete cascade, user_id uuid not null, text text);
+  create table public.dnd_scenes (id bigserial primary key, code text references public.dnd_rooms(code) on delete cascade, text text);
+  create table public.dnd_ai_usage (id bigserial primary key, code text references public.dnd_rooms(code) on delete cascade, user_id uuid not null);
+  create table public.dnd_voice_usage (id bigserial primary key, code text, user_id uuid);
+  create table public.dnd_voice_clips (key text primary key, code text, audio text);
+  create table public.dnd_side_quests (id bigserial primary key, code text references public.dnd_rooms(code) on delete cascade, user_id uuid not null);
+  create table public.dnd_hosts (user_id uuid primary key, added_by uuid);
+  create table public.dnd_presence (code text references public.dnd_rooms(code) on delete cascade, account uuid not null, character integer);
+  create table public.dnd_spectators (code text references public.dnd_rooms(code) on delete cascade, account uuid not null, name text);
+  create table public.dnd_mood (id bigserial primary key, code text references public.dnd_rooms(code) on delete cascade, account uuid not null);
+  create table public.dnd_chants (id bigserial primary key, code text references public.dnd_rooms(code) on delete cascade, account uuid not null);
+  create table public.dnd_campaigns (id uuid primary key, history text, updated_by uuid);
+  create table public.dnd_campaign_versions (id bigserial primary key, campaign_id uuid references public.dnd_campaigns(id) on delete cascade, saved_by uuid);
+  create table public.dnd_journal (scope text primary key, data jsonb);
+  create table public.dnd_party_hp (scope text, name text, updated_by uuid, primary key (scope, name));
+  create table public.dnd_party_resources (scope text, name text, updated_by uuid, primary key (scope, name));
+  grant select, insert, update, delete on all tables in schema public to authenticated;
+  grant usage on all sequences in schema public to authenticated;
+`);
+await db.exec(mig("0014_delete_account.sql"));   // re-runnable, and now sees the DnD tables
 
 // Two players with a bit of everything. Alice's pick on a long-past card is
 // locked (no schedule row: midnight ET after its date), so only the owner can
@@ -86,6 +109,38 @@ await db.exec(`
   insert into user_blocks (blocker_id, blocked_id) values ('${A}', '33333333-3333-3333-3333-333333333333'), ('${B}', '${A}');
   insert into content_reports (reporter_id, reported_id, kind) values ('${A}', '${B}', 'roast'), ('${B}', '${A}', 'roast');
 `);
+
+// DnD: Alice hosts one game (Bob plays in it) and plays in Bob's.
+await db.exec(`
+  insert into dnd_rooms (code, host_id) values ('ALICEGAME', '${A}'), ('BOBGAME', '${B}');
+  insert into dnd_actions (code, user_id, text) values ('ALICEGAME', '${A}', 'I open the door'), ('ALICEGAME', '${B}', 'I follow'),
+    ('BOBGAME', '${A}', 'I cast light'), ('BOBGAME', '${B}', 'I roll'), ('BOBGAME', '${B}', 'I roll again');
+  insert into dnd_scenes (code, text) values ('ALICEGAME', 'a cave'), ('BOBGAME', 'a tower');
+  insert into dnd_ai_usage (code, user_id) values ('BOBGAME', '${A}'), ('BOBGAME', '${B}');
+  insert into dnd_voice_usage (code, user_id) values ('BOBGAME', '${A}'), ('BOBGAME', '${B}');
+  insert into dnd_voice_clips (key, code) values ('a1', 'ALICEGAME'), ('b1', 'BOBGAME');
+  insert into dnd_side_quests (code, user_id) values ('BOBGAME', '${A}'), ('BOBGAME', '${B}');
+  insert into dnd_hosts (user_id, added_by) values ('${A}', null), ('${B}', '${A}');
+  insert into dnd_presence (code, account) values ('BOBGAME', '${A}'), ('BOBGAME', '${B}');
+  insert into dnd_spectators (code, account, name) values ('BOBGAME', '${A}', 'Alice');
+  insert into dnd_mood (code, account) values ('BOBGAME', '${A}'), ('BOBGAME', '${B}');
+  insert into dnd_chants (code, account) values ('BOBGAME', '${A}');
+  insert into dnd_campaigns (id, history, updated_by) values ('99999999-9999-4999-8999-999999999999', 'the saga', '${A}');
+  insert into dnd_campaign_versions (campaign_id, saved_by) values ('99999999-9999-4999-8999-999999999999', '${A}');
+  insert into dnd_journal (scope, data) values ('room:ALICEGAME', '{}'), ('room:BOBGAME', '{}');
+  insert into dnd_party_hp (scope, name, updated_by) values ('room:ALICEGAME', 'Wiz', '${B}'), ('room:BOBGAME', 'Wiz', '${A}');
+  insert into dnd_party_resources (scope, name, updated_by) values ('room:BOBGAME', 'Wiz', '${A}');
+`);
+const dndOf = async (u) => (await db.query(`select (
+  (select count(*) from dnd_rooms where host_id = '${u}') + (select count(*) from dnd_actions where user_id = '${u}') +
+  (select count(*) from dnd_ai_usage where user_id = '${u}') + (select count(*) from dnd_voice_usage where user_id = '${u}') +
+  (select count(*) from dnd_side_quests where user_id = '${u}') + (select count(*) from dnd_hosts where user_id = '${u}' or added_by = '${u}') +
+  (select count(*) from dnd_presence where account = '${u}') + (select count(*) from dnd_spectators where account = '${u}') +
+  (select count(*) from dnd_mood where account = '${u}') + (select count(*) from dnd_chants where account = '${u}') +
+  (select count(*) from dnd_campaigns where updated_by = '${u}') + (select count(*) from dnd_campaign_versions where saved_by = '${u}') +
+  (select count(*) from dnd_party_hp where updated_by = '${u}') + (select count(*) from dnd_party_resources where updated_by = '${u}'))::int n`)).rows[0].n;
+const bobDndBefore = await dndOf(B);
+const deniedAsDeleted2 = async (p) => { try { await p; return false; } catch (e) { return /account deleted/.test(e.message); } };
 
 async function as(role, uid, sql) {
   await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${uid || ""}', false); set role ${role};`);
@@ -123,6 +178,27 @@ for (const [k, v] of Object.entries(after)) check(`Alice's ${k}: all gone`, v ==
 check("Bob's challenges with Alice go too (they name a deleted account), and his draft in her room; nothing else of his moves",
   JSON.stringify(await holdings(B)) === JSON.stringify({ ...before, challenges: 0, seats: 1, blocks: 0, fantasy: 0 }));
 check("...his own room survives, minus Alice's seat", await count(`select count(*)::int n from room_members r join rooms o on o.id = r.room_id where o.owner_id = '${B}'`) === 1);
+// The DnD app shares the login, so its rows go too.
+check("DnD: nothing keyed to Alice is left in any DnD table", await dndOf(A) === 0);
+check("DnD: the game she hosted is gone, with its scenes, voice clips and room notes",
+  await count(`select count(*)::int n from dnd_scenes where code = 'ALICEGAME'`) === 0 &&
+  await count(`select count(*)::int n from dnd_voice_clips where code = 'ALICEGAME'`) === 0 &&
+  await count(`select count(*)::int n from dnd_journal where scope = 'room:ALICEGAME'`) === 0 &&
+  await count(`select count(*)::int n from dnd_party_hp where scope = 'room:ALICEGAME'`) === 0);
+check("DnD: Bob's game stays whole except Alice's own lines",
+  await count(`select count(*)::int n from dnd_rooms where code = 'BOBGAME'`) === 1 &&
+  await count(`select count(*)::int n from dnd_actions where code = 'BOBGAME'`) === 2 &&
+  await count(`select count(*)::int n from dnd_scenes where code = 'BOBGAME'`) === 1 &&
+  await count(`select count(*)::int n from dnd_journal where scope = 'room:BOBGAME'`) === 1 &&
+  await count(`select count(*)::int n from dnd_party_hp where scope = 'room:BOBGAME'`) === 1);
+check("DnD: shared campaign notes stay, without her name on them",
+  await count(`select count(*)::int n from dnd_campaigns where history = 'the saga' and updated_by is null`) === 1 &&
+  await count(`select count(*)::int n from dnd_campaign_versions where saved_by is null`) === 1);
+check("DnD: Bob keeps his host status (she added him) and everything else of his, minus his line and HP note in her game",
+  await count(`select count(*)::int n from dnd_hosts where user_id = '${B}' and added_by is null`) === 1 &&
+  await dndOf(B) === bobDndBefore - 2);
+check("DnD: a leftover token can't put her back in a game",
+  await deniedAsDeleted2(as("authenticated", A, `insert into dnd_presence (code, account) values ('BOBGAME', '${A}')`)));
 check("reports stay (a moderation record), both filed by and about her", await count(`select count(*)::int n from content_reports`) === 2);
 check("the RPC takes no arguments: there is no way to aim it at someone else",
   await count(`select count(*)::int n from pg_proc where proname = 'delete_my_account' and pronargs = 0`) === 1 &&
@@ -179,12 +255,16 @@ check("...and reports success only when it succeeds: no partial fallback, a miss
   /if\(!r\.ok\)throw new Error\("delete account "\+r\.status\);/.test(del) &&
   !/delete_my_picks|_deleteAccountRows|status!==404/.test(del) && !/function _deleteAccountRows/.test(html));
 check("the dialog says the login goes too", /permanently deletes your account: your sign-in/.test(html));
+check("...and that it is the DnD app's sign-in too, with the games you host there",
+  /same sign-in as the DnD app/.test(html) && /games you host there/.test(html));
 
 // --- 3. the privacy policy -------------------------------------------------------
 const pp = readFileSync(join(ROOT, "privacy.html"), "utf8");
 check("the privacy policy says Delete my account removes the email and challenges",
   /Delete my account/.test(pp) && /linked email address/.test(pp.slice(pp.indexOf("Deleting your data"))) &&
   !/To also remove your linked email address/.test(pp));
+check("...and the DnD app's data, games you host included",
+  /DnD app/.test(pp.slice(pp.indexOf("Deleting your data"))) && /games you host/.test(pp.slice(pp.indexOf("Deleting your data"))));
 
 if (failures) { console.error(`\ncheck:delete — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:delete — all good");

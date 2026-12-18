@@ -1715,6 +1715,7 @@ body.tv-on .tabbar{display:none}
 .nm-btn:hover{opacity:.88}
 .nm-btn:disabled{opacity:.5;cursor:not-allowed}
 .nm-err{color:#ff5555;font-size:12px;text-align:center;margin:-4px 0 10px;display:none}
+.del-dnd{color:var(--muted);font-size:12.5px}
 .nm-del-link{display:block;width:100%;background:none;border:none;color:var(--muted);padding:0;margin-top:14px;font:500 12.5px var(--font-body);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .nm-del-link:hover{color:#ff5555}
 .nm-del-actions{display:flex;gap:10px}
@@ -2691,6 +2692,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="nm-box" style="max-width:300px">
     <div class="nm-top"><h3>Delete account?</h3></div>
     <p>This permanently deletes your account: your sign-in (and linked email), profile, all your picks, challenges, rooms, blocks and notification settings. Your leaderboard entry will be gone for good. This can't be undone.</p>
+    <p class="del-dnd">If you also play the DnD app, it's the same sign-in as the DnD app, so that account goes too: your characters' lines and seats in other games, and any games you host there, for everyone in them.</p>
     <div class="nm-del-actions">
       <button class="nm-btn nm-btn-ghost" onclick="closeDeleteConfirm()">Cancel</button>
       <button class="nm-btn nm-btn-danger" id="delConfirmBtn" onclick="deleteAccount()">Delete forever</button>

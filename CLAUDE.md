@@ -1924,7 +1924,13 @@ change.** The migration is applied by hand and send-push needs a Supabase deploy
 lock lets it through) removes the auth login (cascading to identities and sessions)
 and every row keyed to the caller: picks, rollback `picks_backup_*` snapshots,
 push_subs, prefs, rooms and seats, challenges on either side, blocks either way,
-AI usage, wrong room codes. Reports stay as a moderation record. **A new table
+AI usage, wrong room codes. Reports stay as a moderation record. **The DnD app
+signs in to the same project**, so the same login is its login: the delete also
+removes the caller's `dnd_*` rows (games they host, with everything in them;
+their lines, seats, side quests, reactions and usage in other games; host
+status), keeps shared campaign notes with the name nulled, and the delete
+dialog and `privacy.html` say so. A new DnD table holding a user id goes into
+0014 too, though its schema lives in the DnD repo. **A new table
 holding a user id goes into that function and into `privacy.html` in the same
 change.** The app has **no fallback**: a partial delete reported as a full one
 would be false, so anything but success is "try again", and the migration must be
