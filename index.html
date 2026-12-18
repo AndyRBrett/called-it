@@ -1715,6 +1715,13 @@ body.tv-on .tabbar{display:none}
 .nm-btn:hover{opacity:.88}
 .nm-btn:disabled{opacity:.5;cursor:not-allowed}
 .nm-err{color:#ff5555;font-size:12px;text-align:center;margin:-4px 0 10px;display:none}
+.credits-box{max-width:360px;max-height:80vh;overflow:auto}
+.credits-sub{color:var(--muted);font-size:12.5px}
+.credits-row{padding:8px 0;border-top:1px solid var(--border)}
+.credits-name{font-weight:600}
+.credits-by{color:var(--muted);font-size:12.5px;margin:2px 0}
+.credits-link{font-size:12.5px;color:var(--gold)}
+.credits-empty{color:var(--muted)}
 .nm-del-link{display:block;width:100%;background:none;border:none;color:var(--muted);padding:0;margin-top:14px;font:500 12.5px var(--font-body);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .nm-del-link:hover{color:#ff5555}
 .nm-del-actions{display:flex;gap:10px}
@@ -2722,6 +2729,14 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="safety-sub">Blocked players</div>
     <div id="safetyBlocked" class="safety-list"></div>
     <a class="nm-btn safety-link" href="privacy.html" target="_blank" rel="noopener">Read the privacy policy</a>
+    <button type="button" class="nm-btn nm-btn-ghost safety-link" onclick="openPhotoCredits()">📸 Photo credits</button>
+  </div>
+</div>
+<div class="nm-bg" id="creditsBg" style="z-index:610" onclick="if(event.target===this)closePhotoCredits()" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
+  <div class="nm-box credits-box">
+    <div class="nm-top"><h3 id="creditsTitle">📸 Photo credits</h3><button type="button" class="share-modal-xbtn" onclick="closePhotoCredits()" aria-label="Close">x</button></div>
+    <p class="credits-sub">Fighter photos come from Wikimedia Commons, each under its own free license. Here's who took each one you've seen.</p>
+    <div id="creditsList" class="credits-list"></div>
   </div>
 </div>
 <!-- AI consent: asked once, the first time an AI feature is tapped. Every
@@ -8656,6 +8671,18 @@ function _photoCandidates(name){
 // title above, so a name that found no fighter page at all gets one search.
 // A result counts only if its title IS the name once accents, case and a
 // trailing "(...)" are folded away: search ranks other fighters too.
+// Only a photo from Wikimedia Commons: Commons takes only freely licensed
+// files, each with its author and licence on its file page. A file uploaded to
+// English Wikipedia itself (/wikipedia/en/) is often a non-free "fair use"
+// image, which an app can't use. Returns the Commons file name, or "".
+function _photoCommonsFile(src){
+  try{
+    var u=new URL(String(src||""));
+    var m=/^\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/.exec(u.pathname);
+    return m?decodeURIComponent(m[1]):"";
+  }catch(e){return "";}
+}
+function _photoOk(src){var u=_safeImgUrl(src);return u&&_photoCommonsFile(u)?u:null;}
 function _photoFold(s){
   s=String(s||"").replace(/\s*\([^)]*\)\s*$/,"");
   try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");}catch(e){}
@@ -8668,7 +8695,7 @@ function _photoFromSearch(d,name){
   for(var i=0;i<pages.length;i++){
     var pg=pages[i];
     if(!pg||!pg.title||_photoFold(pg.title)!==want||!pg.thumbnail||!PHOTO_SUBJECT_RE.test(pg.description||""))continue;
-    var src=_safeImgUrl(pg.thumbnail.source);
+    var src=_photoOk(pg.thumbnail.source);
     if(src)return src;
   }
   return null;
@@ -8693,7 +8720,7 @@ function _photoFromReply(d,cands){
     var t=cands[i];t=norm[t]||t;t=red[t]||t;
     var pg=byTitle[t];
     if(!pg||pg.missing||!pg.thumbnail||!PHOTO_SUBJECT_RE.test(pg.description||""))continue;
-    var src=_safeImgUrl(pg.thumbnail.source);
+    var src=_photoOk(pg.thumbnail.source);
     if(src)return src;
   }
   return null;
@@ -8701,7 +8728,7 @@ function _photoFromReply(d,cands){
 function _photoInto(slot,name,ufc){
   var espn=ufc?_espnPhotoUrl(name):null;
   if(espn){_setPhoto(slot,espn,function(){_photoInto(slot,name,false);});return;}
-  var hit=_safeImgUrl(FIGHTER_PHOTOS[name]);
+  var hit=_photoOk(FIGHTER_PHOTOS[name]);
   if(hit){_setPhoto(slot,hit);return;}
   var miss=FIGHTER_PHOTO_MISS[name];
   if((miss&&Date.now()-miss<PHOTO_MISS_TTL_MS)||_photoTried[name])return;
@@ -8727,6 +8754,68 @@ function _photoInto(slot,name,ufc){
       .then(function(){delete _photoWaiters[name];done();});
   });
   _photoPump();
+}
+// Photo credits: each Commons photo this phone has shown, with its author and
+// licence read from the file's own page (fetched only when the sheet opens, 50
+// files a request), linked to that page. Commons' licences (CC BY, CC BY-SA)
+// ask for exactly this credit.
+var PHOTO_CREDIT_API="https://en.wikipedia.org/w/api.php?action=query&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName%7CUsageTerms&format=json&formatversion=2&origin=*";
+var _photoCredits={};   // Commons file name -> {artist, licence}
+function _creditText(html){
+  // Commons gives the author as HTML; read it as text, never insert it.
+  try{return String(new DOMParser().parseFromString(String(html||""),"text/html").body.textContent||"").replace(/\s+/g," ").trim().slice(0,120);}
+  catch(e){return "";}
+}
+function photoCreditRows(){
+  var rows=[],seen={};
+  Object.keys(FIGHTER_PHOTOS).sort().forEach(function(name){
+    var src=_photoOk(FIGHTER_PHOTOS[name]),file=src?_photoCommonsFile(src):"";
+    if(!file||seen[name])return;seen[name]=1;
+    rows.push({name:name,file:file,page:"https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(file.replace(/ /g,"_"))});
+  });
+  return rows;
+}
+function _photoCreditsFetch(files){
+  var todo=files.filter(function(f){return !_photoCredits[f];});
+  var batches=[];for(var i=0;i<todo.length;i+=50)batches.push(todo.slice(i,i+50));
+  return Promise.all(batches.map(function(b){
+    var titles=b.map(function(f){return "File:"+f.replace(/_/g," ");}).join("|");
+    return fetch(PHOTO_CREDIT_API+"&titles="+encodeURIComponent(titles)).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+      .then(function(d){
+        var q=d&&d.query||{},norm={};
+        (q.normalized||[]).forEach(function(x){norm[x.to]=x.from;});
+        (q.pages||[]).forEach(function(pg){
+          var meta=((pg.imageinfo||[])[0]||{}).extmetadata||{};
+          var title=norm[pg.title]||pg.title||"",f=title.replace(/^File:/,"").replace(/ /g,"_");
+          var lic=_creditText((meta.LicenseShortName||{}).value)||_creditText((meta.UsageTerms||{}).value);
+          _photoCredits[f]=_photoCredits[f.replace(/_/g," ")]={artist:_creditText((meta.Artist||{}).value),licence:lic};
+        });
+      }).catch(function(){});
+  }));
+}
+function openPhotoCredits(){
+  var bg=document.getElementById("creditsBg");if(!bg)return;
+  bg.classList.add("open");renderPhotoCredits();
+  var rows=photoCreditRows();
+  _photoCreditsFetch(rows.map(function(r){return r.file;})).then(renderPhotoCredits);
+}
+function closePhotoCredits(){var bg=document.getElementById("creditsBg");if(bg)bg.classList.remove("open");}
+function renderPhotoCredits(){
+  var list=document.getElementById("creditsList");if(!list)return;
+  list.textContent="";
+  var rows=photoCreditRows();
+  if(!rows.length){var e=document.createElement("p");e.className="credits-empty";e.textContent="No fighter photos on this phone yet. They show up here once a card with photos has loaded.";list.appendChild(e);return;}
+  rows.forEach(function(r){
+    var c=_photoCredits[r.file]||_photoCredits[r.file.replace(/_/g," ")];
+    var row=document.createElement("div");row.className="credits-row";
+    var nm=document.createElement("div");nm.className="credits-name";nm.textContent=r.name;row.appendChild(nm);
+    var by=document.createElement("div");by.className="credits-by";
+    by.textContent=c?("Photo: "+(c.artist||"see its page")+(c.licence?" · "+c.licence:"")):"Photo: loading its credit…";
+    row.appendChild(by);
+    var a=document.createElement("a");a.className="credits-link";a.href=r.page;a.target="_blank";a.rel="noopener";
+    a.textContent="Wikimedia Commons page";row.appendChild(a);
+    list.appendChild(row);
+  });
 }
 // fighter-photos:end
 
@@ -9766,6 +9855,8 @@ var WHATS_NEW=[
    desc:"Open 🎲 Sim it on a card's main event and call how it ends: the round of a finish, or the distance. The right round scores 3, the distance on a decision 2. Your room sees everyone's calls once the fight starts. A side game, separate from your picks."}
   ,{id:"2026-12-18-zcalled-it",emoji:"🥊",title:"We're Called It! MMA Picks now",
    desc:"Same game, same picks, same leaderboard, new name to match our Instagram, @calleditmmapicks. The default theme takes the new name too. If you added the app to your Home Screen it keeps working; re-add it from the Share menu for the new name and the C!T icon."}
+  ,{id:"2026-12-18-zzphoto-credits",emoji:"📸",title:"Photo credits",
+   desc:"Fighter photos from Wikimedia Commons now credit the person who took each one, with its license and a link to its page. Find them in Menu → Privacy & Safety → 📸 Photo credits."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -20168,6 +20259,8 @@ var _escClosers=[
   ["aiConsentBg",function(){_aiConsentAnswer(false);}],
   // First: FightBot opens on top of Ranks, so Escape closes it before the board.
   ["botModal",function(){closeBot();}],
+  // Photo credits open over Privacy & Safety: close them first.
+  ["creditsBg",function(){closePhotoCredits();}],
   ["fcg-overlay",function(){closeFirstCardGuide();}],
   ["picksSheet",function(){closePicksSheet();}],
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
