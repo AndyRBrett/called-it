@@ -171,6 +171,55 @@ check("a live account still writes normally (Bob's pick, prefs, room)",
 check("our own functions (no auth.uid()) are untouched", !(await refused(db.query(`insert into push_subs (user_id, endpoint) values ('svc-test', 'https://push/x')`))));
 check("the guard isn't an RPC", await refused(as("authenticated", B, `select public.refuse_deleted_account()`)));
 
+// --- 1b. a login D&D Table Live still uses ---------------------------------------
+// The two apps share one Supabase project and its logins. Deleting this app's
+// account must not delete the login (dnd_* rows cascade from it): it keeps the
+// login, removes everything of ours, and refuses this app's writes from any
+// session that began before the delete, while a fresh sign-in writes again.
+const C = "44444444-4444-4444-4444-444444444444";
+const S_OLD = "55555555-5555-5555-5555-555555555555", S_NEW = "66666666-6666-6666-6666-666666666666";
+await db.exec(`
+  create table auth.sessions (id uuid primary key, user_id uuid references auth.users(id) on delete cascade, created_at timestamptz not null);
+  create table public.dnd_rooms (id bigserial primary key, host_id uuid references auth.users(id) on delete cascade, name text);
+  create table public.dnd_presence (id bigserial primary key, account uuid, seen text);
+  insert into auth.users (id, email) values ('${C}', 'carol@example.com');
+  insert into auth.identities (user_id) values ('${C}');
+  insert into auth.sessions (id, user_id, created_at) values ('${S_OLD}', '${C}', now() - interval '1 day');
+  insert into public.dnd_rooms (host_id, name) values ('${C}', 'Tomb of Annihilation');
+  insert into public.dnd_presence (account, seen) values ('${C}', 'tavern');
+  insert into picks (user_id, nickname, event_date, f1, f2, pick) values ('${C}', 'Carol', '2020-01-04', 'A', 'B', 'A');
+  insert into user_prefs (user_id) values ('${C}');
+`);
+const claims = (o) => db.exec(`select set_config('request.jwt.claims', '${JSON.stringify(o)}', false)`);
+await claims({ is_anonymous: false, session_id: S_OLD });
+const resC = (await as("authenticated", C, `select public.delete_my_account() r`)).rows[0].r;
+check("a login D&D still uses is kept, and the reply says so", resC && resC.login === 0 && resC.login_kept === "shared with another app" && resC.picks === 1);
+check("...the login, its identity and every D&D row are untouched",
+  await count(`select count(*)::int n from auth.users where id = '${C}'`) === 1 &&
+  await count(`select count(*)::int n from auth.identities where user_id = '${C}'`) === 1 &&
+  await count(`select count(*)::int n from public.dnd_rooms where host_id = '${C}'`) === 1 &&
+  await count(`select count(*)::int n from public.dnd_presence where account = '${C}'`) === 1);
+check("...while everything of this app's is gone",
+  await count(`select count(*)::int n from picks where user_id = '${C}'`) === 0 &&
+  await count(`select count(*)::int n from user_prefs where user_id = '${C}'`) === 0 &&
+  await count(`select count(*)::int n from public.account_deletions where user_id = '${C}'`) === 1);
+check("the session from before the delete can't write anything back",
+  await deniedAsDeleted(as("authenticated", C, `insert into user_prefs (user_id) values ('${C}')`)) &&
+  await deniedAsDeleted(as("authenticated", C, `insert into picks (user_id, event_date, f1, f2, pick) values ('${C}', '2099-01-01', 'C', 'D', 'C')`)));
+await claims({ is_anonymous: false });
+check("...nor a token with no session to go by", await deniedAsDeleted(as("authenticated", C, `insert into user_prefs (user_id) values ('${C}')`)));
+await claims({ is_anonymous: false, iat: Math.floor(Date.now() / 1000) - 3600 });
+check("...nor one issued before the delete", await deniedAsDeleted(as("authenticated", C, `insert into user_prefs (user_id) values ('${C}')`)));
+await db.exec(`insert into auth.sessions (id, user_id, created_at) values ('${S_NEW}', '${C}', now() + interval '1 second')`);
+await claims({ is_anonymous: false, session_id: S_NEW });
+check("a fresh sign-in after the delete starts over and writes normally",
+  !(await refused(as("authenticated", C, `insert into user_prefs (user_id) values ('${C}')`))));
+check("the deletion record is service-only", await refused(as("authenticated", C, `select * from public.account_deletions`)));
+const resA2 = (await as("authenticated", B, `select 1 r`)).rows[0].r;
+check("a login nothing else uses is still deleted (Alice, above)", res.login === 1 && resA2 === 1 &&
+  await count(`select count(*)::int n from public.account_deletions where user_id = '${A}'`) === 0);
+await claims({ is_anonymous: false });
+
 // --- 2. the app ------------------------------------------------------------------
 const html = readFileSync(join(ROOT, "index.html"), "utf8");
 const del = html.slice(html.indexOf("function deleteAccount(){"), html.indexOf("function selectEmoji("));
@@ -179,6 +228,7 @@ check("...and reports success only when it succeeds: no partial fallback, a miss
   /if\(!r\.ok\)throw new Error\("delete account "\+r\.status\);/.test(del) &&
   !/delete_my_picks|_deleteAccountRows|status!==404/.test(del) && !/function _deleteAccountRows/.test(html));
 check("the dialog says the login goes too", /permanently deletes your account: your sign-in/.test(html));
+check("...and that a sign-in shared with D&D Table Live stays for that app", /D&amp;D Table Live|D&D Table Live/.test(del + html.slice(html.indexOf("permanently deletes your account"), html.indexOf("permanently deletes your account") + 600)));
 
 // --- 3. the privacy policy -------------------------------------------------------
 const pp = readFileSync(join(ROOT, "privacy.html"), "utf8");
