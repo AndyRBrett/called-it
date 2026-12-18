@@ -1,6 +1,6 @@
 # Called It! MMA Picks · C!T icon pack
 
-Year-round vector redraw of the green Instagram crest: evergreen frame, gold rim, silver C and T, gold exclamation point. No snow, league marks, fighter photos, or personal details. The lettering is outlined and the SVG has no external fonts or dependencies.
+Evergreen scoreboard edition: a rounded-square, double green frame with fine gold rims, a smoked-glass sweep, and three gold timing lights. It keeps the original silver C and T and gold exclamation lettering unchanged. There is no cage, mesh, promotion branding, fighter photography, or personal data. The lettering is outlined and the SVG has no external fonts or dependencies.
 
 | File | Size | Integration target |
 | --- | --- | --- |

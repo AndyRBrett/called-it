@@ -12,8 +12,8 @@ ns = {"svg": "http://www.w3.org/2000/svg"}
 ET.fromstring(master).find("svg:g[@id='crest']", ns)
 jobs = {
     "app-store-1024.png": (1024, 1.0),
-    "pwa-maskable-512.png": (512, 0.83),
-    "pwa-maskable-192.png": (192, 0.83),
+    "pwa-maskable-512.png": (512, 0.79),
+    "pwa-maskable-192.png": (192, 0.79),
     "apple-touch-icon-180.png": (180, 1.0),
     "launch-splash-2732.png": (2732, 0.31),
 }
