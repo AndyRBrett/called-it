@@ -8412,7 +8412,7 @@ function copyPicks(){
 
 function fireNotif(title,body){
   if(!("Notification" in window)||Notification.permission!=="granted")return;
-  try{new Notification(title,{body:body,icon:"https://andyrbrett.github.io/ufc-dashboard/icon.png"});}catch(e){}
+  try{new Notification(title,{body:body,icon:"https://andyrbrett.github.io/called-it/icon.png"});}catch(e){}
 }
 // Eastern offset (4 = EDT, 5 = EST) ON the card's date ("YYYY-MM-DD"), not
 // today's. It used to read today's clock and apply that to every card: a
@@ -10314,7 +10314,7 @@ function watchPlanCalendar(ev,slots,now){
 function watchPlanText(ev,slots){
   return [ev.name+" • "+fmtDate(ev.date)].concat(slots.map(function(slot){
     return slot.label+": "+to12hr(slot.et)+" ET";
-  }),ev.tv?["Watch: "+ev.tv]:[],["https://andyrbrett.github.io/ufc-dashboard/"]).join("\n");
+  }),ev.tv?["Watch: "+ev.tv]:[],["https://andyrbrett.github.io/called-it/"]).join("\n");
 }
 // The poster reads only the Watch Plan's public inputs, never results or picks.
 function drawWatchPlanPoster(canvas,ev,slots){
@@ -20643,8 +20643,8 @@ document.addEventListener("DOMContentLoaded",function(){
 // sw.js never caches these responses (its network-first set is same-origin).
 // ---------------------------------------------------------------------------
 (function(){
-  var REF_URL="https://api.github.com/repos/AndyRBrett/ufc-dashboard/git/ref/heads/main";
-  var RAW_BASE="https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/";
+  var REF_URL="https://api.github.com/repos/AndyRBrett/called-it/git/ref/heads/main";
+  var RAW_BASE="https://raw.githubusercontent.com/AndyRBrett/called-it/";
   var FRESH_GAP_MS=2*60*1000, RESUME_GAP_MS=20*1000, BACKOFF_MS=10*60*1000;
   var _lastAt=0, _blockedUntil=0, _sha=null, _busy=null;
 

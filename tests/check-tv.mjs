@@ -33,6 +33,7 @@ check("?tv=1 is read at boot", /_tvBoot\(\);/.test(html));
 const ctx = vm.createContext({ TextEncoder, Math, Array, String, JSON, location: { origin: "https://example.test", pathname: "/ufc/" } });
 vm.runInContext(qr, ctx);
 const hash = m => createHash("sha256").update(JSON.stringify(m)).digest("hex").slice(0, 16);
+// Fixed QR test vectors (the app's old address); their hashes come from Python's qrcode, so keep them as they are.
 const JOIN = "https://andyrbrett.github.io/ufc-dashboard/?join=ABCD2345", HOME = "https://andyrbrett.github.io/ufc-dashboard/", LONG = "x".repeat(150);
 const ref = [[JOIN, 0, 33, "de39dbaac4d37e9d"], [JOIN, 3, 33, "b330cac574f13a27"], [JOIN, 6, 33, "203095cbc6953aba"],
   [HOME, 0, 33, "26d228c3e4f0d7b5"], [HOME, 3, 33, "a2a8093ecfe6c2cb"], [HOME, 6, 33, "5c713b12cb7a1ddd"],

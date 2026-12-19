@@ -27,7 +27,7 @@ const check = (name, ok) => { if (ok) console.log("  ✓ " + name); else { failu
 
 // --- 1. the function ------------------------------------------------------------
 console.log("room-recap function");
-const SB = "https://sb.test", DATA = "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+const SB = "https://sb.test", DATA = "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
 const ROOM = "aaaaaaaa-0000-4000-8000-000000000001";
 const ALICE = "11111111-1111-1111-1111-111111111111", BOB = "22222222-2222-2222-2222-222222222222", EVE = "33333333-3333-3333-3333-333333333333";
 const DONE = "2026-11-07", NEXT = "2099-01-01";

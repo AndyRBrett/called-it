@@ -5,7 +5,7 @@ land, betting lines, fighter tale-of-the-tape, and a leaderboard for the group
 chat — installable as a phone app, with push notifications that arrive whether
 or not anyone has it open.
 
-**Live:** https://andyrbrett.github.io/ufc-dashboard/
+**Live:** https://andyrbrett.github.io/called-it/
 
 The site is a static progressive web app served straight from this repository by
 GitHub Pages. A scheduled scraper rebuilds the fight data on its own; a small

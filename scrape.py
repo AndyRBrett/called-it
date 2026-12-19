@@ -63,7 +63,7 @@ WIKI_API     = "https://en.wikipedia.org/w/api.php"
 WIKI_HDR     = {
     "User-Agent": (
         "UFC-Dashboard/1.0 "
-        "(https://github.com/AndyRBrett/ufc-dashboard)"
+        "(https://github.com/AndyRBrett/called-it)"
     )
 }
 SUPABASE_URL  = os.environ.get("SUPABASE_URL", "https://gkccophrdqtqcowmblre.supabase.co")

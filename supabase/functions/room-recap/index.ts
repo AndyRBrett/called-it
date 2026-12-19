@@ -27,7 +27,7 @@ const MODEL = Deno.env.get("ROOM_RECAP_MODEL") ?? Deno.env.get("MODEL") ?? "clau
 const CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
 // The committed data.js, as send-reminders reads it (never the Pages copy).
 const DATA_URL = Deno.env.get("DATA_URL") ??
-  "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+  "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://andyrbrett.github.io")
   .split(",").map((o) => o.trim()).filter(Boolean);
 const num = (k: string, d: number) => {

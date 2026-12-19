@@ -28,7 +28,7 @@ import { secretEquals } from "../_shared/secret.js";
 // The repo is where the scraper's own view of the card lives, so a blocked
 // deploy can no longer hold it at the live-card cadence.
 const DATA_URL = Deno.env.get("DATA_URL") ??
-  "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+  "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
 
 // The non-UFC cards (PFL, RIZIN, DWCS), from extra.py, read the same way: the
 // committed file, never Pages. Only ever a reason to dispatch MORE: a live card
@@ -37,7 +37,7 @@ const DATA_URL = Deno.env.get("DATA_URL") ??
 // night with no UFC card live got hourly runs at best, and each of those
 // skipped the feed anyway (DWCS 94 had no results two hours after it ended).
 const EXTRA_URL = Deno.env.get("EXTRA_URL") ??
-  "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/events-extra.json";
+  "https://raw.githubusercontent.com/AndyRBrett/called-it/main/events-extra.json";
 
 // A card this far out is "fight week": the days when withdrawals, replacements
 // and the real line movement land. Ortega/Moicano came off UFC 331 four days
@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
   if (!TOKEN) {
     return new Response(JSON.stringify({ error: "Server misconfigured (GH_DISPATCH_TOKEN)" }), { status: 500, headers: { "Content-Type": "application/json" } });
   }
-  const repo = Deno.env.get("GH_REPO") ?? "AndyRBrett/ufc-dashboard";
+  const repo = Deno.env.get("GH_REPO") ?? "AndyRBrett/called-it";
   const workflow = Deno.env.get("GH_WORKFLOW") ?? "update.yml";
   const ref = Deno.env.get("GH_REF") ?? "main";
 
@@ -206,12 +206,12 @@ Deno.serve(async (req) => {
   // unreadable data.js is treated as a live card and dispatches.
   let gate: { mode: Mode; event?: string; daysOut?: number } = { mode: "live" };
   try {
-    const r = await fetch(`${DATA_URL}?t=${Date.now()}`, { headers: { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/ufc-dashboard)" } });
+    const r = await fetch(`${DATA_URL}?t=${Date.now()}`, { headers: { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/called-it)" } });
     if (r.ok) gate = cardStatus(await r.text());
   } catch (_e) { /* fail open: gate stays { mode: "live" } */ }
   if (gate.mode !== "live") {
     try {
-      const r = await fetch(`${EXTRA_URL}?t=${Date.now()}`, { headers: { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/ufc-dashboard)" } });
+      const r = await fetch(`${EXTRA_URL}?t=${Date.now()}`, { headers: { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/called-it)" } });
       const live = r.ok ? extraLive(await r.json()) : null;
       if (live) gate = { mode: "live", event: live.event, daysOut: 0 };
     } catch (_e) { /* not live: see extraLive */ }

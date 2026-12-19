@@ -207,9 +207,9 @@ async function runPoll({ withParser = true, card: edit = (c) => c } = {}) {
   const { fetched, renders, EVENTS, ctx } = await runFresh();
   const f = EVENTS[0].fights;
   check("fresh results: asks GitHub's API for main's commit, uncached",
-    fetched.length === 2 && /^https:\/\/api\.github\.com\/repos\/[^/]+\/ufc-dashboard\/git\/ref\/heads\/main$/.test(fetched[0].url) && fetched[0].opts && fetched[0].opts.cache === "no-store");
+    fetched.length === 2 && /^https:\/\/api\.github\.com\/repos\/[^/]+\/called-it\/git\/ref\/heads\/main$/.test(fetched[0].url) && fetched[0].opts && fetched[0].opts.cache === "no-store");
   check("...then reads data.js AT that commit, never /main/ (GitHub caches main ~5 minutes)",
-    fetched[1].url.startsWith("https://raw.githubusercontent.com/") && fetched[1].url.endsWith("/ufc-dashboard/" + SHA + "/data.js"));
+    fetched[1].url.startsWith("https://raw.githubusercontent.com/") && fetched[1].url.endsWith("/called-it/" + SHA + "/data.js"));
   check("...adds a committed result to a bout still pending here (winner, method, round, over)",
     f[1].winner === "Kyoji Horiguchi" && f[1].method === "Decision (Unanimous)" && f[1].round === 3 && f[1].state === "post");
   check("...marks a draw over with no winner, matching an escaped accented name",

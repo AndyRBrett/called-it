@@ -53,9 +53,9 @@ const MAX_EVENTS = 5; // hard cap on Wikipedia fetches per run
 
 // The committed data.js, never Pages (see send-reminders' DATA_URL).
 const DATA_URL = Deno.env.get("DATA_URL") ??
-  "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+  "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
 
-const UA = { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/ufc-dashboard)" };
+const UA = { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/called-it)" };
 
 function ymd(d: Date): string { return d.toISOString().slice(0, 10); }
 

@@ -160,7 +160,7 @@ parses **0 rows**, so `_search_ufcstats()` finds no match and
   failure path preserves), but his deep stats can't repull until this is fixed.
 
 ### Likely cause
-The request uses a **bot User-Agent** (`UFC-Dashboard/1.0 (github.com/AndyRBrett/ufc-dashboard)`)
+The request uses a **bot User-Agent** (`UFC-Dashboard/1.0 (github.com/AndyRBrett/called-it)`)
 over `http://`. UFCStats most likely now serves an anti-bot / interstitial page
 (HTTP 200, no fighter table) to that UA / to datacenter IPs (GitHub Actions),
 or changed its HTML structure. Couldn't confirm the exact returned HTML —

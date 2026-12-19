@@ -1,7 +1,7 @@
 # Called It! MMA Picks for iOS (App Store build)
 
 A [Capacitor](https://capacitorjs.com) shell around the live web app. It loads
-`https://andyrbrett.github.io/ufc-dashboard/` in a native web view and adds
+`https://andyrbrett.github.io/called-it/` in a native web view and adds
 what a web page can't do inside an iOS app, starting with **native push**
 (Web Push doesn't run in an app's web view).
 

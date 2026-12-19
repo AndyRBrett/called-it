@@ -419,13 +419,13 @@ check("lockRows: a card weeks away or long gone is not written",
 // COMMITTED file: Pages lags a blocked deploy, and on 2026-10-10 that froze
 // every result for an hour and kept everyone's finished picks hidden.
 check("send-reminders reads data.js from main, never the Pages copy",
-  /const DATA_URL = Deno\.env\.get\("DATA_URL"\) \?\?\s*"https:\/\/raw\.githubusercontent\.com\/AndyRBrett\/ufc-dashboard\/main\/data\.js"/.test(src) &&
-  !/github\.io\/ufc-dashboard\/data\.js/.test(src));
+  /const DATA_URL = Deno\.env\.get\("DATA_URL"\) \?\?\s*"https:\/\/raw\.githubusercontent\.com\/AndyRBrett\/called-it\/main\/data\.js"/.test(src) &&
+  !/github\.io\/called-it\/data\.js/.test(src));
 // raw.githubusercontent serves `main` up to ~5 min stale (2026-11-07: the
 // post-commit call read the previous data.js and every reveal waited for the
 // next cron). The caller pins the commit it pushed; only a full SHA is taken.
 {
-  const MAIN = "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+  const MAIN = "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
   const SHA = "d5171a5f7847c1cf9e9492e8b84187976644bc0c";
   check("send-reminders reads the pushed commit's data.js when told its SHA",
     mod.pinnedDataUrl(MAIN, SHA) === MAIN.replace("/main/", `/${SHA}/`));
