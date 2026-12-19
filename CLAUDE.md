@@ -1989,6 +1989,15 @@ change. Setup and the Apple-side steps: `native/README.md`. Three rules:
   `roastFiltered` keeps that roast on Claude without `unfilteredRule`;
   `ROAST_FILTERED=1` filters every roast. `check:provider` holds it.
 
+The iPhone app's **Home Screen widget** (`native/ios/App/CalledItWidget/`)
+reads `next-card.json`, which `scripts/site_files.py` (`write_next_card`) builds
+from the `data.js` being published on every Pages deploy, so it is never
+committed. It holds the next three unfinished cards: main event by surname, bout
+count, title flag and the first and main-card bells in UTC, and no promotion
+name. A `data.js` it can't read leaves the file out with a warning and never
+fails the deploy. `tests/test_next_card.py` holds it; the iOS build compiles
+the widget.
+
 `check:native` boots the app as a browser and with a fake Capacitor bridge.
 Hooks outside the block use `typeof _nativeApp==="function"&&_nativeApp()`,
 because some checks lift single functions out of the page without the block.
