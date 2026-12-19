@@ -16,9 +16,12 @@ one is published.
 
     python3 scripts/site_files.py OUT_DIR    copy the site into OUT_DIR
 """
+import json
 import shutil
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -64,6 +67,86 @@ NOT_SITE = {
 }
 
 
+# The iPhone app's Home Screen widget (native/ios/App/CalledItWidget) reads
+# this small file from Pages instead of data.js: a few upcoming cards, their
+# main event by surname and their bells as UTC instants. It is built here from
+# the data.js being published, so it is never committed and never stale
+# against the site. No promotion name goes in it (the brand rule in
+# docs/APP-STORE-PLAN.md): the widget shows the main event, not the card title.
+NEXT_CARD = "next-card.json"
+NEXT_CARD_MAX = 3
+_ET = ZoneInfo("America/New_York")
+
+
+def _surname(name):
+    parts = str(name or "").split()
+    return parts[-1] if parts else ""
+
+
+def _et_instant(date, hhmm):
+    """'2027-01-16' + '20:00' Eastern -> UTC ISO string, or None."""
+    try:
+        h, m = (int(x) for x in str(hhmm).split(":")[:2])
+        local = datetime.strptime(date, "%Y-%m-%d").replace(hour=h, minute=m, tzinfo=_ET)
+    except (TypeError, ValueError):
+        return None
+    return local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _decided(f):
+    return bool(f.get("winner")) or f.get("state") == "post"
+
+
+def next_cards(doc, now=None):
+    """The next unfinished cards in `doc` (data.js read by datafile), soonest first."""
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for ev in sorted(doc.get("EVENTS") or [], key=lambda e: e.get("date") or ""):
+        fights = ev.get("fights") or []
+        if not fights or all(_decided(f) for f in fights):
+            continue
+        main = _et_instant(ev.get("date"), ev.get("time") or "22:00")
+        if not main:
+            continue
+        clocks = [c for c in (ev.get("earlyPrelimTime"), ev.get("prelimTime"), ev.get("time")) if c]
+        firsts = [t for t in (_et_instant(ev["date"], c) for c in clocks) if t]
+        first = min(firsts) if firsts else main
+        # A card stays listed through its own night: until 8 hours after its main card.
+        if datetime.strptime(main, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) + timedelta(hours=8) < now:
+            continue
+        top = next((f for f in fights if f.get("label") == "Main Event"), fights[0])
+        a, b = _surname((top.get("f1") or {}).get("name")), _surname((top.get("f2") or {}).get("name"))
+        if not a or not b:
+            continue
+        out.append({
+            "date": ev["date"],
+            "main": f"{a} vs. {b}",
+            "title": bool(top.get("title")),
+            "bouts": len(fights),
+            "first": first,
+            "mainCard": main,
+        })
+        if len(out) >= NEXT_CARD_MAX:
+            break
+    return out
+
+
+def write_next_card(out, root=ROOT, now=None):
+    """Write NEXT_CARD into the built site. A data.js it can't read leaves the
+    file out (the widget then says it has nothing yet) and never fails the deploy."""
+    try:
+        sys.path.insert(0, str(root))
+        import datafile
+        doc = datafile.loads((Path(root) / "data.js").read_text(encoding="utf-8"))
+        cards = next_cards(doc, now)
+    except Exception as e:  # noqa: BLE001 - the widget's feed never blocks a deploy
+        print(f"::warning::site: {NEXT_CARD} not built: {e}", file=sys.stderr)
+        return None
+    path = Path(out) / NEXT_CARD
+    path.write_text(json.dumps({"v": 1, "cards": cards}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return path
+
+
 def copy_site(out):
     out = Path(out)
     if out.exists():
@@ -88,5 +171,6 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         raise SystemExit("usage: site_files.py OUT_DIR")
     out = copy_site(sys.argv[1])
+    write_next_card(out)
     total = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
     print(f"site: {sum(1 for p in out.rglob('*') if p.is_file())} files, {total / 1e6:.1f} MB -> {out}")

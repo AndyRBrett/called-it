@@ -196,8 +196,11 @@ Open items that are Andy's (dashboard or account settings):
 4. **TestFlight with the current players.** Internal testers need no review;
    external testers get a short beta review, a cheap early read on 4.2.
 5. **A second native feature** for the 4.2 "more than a website" case:
-   a fight-night Live Activity or a Home Screen widget, then Universal Links
-   for room and invite links.
+   a Home Screen and Lock Screen widget (done 2026-12-19:
+   `native/ios/App/CalledItWidget`, fed by `next-card.json` built at deploy),
+   then Universal Links for room and invite links once the Team ID exists
+   (the `apple-app-site-association` file goes in the `andyrbrett.github.io`
+   repo's `.well-known/`), and a fight-night Live Activity.
 6. **Submit**, with the privacy label from `privacy.html`, an 18+ rating, and
    screenshots. If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).
