@@ -10,7 +10,8 @@
 # GitHub"):
 #
 #   APPLE_TEAM_ID   the 10-character Team ID
-#   ASC_KEY_ID      an App Store Connect API key's Key ID (role App Manager)
+#   ASC_KEY_ID      an App Store Connect API team key's Key ID (access Admin:
+#                   cloud-managed signing refuses an App Manager key)
 #   ASC_ISSUER_ID   that key's Issuer ID
 #   ASC_KEY_P8      the whole AuthKey_<id>.p8 file, BEGIN/END lines included
 #
@@ -21,7 +22,9 @@
 # makes the distribution certificate and the App Store profiles for the app
 # (com.andyrbrett.calledit) and its widget (com.andyrbrett.calledit.widget).
 # The app record must already exist in App Store Connect, or the upload is
-# refused.
+# refused. The archive is signed for development first and re-signed for the
+# App Store on export, and Apple makes no development profile for a team with
+# no devices, so at least one iPhone must be registered (Devices) first.
 name: iOS TestFlight
 
 on:

@@ -93,14 +93,18 @@ repository secrets exist (Settings → Secrets and variables → Actions):
 | secret | where it comes from |
 | ------ | ------------------- |
 | `APPLE_TEAM_ID` | developer.apple.com → Membership details → Team ID |
-| `ASC_KEY_ID` | App Store Connect → Users and Access → Integrations → App Store Connect API → + (access **App Manager**): the new key's Key ID |
+| `ASC_KEY_ID` | App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → + (access **Admin**: the cloud signing this job uses refuses an App Manager key): the new key's Key ID |
 | `ASC_ISSUER_ID` | the Issuer ID shown above that list of keys |
 | `ASC_KEY_P8` | the whole downloaded `AuthKey_<id>.p8` (Apple shows it once) |
 
 Before the first run: register both bundle ids, `com.andyrbrett.calledit`
 (Push Notifications and Declared Age Range ticked) and
-`com.andyrbrett.calledit.widget` (no capabilities), and create the app record
-in App Store Connect (step 6 above). Signing is automatic: the run makes the
+`com.andyrbrett.calledit.widget` (no capabilities); register at least one
+iPhone under Certificates, IDs & Profiles → Devices (the archive is signed for
+development first, and Apple makes no development profile for a team with no
+devices; the UDID shows in the Apple Devices app on Windows or Finder on a
+Mac, never through a website that asks you to install a profile); and create
+the app record in App Store Connect (step 6 above). Signing is automatic: the run makes the
 distribution certificate and the App Store profiles itself. Each run needs a
 build number higher than the last upload; left blank it uses the run number.
 The App Store Connect API key is not the APNs key in step 3: they are two
