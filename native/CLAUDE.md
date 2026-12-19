@@ -2,7 +2,7 @@
 
 This folder is the App Store build: a Capacitor shell around the live web app
 (see `README.md` here for setup and the Apple-side steps). It lives in the
-`ufc-dashboard` repo, so **everything in the repo-root `CLAUDE.md` applies
+`called-it` repo (renamed from `ufc-dashboard`), so **everything in the repo-root `CLAUDE.md` applies
 here too**, above all: run `npm run verify` from the repo root before any
 commit or push, and never push a change that fails it.
 
@@ -27,7 +27,9 @@ What is specific to this folder:
   bump them on purpose, in a commit that says so.
 - **Signing and running need a Mac with Xcode** and the Apple Developer
   account. `ios-build.yml` compiles the project unsigned for the simulator on
-  every change here, so a Swift error shows up in CI.
+  every change here, so a Swift error shows up in CI. Once the account exists,
+  `ios-testflight.yml` (manual only) signs and uploads a build without a Mac,
+  from four repository secrets (`native/README.md`).
 
 ## Codex PR review
 

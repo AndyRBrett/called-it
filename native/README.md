@@ -36,7 +36,8 @@ is what lets the service worker run inside the web view. A bundled build
    individual or an organisation.
 2. **Register the bundle id** `com.andyrbrett.calledit` (Certificates, IDs &
    Profiles → Identifiers), with the **Push Notifications** and **Declared Age Range** capabilities
-   ticked (Declared Age Range is the 18+ age check, see the table above).
+   ticked (Declared Age Range is the 18+ age check, see the table above),
+   and the widget's `com.andyrbrett.calledit.widget` with none.
    To use a different id, change `appId` in `capacitor.config.json` and
    `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project, and use it as `APNS_TOPIC`.
 3. **Create an APNs key** (Keys → +, Apple Push Notifications service). Download
@@ -79,7 +80,31 @@ builds get production ones. The app always registers as production, and
 it, so both just work.
 
 **TestFlight**: Product → Archive → Distribute App → App Store Connect →
-Upload. Then add testers in App Store Connect → TestFlight.
+Upload. Then add testers in App Store Connect → TestFlight. No Mac? See the
+next section.
+
+## TestFlight from GitHub (no Mac)
+
+`.github/workflows/ios-testflight.yml` archives, signs and uploads the app and
+its widget on GitHub's macOS runner. It runs only by hand (Actions → **iOS
+TestFlight** → Run workflow) and stops at its first step until these four
+repository secrets exist (Settings → Secrets and variables → Actions):
+
+| secret | where it comes from |
+| ------ | ------------------- |
+| `APPLE_TEAM_ID` | developer.apple.com → Membership details → Team ID |
+| `ASC_KEY_ID` | App Store Connect → Users and Access → Integrations → App Store Connect API → + (access **App Manager**): the new key's Key ID |
+| `ASC_ISSUER_ID` | the Issuer ID shown above that list of keys |
+| `ASC_KEY_P8` | the whole downloaded `AuthKey_<id>.p8` (Apple shows it once) |
+
+Before the first run: register both bundle ids, `com.andyrbrett.calledit`
+(Push Notifications and Declared Age Range ticked) and
+`com.andyrbrett.calledit.widget` (no capabilities), and create the app record
+in App Store Connect (step 6 above). Signing is automatic: the run makes the
+distribution certificate and the App Store profiles itself. Each run needs a
+build number higher than the last upload; left blank it uses the run number.
+The App Store Connect API key is not the APNs key in step 3: they are two
+different keys, and push needs only the APNs one.
 
 ## Testing push end to end
 
