@@ -75,8 +75,8 @@ struct Provider: TimelineProvider {
         Task {
             let cards = await FeedLoader.load()
             let now = Date()
-            // An entry now and one at each bell in the next two days, so the
-            // label turns from "first bell" to "main card" to "live" on time.
+            // An entry now and one at each scheduled bell in the next two days,
+            // so the countdown moves on at each scheduled time.
             var times = [now]
             for c in cards ?? [] {
                 for t in [c.first, c.mainCard, c.mainCard.addingTimeInterval(8 * 3_600)]
@@ -100,11 +100,14 @@ private enum Brand {
     static let muted = Color.white.opacity(0.65)
 }
 
+// Where the clock stands against the card's SCHEDULE. The widget has no live
+// feed, so it never says a card is on, running or over: cards start late and
+// run long. Past a scheduled time it shows that time as scheduled.
 private enum Phase {
-    case upcoming, prelims, live
+    case beforeFirstBell, beforeMainCard, pastMainCard
 
     init(_ c: NextCard, at t: Date) {
-        if t < c.first { self = .upcoming } else if t < c.mainCard { self = .prelims } else { self = .live }
+        if t < c.first { self = .beforeFirstBell } else if t < c.mainCard { self = .beforeMainCard } else { self = .pastMainCard }
     }
 }
 
@@ -129,12 +132,12 @@ struct CalledItWidgetView: View {
 
     private func clock(_ c: NextCard) -> some View {
         switch Phase(c, at: entry.date) {
-        case .upcoming:
+        case .beforeFirstBell:
             return AnyView(HStack(spacing: 4) { Text("First bell in"); Text(c.first, style: .relative) })
-        case .prelims:
+        case .beforeMainCard:
             return AnyView(HStack(spacing: 4) { Text("Main card in"); Text(c.mainCard, style: .timer) })
-        case .live:
-            return AnyView(Text("Main card live"))
+        case .pastMainCard:
+            return AnyView(HStack(spacing: 4) { Text("Scheduled main card:"); Text(c.mainCard, style: .time) })
         }
     }
 
@@ -177,9 +180,9 @@ struct CalledItWidgetView: View {
 
     private func inline(_ c: NextCard) -> some View {
         switch Phase(c, at: entry.date) {
-        case .upcoming: return Text("\(c.main) · \(c.first, style: .relative)")
-        case .prelims: return Text("\(c.main) · prelims on")
-        case .live: return Text("\(c.main) · live")
+        case .beforeFirstBell: return Text("\(c.main) · \(c.first, style: .relative)")
+        case .beforeMainCard: return Text("\(c.main) · main card \(c.mainCard, style: .time)")
+        case .pastMainCard: return Text("\(c.main) · scheduled \(c.mainCard, style: .time)")
         }
     }
 

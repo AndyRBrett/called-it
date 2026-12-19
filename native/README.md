@@ -19,7 +19,7 @@ native code path in `index.html` (`// native:start … :end`) checks
 | delivery | `send-push` + `supabase/functions/_shared/apns.js` | every push goes to the web subscribers **and** the iPhones, by the same audience, blocks and per-kind switches |
 | age check | `SceneDelegate.swift` (`AgeCheck`, `AgeGateViewController`) | before the web app loads, asks Apple's Declared Age Range (iOS 26.2+, only where a state law applies): under 18 gets an adults-only screen and never loads the app; a decline gets Try again; nothing is stored |
 | filtered roast | `ai-breakdown` (`roastFiltered`) | the app sends `store: true`, so its roasts are Claude's, without the unfiltered Grok rule (Apple 1.1 / 1.2) |
-| Home Screen widget | `ios/App/CalledItWidget/` (WidgetKit, iOS 17+) | the next card's main event and a countdown to its first bell, on the Home Screen (small, medium) and Lock Screen (rectangular, inline). It reads `next-card.json`, which `scripts/site_files.py` builds from `data.js` on every Pages deploy; no sign-in, no app group, no promotion name |
+| Home Screen widget | `ios/App/CalledItWidget/` (WidgetKit, iOS 17+) | the next card's main event and a countdown to its first bell, then to the main card, on the Home Screen (small, medium) and Lock Screen (rectangular, inline). It has no live feed, so past the main card's scheduled time it shows "Scheduled main card: 7:00 PM" and never says a card is live or over. It reads `next-card.json`, which `scripts/site_files.py` builds from `data.js` on every Pages deploy; no sign-in, no app group, no promotion name |
 
 The app loads the live site (`server.url`) rather than a bundled copy, so it
 is always the current release, the service worker and `data.js` work as
