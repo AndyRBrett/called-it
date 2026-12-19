@@ -185,7 +185,8 @@ Open items that are Andy's (dashboard or account settings):
    checklist: ESPN results backup, live round, start times and headshots;
    per-image Wikimedia credit; the account-deletion fix above; the
    age-check plugin (see Age checks); a contact email
-   on `support.html`; filtering of user-typed text (names, room names, roast
+   on `support.html` (done 2026-12-19: CalledItMMAPicks@gmail.com, also on the
+   privacy policy and terms); filtering of user-typed text (names, room names, roast
    angles) for guideline 1.2 (done: 0039 and `check:filter`, slurs and hate
    terms blocked in the app, send-push and the database; swearing allowed).
 3. **Apple Developer Program ($99 a year, Andy's call):** enrol, register
