@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-19T14:50:52Z",
+ "generated_at": "2026-12-19T23:40:41Z",
  "promotions": [
   {
    "id": "pfl",
@@ -37,9 +37,9 @@
       "a": -240,
       "b": 197
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Taylor Lapilus",
+     "method": "KO/TKO",
+     "round": 1
     },
     {
      "a": "Bryan Battle",
@@ -51,9 +51,9 @@
       "a": 195,
       "b": -235
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Bryan Battle",
+     "method": "Submission",
+     "round": 1
     },
     {
      "a": "Abdoul Abdouraguimov",
@@ -65,23 +65,23 @@
       "a": -300,
       "b": 243
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Abdoul Abdouraguimov",
+     "method": "Submission",
+     "round": 1
     },
     {
-     "a": "Oualy Tandia",
-     "b": "Alex Lohore",
+     "a": "Alex Lohore",
+     "b": "Oualy Tandia",
      "label": "",
      "division": "Welterweight",
      "title": false,
      "odds": {
-      "a": -262,
-      "b": 213
+      "a": 213,
+      "b": -262
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Alex Lohore",
+     "method": "Decision (Split)",
+     "round": 3
     },
     {
      "a": "Fabian Edwards",
@@ -93,9 +93,9 @@
       "a": -228,
       "b": 188
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Fabian Edwards",
+     "method": "Submission",
+     "round": 1
     },
     {
      "a": "Baris Adiguzel",
@@ -104,9 +104,9 @@
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Baris Adiguzel",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Bafode Gassama",
@@ -118,23 +118,23 @@
       "a": -368,
       "b": 295
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Bafode Gassama",
+     "method": "KO/TKO",
+     "round": 1
     },
     {
-     "a": "Dean Garnett",
-     "b": "Bryce Meredith",
+     "a": "Bryce Meredith",
+     "b": "Dean Garnett",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": {
-      "a": 212,
-      "b": -260
+      "a": -260,
+      "b": 212
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Bryce Meredith",
+     "method": "Decision (Unanimous)",
+     "round": 3
     },
     {
      "a": "Mauricio Partida",
@@ -146,9 +146,9 @@
       "a": 133,
       "b": -158
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Mauricio Partida",
+     "method": "KO/TKO",
+     "round": 3
     },
     {
      "a": "Brandon Brachet",
@@ -160,23 +160,23 @@
       "a": -164,
       "b": 138
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Brandon Brachet",
+     "method": "KO/TKO",
+     "round": 1
     },
     {
-     "a": "Ciaran Clarke",
-     "b": "Gocha Shainidze",
+     "a": "Gocha Shainidze",
+     "b": "Ciaran Clarke",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": {
-      "a": 123,
-      "b": -146
+      "a": -146,
+      "b": 123
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Gocha Shainidze",
+     "method": "KO/TKO",
+     "round": 3
     },
     {
      "a": "Zakaria Hamou",
@@ -188,23 +188,23 @@
       "a": -210,
       "b": 176
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Zakaria Hamou",
+     "method": "Submission",
+     "round": 1
     },
     {
-     "a": "Lorenzo Parente",
-     "b": "Stiven Shehu",
+     "a": "Stiven Shehu",
+     "b": "Lorenzo Parente",
      "label": "",
      "division": "Lightweight",
      "title": false,
      "odds": {
-      "a": -204,
-      "b": 172
+      "a": 172,
+      "b": -204
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Stiven Shehu",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Mathilde Aschenbrenner",
@@ -216,9 +216,9 @@
       "a": -235,
       "b": 194
      },
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Mathilde Aschenbrenner",
+     "method": "Submission",
+     "round": 1
     }
    ]
   },
