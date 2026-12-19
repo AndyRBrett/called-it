@@ -218,8 +218,18 @@ jobs:
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "Auto-update $(date +'%Y-%m-%d %H:%M UTC')"
-            git pull --rebase -X theirs origin main
-            git push
+            # A merge can land on main between the pull and the push (on
+            # 2026-12-19 a PR merged two seconds before this push, which was
+            # refused with "cannot lock ref" and skipped that run's deploy).
+            # Re-pull and try again a few times before giving up.
+            ok=0
+            for try in 1 2 3 4; do
+              git pull --rebase -X theirs origin main
+              if git push; then ok=1; break; fi
+              echo "::warning::push refused (main moved), retry $try of 4"
+              sleep $((try * 5))
+            done
+            if [ "$ok" != 1 ]; then echo "::error::push still refused after 4 tries"; exit 1; fi
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
