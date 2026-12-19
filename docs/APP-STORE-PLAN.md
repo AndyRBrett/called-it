@@ -192,8 +192,9 @@ Open items that are Andy's (dashboard or account settings):
 3. **Apple Developer Program ($99 a year, Andy's call):** enrol (done
    2026-12-19, awaiting Apple's approval), register `com.andyrbrett.calledit`
    and `com.andyrbrett.calledit.widget`, make the APNs key and an App Store
-   Connect API key, set the `APNS_*` Supabase secrets and the four TestFlight
-   repository secrets. The manual signed-archive job is ready:
+   Connect API key (Admin), set the `APNS_*` Supabase secrets, and make the
+   `testflight` GitHub environment (limited to `main`) holding the four
+   TestFlight secrets. The manual signed-archive job is ready:
    `.github/workflows/ios-testflight.yml` uploads to TestFlight, so building
    still needs no Mac (steps in `native/README.md`).
 4. **TestFlight with the current players.** Internal testers need no review;

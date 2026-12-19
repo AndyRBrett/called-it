@@ -87,8 +87,13 @@ next section.
 
 `.github/workflows/ios-testflight.yml` archives, signs and uploads the app and
 its widget on GitHub's macOS runner. It runs only by hand (Actions → **iOS
-TestFlight** → Run workflow) and stops at its first step until these four
-repository secrets exist (Settings → Secrets and variables → Actions):
+TestFlight** → Run workflow), only from `main`, and stops at its first step
+until these four secrets exist in a GitHub **environment** named `testflight`.
+Make it first: Settings → Environments → New environment → `testflight`, then
+Deployment branches and tags → Selected branches and tags → add `main`. Add
+the secrets there (Environment secrets), not under repository secrets, so only
+a run from `main` can read them; the job hands each one only to the signing
+and upload steps that use it.
 
 | secret | where it comes from |
 | ------ | ------------------- |

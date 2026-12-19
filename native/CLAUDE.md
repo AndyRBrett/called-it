@@ -29,7 +29,8 @@ What is specific to this folder:
   account. `ios-build.yml` compiles the project unsigned for the simulator on
   every change here, so a Swift error shows up in CI. Once the account exists,
   `ios-testflight.yml` (manual only) signs and uploads a build without a Mac,
-  from four repository secrets (`native/README.md`).
+  from four secrets in the `testflight` environment (limited to `main`;
+  only the signing and upload steps get them; `native/README.md`).
 
 ## Codex PR review
 
