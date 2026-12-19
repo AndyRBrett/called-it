@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T14:45:47Z",
+  "generated_at": "2026-12-19T14:50:52Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27889,12 +27889,17 @@
           "f1": "Sean Brady",
           "f2": "Gabriel Bonfim",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-18T04:42:54Z",
               "f1_odds": 126,
               "f2_odds": -159
+            },
+            {
+              "at": "2026-12-19T14:50:52Z",
+              "f1_odds": 124,
+              "f2_odds": -156
             }
           ],
           "open": {
@@ -28122,7 +28127,7 @@
           "f1": "Sean Strickland",
           "f2": "Nassourdine Imavov",
           "lbl": "Main Event",
-          "points": 2,
+          "points": 3,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
@@ -28133,6 +28138,11 @@
               "at": "2026-12-18T14:48:51Z",
               "f1_odds": -136,
               "f2_odds": 114
+            },
+            {
+              "at": "2026-12-19T14:50:52Z",
+              "f1_odds": -127,
+              "f2_odds": 106
             }
           ],
           "open": {
@@ -34940,7 +34950,7 @@
         "event_id": "2027-01-23:ufc-fight-night-brady-vs-bonfim",
         "opponent": "Sean Brady",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -159,
         "close": null,
         "clv": null
@@ -34969,7 +34979,7 @@
         "event_id": "2027-01-23:ufc-fight-night-brady-vs-bonfim",
         "opponent": "Gabriel Bonfim",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 126,
         "close": null,
         "clv": null
@@ -36049,7 +36059,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Nassourdine Imavov",
         "side": "f1",
-        "points": 2,
+        "points": 3,
         "open": -139,
         "close": null,
         "clv": null
@@ -36060,7 +36070,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Sean Strickland",
         "side": "f2",
-        "points": 2,
+        "points": 3,
         "open": 114,
         "close": null,
         "clv": null

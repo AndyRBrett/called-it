@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-18T14:48:51Z",
+ "generated_at": "2026-12-19T14:50:52Z",
  "promotions": [
   {
    "id": "pfl",
@@ -34,8 +34,8 @@
      "division": "Bantamweight",
      "title": true,
      "odds": {
-      "a": -241,
-      "b": 195
+      "a": -240,
+      "b": 197
      },
      "winner": "",
      "method": "",
@@ -49,7 +49,7 @@
      "title": false,
      "odds": {
       "a": 195,
-      "b": -240
+      "b": -235
      },
      "winner": "",
      "method": "",
@@ -62,8 +62,8 @@
      "division": "Welterweight",
      "title": false,
      "odds": {
-      "a": -303,
-      "b": 242
+      "a": -300,
+      "b": 243
      },
      "winner": "",
      "method": "",
@@ -76,8 +76,8 @@
      "division": "Welterweight",
      "title": false,
      "odds": {
-      "a": -245,
-      "b": 198
+      "a": -262,
+      "b": 213
      },
      "winner": "",
      "method": "",
@@ -90,8 +90,8 @@
      "division": "Middleweight",
      "title": false,
      "odds": {
-      "a": -233,
-      "b": 189
+      "a": -228,
+      "b": 188
      },
      "winner": "",
      "method": "",
@@ -114,7 +114,10 @@
      "label": "",
      "division": "Light Heavyweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -368,
+      "b": 295
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -126,8 +129,8 @@
      "division": "Bantamweight",
      "title": false,
      "odds": {
-      "a": 189,
-      "b": -232
+      "a": 212,
+      "b": -260
      },
      "winner": "",
      "method": "",
@@ -139,7 +142,10 @@
      "label": "",
      "division": "Bantamweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": 133,
+      "b": -158
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -150,7 +156,10 @@
      "label": "",
      "division": "Featherweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -164,
+      "b": 138
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -162,8 +171,8 @@
      "division": "Bantamweight",
      "title": false,
      "odds": {
-      "a": 122,
-      "b": -145
+      "a": 123,
+      "b": -146
      },
      "winner": "",
      "method": "",
@@ -175,7 +184,10 @@
      "label": "",
      "division": "Featherweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -210,
+      "b": 176
+     },
      "winner": "",
      "method": "",
      "round": null
@@ -187,8 +199,8 @@
      "division": "Lightweight",
      "title": false,
      "odds": {
-      "a": -201,
-      "b": 166
+      "a": -204,
+      "b": 172
      },
      "winner": "",
      "method": "",
@@ -200,7 +212,10 @@
      "label": "",
      "division": "Women's Strawweight",
      "title": false,
-     "odds": null,
+     "odds": {
+      "a": -235,
+      "b": 194
+     },
      "winner": "",
      "method": "",
      "round": null
