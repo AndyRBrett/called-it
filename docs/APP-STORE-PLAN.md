@@ -189,11 +189,13 @@ Open items that are Andy's (dashboard or account settings):
    privacy policy and terms); filtering of user-typed text (names, room names, roast
    angles) for guideline 1.2 (done: 0039 and `check:filter`, slurs and hate
    terms blocked in the app, send-push and the database; swearing allowed).
-3. **Apple Developer Program ($99 a year, Andy's call):** enrol, register
-   `com.andyrbrett.calledit`, make the APNs key and an App Store Connect
-   API key, set the `APNS_*` Supabase secrets. Add a manual signed-archive job
-   to `ios-build.yml` that uploads to TestFlight, so building still needs no
-   Mac.
+3. **Apple Developer Program ($99 a year, Andy's call):** enrol (done
+   2026-12-19, awaiting Apple's approval), register `com.andyrbrett.calledit`
+   and `com.andyrbrett.calledit.widget`, make the APNs key and an App Store
+   Connect API key, set the `APNS_*` Supabase secrets and the four TestFlight
+   repository secrets. The manual signed-archive job is ready:
+   `.github/workflows/ios-testflight.yml` uploads to TestFlight, so building
+   still needs no Mac (steps in `native/README.md`).
 4. **TestFlight with the current players.** Internal testers need no review;
    external testers get a short beta review, a cheap early read on 4.2.
 5. **A second native feature** for the 4.2 "more than a website" case:

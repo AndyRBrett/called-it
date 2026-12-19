@@ -1,0 +1,133 @@
+# Archives the iOS app (native/), signs it for the App Store and uploads it to
+# TestFlight, on GitHub's macOS runner, so no Mac is needed. Free: standard
+# GitHub-hosted runners cost nothing on a public repo.
+#
+# Runs ONLY by hand (Actions → iOS TestFlight → Run workflow). Nothing here runs
+# on a push or a PR, and it never gates the web deploy.
+#
+# It needs four repository secrets (Settings → Secrets and variables → Actions),
+# all from the Apple Developer account (native/README.md, "TestFlight from
+# GitHub"):
+#
+#   APPLE_TEAM_ID   the 10-character Team ID
+#   ASC_KEY_ID      an App Store Connect API team key's Key ID (access Admin:
+#                   cloud-managed signing refuses an App Manager key)
+#   ASC_ISSUER_ID   that key's Issuer ID
+#   ASC_KEY_P8      the whole AuthKey_<id>.p8 file, BEGIN/END lines included
+#
+# Until all four exist it stops at the first step with a message saying which
+# are missing, and touches no Apple account.
+#
+# Signing is automatic (-allowProvisioningUpdates with the API key): Xcode
+# makes the distribution certificate and the App Store profiles for the app
+# (com.andyrbrett.calledit) and its widget (com.andyrbrett.calledit.widget).
+# The app record must already exist in App Store Connect, or the upload is
+# refused. The archive is signed for development first and re-signed for the
+# App Store on export, and Apple makes no development profile for a team with
+# no devices, so at least one iPhone must be registered (Devices) first.
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "Build number (blank = this workflow's run number). Must be higher than the last upload."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      BUILD_INPUT: ${{ inputs.build }}
+    steps:
+      - name: Check the Apple secrets are set
+        run: |
+          missing=""
+          for s in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!s}" ] || missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (see native/README.md, TestFlight from GitHub)."
+            exit 1
+          fi
+          case "$BUILD_INPUT" in
+            "" ) echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV" ;;
+            *[!0-9]* ) echo "::error::Build number must be digits only."; exit 1 ;;
+            * ) echo "BUILD_NUMBER=$BUILD_INPUT" >> "$GITHUB_ENV" ;;
+          esac
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Install Capacitor (pinned in native/package-lock.json)
+        working-directory: native
+        run: npm ci --ignore-scripts
+      - name: Sync the Capacitor config and offline page into Xcode
+        working-directory: native
+        run: npx cap sync ios
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Write the App Store Connect API key
+        run: |
+          key_dir="$RUNNER_TEMP/asc"
+          mkdir -p "$key_dir"
+          printf '%s\n' "$ASC_KEY_P8" > "$key_dir/AuthKey_${ASC_KEY_ID}.p8"
+          chmod 600 "$key_dir/AuthKey_${ASC_KEY_ID}.p8"
+          echo "ASC_KEY_PATH=$key_dir/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+      - name: Archive, signed for the App Store
+        run: |
+          xcodebuild \
+            -project native/ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            archive
+      - name: Export and upload to TestFlight
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded build $BUILD_NUMBER. It shows in App Store Connect → TestFlight once Apple finishes processing it."
+      - name: Remove the API key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
