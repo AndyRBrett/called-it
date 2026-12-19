@@ -175,7 +175,7 @@ ctx.anStop(); spoken.length = 0; ctx.anAuto();
 check("…once", spoken.length === 0);
 
 // The edge function.
-const SB = "https://sb.test", RAW = "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/";
+const SB = "https://sb.test", RAW = "https://raw.githubusercontent.com/AndyRBrett/called-it/main/";
 const DATE = "2099-02-02";
 const dataJs = "var RANKINGS={\"Ana Ruiz\":7};\nvar EVENTS=" + JSON.stringify([{ name: "UFC 999", date: DATE, fights: [
   { lbl: "Main Event", wc: "Lightweight", title: true, f1: { n: "Charles Oliveira", r: "37-11-0", rk: "C" }, f2: { n: "Diego Lopes", r: "28-8-0", rk: "" } },

@@ -32,7 +32,7 @@ import { secretEquals } from "../_shared/secret.js";
 // for an hour and wrote the 45-minute backstop for every bout, and everyone's
 // picks on finished fights stayed hidden. Overridable for testing.
 const DATA_URL = Deno.env.get("DATA_URL") ??
-  "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+  "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
 
 // raw.githubusercontent serves `main` up to ~5 minutes stale, so update.yml's
 // call right after it pushes a result read the PREVIOUS data.js (UFC
@@ -513,7 +513,7 @@ Deno.serve(async (req) => {
 
   let js: string;
   try {
-    const ua = { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/ufc-dashboard)" };
+    const ua = { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/called-it)" };
     const pinned = pinnedDataUrl(DATA_URL, req.headers.get("X-Data-Sha"));
     let r = await fetch(pinned === DATA_URL ? `${DATA_URL}?t=${Date.now()}` : pinned, { headers: ua });
     // A pinned read that fails (a SHA raw doesn't have yet) falls back to main.

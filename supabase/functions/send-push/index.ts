@@ -204,7 +204,7 @@ function senderLimited(uid: string): boolean {
 // It is a JS literal, not JSON, and is never executed here: the few fields
 // needed are matched out with patterns anchored on scrape.py's fixed layout.
 const DATA_URL = Deno.env.get("DATA_URL") ??
-  "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/data.js";
+  "https://raw.githubusercontent.com/AndyRBrett/called-it/main/data.js";
 export interface Bout { lbl: string; winner: string | null; state: string; f1: string; f2: string }
 export interface Card { name: string; date: string; time: string; prelimTime: string | null; fights: Bout[] }
 export function parseCards(js: string): Card[] {

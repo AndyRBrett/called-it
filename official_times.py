@@ -78,7 +78,7 @@ HTTP_TIMEOUT = 20
 UA = {
     "User-Agent": (
         "UFC-Dashboard/1.0 "
-        "(https://github.com/AndyRBrett/ufc-dashboard)"
+        "(https://github.com/AndyRBrett/called-it)"
     ),
     "Accept": "application/json",
 }

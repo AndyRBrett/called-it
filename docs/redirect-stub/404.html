@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not found</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://andyrbrett.github.io/called-it/">
+<script>
+// The app moved from /ufc-dashboard/ to /called-it/ (2026-12). Keep the rest
+// of the address (page, ?join= / ?ref= invites, #lab tabs) so old links land
+// where they pointed. Same origin, so sign-in and picks carry over.
+(function(){
+  var l = location;
+  if (!/^\/ufc-dashboard(\/|$)/.test(l.pathname)) return;
+  l.replace(l.origin + l.pathname.replace(/^\/ufc-dashboard(\/|$)/, "/called-it/") + l.search + l.hash);
+})();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;background:#0e0f12;color:#eee;text-align:center;padding:48px 16px">
+<p>Page not found. Looking for Called It! MMA Picks?</p>
+<p><a style="color:#d4af37" href="https://andyrbrett.github.io/called-it/">Open it at its new address</a></p>
+</body>
+</html>

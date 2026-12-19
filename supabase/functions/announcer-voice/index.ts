@@ -25,7 +25,7 @@ import { anIntroLines } from "../_shared/announcer.js";
 const MODEL = Deno.env.get("ANNOUNCER_TTS_MODEL") ?? "gpt-4o-mini-tts";
 const VOICE = Deno.env.get("ANNOUNCER_VOICE") ?? "onyx";
 const SPEECH_URL = "https://api.openai.com/v1/audio/speech";
-const RAW = Deno.env.get("ANNOUNCER_RAW_BASE") ?? "https://raw.githubusercontent.com/AndyRBrett/ufc-dashboard/main/";
+const RAW = Deno.env.get("ANNOUNCER_RAW_BASE") ?? "https://raw.githubusercontent.com/AndyRBrett/called-it/main/";
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://andyrbrett.github.io")
   .split(",").map((o) => o.trim()).filter(Boolean);
 export const INSTRUCTIONS = "You are a legendary combat sports ring announcer introducing fighters in a packed arena. "

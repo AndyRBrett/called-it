@@ -66,7 +66,7 @@ hourly, and an idle week must not dispatch.
 | ------------------- | -------------------------------------------------------- |
 | `CRON_SECRET`       | Inbound auth (shared with the other cron functions).     |
 | `GH_DISPATCH_TOKEN` | **New.** Fine-grained GitHub PAT, repo-scoped to `ufc-dashboard`, **Actions: Read and write**. |
-| `GH_REPO`           | Optional, default `AndyRBrett/ufc-dashboard`.            |
+| `GH_REPO`           | Optional, default `AndyRBrett/called-it`.            |
 | `GH_WORKFLOW`       | Optional, default `update.yml`.                          |
 | `GH_REF`            | Optional, default `main`.                                |
 | `EXTRA_URL`         | Optional, the non-UFC feed read for the `live` mode. Defaults to the committed `events-extra.json` on `main`. It can only turn a ping live, never thin one; unreadable means not live. Leave unset. |
@@ -80,7 +80,7 @@ Deployed with `--no-verify-jwt` by `deploy-functions.yml`.
 ## Setup (owner steps)
 
 1. **Create the token:** GitHub → Settings → Developer settings → Fine-grained
-   tokens → only `AndyRBrett/ufc-dashboard`, Permissions → **Actions: Read and
+   tokens → only `AndyRBrett/called-it`, Permissions → **Actions: Read and
    write**. Copy it.
    > 🔑 **Current token (set 2026-06-21) is a classic PAT with _no expiration_,**
    > so it won't lapse. If `kick-scraper` ever returns

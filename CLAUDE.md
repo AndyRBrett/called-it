@@ -153,6 +153,14 @@ Pushing to `main` deploys automatically, so the gates also run in CI and
   `tests/test_site_files.py` until it is placed on purpose; `check:site` boots
   the built site and fails on any 404. Server functions never read Pages (they
   read `raw.githubusercontent`), so nothing outside the browser loses a file.
+- **The repo is `AndyRBrett/called-it`, served at `andyrbrett.github.io/called-it/`**
+  (renamed from `ufc-dashboard` on 2026-12-19, for the App Store brand).
+  GitHub forwards the old repo, git, API and raw URLs, but not the Pages
+  address, so the old address forwards from the user-site repo
+  (`AndyRBrett/andyrbrett.github.io`, files in `docs/redirect-stub/`).
+  **Never create a repo named `ufc-dashboard`**: GitHub stops forwarding the
+  old URLs the moment one exists. Server functions read
+  `raw.githubusercontent.com/AndyRBrett/called-it/main/`.
 - `.github/workflows/deploy-functions.yml` → Supabase. `deploy` **needs** a
   `check:functions` + `check:provider` gate. Every deploy line carries
   `--use-api` (server-side bundling): without it the runner pulls Supabase's

@@ -3,7 +3,7 @@
   "appName": "Called It!",
   "webDir": "www",
   "server": {
-    "url": "https://andyrbrett.github.io/ufc-dashboard/",
+    "url": "https://andyrbrett.github.io/called-it/",
     "errorPath": "offline.html"
   },
   "ios": {

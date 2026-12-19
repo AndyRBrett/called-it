@@ -168,10 +168,11 @@ Open items that are Andy's (dashboard or account settings):
   D&D Table Live: Andy chose (2026-12-18) to have it read "Called It! MMA
   Picks" for both apps, and changes it himself. No "UFC" in the subject or
   body.
-- The web address `andyrbrett.github.io/ufc-dashboard/` shows in invite
-  links, the Watch Plan and share text. A custom domain or a repo rename
-  would drop "ufc" from it; a rename moves installed home-screen apps, so it
-  needs a plan first.
+- The web address: Andy chose (2026-12-19) to rename the repo to
+  `called-it`, so the app lives at `andyrbrett.github.io/called-it/`. The old
+  address forwards through the user-site repo (`docs/redirect-stub/`). A
+  phone that added the old address to its home screen opens the new one in a
+  browser view until it is added again, and turns notifications back on there.
 - The Instagram, Slack and repo names aren't user-facing in the app and are
   out of scope.
 

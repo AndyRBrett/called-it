@@ -28,7 +28,7 @@ jobs:
           python3 << 'PYEOF'
           import requests, json
 
-          AGENT = "UFC-Dashboard/1.0 (https://github.com/AndyRBrett/ufc-dashboard)"
+          AGENT = "UFC-Dashboard/1.0 (https://github.com/AndyRBrett/called-it)"
 
           import os, re
           pages = [p.strip() for p in (os.environ.get("PAGES") or "UFC_328").split(",") if p.strip()]
