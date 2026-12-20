@@ -6,9 +6,25 @@ import DeclaredAgeRange
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+    private weak var bridge: CAPBridgeViewController?
+    private var pendingLink: URL?
+    private var linkObserver: NSObjectProtocol?
+    private var appearObserver: NSObjectProtocol?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
+
+        // An invite link (https://andyrbrett.github.io/called-it/?join=…) that
+        // opens the app arrives here. Capacitor only announces it, so the web
+        // view is pointed at it below (AppLink). Registered before
+        // SceneDelegateProxy so a cold-start link, which the proxy holds until
+        // the bridge's view appears, is caught too.
+        linkObserver = NotificationCenter.default.addObserver(
+            forName: .capacitorSceneOpenUniversalLink, object: scene, queue: .main
+        ) { [weak self] note in
+            guard let url = note.userInfo?["url"] as? URL else { return }
+            self?.openLink(url)
+        }
 
         window = UIWindow(windowScene: windowScene)
         // The age check runs before the web app is created, so an account Apple
@@ -16,11 +32,44 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // A link that opened the app waits in SceneDelegateProxy until the
         // bridge's view appears, so nothing is lost while the check runs.
         window?.rootViewController = AgeGateViewController { [weak self] in
-            self?.window?.rootViewController = CAPBridgeViewController()
+            let bridge = CAPBridgeViewController()
+            self?.bridge = bridge
+            self?.window?.rootViewController = bridge
+            self?.loadPendingLinkWhenReady()
         }
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+    }
+
+    /// Loads an invite link in the web view, or keeps it until the age check
+    /// has let the web app open. Any other address is ignored.
+    private func openLink(_ url: URL) {
+        guard let page = AppLink.page(for: url) else { return }
+        if let web = bridge?.webView {
+            web.load(URLRequest(url: page))
+        } else {
+            pendingLink = page
+        }
+    }
+
+    /// A link that came in while the age screen was up (the app already
+    /// running) loads once the bridge's view has appeared.
+    private func loadPendingLinkWhenReady() {
+        guard pendingLink != nil, appearObserver == nil else { return }
+        appearObserver = NotificationCenter.default.addObserver(
+            forName: .capacitorViewDidAppear, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            if let appearObserver = self.appearObserver {
+                NotificationCenter.default.removeObserver(appearObserver)
+                self.appearObserver = nil
+            }
+            if let page = self.pendingLink, let web = self.bridge?.webView {
+                self.pendingLink = nil
+                web.load(URLRequest(url: page))
+            }
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -32,19 +81,64 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
+// MARK: - Invite links
+//
+// The App ID has Associated Domains, App.entitlements claims
+// applinks:andyrbrett.github.io, and that site's
+// /.well-known/apple-app-site-association (docs/redirect-stub/) lists only
+// the app's own invite addresses: /called-it/ (and the old /ufc-dashboard/)
+// with ?join= or ?ref=. Nothing else on andyrbrett.github.io (the D&D app
+// included) opens this app.
+
+enum AppLink {
+    static let host = "andyrbrett.github.io"
+
+    /// The page to load for a link that opened the app: the same address on
+    /// /called-it/ (an old /ufc-dashboard/ link moved there, as the site's own
+    /// forwarding page does), or nil for anything that isn't the app's.
+    static func page(for url: URL) -> URL? {
+        guard url.scheme?.lowercased() == "https",
+              url.host?.lowercased() == host,
+              var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        else { return nil }
+        var path = parts.path
+        if path == "/ufc-dashboard" {
+            path = "/called-it/"
+        } else if path.hasPrefix("/ufc-dashboard/") {
+            path = "/called-it/" + path.dropFirst("/ufc-dashboard/".count)
+        }
+        if path == "/called-it" { path = "/called-it/" }
+        parts.scheme = "https"
+        parts.host = host
+        parts.port = nil
+        parts.user = nil
+        parts.password = nil
+        parts.path = path
+        // Checked after resolving "..", so /called-it/../ can't leave the app.
+        guard let page = parts.url,
+              page.standardized.path == "/called-it" || page.standardized.path.hasPrefix("/called-it/")
+        else { return nil }
+        return page
+    }
+}
+
 // MARK: - Age check (18+)
 //
 // Texas SB 2420 (now), California AB 1043, Utah SB 142 and Louisiana HB 977
 // (2027) have the App Store share an age range with apps, and the app act on
-// it. Called It! is for adults, so:
-//   - Apple says the law doesn't apply here (isEligibleForAgeFeatures false),
-//     iOS before 26.2, or Apple can't answer at all (notAvailable,
-//     invalidRequest): the app opens as before.
+// it. Called It! is for adults, so it fails closed: only two answers open
+// the app without an age range.
+//   - Apple says plainly that the law doesn't apply here
+//     (isEligibleForAgeFeatures returns false), or the phone runs iOS before
+//     26.2, which has no way to ask: the app opens as before. (Sign-up still
+//     has its own 18+ box.)
 //   - 18 or over: the app opens.
 //   - Under 18: an "adults only" screen, and the web app is never loaded.
-//   - The person declines to share, declines Apple's age-sharing setup, or
-//     any other error: a screen asking them to share, with Try again. The
-//     app can't confirm an adult, so it doesn't open.
+//   - Anything else is unconfirmed: the person declines to share or declines
+//     Apple's age-sharing setup, Apple can't answer (notAvailable,
+//     invalidRequest, a network failure), the eligibility question itself
+//     fails, or an error this code doesn't know. They get a screen asking
+//     them to share, with Try again, and the app doesn't open.
 // Nothing is stored or sent anywhere: the answer is read, used and dropped
 // (Texas asks apps to delete it once the check is done).
 
@@ -71,8 +165,10 @@ enum AgeCheck {
     private static func declaredAgeRange(in viewController: UIViewController) async -> AgeVerdict {
         let service = AgeRangeService.shared
         // Apple answers true only where a law asks for the check, so nobody
-        // anywhere else is asked anything.
-        guard let eligible = try? await service.isEligibleForAgeFeatures, eligible else {
+        // anywhere else is asked anything. Only a plain false skips the check:
+        // if the question fails, the app asks for the age range instead of
+        // guessing that the law doesn't apply.
+        if let eligible = try? await service.isEligibleForAgeFeatures, !eligible {
             return .allowed
         }
         do {
@@ -82,21 +178,13 @@ enum AgeCheck {
             // its own gates where a law sets them, so check the number too.
             if let lower = range.lowerBound, lower >= 18 { return .allowed }
             return .minor
-        } catch let error as AgeRangeService.Error {
-            // Only the two errors that mean Apple can't give an answer at all
-            // open the app. Any other (on iOS 27: the person declined Apple's
-            // age-sharing setup, a network failure, an account that can't share)
-            // leaves adulthood unconfirmed, so it gets Try again, not the app.
-            // Listed this way because the iOS 27 cases don't exist in the
-            // iOS 26 SDK CI builds with.
-            switch error {
-            case .notAvailable, .invalidRequest:
-                return .allowed
-            default:
-                return .unconfirmed
-            }
         } catch {
-            return .allowed
+            // Every error leaves adulthood unconfirmed, so it gets Try again,
+            // never the app: Apple couldn't answer (notAvailable,
+            // invalidRequest), the person declined Apple's age-sharing setup
+            // (iOS 27), a network failure, an account that can't share, or
+            // anything else.
+            return .unconfirmed
         }
     }
     #endif

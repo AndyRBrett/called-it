@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TW4356L9M7.com.andyrbrett.calledit"],
+        "components": [
+          { "/": "/called-it/", "?": { "join": "?*" }, "comment": "room invite" },
+          { "/": "/called-it/index.html", "?": { "join": "?*" }, "comment": "room invite" },
+          { "/": "/called-it/", "?": { "ref": "?*" }, "comment": "friend invite" },
+          { "/": "/called-it/index.html", "?": { "ref": "?*" }, "comment": "friend invite" },
+          { "/": "/ufc-dashboard/", "?": { "join": "?*" }, "comment": "room invite, old address" },
+          { "/": "/ufc-dashboard/", "?": { "ref": "?*" }, "comment": "friend invite, old address" }
+        ]
+      }
+    ]
+  }
+}
