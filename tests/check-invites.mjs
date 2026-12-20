@@ -169,6 +169,14 @@ check("?ref= is read, checked against the code alphabet, stored, and dropped fro
   check("a stored invite is claimed after sign-in, once the email is saved", ps.indexOf("_claimInvite()") > ps.indexOf("if(email){") && ps.indexOf("if(email){") > 0);
 }
 check("...and only kept for a network error (a dead code is forgotten)", /ok\|already\|self\|unknown\|existing/.test(blk));
+{
+  // An invite link tapped on a phone that already has an account must still
+  // say something, or it looks like it only opened the home page.
+  const ci = blk.slice(blk.indexOf("function _claimInvite"), blk.indexOf("function openInvite"));
+  check("every answer to a claim gets a toast (ok, self, already/existing, unknown)",
+    /st==="ok"\)toast\(/.test(ci) && /st==="self"\)toast\(/.test(ci) &&
+      /st==="already"\|\|st==="existing"\)toast\(/.test(ci) && /st==="unknown"\)toast\(/.test(ci));
+}
 check("the sheet is a real overlay (_escClosers)", /\["inviteBg",function\(\)\{closeInvite\(\);\}\]/.test(html));
 check("⋯ More has Invite friends", /id="inviteMenuBtn"[^>]*openInvite\(\)/.test(html));
 check("the invites block never writes with innerHTML", !/innerHTML/.test(blk));
