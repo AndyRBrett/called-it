@@ -217,14 +217,18 @@ async function main() {
         window._roomsFor = window.USER_ID;
         window._rooms = [mk(window.USER_ID, false), mk("someone-else", true)];
         const box = document.getElementById("roomList"), was = box.style.display;
-        window.renderRoomSheet();
-        const txt = box.textContent;
+        // Each room's settings live on its own screen (Manage).
+        window.openRoomDetail("r-" + window.USER_ID);
+        const ownTxt = box.textContent, ownSw = box.querySelectorAll('[role="switch"][aria-label="Show picks before lock"]').length;
+        window.openRoomDetail("r-someone-else");
+        const memTxt = box.textContent, memSw = box.querySelectorAll('[role="switch"]').length;
+        window.openRoomDetail(null);
         const merged = window._mergePickRows(
           [{ user_id: "a", event_date: "d", f1: "Ann One", f2: "Bea Two", pick: "Ann One" }],
           [{ user_id: "a", event_date: "d", f1: "Bea Two", f2: "Ann One", pick: "Bea Two" }, { user_id: "b", event_date: "d", f1: "Ann One", f2: "Bea Two", pick: "Ann One" }]);
         box.innerHTML = ""; box.style.display = was;
-        return { owner: /👀 Show picks before lock/.test(txt), oneSwitch: (txt.match(/picks before lock|picks until lock/g) || []).length === 1,
-          member: /Members' picks show here before they lock/.test(txt) && /Picks stay hidden until each fight locks/.test(txt),
+        return { owner: ownSw === 1 && /Picks stay hidden until each fight locks/.test(ownTxt), oneSwitch: memSw === 0,
+          member: /Members' picks show here before they lock/.test(memTxt),
           merge: merged.length === 2 && merged[0].pick === "Ann One" && merged[1].user_id === "b",
           sig: window._roomSig(mk("x", true)) !== window._roomSig(mk("x", false)) };
       } finally { window._rooms = keep.rooms; window._roomsFor = keep.for; }

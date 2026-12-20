@@ -811,7 +811,40 @@ body.sport-other .ps-all{display:none}
 .room-act{background:none;border:1px solid var(--border2);border-radius:7px;color:var(--text);padding:4px 10px;font:600 12px var(--font-body);cursor:pointer}
 .room-act-quiet{color:var(--muted)}
 .room-act-danger{color:var(--loss);border-color:var(--loss-border)}
-.room-form{display:flex;gap:8px;margin-top:10px}
+.room-form{display:flex;gap:8px;align-items:stretch}
+.room-form .nm-input{flex:1 1 auto;min-width:0;margin:0}
+.room-form .nm-btn{width:auto;flex:0 0 auto;padding:0 18px}
+/* Rooms, list and detail (2026-12-20): one row per room with Manage, and a
+   room's own screen with sections, settings as rows and the danger zone last. */
+#roomBg .nm-box{max-width:420px}
+.rm-item{display:flex;gap:6px;align-items:stretch}
+.rm-item .room-row{flex:1 1 auto;min-width:0}
+.rm-manage{flex:0 0 auto;background:var(--card);border:1px solid var(--border);border-radius:9px;color:var(--muted2);padding:0 12px;font:600 12.5px var(--font-body);cursor:pointer;min-height:44px}
+.rm-back{background:none;border:none;color:var(--muted2);font:600 13px var(--font-body);padding:6px 0;cursor:pointer;align-self:flex-start;min-height:36px}
+.rm-hero{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.rm-hero-n{font:700 17px var(--font-body);color:var(--text);overflow-wrap:anywhere}
+.rm-hero .nm-btn{margin-top:10px}
+.rm-sec{margin-top:16px}
+.rm-sec-h{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.rm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2px 14px}
+.rm-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
+.rm-set:first-child{border-top:none}
+.rm-set-t{min-width:0;flex:1 1 auto}
+.rm-set-l{font:600 14px var(--font-body);color:var(--text)}
+.rm-set-h{font:500 12px/1.4 var(--font-body);color:var(--muted);margin-top:2px}
+.rm-set>select{flex:0 0 auto;max-width:48%;background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:6px 8px;font:600 13px var(--font-body)}
+.rm-set>.room-act{flex:0 0 auto;padding:6px 12px;min-height:34px}
+.rm-acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 11px}
+.rm-acts .room-act{padding:6px 12px;min-height:34px}
+.rm-sub{padding:0 0 11px}
+.rm-sub .room-bingo{margin-top:0}
+.rm-switch{flex:0 0 auto;position:relative;width:50px;height:30px;border-radius:15px;border:1px solid var(--border2);background:var(--card2);cursor:pointer;padding:0;transition:background .15s}
+.rm-switch .rm-knob{position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--muted2);transition:left .15s,background .15s}
+.rm-switch.on{background:var(--green);border-color:var(--green)}
+.rm-switch.on .rm-knob{left:22px;background:#fff}
+.rm-val{flex:0 0 auto;font:600 13px var(--font-body);color:var(--muted2);text-align:right}
+.rm-danger{display:flex;flex-direction:column;gap:8px}
+.rm-danger .room-act{width:100%;padding:10px 12px;font-size:13.5px}
 .fz-box{max-width:560px;width:calc(100% - 16px);height:92vh;max-height:92vh;display:flex;flex-direction:column;padding:14px 14px 0}
 .fz-box .nm-top{flex:0 0 auto;margin-bottom:6px}
 .fz-sub{font:500 12px var(--font-body);color:var(--muted);margin:-4px 0 8px}
@@ -1686,13 +1719,6 @@ body.tv-on .tabbar{display:none}
 .ev-qp:hover{background:var(--btn-bg);color:var(--text)}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-/* The iPhone app draws under the status bar, and .safe-top (z 600) paints the
-   strip over anything below it: a centred sheet taller than the space left
-   started under the clock, title and close button cut off (Picks tab,
-   TestFlight, 2026-12-20). Every sheet starts below the inset and fits what's
-   left. In a browser the inset is 0 and nothing moves. */
-.modal-bg,.nm-bg{padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
-.modal-bg>.modal{max-height:min(85vh,100%)}
 .nm-bg.open{display:flex}
 .notif-box{max-width:400px;max-height:86vh;overflow-y:auto;padding:22px 18px}
 .notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 4px}
@@ -2243,6 +2269,30 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
   .hero #cd-wrap .cd-bar-fill{transition:none}
   .ev-editorial.ev-reveal{animation:none}
 }
+/* Safe areas on every overlay (iPhone app spacing audit, 2026-12-20). The app
+   draws edge to edge, so the status bar and home indicator take
+   env(safe-area-inset-*) at the top and bottom, and .safe-top (z 600) paints
+   over whatever sits under the clock. In a browser both insets are 0 (and
+   0 at the top in the Home Screen app), so nothing here moves on the web.
+   - Centred sheets start below the clock and end above the home indicator,
+     and a sheet taller than that scrolls inside itself instead of running
+     off the screen (Rooms, Fantasy, sign-in, Compare, Share).
+   - The Picks and FightBot sheets already stop above the tab bar.
+   - Full-screen moments (walkout, upset siren, season intro) keep their
+     text out of both insets; the fighter card clears the home indicator.
+   - The toast sits above the tab bar, and wraps instead of running off a
+     narrow screen. */
+.modal-bg,.nm-bg,.cmp-bg,.share-modal-bg{padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
+#picksSheet,#botModal{padding-bottom:20px}
+.modal-bg>.modal{max-height:min(85vh,100%)}
+.nm-bg>.nm-box,.cmp-bg>.cmp-box,.share-modal-bg>.share-modal-box{max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.fz-fc-bg{padding-top:env(safe-area-inset-top,0px)}
+.fz-fc{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+.wk{padding-top:calc(env(safe-area-inset-top,0px) + 5vh);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5vh)}
+.fnl-siren{padding:calc(env(safe-area-inset-top,0px) + 24px) 24px calc(env(safe-area-inset-bottom,0px) + 24px)}
+.szn-intro{padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+.toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 14px);max-width:calc(100vw - 32px);white-space:normal;text-align:center;opacity:0;transition:transform .25s ease,opacity .2s ease}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -2682,15 +2732,17 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="nm-bg" id="roomBg" onclick="if(event.target===this)closeRoomSheet()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
     <div class="nm-top"><h3 id="roomTitle">👥 Rooms</h3><button type="button" class="nm-xbtn" onclick="closeRoomSheet()" aria-label="Close">x</button></div>
-    <p>A private board for your group: same picks, same scoring, just the people in the room — with its own 🏆 belt.</p>
+    <p id="roomIntro">A private board for your group: same picks, same scoring, just the people in the room, with its own 🏆 belt.</p>
     <div id="roomList" class="room-list"></div>
     <div id="roomNoAcct" style="display:none">
       <p style="margin-top:14px" id="roomNoAcctMsg">Rooms need an email account so you stay in them on any phone. Linking keeps your picks.</p>
       <button class="nm-btn" id="roomNoAcctBtn" onclick="closeRoomSheet();openAcct()">Link an email</button>
     </div>
     <div id="roomForms" style="display:none">
-      <div class="room-form"><input class="nm-input" id="roomJoinCode" placeholder="Invite code or password" maxlength="14" autocapitalize="characters" autocomplete="off" aria-label="Room invite code or password"><button class="nm-btn" onclick="roomJoinSubmit()">Join</button></div>
-      <div class="room-form"><input class="nm-input" id="roomNewName" placeholder="New room name" maxlength="40" autocomplete="off" aria-label="New room name"><button class="nm-btn" onclick="roomCreateSubmit()">Create</button></div>
+      <div class="rm-sec"><h4 class="rm-sec-h" id="roomJoinH">Join a room</h4>
+        <div class="room-form"><input class="nm-input" id="roomJoinCode" placeholder="Code or password" maxlength="14" autocapitalize="characters" autocomplete="off" aria-labelledby="roomJoinH"><button class="nm-btn" onclick="roomJoinSubmit()">Join</button></div></div>
+      <div class="rm-sec"><h4 class="rm-sec-h" id="roomNewH">Start a room</h4>
+        <div class="room-form"><input class="nm-input" id="roomNewName" placeholder="Room name" maxlength="40" autocomplete="off" aria-labelledby="roomNewH"><button class="nm-btn" onclick="roomCreateSubmit()">Create</button></div></div>
     </div>
   </div>
 </div>
@@ -9888,6 +9940,8 @@ var WHATS_NEW=[
    desc:"Sending a roast to the whole group now reaches the players on the board you're looking at (your room's members when you've picked a room), not everyone who uses the app. Updated Terms and Privacy too: the app is for adults 18 and over in the US, and you'll be asked to agree to the new Terms once."}
   ,{id:"2026-12-18-zzphoto-credits",emoji:"📸",title:"Photo credits",
    desc:"Fighter photos from Wikimedia Commons now credit the person who took each one, with its license and a link to its page. Find them in Menu → Privacy & Safety → 📸 Photo credits."}
+  ,{id:"2026-12-20-rooms",emoji:"👥",title:"Rooms, tidied up",
+   desc:"Each room now has a Manage button with its own screen: invite people, room settings as simple switches, the fantasy league, and leave or delete at the bottom. Joining and starting a room each have their own box."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -13567,7 +13621,6 @@ function seasonLengthText(m){return m===12?"year-long":m===1?"1-month":m+"-month
 // extra line and a blackout add on this room's board, 0 to 5 each, all 0 = off.
 // The server sets the first card that counts, so the reply's row is kept.
 var BINGO_PTS_DEFAULT=[2,1,3];
-var _rmBingoOpen=Object.create(null);
 function setRoomBingoPoints(id,line,extra,blackout){
   var r=_roomById(id);if(!r)return Promise.resolve(false);
   var was=bingoRule(r);
@@ -13620,12 +13673,29 @@ function _rmBingoEditor(r,rule){
     sel.onchange=function(){vals[k[0]]=Number(sel.value)||0;setRoomBingoPoints(r.id,vals.line,vals.extra,vals.blackout);};
     lab.appendChild(sel);box.appendChild(lab);
   });
-  var off=_rmEl("button","room-act room-act-quiet","Turn off");
-  off.onclick=function(){_rmBingoOpen[r.id]=false;setRoomBingoPoints(r.id,0,0,0);};
-  box.appendChild(off);
   return box;
 }
-// Built with textContent throughout: room names are other people's input.
+// Rooms open as a list (Everyone, then each room with Manage); Manage opens
+// that room's own screen in the same sheet (_rmDetail). Built with
+// textContent throughout: room names are other people's input.
+var _rmDetail=null;
+function openRoomDetail(id){
+  _rmDetail=id||null;renderRoomSheet();
+  var bg=document.getElementById("roomBg"),b=bg&&bg.querySelector&&bg.querySelector(".nm-box");if(b)b.scrollTop=0;
+}
+function _rmSec(title){var s=_rmEl("section","rm-sec");s.appendChild(_rmEl("h4","rm-sec-h",title));return s;}
+function _rmCard(sec){var c=_rmEl("div","rm-card");sec.appendChild(c);return c;}
+function _rmSetRow(label,hint,ctl){
+  var row=_rmEl("div","rm-set"),t=_rmEl("div","rm-set-t");
+  t.appendChild(_rmEl("div","rm-set-l",label));if(hint)t.appendChild(_rmEl("div","rm-set-h",hint));
+  row.appendChild(t);if(ctl)row.appendChild(ctl);return row;
+}
+function _rmSwitch(on,label,fn){
+  var b=_rmEl("button","rm-switch"+(on?" on":""));b.type="button";
+  b.setAttribute("role","switch");b.setAttribute("aria-checked",on?"true":"false");b.setAttribute("aria-label",label);
+  b.appendChild(_rmEl("span","rm-knob"));b.onclick=fn;return b;
+}
+function _rmMembersLine(r){return r.members.length+" member"+(r.members.length===1?"":"s");}
 function renderRoomSheet(){
   var box=document.getElementById("roomList");if(!box)return;
   box.innerHTML="";
@@ -13636,7 +13706,12 @@ function renderRoomSheet(){
   var nm=document.getElementById("roomNoAcctMsg"),nb=document.getElementById("roomNoAcctBtn");
   if(nm)nm.textContent=lost?"Your sign-in on this phone expired. Sign back in to see your rooms: nothing in them has changed.":"Rooms need an email account so you stay in them on any phone. Linking keeps your picks.";
   if(nb)nb.textContent=lost?"Sign back in":"Link an email";
-  document.getElementById("roomForms").style.display=signed?"block":"none";
+  var room=null;
+  if(_rmDetail)for(var i=0;i<_rooms.length;i++)if(_rooms[i].id===_rmDetail)room=_rooms[i];
+  if(!room)_rmDetail=null;
+  var intro=document.getElementById("roomIntro");if(intro)intro.style.display=room?"none":"";
+  document.getElementById("roomForms").style.display=signed&&!room?"block":"none";
+  if(room){_rmDetailView(box,room);return;}
   var row=function(id,label,sub){
     var b=_rmEl("button","room-row"+((lbRoom||null)===id||(!id&&!_curRoom())?" on":""));
     b.appendChild(_rmEl("span","room-name",label));
@@ -13646,73 +13721,101 @@ function renderRoomSheet(){
   };
   box.appendChild(row(null,"🌍 Everyone","the whole board"));
   _rooms.forEach(function(r){
-    var wrap=_rmEl("div","room-item");
-    wrap.appendChild(row(r.id,"👥 "+r.name,r.members.length+" member"+(r.members.length===1?"":"s")+" · code "+r.code));
-    var acts=_rmEl("div","room-acts");
-    var inv=_rmEl("button","room-act","Invite");inv.onclick=function(){shareRoom(r.id);};
-    acts.appendChild(inv);
-    var pw=roomPass(r);
-    if(pw){
-      wrap.appendChild(_rmEl("div","room-sub room-pass","🔑 Password "+_fmtPass(pw)+" · "+_passHoursLeft(r)+"h left"));
-      var sp=_rmEl("button","room-act","🔑 Share password");sp.onclick=function(){_sharePass(r);};
-      var ep=_rmEl("button","room-act room-act-quiet","End password");ep.onclick=function(){endRoomPass(r.id);};
-      acts.appendChild(sp);acts.appendChild(ep);
-    }else{
-      var mp=_rmEl("button","room-act","🔑 Temp password");mp.onclick=function(){makeRoomPass(r.id);};
-      acts.appendChild(mp);
-    }
-    // Picks before they lock (0024): the owner's call, and every member sees which.
-    wrap.appendChild(_rmEl("div","room-sub",r.show_picks?"👀 Members' picks show here before they lock":"🙈 Picks stay hidden until each fight locks"));
-    if(r.owner_id===USER_ID){
-      var sp2=_rmEl("button","room-act",r.show_picks?"🙈 Hide picks until lock":"👀 Show picks before lock");
-      sp2.onclick=function(){setRoomShowPicks(r.id,!r.show_picks);};acts.appendChild(sp2);
-    }
-    // Seasons (0036): everyone sees the length; the owner picks it.
-    var _sm=seasonMonths(r);
-    if(r.owner_id===USER_ID){
-      var sml=_rmEl("label","room-sub room-season");sml.appendChild(_rmEl("span","","🏁 Leaderboard seasons from 2027: "));
-      var sms=document.createElement("select");sms.setAttribute("aria-label","Season length");
-      SEASON_LENGTHS.forEach(function(m){var o=document.createElement("option");o.value=String(m);o.textContent=m===12?"the whole year":"every "+(m===1?"month":m+" months");if(m===_sm)o.selected=true;sms.appendChild(o);});
-      sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
-      sml.appendChild(sms);wrap.appendChild(sml);
-      wrap.appendChild(_rmEl("div","room-sub room-season-note","A new length starts with the season that's running, or the next one if this one has already run longer. Finished seasons and their champions stay as they were."));
-    }else wrap.appendChild(_rmEl("div","room-sub","🏁 Leaderboard seasons from 2027: "+(_sm===12?"the whole year":"every "+(_sm===1?"month":_sm+" months"))));
-    // Bingo points (0035): everyone sees what bingo pays; the owner sets it.
-    var _br=bingoRule(r);
-    if(_br)wrap.appendChild(_rmEl("div","room-sub","🎱 Bingo pays on this board: "+bingoRuleText(_br)+(_br.since?" · cards from "+_shortEvDate(_br.since)+" on":"")));
-    if(r.owner_id===USER_ID){
-      var bgb=_rmEl("button","room-act",_br?"🎱 Bingo points: on":"🎱 Bingo points: off");
-      bgb.title="Make Fight Night Bingo add points on this room's board. Picks score the same either way.";
-      bgb.onclick=function(){
-        if(!bingoRule(r)){_rmBingoOpen[r.id]=true;setRoomBingoPoints(r.id,BINGO_PTS_DEFAULT[0],BINGO_PTS_DEFAULT[1],BINGO_PTS_DEFAULT[2]);return;}
-        _rmBingoOpen[r.id]=!_rmBingoOpen[r.id];renderRoomSheet();
-      };
-      acts.appendChild(bgb);
-      if(!_br||_rmBingoOpen[r.id])try{wrap.appendChild(_rmEl("div","room-sub room-bingo-note",bingoToggleNote(_br,_fzTodayET())));}catch(e){}
-      if(_br&&_rmBingoOpen[r.id])wrap.appendChild(_rmBingoEditor(r,_br));
-    }
-    if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
-      var anOn=anProOn()&&_aiConsented();
-      var an=_rmEl("button","room-act",anOn?"🎤 Pro announcer voice: on":"🎤 Pro announcer voice: off");
-      an.title="Ring-announcer intros in a pro voice on this device (about 10¢ a card). Off uses your browser's voice, free.";
-      // Turning it on goes through the AI consent sheet, like every other AI feature.
-      an.onclick=function(){
-        if(anOn){anSetPro(false);toast("🎤 Back to the browser's voice");renderRoomSheet();return;}
-        _aiConsentGate().then(function(){anSetPro(true);toast("🎤 Pro announcer voice on for this device");renderRoomSheet();},function(){});
-      };
-      acts.appendChild(an);
-    }
-    if(typeof openFantasy==="function"){var fz=_rmEl("button","room-act","🏟️ Fantasy league");fz.onclick=function(){closeRoomSheet();openFantasy(r.id);};acts.appendChild(fz);}
-    var lv=_rmEl("button","room-act room-act-danger",r.owner_id===USER_ID?"🗑️ Delete room":"🚪 Leave room");lv.onclick=function(){leaveRoom(r.id).then(renderRoomSheet);};
-    acts.appendChild(lv);
-    // A room's name is its owner's words: anyone else in it can report it.
-    if(r.owner_id!==USER_ID){var rp=_rmEl("button","room-act room-act-quiet","🚩 Report");
-      rp.onclick=function(){openReport({kind:"room",uids:[r.owner_id],content:r.name});};acts.appendChild(rp);}
-    wrap.appendChild(acts);
-    box.appendChild(wrap);
+    var item=_rmEl("div","rm-item");
+    item.appendChild(row(r.id,"👥 "+r.name,_rmMembersLine(r)+" · code "+r.code+(r.owner_id===USER_ID?" · you run it":"")));
+    var mg=_rmEl("button","rm-manage","Manage ›");mg.type="button";mg.setAttribute("aria-label","Manage "+r.name);
+    mg.onclick=function(){openRoomDetail(r.id);};
+    item.appendChild(mg);
+    box.appendChild(item);
   });
 }
+function _rmDetailView(box,r){
+  var own=r.owner_id===USER_ID;
+  var back=_rmEl("button","rm-back","‹ All rooms");back.type="button";back.onclick=function(){openRoomDetail(null);};
+  box.appendChild(back);
+  // The room, and the one thing most people come for: its board.
+  var hero=_rmEl("div","rm-hero");
+  hero.appendChild(_rmEl("div","rm-hero-n","👥 "+r.name));
+  hero.appendChild(_rmEl("div","room-sub",_rmMembersLine(r)+" · code "+r.code+(own?" · you run it":"")));
+  var showing=(lbRoom||null)===r.id;
+  var sb=_rmEl("button","nm-btn",showing?"Showing on your board ✓":"Show this room's board");
+  sb.onclick=function(){selectRoom(r.id);closeRoomSheet();};
+  hero.appendChild(sb);box.appendChild(hero);
+
+  // Invite people: the link, and a temporary password for a phone whose link opens in the browser.
+  var inv=_rmSec("Invite people"),ic=_rmCard(inv);
+  var ib=_rmEl("button","room-act","Share link");ib.onclick=function(){shareRoom(r.id);};
+  ic.appendChild(_rmSetRow("Invite link","Opens the app and joins this room.",ib));
+  var pw=roomPass(r);
+  if(pw){
+    ic.appendChild(_rmSetRow("🔑 Password "+_fmtPass(pw),_passHoursLeft(r)+"h left. Friends type it into Join a room.",null));
+    var pa=_rmEl("div","rm-acts");
+    var sp=_rmEl("button","room-act","🔑 Share password");sp.onclick=function(){_sharePass(r);};
+    var ep=_rmEl("button","room-act room-act-quiet","End password");ep.onclick=function(){endRoomPass(r.id);};
+    pa.appendChild(sp);pa.appendChild(ep);ic.appendChild(pa);
+  }else{
+    var mp=_rmEl("button","room-act","🔑 Make one");mp.onclick=function(){makeRoomPass(r.id);};
+    ic.appendChild(_rmSetRow("Temporary password","Lasts 24 hours. Handy when the link opens in a browser.",mp));
+  }
+  box.appendChild(inv);
+
+  // Settings: the owner changes them, every member sees how they're set.
+  var set=_rmSec("Room settings"),sc=_rmCard(set);
+  // Picks before they lock (0024).
+  var pickHint=r.show_picks?"👀 Members' picks show here before they lock":"🙈 Picks stay hidden until each fight locks";
+  sc.appendChild(_rmSetRow("Picks before lock",pickHint,own?_rmSwitch(!!r.show_picks,"Show picks before lock",function(){setRoomShowPicks(r.id,!r.show_picks);}):null));
+  // Seasons (0036).
+  var _sm=seasonMonths(r),smTxt=function(m){return m===12?"the whole year":"every "+(m===1?"month":m+" months");};
+  if(own){
+    var sms=document.createElement("select");sms.setAttribute("aria-label","Season length");
+    SEASON_LENGTHS.forEach(function(m){var o=document.createElement("option");o.value=String(m);o.textContent=smTxt(m);if(m===_sm)o.selected=true;sms.appendChild(o);});
+    sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
+    sc.appendChild(_rmSetRow("🏁 Season length","From 2027. A change starts with the season that's running, or the next one. Finished seasons stay as they were.",sms));
+  }else sc.appendChild(_rmSetRow("🏁 Season length","From 2027.",_rmEl("span","rm-val",smTxt(_sm))));
+  // Bingo points (0035).
+  var _br=bingoRule(r);
+  if(own){
+    sc.appendChild(_rmSetRow("🎱 Bingo points","Fight Night Bingo adds points on this room's board. Picks score the same either way.",
+      _rmSwitch(!!_br,"Bingo points",function(){
+        if(bingoRule(r))setRoomBingoPoints(r.id,0,0,0);
+        else setRoomBingoPoints(r.id,BINGO_PTS_DEFAULT[0],BINGO_PTS_DEFAULT[1],BINGO_PTS_DEFAULT[2]);
+      })));
+    var bsub=_rmEl("div","rm-sub"),bn=0;
+    try{bsub.appendChild(_rmEl("div","rm-set-h",bingoToggleNote(_br,_fzTodayET())));bn++;}catch(e){}
+    if(_br){bsub.appendChild(_rmBingoEditor(r,_br));bn++;}
+    if(bn)sc.appendChild(bsub);
+  }else sc.appendChild(_rmSetRow("🎱 Bingo points",_br?bingoRuleText(_br)+(_br.since?" · cards from "+_shortEvDate(_br.since)+" on":""):"Off: bingo doesn't change this board.",null));
+  // The pro announcer voice is a setting on this phone, offered to hosts.
+  if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
+    var anOn=anProOn()&&_aiConsented();
+    sc.appendChild(_rmSetRow("🎤 Pro announcer voice","This phone only, about 10¢ a card. Off uses the free voice.",
+      _rmSwitch(anOn,"Pro announcer voice",function(){
+        if(anOn){anSetPro(false);toast("🎤 Back to the free voice");renderRoomSheet();return;}
+        // Turning it on goes through the AI consent sheet, like every other AI feature.
+        _aiConsentGate().then(function(){anSetPro(true);toast("🎤 Pro announcer voice on for this device");renderRoomSheet();},function(){});
+      })));
+  }
+  box.appendChild(set);
+
+  if(typeof openFantasy==="function"){
+    var fzs=_rmSec("Fantasy league"),fc=_rmCard(fzs);
+    var fz=_rmEl("button","room-act","Open ›");fz.onclick=function(){closeRoomSheet();openFantasy(r.id);};
+    fc.appendChild(_rmSetRow("🏟️ Fantasy league","Draft five fighters each and score them all year.",fz));
+    box.appendChild(fzs);
+  }
+
+  // Danger zone last, apart from everything else.
+  var dz=_rmSec("Danger zone"),dd=_rmEl("div","rm-danger");dz.appendChild(dd);
+  var lv=_rmEl("button","room-act room-act-danger",own?"🗑️ Delete room":"🚪 Leave room");
+  lv.onclick=function(){leaveRoom(r.id).then(function(){openRoomDetail(null);});};
+  dd.appendChild(lv);
+  // A room's name is its owner's words: anyone else in it can report it.
+  if(r.owner_id!==USER_ID){var rp=_rmEl("button","room-act room-act-quiet","🚩 Report room name");
+    rp.onclick=function(){openReport({kind:"room",uids:[r.owner_id],content:r.name});};dd.appendChild(rp);}
+  box.appendChild(dz);
+}
 function openRoomSheet(){
+  _rmDetail=null;
   document.getElementById("roomBg").classList.add("open");
   renderRoomSheet();
   roomsLoad();
