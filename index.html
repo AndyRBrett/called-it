@@ -13739,8 +13739,14 @@ function _roomsBoot(){
   _authReady.then(function(){
     roomsLoad().then(function(){
       if(!code)return;
-      // Already a member (a re-tapped link): just show that room.
-      for(var i=0;i<_rooms.length;i++)if(_rooms[i].code===code){try{localStorage.removeItem("ufc_room_join");}catch(e){}selectRoom(_rooms[i].id);return;}
+      // Already a member (a re-tapped link): show that room's board and say
+      // so, or the link looks like it only opened the home page.
+      for(var i=0;i<_rooms.length;i++)if(_rooms[i].code===code){
+        try{localStorage.removeItem("ufc_room_join");}catch(e){}
+        selectRoom(_rooms[i].id);
+        if(fromLink){openLeaderboard();toast("You're already in "+_rooms[i].name+" 👥");}
+        return;
+      }
       var tries=0;
       (function attempt(){
         var wn=document.getElementById("wn-overlay");
@@ -17533,7 +17539,12 @@ function _claimInvite(){
   if(!_sessEmail())return Promise.resolve(null);   // claimed after sign-in (_postSignIn)
   return _roomRpc("claim_invite",{p_code:s.code}).then(function(st){
     if(/^(ok|already|self|unknown|existing)$/.test(String(st||"")))forget();
+    // Say what became of every answer, so an invite link never looks like it
+    // only opened the home page.
     if(st==="ok")toast("Welcome! Your friend's invite counted 🎟️");
+    else if(st==="self")toast("That's your own invite link. Send it to a friend 🎟️");
+    else if(st==="already"||st==="existing")toast("Invite links are for new players, and you're already in 👊");
+    else if(st==="unknown")toast("That invite link doesn't work any more");
     return st;
   }).catch(function(){return null;});
 }

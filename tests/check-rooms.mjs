@@ -86,6 +86,7 @@ function makeCtx(opts = {}) {
     toast: (m) => ctx.__toasts.push(m), __toasts: [],
     openAcct: () => { ctx.__acct++; el("acctBg").classList.add("open"); }, __acct: 0,
     loadLeaderboard: () => { ctx.__lb++; }, __lb: 0,
+    openLeaderboard: () => { ctx.__lbOpen++; }, __lbOpen: 0,
     confirm: () => true, prompt: () => null,
     _anyOverlayOpen: () => false,
     fetch: (url, init = {}) => {
@@ -539,6 +540,17 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   await settle();
   check("?join= is removed from the URL (a reload doesn't re-join), other params kept", ctx.__url === "/app/index.html?trash=hi#top");
   check("re-tapping a link for a room I'm in just shows it, no join call", ctx.lbRoom === "r1" && !ctx.__calls.some((c) => /join_room/.test(c.url || "")) && !ctx.__store.has("ufc_room_join"));
+  check("...opening its board and saying so, so the link never looks like it only opened the home page",
+    ctx.__lbOpen === 1 && ctx.__toasts.some((t) => /already in Fight Club/.test(t)));
+}
+{
+  // A code left over from an earlier visit (no link this time) selects the
+  // room quietly: no board pops open on an ordinary launch.
+  const ctx = makeCtx({ email: "me@x.test", rooms: [R1] });
+  ctx.__store.set("ufc_room_join", "AB12CD");
+  ctx._roomsBoot();
+  await settle();
+  check("a stored code for a room I'm in selects it without opening the board", ctx.lbRoom === "r1" && ctx.__lbOpen === 0 && !ctx.__toasts.length);
 }
 {
   let open = true;
