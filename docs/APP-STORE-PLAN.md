@@ -138,14 +138,17 @@ What the iPhone app does about it (no cost, no new service):
   `native/ios/App/App/SceneDelegate.swift` (`AgeCheck`,
   `AgeGateViewController`), compiled by `ios-build.yml`:
   - Apple says the law doesn't apply to this account
-    (`isEligibleForAgeFeatures` false), an older iOS, or Apple can't answer
-    at all (`notAvailable`, `invalidRequest`): the app opens. Nobody outside the covered states is asked anything.
+    (`isEligibleForAgeFeatures` false) or an iOS before 26.2: the app opens.
+    Nobody outside the covered states is asked anything.
   - 18+: the app opens.
   - Under 18: a "Called It! is for adults" screen, and the web app is never
     loaded.
   - Declines to share, declines Apple's age-sharing setup (iOS 27's
-    `declinedOnboarding`) or any other error: a "Confirm you're 18 or over"
-    screen with Try again.
+    `declinedOnboarding`), Apple can't answer (`notAvailable`,
+    `invalidRequest`), the eligibility question fails, or any other error: a
+    "Confirm you're 18 or over" screen with Try again. It fails closed
+    (2026-12-20): until then `notAvailable`, `invalidRequest` and unknown
+    errors opened the app.
     Where the law applies, an unconfirmed account isn't treated as an adult.
 - The check needs the Declared Age Range capability on
   `com.andyrbrett.calledit` (already in `App.entitlements`); Andy ticks it
@@ -207,9 +210,12 @@ Open items that are Andy's (dashboard or account settings):
 5. **A second native feature** for the 4.2 "more than a website" case:
    a Home Screen and Lock Screen widget (done 2026-12-19:
    `native/ios/App/CalledItWidget`, fed by `next-card.json` built at deploy),
-   then Universal Links for room and invite links once the Team ID exists
-   (the `apple-app-site-association` file goes in the `andyrbrett.github.io`
-   repo's `.well-known/`), and a fight-night Live Activity.
+   then Universal Links for room and invite links (done 2026-12-20:
+   `applinks:andyrbrett.github.io` in `App.entitlements`, `AppLink` in
+   `SceneDelegate.swift`, and `.well-known/apple-app-site-association` in
+   the `andyrbrett.github.io` repo, kept in `docs/redirect-stub/`; only
+   `/called-it/` and `/ufc-dashboard/` with `?join=` or `?ref=`), and a
+   fight-night Live Activity.
 6. **Submit**, with the privacy label from `privacy.html`, an 18+ rating, and
    screenshots. If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).

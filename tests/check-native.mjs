@@ -38,6 +38,41 @@ check("...nor draws an ESPN headshot (_espnPhotoUrl is null)",
   /^function _espnPhotoUrl\(name\)\{\n(?:\s*\/\/[^\n]*\n)*\s*if\(typeof _nativeApp==="function"&&_nativeApp\(\)\)return null;/.test(fnBody("_espnPhotoUrl")));
 check("...and nothing else builds an ESPN address", (html.match(/espncdn\.com\/combiner|ESPN_LIVE_URL\+/g) || []).length === 2);
 
+// Invite links open the app (Universal Links), and only invite links: the
+// D&D app lives on the same host. The site file (copied to the
+// andyrbrett.github.io repo), the entitlement and SceneDelegate's AppLink
+// have to agree.
+const swift = readFileSync(join(ROOT, "native/ios/App/App/SceneDelegate.swift"), "utf8");
+const ent = readFileSync(join(ROOT, "native/ios/App/App/App.entitlements"), "utf8");
+const capId = JSON.parse(readFileSync(join(ROOT, "native/capacitor.config.json"), "utf8")).appId;
+let aasa = null;
+try { aasa = JSON.parse(readFileSync(join(ROOT, "docs/redirect-stub/.well-known/apple-app-site-association"), "utf8")); } catch { /* checked below */ }
+check("the app claims andyrbrett.github.io for links (associated-domains)",
+  /<key>com\.apple\.developer\.associated-domains<\/key>\s*<array>\s*<string>applinks:andyrbrett\.github\.io<\/string>\s*<\/array>/.test(ent));
+const details = aasa && aasa.applinks && aasa.applinks.details || [];
+check("apple-app-site-association names this app, and only it", details.length === 1 &&
+  JSON.stringify(details[0].appIDs) === JSON.stringify([`TW4356L9M7.${capId}`]));
+const comps = details[0] && details[0].components || [];
+check("...and only invite links on /called-it/ or the old /ufc-dashboard/ (?join= or ?ref=), never a wildcard path",
+  comps.length > 0 && comps.every((c) => /^\/(called-it|ufc-dashboard)\/(index\.html)?$/.test(c["/"]) &&
+    c["?"] && Object.keys(c["?"]).length === 1 && /^(join|ref)$/.test(Object.keys(c["?"])[0]) && !c.exclude));
+check("the app loads a link that opened it into the web view (capacitorSceneOpenUniversalLink)",
+  /forName: \.capacitorSceneOpenUniversalLink/.test(swift) && /web\.load\(URLRequest\(url: page\)\)/.test(swift));
+check("...only on andyrbrett.github.io under /called-it/, checked after resolving \"..\"",
+  /static let host = "andyrbrett\.github\.io"/.test(swift) && /url\.host\?\.lowercased\(\) == host/.test(swift) &&
+    /page\.standardized\.path == "\/called-it" \|\| page\.standardized\.path\.hasPrefix\("\/called-it\/"\)/.test(swift));
+
+// The 18+ check fails closed: only Apple's plain "the law doesn't apply here"
+// and a 18+ range open the app inside declaredAgeRange; every error is
+// unconfirmed (Try again).
+const ageFn = (() => { const i = swift.indexOf("private static func declaredAgeRange("); return i < 0 ? "" : swift.slice(i, swift.indexOf("\n    }\n", i)); })();
+check("the age check opens the app only on eligibility false or an 18+ range",
+  (ageFn.match(/return \.allowed/g) || []).length === 2 &&
+    /if let eligible = try\? await service\.isEligibleForAgeFeatures, !eligible \{\s*return \.allowed/.test(ageFn) &&
+    /lower >= 18 \{ return \.allowed \}/.test(ageFn));
+check("...and every error Apple returns is unconfirmed, never the app",
+  /\} catch \{[^}]*return \.unconfirmed\s*\}/.test(ageFn) && !/catch[^{]*\{[^}]*return \.allowed/.test(ageFn));
+
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css" };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);

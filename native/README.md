@@ -17,7 +17,8 @@ native code path in `index.html` (`// native:start … :end`) checks
 | push registration | `index.html` native block | asks iOS for permission, gets an APNs device token, registers it with `send-push` (`type: "register", platform: "ios"`) |
 | device tokens | `apns_devices` (`supabase/migrations/0022_apns_devices.sql`) | one row per phone, keyed on the token; deleted with the account |
 | delivery | `send-push` + `supabase/functions/_shared/apns.js` | every push goes to the web subscribers **and** the iPhones, by the same audience, blocks and per-kind switches |
-| age check | `SceneDelegate.swift` (`AgeCheck`, `AgeGateViewController`) | before the web app loads, asks Apple's Declared Age Range (iOS 26.2+, only where a state law applies): under 18 gets an adults-only screen and never loads the app; a decline gets Try again; nothing is stored |
+| age check | `SceneDelegate.swift` (`AgeCheck`, `AgeGateViewController`) | before the web app loads, asks Apple's Declared Age Range (iOS 26.2+, only where a state law applies): under 18 gets an adults-only screen and never loads the app; a decline, or any answer that isn't a clear 18+, gets Try again; nothing is stored |
+| invite links | `App.entitlements` (`applinks:andyrbrett.github.io`), `SceneDelegate.swift` (`AppLink`), `docs/redirect-stub/.well-known/apple-app-site-association` | a room or invite link (`/called-it/?join=` or `?ref=`) tapped on the phone opens the app on that link instead of Safari |
 | filtered roast | `ai-breakdown` (`roastFiltered`) | the app sends `store: true`, so its roasts are Claude's, without the unfiltered Grok rule (Apple 1.1 / 1.2) |
 | Home Screen widget | `ios/App/CalledItWidget/` (WidgetKit, iOS 17+) | the next card's main event and a countdown to its first bell, then to the main card, on the Home Screen (small, medium) and Lock Screen (rectangular, inline). It has no live feed, so past the main card's scheduled time it shows "Scheduled main card: 7:00 PM" and never says a card is live or over. It reads `next-card.json`, which `scripts/site_files.py` builds from `data.js` on every Pages deploy; no sign-in, no app group, no promotion name |
 
@@ -136,6 +137,6 @@ different keys, and push needs only the APNs one.
 See the App Store checklist in `docs/MODERNIZATION.md`. In short: Wikimedia
 per-image credits and ESPN headshots in the store build, removing the ESPN
 live results backup (`RESULTS_ESPN`), live round (`espn-live` in
-`index.html`) and card start times (`TIMES_ESPN`, `official_times.py`), Universal Links so room and invite links open the app instead of Safari, app icon and
+`index.html`) and card start times (`TIMES_ESPN`, `official_times.py`), app icon and
 screenshots, and a second native feature (widgets, Live Activities) to make
 the 4.2 "more than a website" case stronger.
