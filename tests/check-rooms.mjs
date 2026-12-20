@@ -471,8 +471,14 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("look-alike letters are read as digits (O→0, I/L→1)", ctx.normRoomCode("ko-il2x") === "K0112X");
   await ctx.roomsLoad();
   ctx.renderRoomSheet();
+  const flat0 = (n) => [n.textContent || "", ...(n.children || []).map(flat0)].join(" ");
+  const list = flat0(ctx.__els.roomList);
+  check("the room list is a row per room with Manage, no settings inline", /Fight Club/.test(list) && /Manage/.test(list) && !/Password|Season length|Danger zone/.test(list));
+  ctx.openRoomDetail("r1");
   const flat = (n) => [n.textContent || "", ...(n.children || []).map(flat)].join(" ");
   const shown = flat(ctx.__els.roomList);
+  check("a room's own screen has its sections, with the danger zone last",
+    /Invite people[\s\S]*Room settings[\s\S]*Danger zone/.test(shown) && /Delete room/.test(shown));
   check("the room sheet shows the live password and its share / end buttons", /Password K7M 4QX/.test(shown) && /Share password/.test(shown) && /End password/.test(shown));
   const sel = ctx.__calls.find((c) => /rest\/v1\/rooms\?select=/.test(c.url || ""));
   check("rooms load with the password columns", /pass,pass_expires/.test(sel.url));
