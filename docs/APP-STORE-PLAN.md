@@ -196,7 +196,9 @@ Open items that are Andy's (dashboard or account settings):
    `testflight` GitHub environment (limited to `main`) holding the four
    TestFlight secrets. The manual signed-archive job is ready:
    `.github/workflows/ios-testflight.yml` uploads to TestFlight, so building
-   still needs no Mac (steps in `native/README.md`).
+   still needs no Mac, and it signs for the App Store only, so no device is
+   registered (steps in `native/README.md`). Enrolment approved 2026-12-20;
+   both App IDs registered the same day.
 4. **TestFlight with the current players.** Internal testers need no review;
    external testers get a short beta review, a cheap early read on 4.2.
 5. **A second native feature** for the 4.2 "more than a website" case:

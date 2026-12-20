@@ -15,20 +15,21 @@
 #
 #   APPLE_TEAM_ID   the 10-character Team ID
 #   ASC_KEY_ID      an App Store Connect API team key's Key ID (access Admin:
-#                   cloud-managed signing refuses an App Manager key)
+#                   only an Admin key may make and revoke certificates)
 #   ASC_ISSUER_ID   that key's Issuer ID
 #   ASC_KEY_P8      the whole AuthKey_<id>.p8 file, BEGIN/END lines included
 #
 # Until all four exist it stops at the first step with a message saying which
 # are missing, and touches no Apple account.
 #
-# Signing is automatic (-allowProvisioningUpdates with the API key): Xcode
-# makes the distribution certificate and the App Store profiles for the app
-# (com.andyrbrett.calledit) and its widget (com.andyrbrett.calledit.widget).
-# The app record must already exist in App Store Connect, or the upload is
-# refused. The archive is signed for development first and re-signed for the
-# App Store on export, and Apple makes no development profile for a team with
-# no devices, so at least one iPhone must be registered (Devices) first.
+# Signing is for the App Store only, with no Mac and no registered device:
+# native/scripts/asc-signing.mjs makes this run's Apple Distribution certificate
+# and App Store profiles for the app (com.andyrbrett.calledit) and its widget
+# (com.andyrbrett.calledit.widget) through the App Store Connect API, and the
+# last step deletes the profiles and revokes the certificate (uploaded builds
+# keep working: Apple re-signs them). Both App IDs must be registered, or the
+# run stops before it makes anything; the app record must exist in App Store
+# Connect, or the upload is refused (the cleanup still runs).
 name: iOS TestFlight
 
 on:
@@ -99,18 +100,34 @@ jobs:
         run: xcodebuild -version
       - name: Write the App Store Connect API key
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           key_dir="$RUNNER_TEMP/asc"
           mkdir -p "$key_dir"
-          printf '%s\n' "$ASC_KEY_P8" > "$key_dir/AuthKey_${ASC_KEY_ID}.p8"
-          chmod 600 "$key_dir/AuthKey_${ASC_KEY_ID}.p8"
-      - name: Archive, signed for the App Store
+          printf '%s\n' "$ASC_KEY_P8" > "$key_dir/AuthKey.p8"
+          chmod 600 "$key_dir/AuthKey.p8"
+      - name: Make this run's distribution certificate and App Store profiles
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" node native/scripts/asc-signing.mjs setup "$RUNNER_TEMP/signing"
+      - name: Put the certificate in a keychain for this run
+        run: |
+          kc="$RUNNER_TEMP/signing/ci.keychain-db"
+          pass="$(openssl rand -hex 24)"
+          security create-keychain -p "$pass" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$pass" "$kc"
+          curl -fsSL -o "$RUNNER_TEMP/signing/AppleWWDRCAG3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+          security import "$RUNNER_TEMP/signing/AppleWWDRCAG3.cer" -k "$kc" -t cert -f x509 || true
+          security import "$RUNNER_TEMP/signing/dist-key.pem" -k "$kc" -t priv -f openssl -T /usr/bin/codesign -T /usr/bin/security
+          security import "$RUNNER_TEMP/signing/dist.cer" -k "$kc" -t cert -f x509
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$pass" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/signing/dist-key.pem"
+          security find-identity -v -p codesigning "$kc" | grep -q "Apple Distribution" || { echo "::error::The distribution identity didn't import."; exit 1; }
+      - name: Archive, signed for the App Store
         run: |
           xcodebuild \
             -project native/ios/App/App.xcodeproj \
@@ -119,43 +136,32 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -disableAutomaticPackageResolution \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
-            CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             archive
       - name: Export and upload to TestFlight
         env:
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>uploadSymbols</key><true/>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict>
-          </plist>
-          EOF
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportOptionsPlist "$RUNNER_TEMP/signing/ExportOptions.plist" \
             -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
           echo "Uploaded build $BUILD_NUMBER. It shows in App Store Connect → TestFlight once Apple finishes processing it."
-      - name: Remove the API key
+      - name: Revoke this run's certificate and delete its profiles
         if: always()
-        run: rm -rf "$RUNNER_TEMP/asc"
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          if [ -f "$RUNNER_TEMP/asc/AuthKey.p8" ]; then
+            ASC_KEY_PATH="$RUNNER_TEMP/asc/AuthKey.p8" node native/scripts/asc-signing.mjs cleanup "$RUNNER_TEMP/signing"
+          fi
+      - name: Remove the API key and the keychain
+        if: always()
+        run: |
+          [ -f "$RUNNER_TEMP/signing/ci.keychain-db" ] && security delete-keychain "$RUNNER_TEMP/signing/ci.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/signing"
