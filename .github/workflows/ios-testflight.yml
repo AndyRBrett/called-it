@@ -85,6 +85,23 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+      - name: Use the newest released Xcode on the runner
+        # Apple refuses uploads built with an old SDK (from April 2027, the
+        # iOS 27 SDK is the minimum), and the runner's default Xcode can lag
+        # the newest one installed. Betas and release candidates are skipped:
+        # App Store Connect refuses builds made with them.
+        run: |
+          newest="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)"
+          if [ -n "$newest" ]; then
+            sudo xcode-select -s "$newest/Contents/Developer"
+          fi
+          xcodebuild -version
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "iOS SDK $sdk"
+          if [ "$(date -u +%Y%m%d)" -ge 20270401 ] && [ "${sdk%%.*}" -lt 27 ]; then
+            echo "::error::App Store Connect needs the iOS 27 SDK or later from April 2027, and this runner's newest Xcode has iOS $sdk."
+            exit 1
+          fi
       - name: Install Capacitor (pinned in native/package-lock.json)
         working-directory: native
         run: npm ci --ignore-scripts
@@ -96,8 +113,6 @@ jobs:
           xcodebuild -resolvePackageDependencies \
             -project native/ios/App/App.xcodeproj \
             -scheme App
-      - name: Xcode version
-        run: xcodebuild -version
       - name: Write the App Store Connect API key
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

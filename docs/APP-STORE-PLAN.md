@@ -198,7 +198,10 @@ Open items that are Andy's (dashboard or account settings):
    `.github/workflows/ios-testflight.yml` uploads to TestFlight, so building
    still needs no Mac, and it signs for the App Store only, so no device is
    registered (steps in `native/README.md`). Enrolment approved 2026-12-20;
-   both App IDs registered the same day.
+   both App IDs registered the same day. First upload 2026-12-20: build 1.0 (2), Complete. Apple's
+   only warning: from April 2027 uploads need the iOS 27 SDK; the job selects
+   the runner's newest released Xcode and stops with a clear error if that
+   is still older then.
 4. **TestFlight with the current players.** Internal testers need no review;
    external testers get a short beta review, a cheap early read on 4.2.
 5. **A second native feature** for the 4.2 "more than a website" case:
