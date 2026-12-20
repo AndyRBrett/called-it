@@ -514,6 +514,17 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
     asked === 1 && !ctx.__calls.some((c) => /join_room/.test(c.url || "")) && !ctx.__store.has("ufc_room_join"));
 }
 
+{
+  // The iPhone app is its own web view, not Safari: no "opened in Safari" prompt, it just joins.
+  const ctx = makeCtx({ email: "me@x.test", href: "https://x.test/app/index.html?join=AB12CD" });
+  ctx.navigator.userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) PickedFightApp";
+  let asked = 0; ctx.confirm = () => { asked++; return false; };
+  ctx._roomsBoot();
+  await settle();
+  check("in the iPhone app an invite link joins without the Safari prompt",
+    asked === 0 && ctx.__calls.some((c) => /join_room/.test(c.url || "")));
+}
+
 // --- create / leave -----------------------------------------------------------------
 {
   const ctx = makeCtx({});
