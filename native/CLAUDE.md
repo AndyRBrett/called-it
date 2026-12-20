@@ -31,6 +31,9 @@ What is specific to this folder:
   `ios-testflight.yml` (manual only) signs and uploads a build without a Mac,
   from four secrets in the `testflight` environment (limited to `main`;
   only the signing and upload steps get them; `native/README.md`).
+  It signs for the App Store only (`native/scripts/asc-signing.mjs`: a
+  certificate and profiles made per run and revoked at the end), so no device
+  is registered and Debug signing stays as Xcode set it. `check:ascsign`.
 
 ## Codex PR review
 

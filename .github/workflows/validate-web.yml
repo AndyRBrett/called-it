@@ -66,6 +66,7 @@
 #   check:invites   — a founder is an email account made before the cutoff; an invite is claimed once, by a new account, as yourself
 #   check:migrations — the database rebuilds from supabase/migrations (0000 up) and matches production's core schema
 #   check:native    — the iOS shell registers its APNs token and routes taps; a browser never takes the native path
+#   check:ascsign   — the TestFlight job signs for the App Store only, per target, and revokes what it made
 #   check:picklock  — the database refuses a pick, change or delete once its bout's segment has started
 #   check:sw        — an unchanged page / data.js is a 304 on reopen, a changed one is fresh; sounds wait for their theme
 #
@@ -368,6 +369,9 @@ jobs:
       - name: iOS shell push and taps
         if: inputs.scope != 'data'
         run: npm run check:native
+      - name: TestFlight App Store signing
+        if: inputs.scope != 'data'
+        run: npm run check:ascsign
       - name: Picks store (only open cards re-read)
         if: inputs.scope != 'data'
         run: npm run check:pickstore
