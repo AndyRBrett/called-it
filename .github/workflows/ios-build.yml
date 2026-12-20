@@ -41,8 +41,14 @@ jobs:
       - name: Sync the Capacitor config and offline page into Xcode
         working-directory: native
         run: npx cap sync ios
-      - name: Xcode version
-        run: xcodebuild -version
+      - name: Use the newest released Xcode on the runner (as the TestFlight job does)
+        run: |
+          newest="$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -viE 'beta|_rc|release_candidate' | sort -V | tail -1)"
+          if [ -n "$newest" ]; then
+            sudo xcode-select -s "$newest/Contents/Developer"
+          fi
+          xcodebuild -version
+          echo "iOS SDK $(xcrun --sdk iphoneos --show-sdk-version)"
       - name: Build for the simulator, unsigned
         run: |
           xcodebuild \
