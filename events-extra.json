@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-19T23:40:41Z",
+ "generated_at": "2026-12-20T09:44:01Z",
  "promotions": [
   {
    "id": "pfl",
@@ -231,10 +231,10 @@
    "broadcast": "",
    "bouts": [
     {
-     "a": "Razhabali Shaydullaev",
-     "b": "Kyoma Akimoto",
+     "a": "Luiz Gustavo",
+     "b": "Mikuru Asakura",
      "label": "Main Event",
-     "division": "Featherweight",
+     "division": "Lightweight",
      "title": true,
      "odds": null,
      "winner": "",
@@ -242,22 +242,11 @@
      "round": null
     },
     {
-     "a": "Luiz Gustavo",
-     "b": "Mikuru Asakura",
+     "a": "Razhabali Shaydullaev",
+     "b": "Kyoma Akimoto",
      "label": "",
-     "division": "Lightweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Shinya Aoki",
-     "b": "Taisei Sakuraba",
-     "label": "",
-     "division": "Lightweight",
-     "title": false,
+     "division": "Featherweight",
+     "title": true,
      "odds": null,
      "winner": "",
      "method": "",
@@ -279,6 +268,28 @@
      "b": "Ren Sugiyama",
      "label": "",
      "division": "Featherweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Shinya Aoki",
+     "b": "Taisei Sakuraba",
+     "label": "",
+     "division": "Lightweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Tsuyoshi Sudario",
+     "b": "King Edokpolo",
+     "label": "",
+     "division": "Heavyweight",
      "title": false,
      "odds": null,
      "winner": "",
@@ -308,6 +319,17 @@
      "round": null
     },
     {
+     "a": "Vugar Karamov",
+     "b": "Shunki Mitsui",
+     "label": "",
+     "division": "Featherweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
      "a": "Jose Torres",
      "b": "Enzo Massami Iamazato",
      "label": "",
@@ -319,41 +341,8 @@
      "round": null
     },
     {
-     "a": "Tsuyoshi Sudario",
-     "b": "King Edokpolo",
-     "label": "",
-     "division": "Heavyweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
      "a": "Hiroya Kondo",
      "b": "Joe Hiramoto",
-     "label": "",
-     "division": "Flyweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Kyohei Takagi",
-     "b": "Tatsuki Shinotsuka",
-     "label": "",
-     "division": "Flyweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Yutaro Muramoto",
-     "b": "Erson Yamamoto",
      "label": "",
      "division": "Flyweight",
      "title": false,
@@ -374,19 +363,8 @@
      "round": null
     },
     {
-     "a": "Alan Yamaniha",
-     "b": "Arihito Yamamoto",
-     "label": "",
-     "division": "Bantamweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Soru Hamaguchi",
-     "b": "Daisuke Kobayashi",
+     "a": "Yutaro Muramoto",
+     "b": "Erson Yamamoto",
      "label": "",
      "division": "Flyweight",
      "title": false,
@@ -396,10 +374,21 @@
      "round": null
     },
     {
-     "a": "Masashi Inada",
-     "b": "Kosuke Kindaichi",
+     "a": "Kyohei Takagi",
+     "b": "Tatsuki Shinotsuka",
      "label": "",
-     "division": "Heavyweight",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Genji Umeno",
+     "b": "Ryotaro Ihara",
+     "label": "",
+     "division": "Bantamweight",
      "title": false,
      "odds": null,
      "winner": "",
@@ -411,6 +400,39 @@
      "b": "Sora Kaneko",
      "label": "",
      "division": "Bantamweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Souru Hamaguchi",
+     "b": "Daisuke Kobayashi",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Alan Yamaniha",
+     "b": "Arihito Yamamoto",
+     "label": "",
+     "division": "Bantamweight",
+     "title": false,
+     "odds": null,
+     "winner": "",
+     "method": "",
+     "round": null
+    },
+    {
+     "a": "Masashi Inada",
+     "b": "Kosuke Kindaichi",
+     "label": "",
+     "division": "Heavyweight",
      "title": false,
      "odds": null,
      "winner": "",
