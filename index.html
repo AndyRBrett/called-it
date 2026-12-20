@@ -13221,6 +13221,9 @@ function _passHoursLeft(r){return Math.max(1,Math.ceil((Date.parse(r.pass_expire
 // iOS Safari (not the Home Screen app): an invite link always lands here.
 function _iosBrowser(){
   try{
+    // The App Store app is its own web view, not Safari (Dot, 2026-12-20): an
+    // invite link it opened must join here, with no "this opened in Safari".
+    if((typeof _nativeApp==="function"&&_nativeApp())||/PickedFightApp/.test(navigator.userAgent||""))return false;
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
     var standalone=navigator.standalone===true||(typeof matchMedia==="function"&&matchMedia("(display-mode:standalone)").matches);
     return ios&&!standalone;
