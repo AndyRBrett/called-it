@@ -1,71 +1,9 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-19T14:50:33.304834+00:00",
+  "last_fetch_at": "2026-12-20T15:11:06.802030+00:00",
   "last_status": 200,
-  "lines_digest": "89b93fc2d75f0758693409de97bf6c54285f186c",
+  "lines_digest": "8970dc7f0e052d79d838e400a59c6b9b1c3d9623",
   "markets": {
-    "2026-12-19": {
-      "fighters": [
-        "niedzwiedz",
-        "kuczmarski",
-        "deux",
-        "soldaev",
-        "hamou",
-        "bouazza",
-        "parente",
-        "shehu",
-        "aschenbrenner",
-        "chipito",
-        "brachet",
-        "meskini",
-        "gassama",
-        "bradford",
-        "adiguzel",
-        "shore",
-        "garnett",
-        "meredith",
-        "clarke",
-        "shainidze",
-        "partida",
-        "pereira",
-        "sochacki",
-        "winiarski",
-        "kowalski",
-        "cichowicz",
-        "durszlewicz",
-        "yuriv",
-        "polischuk",
-        "kaouchen",
-        "vojcak",
-        "szpilka",
-        "kaczmarczyk",
-        "stummer",
-        "edwards",
-        "bouafia",
-        "pawlak",
-        "kuberski",
-        "tandia",
-        "lohore",
-        "abdouraguimov",
-        "binder",
-        "atangana",
-        "battle",
-        "lapilus",
-        "mckee",
-        "sterling",
-        "archuleta",
-        "nickal",
-        "romero",
-        "rivera",
-        "jr",
-        "o'malley",
-        "moraes",
-        "haratyk",
-        "vrtacic"
-      ],
-      "listed": 29,
-      "priced": 29
-    },
     "2026-12-31": {
       "fighters": [
         "gaethje",
@@ -245,25 +183,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-19T14:50:33.304834+00:00",
-  "next_event_days_out": 28,
+  "markets_at": "2026-12-20T15:11:06.802030+00:00",
+  "next_event_days_out": 27,
   "providers": {
     "the-odds-api": {
-      "bouts": 62,
-      "last_fetch_at": "2026-12-19T14:50:33.304834+00:00",
-      "last_ok_at": "2026-12-19T14:50:33.304834+00:00",
+      "bouts": 34,
+      "last_fetch_at": "2026-12-20T15:11:06.802030+00:00",
+      "last_ok_at": "2026-12-20T15:11:06.802030+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 95
+      "requests_remaining": 90
     },
     "the-odds-api-backup": {
-      "bouts": 62,
-      "last_fetch_at": "2026-12-19T14:50:33.304834+00:00",
-      "last_ok_at": "2026-12-19T14:50:33.304834+00:00",
+      "bouts": 34,
+      "last_fetch_at": "2026-12-20T15:11:06.802030+00:00",
+      "last_ok_at": "2026-12-20T15:11:06.802030+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 419
+      "requests_remaining": 418
     }
   },
-  "requests_remaining": 95
+  "requests_remaining": 90
 }

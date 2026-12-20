@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T09:44:01Z",
+  "generated_at": "2026-12-20T15:11:54Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27920,7 +27920,7 @@
           "f1": "Joshua Van",
           "f2": "Manel Kape",
           "lbl": "Main Event",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -27946,6 +27946,11 @@
               "at": "2026-12-17T05:16:47Z",
               "f1_odds": -135,
               "f2_odds": 110
+            },
+            {
+              "at": "2026-12-20T15:11:53Z",
+              "f1_odds": -133,
+              "f2_odds": 108
             }
           ],
           "open": {
@@ -27960,7 +27965,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 10,
+          "points": 11,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -28011,6 +28016,11 @@
               "at": "2026-12-17T05:16:47Z",
               "f1_odds": -186,
               "f2_odds": 149
+            },
+            {
+              "at": "2026-12-20T15:11:53Z",
+              "f1_odds": -184,
+              "f2_odds": 147
             }
           ],
           "open": {
@@ -28031,7 +28041,7 @@
           "f1": "Quillan Salkilld",
           "f2": "Benoit Saint Denis",
           "lbl": "Main Event",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-11-09T06:00:44Z",
@@ -28067,6 +28077,11 @@
               "at": "2026-11-19T00:25:43Z",
               "f1_odds": -323,
               "f2_odds": 247
+            },
+            {
+              "at": "2026-12-20T15:11:53Z",
+              "f1_odds": -322,
+              "f2_odds": 245
             }
           ],
           "open": {
@@ -29222,7 +29237,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Joshua Van",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": -103,
         "close": null,
         "clv": null
@@ -30125,7 +30140,7 @@
         "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
         "opponent": "Quillan Salkilld",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": 216,
         "close": null,
         "clv": null
@@ -31177,7 +31192,7 @@
         "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
         "opponent": "Benoit Saint Denis",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -260,
         "close": null,
         "clv": null
@@ -32882,7 +32897,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Manel Kape",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": -123,
         "close": null,
         "clv": null
@@ -36026,7 +36041,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 10,
+        "points": 11,
         "open": -173,
         "close": null,
         "clv": null
@@ -36037,7 +36052,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 10,
+        "points": 11,
         "open": 138,
         "close": null,
         "clv": null
