@@ -2693,10 +2693,14 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="nm-top"><h3 id="acctTitle">Protect Your Picks</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeAcct()">x</button></div>
     <p id="acctDesc">Link an email so your picks and stats survive a new phone or a cleared browser.</p>
     <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b></div>
-    <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none'">
+    <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()">
     <div class="nm-err" id="acctErr"></div>
     <label class="acct-agree"><input type="checkbox" id="acctAgree" onchange="document.getElementById('acctErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
     <button class="nm-btn" id="acctSendBtn" onclick="acctSend()">Email me a code</button>
+    <div id="acctPassWrap" style="display:none">
+      <input class="nm-input" id="acctPass" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password for the App Review account" oninput="document.getElementById('acctErr').style.display='none'">
+      <button class="nm-btn" id="acctPassBtn" onclick="acctPassSignIn()">Sign in</button>
+    </div>
     <div id="acctCodeWrap" style="display:none">
       <input class="nm-input" id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from email" maxlength="10" aria-label="Verification code from email" style="margin-top:12px" oninput="document.getElementById('acctErr').style.display='none'">
       <button class="nm-btn" id="acctVerifyBtn" onclick="acctVerify()">Verify code</button>
@@ -6366,6 +6370,7 @@ function openAcct(){
     document.getElementById("acctDesc").textContent=LOST_LINE+" We'll send a one-time code to "+lost+".";
   }
   document.getElementById("acctEmail").value=lost||"";
+  document.getElementById("acctPass").value="";_acctReviewSync();
   document.getElementById("acctCode").value="";
   document.getElementById("acctAgree").checked=false;
   document.getElementById("acctBg").classList.add("open");
@@ -6378,6 +6383,7 @@ function acctSend(){
   // The Terms tap is required (App Store guideline 1.2): no code is sent until
   // the box is ticked, and the acceptance is recorded once the code verifies.
   if(!document.getElementById("acctAgree").checked){errEl.textContent="Tick the box to agree to the Terms first";errEl.style.display="block";return;}
+  if(_acctIsReview(email)){_acctReviewSync();return;}   // the App Review account signs in with its password
   var btn=document.getElementById("acctSendBtn");btn.disabled=true;btn.textContent="Sending…";
   var done=function(type){
     _acctPending={email:email,type:type};
@@ -6394,6 +6400,40 @@ function acctSend(){
       .then(function(r){if(!r.ok)throw new Error("update "+r.status);done("email_change");})
       .catch(function(){_acctOtp(email,done,fail);});
   }else{_acctOtp(email,done,fail);}
+}
+// App Review's sign-in (Apple guideline 2.1 wants a demo account, and Apple's
+// reviewer can't read a code we email). One address, set up by Andy in Supabase
+// with a password only he knows and gives Apple in the review notes, signs in
+// with that password; every other address still gets a code. The address is
+// Andy's own (a + alias of the app's Gmail), so nobody else can claim it.
+var REVIEW_EMAIL="calleditmmapicks+appreview@gmail.com";
+function _acctIsReview(email){return String(email||"").trim().toLowerCase()===REVIEW_EMAIL;}
+function _acctReviewSync(){
+  var on=_acctIsReview((document.getElementById("acctEmail")||{}).value);
+  var pw=document.getElementById("acctPassWrap"),sb=document.getElementById("acctSendBtn");
+  if(pw)pw.style.display=on?"block":"none";
+  if(sb)sb.style.display=on?"none":"";
+  if(on)document.getElementById("acctCodeWrap").style.display="none";
+}
+function acctPassSignIn(){
+  var email=(document.getElementById("acctEmail").value||"").trim().toLowerCase();
+  var passEl=document.getElementById("acctPass"),pass=passEl.value||"";
+  var errEl=document.getElementById("acctErr");errEl.style.display="none";
+  if(!_acctIsReview(email)||!pass)return;
+  if(!document.getElementById("acctAgree").checked){errEl.textContent="Tick the box to agree to the Terms first";errEl.style.display="block";return;}
+  var btn=document.getElementById("acctPassBtn");btn.disabled=true;btn.textContent="Signing in…";
+  fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_ANON,"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pass,gotrue_meta_security:{}})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok||!j||!j.access_token)throw new Error("password "+r.status);return j;});})
+    .then(function(raw){
+      var prevId=USER_ID;
+      passEl.value="";   // the password is never kept on the device
+      _adoptSession(raw,null);
+      btn.disabled=false;btn.textContent="Sign in";
+      _acctHoldsPick=false;
+      closeAcct();
+      _postSignIn(prevId,email);
+    })
+    .catch(function(){btn.disabled=false;btn.textContent="Sign in";errEl.textContent="Wrong password, or sign-in is busy. Try again in a minute.";errEl.style.display="block";});
 }
 function _acctOtp(email,done,fail){
   fetch(SUPABASE_URL+"/auth/v1/otp",{method:"POST",headers:{apikey:SUPABASE_ANON,"Content-Type":"application/json"},body:JSON.stringify({email:email,create_user:true,gotrue_meta_security:{}})})

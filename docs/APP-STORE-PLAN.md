@@ -217,7 +217,11 @@ Open items that are Andy's (dashboard or account settings):
    `/called-it/` and `/ufc-dashboard/` with `?join=` or `?ref=`), and a
    fight-night Live Activity.
 6. **Submit**, with the privacy label from `privacy.html`, an 18+ rating, and
-   screenshots. If Apple rejects the remote shell, move to the bundled build
+   screenshots. The listing text, App Privacy answers, age rating answers and
+   review notes are drafted in `docs/APP-STORE-LISTING.md` (2026-12-20).
+   Apple's reviewer signs in to one review account with a password Andy sets
+   in Supabase (`REVIEW_EMAIL` in `index.html`; every other address still
+   gets an emailed code). If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).
 
 ## Later: paid sources for photos, stats and live rounds (on hold)
