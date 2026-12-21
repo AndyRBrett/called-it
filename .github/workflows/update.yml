@@ -61,8 +61,9 @@ jobs:
       pushed: ${{ steps.push.outputs.pushed }}
     # ESPN's scoreboard is public but unlicensed, so for the App Store
     # submission (2026-12-21) the server no longer reads it: no results
-    # backup (RESULTS_ESPN, scrape.py) and no start times (TIMES_ESPN,
-    # official_times.py; health.py stops comparing clocks with old readings).
+    # backup (RESULTS_ESPN, scrape.py) and no start times (TIMES_ESPN:
+    # official_times.py and scrape.py's international clock lookup; health.py
+    # stops comparing clocks with old readings).
     # Wikipedia alone fills results; clocks fall back to the slot guesses.
     # Set either to "1" to read ESPN again. tests/test_official_times.py holds it.
     env:

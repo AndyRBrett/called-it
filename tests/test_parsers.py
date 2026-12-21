@@ -1176,6 +1176,19 @@ def test_resolve_times_uses_espn_only_for_international(monkeypatch):
         "UFC Fight Night: X vs. Y", "2026-07-25", "TBD", "TBD") == ("09:00", "06:00")
 
 
+def test_times_espn_off_skips_espn_for_international(monkeypatch):
+    # TIMES_ESPN=0 (update.yml, App Store submission): ESPN isn't asked, so an
+    # international card takes its regional slot.
+    def boom(*a, **k):
+        raise AssertionError("ESPN must not be consulted with TIMES_ESPN=0")
+    monkeypatch.setattr(scrape, "TIMES_ESPN", False)
+    monkeypatch.setattr(scrape, "fetch_espn_times", boom)
+    _, rmain, rprelim = scrape._regional_default_times("Abu Dhabi")
+    assert rmain != "TBD"
+    assert scrape.resolve_event_times(
+        "UFC Fight Night: X vs. Y", "2026-07-25", "TBD", "TBD", loc="Abu Dhabi") == (rmain, rprelim)
+
+
 def test_time_override_pins_international_card_and_skips_espn(monkeypatch):
     # A verified _TIME_OVERRIDES entry is authoritative even for an international
     # card, and ESPN must not be consulted.
