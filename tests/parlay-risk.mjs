@@ -26,6 +26,7 @@ function block(name) {
   return html.slice(a, b);
 }
 const ctx = vm.createContext({ Math, Date, isFinite, parseFloat, Object, String, console });
+vm.runInContext(readFileSync(join(ROOT, "scoring.js"), "utf8"), ctx, { filename: "scoring.js" });
 vm.runInContext(readFileSync(join(ROOT, "kernel.js"), "utf8"), ctx, { filename: "kernel.js" });
 vm.runInContext(block("parlay"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);

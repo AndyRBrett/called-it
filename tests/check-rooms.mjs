@@ -84,7 +84,7 @@ function makeCtx(opts = {}) {
     document: { getElementById: (id) => el(id), createElement: (t) => ({ tag: t, className: "", textContent: "", children: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); } }), createTextNode: (t) => ({ text: t }) },
     navigator: {},
     toast: (m) => ctx.__toasts.push(m), __toasts: [],
-    openAcct: () => { ctx.__acct++; el("acctBg").classList.add("open"); }, __acct: 0,
+    openAcct: (why) => { ctx.__acct++; ctx.__why = why || null; el("acctBg").classList.add("open"); }, __acct: 0,
     loadLeaderboard: () => { ctx.__lb++; }, __lb: 0,
     _picksPastStale: () => { ctx.__stale++; }, __stale: 0, fetchCommunityPicks: () => {},
     openLeaderboard: () => { ctx.__lbOpen++; }, __lbOpen: 0,
@@ -202,7 +202,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   const ctx = makeCtx({});
   await ctx.joinRoom(" ab12-cd ");
   check("no email: nothing is sent to the database", ctx.__calls.filter((c) => c.url).length === 0);
-  check("no email: the Link-an-email sheet opens, saying why", ctx.__acct === 1 && /join room AB12CD/.test(ctx.__els.acctDesc.textContent) && /email/.test(ctx.__els.acctDesc.textContent));
+  check("no email: the Link-an-email sheet opens, saying why", ctx.__acct === 1 && /join room AB12CD/.test(ctx.__why.text) && ctx.__why.title === "Sign In for Rooms");
   check("no email: the join is remembered for after sign-in", ctx.__store.get("ufc_room_join") === "AB12CD");
   ctx.__email = "me@x.test";
   ctx.__calls.length = 0;

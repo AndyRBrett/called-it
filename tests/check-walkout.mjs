@@ -44,7 +44,7 @@ const ctx = vm.createContext({
   fmtOdds: n => (n > 0 ? "+" + n : "" + n),
   wcShort: wc => (wc === "Lightweight" ? "LW" : wc || ""),
   pk: (ev, f) => ev.date + "|" + f.f1.n + "|" + f.f2.n,
-  _psSurname: n => String(n).trim().split(/\s+/).pop(),
+  shortNm: n => String(n).trim().split(/\s+/).pop(),
   FIGHTER_STATS: { "Charles Oliveira": { ht: "5' 10\"", rch: "74\"", stn: "Orthodox", form: [{ r: "W" }, { r: "L" }, { r: "W" }, { r: "W" }] } },
   fnEv: { date: "2026-12-12" }, fnLive: true, fnIdx: 0, preds: {}, _fnPicksByFight: {},
   _tv: { on: false }, fnModeOpen: () => true,

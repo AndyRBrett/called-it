@@ -166,7 +166,7 @@ function makeCtx(opts = {}) {
   });
   ctx.__calls = calls; ctx.__els = els; ctx.__inner = inner; ctx.__store = store;
   vm.runInContext(SCORING, ctx, { filename: "scoring.js" });
-  for (const f of ["_psSurname", "_fnNameShort", "_roomApi", "_roomRpc"]) vm.runInContext(fn(f), ctx);
+  for (const f of ["_fnNameShort", "_roomApi", "_roomRpc"]) vm.runInContext(fn(f), ctx);
   vm.runInContext(block("round-score"), ctx, { filename: "index.html#round-score" });
   return ctx;
 }

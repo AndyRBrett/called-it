@@ -113,6 +113,19 @@ check("...and when someone joins or leaves a room", /if\(moved\)\{\s*_picksPastS
   check("...once they share no room, neither side claims the win", kinds(run("A", [], "", { a: 2 })) === "void:,void:" && kinds(run("B", [], "", { b: 1 })) === "void:,void:");
   check("...and nothing is decided before the rooms load", kinds(run("A", [], null, { a: 2 })) === "open:,open:");
 }
+{
+  // A refused nudge says why. It read "Nudge sent" and used up one of the day's three.
+  const said = async (reply) => {
+    const toasts = [], store = {};
+    const ctx = { nudgeCount: () => 0, _setNudgeCount: (u, n) => { store[u] = n; }, toast: (m) => toasts.push(m), _triggerPush: () => Promise.resolve(reply), _todayStr: () => "d", _displayBase: (n) => n, userName: "me", USER_ID: "A", MAX_NUDGES_PER_DAY: 3 };
+    new Function(...Object.keys(ctx), fn("sendNudge") + `;sendNudge({name:"Card"},{user_id:"B",name:"Bo",done:0,total:5},null);`)(...Object.values(ctx));
+    await new Promise((r) => setTimeout(r, 0));
+    return toasts.join() + "|" + (store.B ?? 0);
+  };
+  check("a nudge the server refuses says why and costs nothing", (await said({ error: "Social pushes unlock after picking 2 cards" })) === "🔒 Nudges unlock once you've picked 2 cards|0"
+    && (await said({ error: "Only people in your rooms can hear from you" })) === "You can only nudge people in your rooms|0" && /didn't send/.test(await said({ error: "x" })));
+  check("...and one that went through still counts", (await said({ sent: 1 })) === "Nudge sent 👀 (2 left today)|1");
+}
 check("no board calls itself Everyone", !/"Everyone"/.test(["_syncRoomBtn", "renderRoomSheet", "loadLeaderboard"].map(fn).join("")) && !/👥 Everyone/.test(html));
 const lab = readFileSync(join(ROOT, "lab.html"), "utf8");
 check("the Lab says how to get your picks back when its sign-in has expired", /L\.noSession/.test(lab));
