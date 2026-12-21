@@ -13872,9 +13872,21 @@ function startCardItems(){
   var has=function(o){return Object.keys(o||{}).some(function(k){return !!o[k];});};
   return [
     {t:"Make your first pick",done:has(preds),go:function(){openFirstCardGuide("");}},
-    {t:"Call how a fight ends",done:has(preds_method),go:function(){heroCta();}},
+    {t:"Call how a fight ends",done:has(preds_method),go:_startMethod},
     {t:"Start a room with friends",done:_rooms.length>0,go:function(){openRoomSheet();}}
   ];
+}
+// "Call how a fight ends" goes to a fight already picked, where the How:
+// buttons are. The hero's button goes to the next unpicked one, which has none.
+function _startMethod(){
+  for(var i=0;i<EVENTS.length;i++){
+    var run=EVENTS[i].fights.slice().reverse();
+    for(var j=0;j<run.length;j++){
+      var k=pk(EVENTS[i],run[j]);
+      if(preds[k]&&!preds_method[k]&&!boutDecided(run[j])&&!fightLocked(EVENTS[i],run[j])){_fnJumpTo(EVENTS[i],run[j]);return;}
+    }
+  }
+  if(currentEvent(Date.now()))openFirstCardGuide("");
 }
 function startCardSync(){
   var box=document.getElementById("startCard");if(!box)return;

@@ -103,6 +103,14 @@ else {
     await page.keyboard.press("Escape");
     const card = await page.evaluate(() => ({ shown: !document.getElementById("startCard").hidden, rows: [...document.querySelectorAll("#startCard .sc-l")].map((x) => x.textContent) }));
     check("the home screen keeps the first things to do", card.shown && card.rows.length === 3 && /first pick/.test(card.rows[0]), JSON.stringify(card));
+    // With a pick made, the second row goes to that fight, where the How: buttons are.
+    const how = await page.evaluate(() => {
+      const ev = window.currentEvent(Date.now()), f = ev.fights[1], k = window.pk(ev, f);
+      window.preds[k] = f.f1.n; [...document.querySelectorAll("#startCard .sc-row")][1].click();
+      const out = { open: window.fnModeOpen(), f1: document.getElementById("fn-f1").textContent, want: f.f1.n, how: document.getElementById("fn-extras").textContent };
+      window.closeFN(); delete window.preds[k]; return out;
+    });
+    check("“Call how a fight ends” opens a fight already picked, with How: showing", how.open && how.f1 === how.want && /How/.test(how.how), JSON.stringify(how));
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(2600);
     check("the second open is quiet: no welcome, no changelog", !(await isOpen(page, "howto-overlay")) && !(await isOpen(page, "wn-overlay")));
