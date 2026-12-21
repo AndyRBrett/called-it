@@ -1100,7 +1100,7 @@ body.sport-other .ps-all{display:none}
 .ft.ftr .stats-hint{text-align:right}
 .ft-click{cursor:pointer}
 .ft-click:hover .fn{opacity:.75}
-.cd-other{display:block;width:100%;min-height:44px;margin:0 0 10px;padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius,12px);background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
+.cd-other{display:block;width:100%;min-height:44px;margin:10px 0;padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius,12px);background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
 .cd-other[hidden]{display:none}
 .odds-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 .odds-side{display:flex;flex-direction:column;gap:2px}
@@ -1409,6 +1409,10 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnw-h{font:700 26px var(--font-display);text-transform:uppercase;letter-spacing:.03em;color:#fff;margin:0 0 10px}
 .fnw-next{font:600 16px var(--font-body);color:#fff;margin:0 0 4px}
 .fnw-cd{font:500 14px var(--font-body);color:rgba(255,255,255,.72);margin:0 0 18px}
+.fnw-hd{font:600 13px var(--font-body);color:rgba(255,255,255,.72);text-align:left;margin:0 0 6px}
+#fnWaitBody .cd-cta{width:100%}
+#fnWaitBody .cd-cta[hidden]{display:none}
+@media (max-height:640px){.fnw-dot{display:none}.fnw-list li{padding-top:3px;padding-bottom:3px}.fnw-list{padding:8px 14px;margin-bottom:12px}}
 .fnw-list{text-align:left;list-style:none;margin:0 0 20px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.05)}
 .fnw-list li{font:500 14px/1.45 var(--font-body);color:rgba(255,255,255,.86);padding:6px 0 6px 18px;position:relative}
 .fnw-list li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--red)}
@@ -2253,11 +2257,11 @@ body[data-theme="silver"] .logo-silver{display:block;animation:eagleBreathe 3.6s
 .logo-silver:active{transform:scale(.9)}
 /* script wordmark */
 body[data-theme="silver"] .logo-text{font-family:'Great Vibes',cursive;text-transform:none;font-size:30px;letter-spacing:0;
-  line-height:.8;padding:7px 6px 0 0;color:#a30d24;text-shadow:0 1px 0 #fff;
-  -webkit-text-stroke:.9px #a30d24;paint-order:stroke fill}
+  line-height:.8;padding:7px 6px 0 0;color:#0b4a8f;text-shadow:0 1px 0 #fff;
+  -webkit-text-stroke:.9px #0b4a8f;paint-order:stroke fill}
 @media (max-width:400px){body[data-theme="silver"] .logo-text{font-size:26px;-webkit-text-stroke-width:.8px}}
 @media (max-width:350px){body[data-theme="silver"] .logo-text{font-size:22px;-webkit-text-stroke-width:.7px}}
-body[data-theme="silver"] .logo-text span{color:#a30d24}
+body[data-theme="silver"] .logo-text span{color:#0b4a8f}
 /* tagline strip, hidden on every other theme */
 .silver-tag{display:none}
 body[data-theme="silver"] .silver-tag{display:block;position:relative;padding-top:22px;background:#0d1418}
@@ -2611,6 +2615,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button type="button" class="fn-tvpre" id="fn-tvpre" onclick="fnPreTv()" title="TV party mode" aria-label="TV party mode">📺</button>
   <div id="fnWaitBody"><div class="fnw-dot" aria-hidden="true"></div><h2 class="fnw-h">Nothing is live right now</h2>
     <p class="fnw-next" id="fnw-next"></p><p class="fnw-cd" id="fnw-cd"></p>
+    <p class="fnw-hd">On fight night, here:</p>
     <ul class="fnw-list"><li>Results as each fight ends, and the points they earned you</li><li>Who in your room called it, and the standings as they move</li><li>Your scorecard, round calls, bingo and reactions</li><li>TV mode, for the big screen</li></ul>
     <button class="cd-cta" id="fnw-picks" type="button" onclick="fnWaitPicks()">Make my picks</button></div>
   <div id="fnPreBody">
@@ -2941,7 +2946,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <header class="hdr">
   <!-- The avatar opens the menu drawer (#moreMenu, below), as on iOS. -->
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
+  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M20 26.5v12M14.8 29.5l10.4 6M25.2 29.5l-10.4 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
     <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters" title="Search fighters">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
@@ -5765,7 +5770,7 @@ function fallingCanSvg(){
     '<ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/>'+
     '<ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/>'+
     '<rect x="5" y="25" width="30" height="15" fill="#0071ce"/>'+
-    '<path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/>'+
+    '<path d="M20 26.5v12M14.8 29.5l10.4 6M25.2 29.5l-10.4 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/>'+
     '<rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/>'+
     '<ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/>'+
     '<rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg>';
@@ -7501,9 +7506,10 @@ function _fnWaitTick(){
   if(fnIsLive(fnEv)){openFN(fnEv);return;}
   var over=evConcluded(fnEv),ms=_segMs(fnEv,cardStartTime(fnEv)),left=ms?ms-Date.now():0;
   document.getElementById("fnw-next").textContent=(over?"Last card: ":"Next up: ")+fnEv.name;
-  var d=Math.floor(left/DAY_MS),h=Math.floor(left%DAY_MS/HOUR_MS),mi=Math.max(1,Math.floor(left%HOUR_MS/MIN_MS));
+  // Days by the calendar, like the card's own "In 26 days".
+  var d=Math.round((new Date(fnEv.date+"T12:00:00")-new Date().setHours(12,0,0,0))/DAY_MS),h=Math.floor(left/HOUR_MS),mi=Math.max(1,Math.floor(left%HOUR_MS/MIN_MS));
   document.getElementById("fnw-cd").textContent=over?"The next one shows here once it's announced.":
-    new Date(fnEv.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(left>0?" · starts in "+(d?d+(d===1?" day":" days"):h?h+(h===1?" hour":" hours"):mi+" min"):"");
+    new Date(fnEv.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(left>0?" · "+(d>1?"in "+d+" days":d===1?"tomorrow":"starts in "+(h?h+(h===1?" hour":" hours"):mi+" min")):"");
   var n=fnFights.length,done=fnFights.filter(function(f){return preds[pk(fnEv,f)];}).length,b=document.getElementById("fnw-picks");
   b.hidden=over;b.textContent=done>=n?"See my picks":done?"Finish my picks ("+done+" of "+n+")":"Make my picks";
 }
@@ -9787,7 +9793,7 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
   // too — that is exactly when a second opinion has nothing to compete with.
   if(!boutDecided(fight)){
     var mrow=makeModelRow(fight,EVENTS[ei]);
-    if(mrow)row.appendChild(mrow);
+    if(mrow){row.appendChild(mrow);row._simBtn=mrow._simBtn;}
   }
   if(fight.winner||fight.state==="in"||fight.state==="post"){
     var rr=document.createElement("div");rr.className="result-row";
@@ -18301,7 +18307,7 @@ function _syncSooner(){
   var b=document.getElementById("cdOther");if(!b)return;
   var s=curSport()==="ufc"?sportSooner():null;
   b.hidden=!s;if(!s)return;
-  b.textContent=s.name+" is up first: "+new Date(s.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+". Make those picks →";
+  b.textContent=s.name+" is up first: "+new Date(s.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" →";
   b.onclick=function(){setSport(s.id);window.scrollTo(0,0);};
 }
 function renderSportBar(){
@@ -21437,7 +21443,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="sv-ridge"></div>
     <div class="us-flag" aria-hidden="true"></div>
     <div class="se-band" aria-hidden="true"></div>
-    <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
+    <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M20 26.5v12M14.8 29.5l10.4 6M25.2 29.5l-10.4 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
     <svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg>
     <button class="lb-info-btn" onclick="document.getElementById('lbInfoModal').classList.toggle('open')" title="How scoring works">ℹ</button>
     <button class="lb-info-btn" onclick="loadLeaderboard()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>

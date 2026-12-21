@@ -523,7 +523,7 @@ async function main() {
       window.render(); const b2 = document.querySelector("#app .tools-btn"), kept = b2.getAttribute("aria-expanded") === "true"; b2.click();
       return { closed, open, kept, has };
     });
-    assert("More about this fight holds AI, Compare and Sim it, and survives a redraw " + JSON.stringify(tools), tools && tools.closed && tools.open && tools.kept && tools.has[0] === "⚡ AI" && tools.has[1] === "Compare Fighters");
+    assert("More about this fight holds AI, Compare and Sim it, and survives a redraw " + JSON.stringify(tools), tools && tools.closed && tools.open && tools.kept && tools.has[0] === "⚡ AI" && tools.has[1] === "Compare Fighters" && tools.has[2] === "🎲 Sim it");
     // Themes sit folded under one row that names the one in use.
     const th = await page.evaluate(() => {
       const list = document.getElementById("themeList"), now = document.getElementById("themeNow"), was = document.body.getAttribute("data-theme") || "octagon";
