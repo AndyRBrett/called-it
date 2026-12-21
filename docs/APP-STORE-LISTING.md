@@ -90,7 +90,7 @@ Fight IQ card, the Home Screen widget.
 >
 > SIGNING IN: Players sign in with a one-time code sent by email. For review, use the demo account: on the Cards tab tap the avatar (top left) → Sign In / Link Email, enter calleditmmapicks+appreview@gmail.com, tick the 18+ Terms box, and a password box appears in place of "Email me a code". Enter the password above. Anyone can browse without signing in.
 >
-> WHERE THINGS ARE: Picks tab (your picks for the next card), Live (fight night), Ranks (the leaderboard; 👥 at the top opens rooms), FightBot (help chat). Menu (avatar, top left) → Privacy & Safety has blocked players and the AI on/off switch; Ranks → ✏️ Profile → Delete my account removes Called It! data. If the same sign-in is used by D&D Table Live, that sign-in and D&D data stay intact.
+> WHERE THINGS ARE: Picks tab (your picks for the next card), Live (fight night), League (opens the Leaderboard; 👥 at the top opens rooms), FightBot (help chat). Menu (avatar, top left) → Privacy & Safety has blocked players and the AI on/off switch; League → ✏️ Profile → Delete my account removes Called It! data. If the same sign-in is used by D&D Table Live, that sign-in and D&D data stay intact.
 >
 > USER CONTENT: Nicknames, room names, roasts, bold calls and challenge stakes are filtered for slurs and hate terms. Every piece of another player's content has 🚩 Report, and any player can be blocked (🚫 Block). The Terms (agreed at sign-in) set zero tolerance for abusive content.
 >
