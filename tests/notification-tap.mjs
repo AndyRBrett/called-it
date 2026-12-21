@@ -104,6 +104,9 @@ async function main() {
   page.on("pageerror", (e) => fatal.push("Uncaught: " + e.message));
 
   try {
+    // A phone that has had the app before: a first-ever open gets the welcome
+    // instead of What's New (check:howto).
+    await page.addInitScript(() => { try { localStorage.setItem("ufc_uid", localStorage.getItem("ufc_uid") || "u-tap"); } catch (e) {} });
     await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
     await page.waitForTimeout(800);
 

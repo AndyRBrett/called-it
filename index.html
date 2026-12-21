@@ -324,6 +324,42 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .fcg-save.ok{color:var(--text)}
 .fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
 .fcg-acts{margin-top:14px;display:flex;flex-direction:column}
+#howto-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+#howto-overlay.open{display:flex}
+#howto-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 18px;animation:slideUp .25s ease-out;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
+#howto-body{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.ht-lead{font-size:15px;line-height:1.45;color:var(--muted2);margin:-4px 0 14px}
+.ht-steps{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:2px}
+.ht-step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)}
+.ht-step:last-child{border-bottom:none}
+.ht-em{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ht-txt{min-width:0;flex:1}
+.ht-t{font:700 16px var(--font-body);color:var(--text)}
+.ht-d{font-size:14px;line-height:1.4;color:var(--muted2);margin-top:2px}
+.ht-fold{border:1px solid var(--border);border-radius:12px;background:var(--card2);margin-bottom:8px}
+.ht-sum{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;font:600 14px var(--font-body);color:var(--text);cursor:pointer;list-style:none}
+.ht-sum::-webkit-details-marker{display:none}
+.ht-sum::after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);flex-shrink:0;transition:transform .15s}
+.ht-fold[open] .ht-sum::after{transform:rotate(225deg) translate(-2px,-2px)}
+.ht-p{font-size:14px;line-height:1.45;color:var(--muted2);margin:0;padding:0 14px 14px}
+.ht-row{padding:9px 14px;border-top:1px solid var(--border)}
+.ht-row-t{font:600 14px var(--font-body);color:var(--text)}
+.ht-row-d{font-size:13px;line-height:1.4;color:var(--muted2);margin-top:1px}
+#howto-acts{flex-shrink:0;padding-top:12px}
+#howto-acts .wn-btn{margin-top:0;min-height:48px}
+.ht-alt{width:100%;min-height:44px;margin-top:4px;background:none;border:none;color:var(--muted2);font:600 14px var(--font-body);cursor:pointer}
+.start-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:6px 14px 8px;margin:0 0 14px}
+.start-card[hidden]{display:none}
+.sc-hd{display:flex;align-items:center;justify-content:space-between}
+.sc-t{font:700 15px var(--font-body);color:var(--text);margin:0}
+.sc-x{width:44px;height:44px;margin-right:-14px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer}
+.sc-row{width:100%;min-height:44px;display:flex;align-items:center;gap:10px;background:none;border:none;border-top:1px solid var(--border);padding:0;color:var(--text);font:500 15px var(--font-body);text-align:left;cursor:pointer}
+.sc-row.done{color:var(--muted);cursor:default}
+.sc-tick{width:22px;height:22px;border-radius:50%;border:1px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.sc-row.done .sc-tick{background:var(--green);border-color:var(--green);color:#fff}
+.sc-l{flex:1;min-width:0}
+.sc-go{color:var(--muted);font-size:20px;line-height:1}
+.sc-help{min-height:44px;padding:0;background:none;border:none;border-top:1px solid var(--border);width:100%;text-align:left;color:var(--muted2);font:600 14px var(--font-body);cursor:pointer}
 #recap-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
 .rc-body{overflow-y:auto;display:flex;flex-direction:column;gap:14px}
 .rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 2px}
@@ -2303,6 +2339,16 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 </head>
 <body>
 <script>
+// A phone that has never opened the app has none of its keys yet. Read here,
+// before anything below writes one, and kept until the welcome has been shown
+// (howto-ui), so a reload in between doesn't turn a new player into an old one.
+try{
+  var _fresh=true;
+  for(var _i=0;_i<localStorage.length;_i++)if(localStorage.key(_i).indexOf("ufc_")===0){_fresh=false;break;}
+  if(_fresh)localStorage.setItem("ufc_new_player","1");
+}catch(e){}
+</script>
+<script>
 // diag:start
 // On-device diagnostics for "the app ignores every touch" (2026-10-02: a roast
 // tapped from a notification opened, then nothing responded; the app's timers
@@ -2904,6 +2950,10 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         </button>
         </div>
         <div class="btn-more-sep"></div>
+        <button class="btn-more-item" id="howtoBtn" onclick="closeMoreMenu();openHowTo(false)" title="How picks, points, locks and rooms work">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4M12 17h.01"/></svg>
+          <span>How to play</span>
+        </button>
         <button class="btn-more-item" id="botBtn" onclick="closeMoreMenu();openBot('Home')" title="Ask anything about MMA, picks or this app">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></svg>
           <span>Ask FightBot</span>
@@ -3030,6 +3080,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   </div>
   <p class="hero-sub">Updated <span id="updateDate">Loading...</span></p>
 </section>
+<section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
   <div class="stat"><div class="sv" id="sti">-</div><div class="sl">Titles</div></div>
@@ -5044,6 +5095,7 @@ function _heroPicks(ev,live){
   var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts;
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
+  startCardSync();
   document.getElementById("cd-picks-n").textContent=picked+" of "+total+(drafts?" ("+drafts+(drafts===1?" draft)":" drafts)"):"");
   document.getElementById("cd-bar-fill").style.width=Math.round(picked/total*100)+"%";
   // Method and 🔒 beside the picks, so a finished card reads finished at a glance.
@@ -10064,6 +10116,8 @@ var WHATS_NEW=[
    desc:"Parlays now show their combined odds and real chance instead of a payout, and challenge stakes are forfeits: spin the wheel, sing a walkout song, or make up your own. No money amounts anywhere."}
   ,{id:"2026-12-21-zzprivate-boards",emoji:"🔐",title:"Your board is private now",
    desc:"Names, picks, records and challenges show only to people who share a room with you, and pick alerts, nudges, challenges and roasts stay inside your rooms too. The board you knew as Everyone is now All friends, with all its history."}
+  ,{id:"2026-12-21-zzzhow-to-play",emoji:"👋",title:"How to play",
+   desc:"Menu → How to play explains the whole game on one screen: points, locks, underdogs, when fights lock and the words you'll hear on fight night. New friends get it as a welcome, then a walk through their first pick."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -10196,9 +10250,13 @@ function _anyOverlayOpen(){
 // appearing.
 var _wnTapIncoming=false;
 var _wnRetry=null;
+var _wnJoinWaits=0;
 function checkWhatsNew(){
   _wnRetry=null;
   if(!WHATS_NEW.length)return;
+  // Someone opening the app for the first time has nothing to catch up on.
+  var fresh=typeof _htNew==="function"&&_htNew(),joining=false;
+  if(fresh)try{joining=!!localStorage.getItem("ufc_room_join");}catch(e){}
   // Never compete with a tap-driven deep link (trash talk / challenge inbox)
   // or any overlay a faster path already opened on this same boot — but WAIT
   // for it rather than giving up. Skipping outright meant a user who opened
@@ -10209,6 +10267,13 @@ function checkWhatsNew(){
   if(_wnTapIncoming||_anyOverlayOpen()||(rc&&rc.classList.contains("open"))){
     _wnRetry=setTimeout(checkWhatsNew,1500);
     return;
+  }
+  // They get the welcome instead, once the way is clear. An invite link goes
+  // first: the room they were sent, then their first pick (firstCardGuideAfterJoin).
+  if(fresh){
+    // Capped: someone who closes the invite's sign-in still gets the welcome.
+    if(joining&&_wnJoinWaits++<8){_wnRetry=setTimeout(checkWhatsNew,1500);return;}
+    openHowTo(true);return;
   }
   var seen=null;
   try{seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(e){}
@@ -13436,6 +13501,7 @@ function roomsLoad(){
     _syncRoomBtn();
     // Who you share a room with is whose picks the server shows you (0040):
     // someone joining or leaving means the picks already read are out of date.
+    startCardSync();
     var circle=_circleSigOf(_rooms),moved=_circleSig!==null&&_circleSig!==circle;
     _circleSig=circle;
     if(moved){
@@ -13639,11 +13705,13 @@ function _fcgRender(){
   head.textContent=_fcg.room?"You're in "+_fcg.room+" 👥":"Your first pick 🥊";
   var b=_fcg.done?null:_fcgBout(),picked=!!_fcg.picked;
   var steps=_fcgEl("ol","fcg-steps");
-  [[_fcg.room?"Joined "+_fcg.room:"Signed in",true],["Pick a winner",picked],["See it saved and when it locks",_fcg.saved==="account"]]
-    .forEach(function(s,i){var li=_fcgEl("li","fcg-step"+(s[1]?" done":(i===(picked?2:1)?" now":"")),s[0]);steps.appendChild(li);});
+  var list=_fcg.room?[["Joined "+_fcg.room,true],["Pick a winner",picked],["See it saved and when it locks",_fcg.saved==="account"]]
+    :[["Pick a winner",picked],[_sessEmail()?"Saved to your account":"Sign in with your email to save it",_fcg.saved==="account"]];
+  var nowAt=list.map(function(s){return s[1];}).indexOf(false);
+  list.forEach(function(s,i){var li=_fcgEl("li","fcg-step"+(s[1]?" done":i===nowAt?" now":""),s[0]);steps.appendChild(li);});
   body.appendChild(steps);
   if(!b){
-    body.appendChild(_fcgEl("div","fcg-note","Every fight on the card is locked or over, so you're set for the next one. Your room's board is on Ranks."));
+    body.appendChild(_fcgEl("div","fcg-note","Every fight on the card is locked or over, so you're set for the next one."+(_fcg.room?" Your room's board is under League.":"")));
     return;
   }
   var card=_fcgEl("div","fcg-bout");
@@ -13673,11 +13741,166 @@ function _fcgRender(){
   body.appendChild(card);
   if(picked){
     var acts=_fcgEl("div","fcg-acts");
-    var more=_fcgEl("button","wn-btn","Pick the rest of the card");more.type="button";more.onclick=function(){closeFirstCardGuide();};
-    acts.appendChild(more);body.appendChild(acts);
+    var more=_fcgEl("button","wn-btn","Pick the rest of the card");more.type="button";
+    // On to the next open bout of the same card, not back to the home screen.
+    more.onclick=function(){
+      var ev=b.ev;closeFirstCardGuide();
+      for(var i=ev.fights.length-1;i>=0;i--){var f=ev.fights[i];if(!boutDecided(f)&&!fightLocked(ev,f)&&!preds[pk(ev,f)]){_tabPicks=false;_fnJumpTo(ev,f);return;}}
+    };
+    acts.appendChild(more);
+    if(!_rooms.length){
+      var fr=_fcgEl("button","ht-alt","Play with friends");fr.type="button";fr.onclick=function(){closeFirstCardGuide();openRoomSheet();};
+      acts.appendChild(fr);
+    }
+    body.appendChild(acts);
   }
 }
 // first-card-ui:end
+// howto:start
+// 👋 How to play. One sheet, two doors: the first thing a brand-new player sees
+// (instead of What's New, which is a changelog to someone who has never opened
+// the app), and Menu → How to play for everyone, any time. Every number in it
+// is built from scoring.js, so the rules it states are the rules that score
+// (check:howto). Text only, never markup.
+var HOWTO_NEW_KEY="ufc_new_player",HOWTO_START_KEY="ufc_start_card";
+var HOWTO_METHOD=userPts({correct:0,methods:1,fotn:0});   // what a right method adds
+function _htPts(n){return (n>0?"+":n<0?"−":"")+Math.abs(n)+(Math.abs(n)===1?" point":" points");}
+function howtoSteps(){
+  var tiers=DOG_TIERS.slice().sort(function(a,b){return a.min-b.min;}),lo=tiers[0],hi=tiers[tiers.length-1];
+  return [
+    {em:"🥊",t:"Pick the winners",d:"Tap who you think wins each fight. Every one you get right is 1 point."},
+    {em:"🎯",t:"Call how it ends",d:"Knockout, submission or decision. Get that right too for "+_htPts(HOWTO_METHOD)+"."},
+    {em:"🔒",t:"Lock your surest calls",d:"You get "+LOCKS_PER_CARD+" locks a card. "+_htPts(LOCK_HIT)+" if a lock hits, "+_htPts(LOCK_MISS)+" if it misses."},
+    {em:"🐺",t:"Trust an underdog",d:"When a long shot you picked wins, you earn extra: "+_htPts(lo.pts)+" at +"+lo.min+" odds, "+_htPts(hi.pts)+" at +"+hi.min+" or longer."},
+    {em:"🏆",t:"Beat your friends",d:"Start a room and send the link. The top score on each card takes your room's belt."}
+  ];
+}
+// A worked example, scored by the app's own scorer.
+function howtoExample(){
+  var res={winner:"Rosa Vega",method:"KO/TKO",odds:{f1:180,f2:-220},f1n:"Rosa Vega",f2n:"Mia Stone"};
+  var all=pickPts({pick:res.winner,method:"KO/TKO",confidence:1,event_date:LOCKS_START},res);
+  return "You pick a +180 underdog by knockout and lock it. They win by knockout: 1 for the winner, "
+    +HOWTO_METHOD+" for the method, "+dogPtsForPick(res.odds,res.f1n,res.f2n,res.winner)+" for the underdog and "+LOCK_HIT+" for the lock. That's "+all+" points from one fight.";
+}
+var HOWTO_WORDS=[
+  ["Main card and prelims","A night runs in parts. Prelims come first, then the main card, and the main event is last."],
+  ["KO/TKO","A knockout, or the referee stops it because one fighter can't defend."],
+  ["Submission","A fighter gives up (taps) to a choke or a joint lock."],
+  ["Decision","Nobody finished it, so three judges pick the winner on points."],
+  ["Odds like −200 and +170","Minus is the favorite, plus is the underdog. The bigger the plus, the bigger the upset. They're here to help you pick; no money is involved."],
+  ["Title fight","Up to five rounds instead of three, for a division's championship."],
+  ["Card","All the fights on one night."]
+];
+var HOWTO_PLACES=[
+  ["Cards","Every upcoming night. Tap a fighter to pick them."],
+  ["Picks","Your picks for the next card at a glance."],
+  ["Live","Fight night: results, points and your room as it happens."],
+  ["League","Your room's board, the season and the belt."],
+  ["FightBot","Ask anything, about the app or the fights."]
+];
+var HOWTO_LOCK_LINE="Fights lock one at a time: the first one when its part of the night starts, each later one when the fight before it ends. You can change a pick until then, and nobody sees it before.";
+// howto:end
+// howto-ui:start
+function _htNew(){try{return localStorage.getItem(HOWTO_NEW_KEY)==="1";}catch(e){return false;}}
+function _htEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+var _htPrevFocus=null,_htWelcome=false;
+function _htFold(title,rows,note){
+  var d=_htEl("details","ht-fold"),s=_htEl("summary","ht-sum",title);d.appendChild(s);
+  if(note)d.appendChild(_htEl("p","ht-p",note));
+  (rows||[]).forEach(function(r){
+    var x=_htEl("div","ht-row");x.appendChild(_htEl("div","ht-row-t",r[0]));x.appendChild(_htEl("div","ht-row-d",r[1]));d.appendChild(x);
+  });
+  return d;
+}
+function openHowTo(welcome){
+  _htWelcome=!!welcome;
+  var ov=document.getElementById("howto-overlay"),body=document.getElementById("howto-body"),acts=document.getElementById("howto-acts");
+  if(!ov||!body||!acts)return;
+  document.getElementById("howto-heading").textContent=welcome?"Welcome to Called It!":"How to play";
+  body.textContent="";acts.textContent="";body.scrollTop=0;
+  body.appendChild(_htEl("p","ht-lead",welcome?"Pick the fights, lock your best calls and find out which of your friends really knows. It's free, for points and bragging rights.":"Five things, and you know the game."));
+  var ol=_htEl("ol","ht-steps");
+  howtoSteps().forEach(function(s){
+    var li=_htEl("li","ht-step"),em=_htEl("span","ht-em",s.em);em.setAttribute("aria-hidden","true");li.appendChild(em);
+    var t=_htEl("div","ht-txt");t.appendChild(_htEl("div","ht-t",s.t));t.appendChild(_htEl("div","ht-d",s.d));li.appendChild(t);ol.appendChild(li);
+  });
+  body.appendChild(ol);
+  body.appendChild(_htFold("See a pick scored",null,howtoExample()));
+  body.appendChild(_htFold("When do picks lock?",null,HOWTO_LOCK_LINE));
+  body.appendChild(_htFold("New to MMA? The words you'll see",HOWTO_WORDS));
+  body.appendChild(_htFold("Where everything is",HOWTO_PLACES));
+  // A friend's invite may have walked them through a first pick already.
+  var first=welcome&&!Object.keys(preds).length;
+  var go=_htEl("button","wn-btn",first?"Make my first pick":"Got it");go.type="button";go.id="howto-go";
+  go.onclick=function(){closeHowTo();if(first)openFirstCardGuide("");};
+  acts.appendChild(go);
+  if(first||!welcome){
+    var alt=_htEl("button","ht-alt",first?"Look around first":"🤖 Ask FightBot instead");alt.type="button";
+    alt.onclick=function(){closeHowTo();if(!first)openBot("Home");};
+    acts.appendChild(alt);
+  }
+  _htPrevFocus=document.activeElement;
+  ov.classList.add("open");
+  if(welcome){
+    // Seen: from here What's New tells them about what ships after today, and
+    // the home screen keeps a short list of first things to do.
+    try{
+      localStorage.removeItem(HOWTO_NEW_KEY);
+      localStorage.setItem(HOWTO_START_KEY,"1");
+      localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);
+    }catch(e){}
+    startCardSync();
+  }
+  try{go.focus({preventScroll:true});}catch(e){}
+}
+function closeHowTo(){
+  var ov=document.getElementById("howto-overlay");if(ov)ov.classList.remove("open");
+  try{if(_htPrevFocus&&document.documentElement.contains(_htPrevFocus))_htPrevFocus.focus({preventScroll:true});}catch(e){}
+  _htPrevFocus=null;
+}
+function _htTrapFocus(e){
+  if(e.key!=="Tab")return;
+  var p=document.getElementById("howto-panel");if(!p)return;
+  var f=p.querySelectorAll("button:not([disabled]),summary");if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
+  else if(a===last||!p.contains(a)){first.focus();e.preventDefault();}
+}
+// The home screen's "First things to do", for someone who came in through the
+// welcome. Each line ticks itself; the card leaves when all are done or on its X.
+function startCardItems(){
+  var has=function(o){return Object.keys(o||{}).some(function(k){return !!o[k];});};
+  return [
+    {t:"Make your first pick",done:has(preds),go:function(){openFirstCardGuide("");}},
+    {t:"Call how a fight ends",done:has(preds_method),go:function(){heroCta();}},
+    {t:"Start a room with friends",done:_rooms.length>0,go:function(){openRoomSheet();}}
+  ];
+}
+function startCardSync(){
+  var box=document.getElementById("startCard");if(!box)return;
+  var on=false;try{on=localStorage.getItem(HOWTO_START_KEY)==="1";}catch(e){}
+  var items=on?startCardItems():[],left=items.filter(function(i){return !i.done;}).length;
+  if(on&&!left)startCardClose();
+  if(!left){box.hidden=true;box._sig="";return;}
+  var sig=items.map(function(i){return i.done?1:0;}).join("");
+  if(box._sig===sig&&!box.hidden)return;
+  box._sig=sig;box.hidden=false;box.textContent="";
+  var hd=_htEl("div","sc-hd");hd.appendChild(_htEl("h2","sc-t","First things to do"));
+  var x=_htEl("button","sc-x","✕");x.type="button";x.setAttribute("aria-label","Hide this list");x.onclick=startCardClose;hd.appendChild(x);
+  box.appendChild(hd);
+  items.forEach(function(i){
+    var b=_htEl("button","sc-row"+(i.done?" done":""));b.type="button";b.disabled=i.done;
+    b.appendChild(_htEl("span","sc-tick",i.done?"✓":""));b.appendChild(_htEl("span","sc-l",i.t));
+    if(!i.done){b.appendChild(_htEl("span","sc-go","›"));b.onclick=i.go;}
+    box.appendChild(b);
+  });
+  var h=_htEl("button","sc-help","How to play");h.type="button";h.onclick=function(){openHowTo(false);};box.appendChild(h);
+}
+function startCardClose(){
+  try{localStorage.removeItem(HOWTO_START_KEY);}catch(e){}
+  var box=document.getElementById("startCard");if(box){box.hidden=true;box._sig="";}
+}
+// howto-ui:end
 function createRoom(name){
   name=String(name||"").trim().slice(0,40);
   if(!name){toast("Give the room a name");return Promise.resolve(null);}
@@ -20653,6 +20876,7 @@ var _escClosers=[
   // Photo credits open over Privacy & Safety: close them first.
   ["creditsBg",function(){closePhotoCredits();}],
   ["fcg-overlay",function(){closeFirstCardGuide();}],
+  ["howto-overlay",function(){closeHowTo();}],
   ["picksSheet",function(){closePicksSheet();}],
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
   ["reportBg",function(){closeReport();}],
@@ -21258,6 +21482,17 @@ document.addEventListener("DOMContentLoaded",function(){
     </div>
     <div class="wn-list" id="wn-list"></div>
     <button class="wn-btn" id="wn-gotit-btn" onclick="closeWhatsNew()">Got it</button>
+  </div>
+</div>
+<!-- 👋 How to play: the welcome on a phone's first open, and Menu → How to play. -->
+<div id="howto-overlay" onclick="if(event.target===this)closeHowTo()">
+  <div id="howto-panel" role="dialog" aria-modal="true" aria-labelledby="howto-heading" onkeydown="_htTrapFocus(event)">
+    <div class="wn-hdr">
+      <div class="wn-title" id="howto-heading">How to play</div>
+      <button type="button" class="wn-close" id="howto-close-btn" onclick="closeHowTo()" aria-label="Close">&#x2715;</button>
+    </div>
+    <div id="howto-body"></div>
+    <div id="howto-acts"></div>
   </div>
 </div>
 <!-- 🥊 First card guide. Off until FIRST_CARD_GUIDE is switched on (after
