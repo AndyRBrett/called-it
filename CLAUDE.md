@@ -212,8 +212,9 @@ between the scrape and the commit.
   Wikipedia pass, `parse_espn_results` fills only bouts still unfinished from
   ESPN's scoreboard (STATUS_FINAL, one winner, the card's own spellings), and
   `correct_results` later brings method and round up to Wikipedia's.
-  **Remove it before any App Store launch:** the feed is unlicensed (App Store
-  checklist in `docs/MODERNIZATION.md`). `RESULTS_ESPN=0` switches it off.
+  **Switched off since 2026-12-21** for the App Store submission: the feed is
+  unlicensed (App Store checklist in `docs/MODERNIZATION.md`), and
+  `update.yml`'s job sets `RESULTS_ESPN: "0"`, so Wikipedia alone fills results.
   `tests/test_espn_results.py` holds it.
 - **The Live tab shows ESPN's round and clock.** While a started bout has no
   result, `// espn-live:start` in `index.html` reads ESPN's scoreboard from the
@@ -223,8 +224,10 @@ between the scrape and the commit.
   `site.api.espn.com` from the CSP. `check:espnlive` holds it.
 - **Card start times come from ESPN, not UFC.com.** UFC.com's terms forbid
   scraping, so since 2026-12-06 `official_times.py` reads ESPN's per-bout
-  start times instead (see "Official card times" below). Same App Store rule:
-  remove it before submitting; `TIMES_ESPN=0` switches it off.
+  start times instead (see "Official card times" below). **Switched off since
+  2026-12-21** (`TIMES_ESPN: "0"` on `update.yml`'s job): clocks fall back to
+  the slot guesses, and `health.load_official` skips the clock checks so an
+  aging reading doesn't warn about every card.
 - **Non-UFC cards get fight mode too.** A PFL / RIZIN / DWCS card in
   `events-extra.json` dated today or yesterday (UTC), with a bout missing its
   `winner`, makes `kick-scraper` live (`extraLive`) and opens `extra.py`'s gate

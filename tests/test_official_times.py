@@ -427,3 +427,28 @@ def test_reordered_names_and_suffixes_still_match():
     scrape.apply_official_times("UFC 332: Silva vs. Wang", "2026-10-03", card,
                                 "20:00", "18:00", rd)
     assert card[1]["label"] == "Main Card"
+
+
+# --- switched off for the App Store submission (2026-12-21) -----------------
+
+def test_update_yml_switches_espn_off_for_the_whole_job():
+    import re
+    from pathlib import Path
+    wf = Path(__file__).resolve().parent.parent / ".github/workflows/update.yml"
+    text = wf.read_text(encoding="utf-8")
+    job = text[text.index("  update:\n"):text.index("    steps:", text.index("  update:\n"))]
+    assert re.search(r'\n    env:\n(?:      .*\n)*      RESULTS_ESPN: "0"\n', job), "update job must set RESULTS_ESPN: \"0\""
+    assert re.search(r'\n    env:\n(?:      .*\n)*      TIMES_ESPN: "0"\n', job), "update job must set TIMES_ESPN: \"0\""
+
+
+def test_health_ignores_an_aging_reading_when_switched_off(monkeypatch, tmp_path):
+    f = tmp_path / "official-times.json"
+    f.write_text('{"cards": {}}', encoding="utf-8")
+    monkeypatch.delenv("TIMES_ESPN", raising=False)
+    assert health.load_official(f) == {"cards": {}}
+    monkeypatch.setenv("TIMES_ESPN", "0")
+    assert health.load_official(f) is None
+    monkeypatch.setenv("TIMES_ESPN", "1")
+    assert health.load_official(tmp_path / "missing.json") is None
+    f.write_text("{not json", encoding="utf-8")
+    assert health.load_official(f) is None

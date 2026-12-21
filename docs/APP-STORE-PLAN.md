@@ -22,8 +22,9 @@ Why not copy the code into a new repo for the store:
   website keeps it. The live round and the headshots are already off in the
   shell (`espnLiveRefresh` and `_espnPhotoUrl` return first when
   `_nativeApp()`; `check:native` holds it). The results backup and the start
-  times are scraper-side and reach both through `data.js`; see the brand
-  check below.
+  times are scraper-side and reach both through `data.js`, so they were
+  switched off for both on 2026-12-21 (`RESULTS_ESPN` / `TIMES_ESPN` set to
+  "0" in `update.yml`).
 
 What would change this: Apple rejecting the remote-URL shell under 4.2 or
 2.5.2. The fallback is still this repo: a bundled build (`webDir` with the app

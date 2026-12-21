@@ -866,6 +866,23 @@ def render_issue(findings):
     return "\n".join(out) + "\n"
 
 
+def load_official(path="official-times.json"):
+    """official_times.py's reading, or None. Absent until it has run once: no
+    file is "not checking yet", not "every card unconfirmed". With
+    TIMES_ESPN=0 (update.yml, since the App Store submission) ESPN isn't read,
+    so the last reading only ages; comparing with it would warn about every
+    card forever, so it is None too."""
+    if os.environ.get("TIMES_ESPN", "1") == "0":
+        return None
+    p = Path(path)
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--gate", action="store_true",
@@ -888,15 +905,7 @@ def main():
         except json.JSONDecodeError:
             pass
 
-    # Absent until official_times.py has run once: no file is "not checking
-    # yet", not "every card unconfirmed".
-    official = None
-    p = Path("official-times.json")
-    if p.exists():
-        try:
-            official = json.loads(p.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            official = None
+    official = load_official()
 
     findings, summary = check(text, baseline, odds_state=odds_state,
                               official=official)
