@@ -3839,11 +3839,12 @@ function _saveImageFile(f,label){
 // fightbot-call:end
 
 // ── Parlay risk calculator (#90) ────────────────────────────────────────
-// The AI suggester below names parlays; this prices the one YOU built. Three
-// numbers do the work: what the ticket pays, what it's actually worth once the
-// bookmaker's margin is divided out of every leg, and the gap between them —
-// which is the part that surprises people, because the margin compounds with
-// each leg while the payout multiplies.
+// The AI suggester below names parlays; this rates the one YOU built. Three
+// numbers do the work: the combined odds, the chance those odds imply, and the
+// real chance once the bookmaker's margin is divided out of every leg. The gap
+// between the last two is what surprises people: the margin compounds per leg.
+// Points only: never a money amount here ("pays on $100"), the App Store
+// listing says nothing of value is played for, and check:points fails on one.
 //
 // The combined probability assumes the bouts are independent. They aren't
 // quite, and pretending otherwise is the classic parlay mistake, so the
@@ -3888,12 +3889,10 @@ function parlayCombine(legs){
     legs:legs.length,
     decimal:dec,
     american:dec>=2?Math.round((dec-1)*100):Math.round(-100/(dec-1)),
-    payout:legs.length?Math.round(dec*100):0,   // return on a 100 stake
     fair:legs.length?fair:0,
     implied:legs.length?implied:0,
-    // Expected return per unit staked: 0 is break-even, -0.2 means the ticket
-    // gives up 20% of the stake to the margin. This is the number that grows
-    // with every leg added.
+    // How far the odds flatter the parlay: 0 is a fair price, -0.2 means the
+    // real chance is 20% lower than the odds imply. Grows with every leg added.
     ev:legs.length?fair*dec-1:0
   };
 }
@@ -3910,33 +3909,33 @@ function parlayWarnings(legs,combined,stats,rankings,archive,now){
   if(!legs.length)return out;
   combined=combined||parlayCombine(legs);
   if(legs.length>1){
-    // The compounding margin: one leg at -110 gives up ~4.5c per dollar, six of
-    // them give up a quarter of the stake, and the payout figure never shows it.
+    // The compounding margin: at -110 one leg's real chance is ~4.5% lower than
+    // its odds imply, six of them together about a quarter lower.
     var perLeg=0;
     for(var i0=0;i0<legs.length;i0++)perLeg+=1-(legs[i0].fair*legs[i0].decimal);
     perLeg=Math.round(perLeg/legs.length*100);
     var loss=Math.round(-combined.ev*100);
     if(loss>0)out.push({level:loss>=20?"high":"info",
-      text:"The margin compounds. One leg at these prices gives up about "
-        +Math.max(perLeg,0)+"c per $1 long-run; stacked "+legs.length
-        +" deep this ticket gives up about "+loss+"c."});
+      text:"The margin compounds. One leg's real chance is about "
+        +Math.max(perLeg,0)+"% lower than its odds suggest; stacked "+legs.length
+        +" deep, this parlay's is about "+loss+"% lower."});
   }
   var favs=legs.filter(function(l){return l.fair>0.5;});
   if(legs.length>=3&&favs.length===legs.length)
     out.push({level:"info",
-      text:"Every leg is a favourite, so the ticket pays little but still needs "
-        +"all "+legs.length+" to land: there is a "
+      text:"Every leg is a favourite, but the parlay still needs all "
+        +legs.length+" to land: there is a "
         +Math.round((1-combined.fair)*100)+"% chance at least one goes down."});
   var longs=legs.filter(function(l){return l.fair<PARLAY_LONGSHOT;});
   if(longs.length)
     out.push({level:longs.length>1?"high":"info",
-      text:"Longshot leg"+(longs.length>1?"s":"")+" carrying the ticket: "
+      text:"Longshot leg"+(longs.length>1?"s":"")+": "
         +longs.map(function(l){return _plName(l.pick)+" ("+Math.round(l.fair*100)+"%)";}).join(", ")
         +". The whole parlay is roughly as likely as "
         +(longs.length>1?"all of those":"that one")+" landing."});
   // Same-card correlation the data can actually see: legs that all need a
   // finish. A grindy, decision-heavy night takes them down together, so they
-  // are not the independent bets the combined probability assumes.
+  // are not as independent as the combined probability assumes.
   var finishers=legs.filter(function(l){
     var r=_plFinishRate(l.pick,stats);return r!==null&&r>=PARLAY_FINISHER_RATE;});
   if(finishers.length>=2)
@@ -3957,12 +3956,12 @@ function parlayWarnings(legs,combined,stats,rankings,archive,now){
   if(against.length)
     out.push({level:"info",
       text:"The model rates "+against.map(function(a){
-        return _plName(a.name)+" "+a.gap+" points below this price";}).join(", ")
+        return _plName(a.name)+" "+a.gap+" points below these odds";}).join(", ")
         +" — worth a second look before you stack it."});
   if(legs.length>=5)
     out.push({level:"info",
-      text:"At "+legs.length+" legs the payout is doing the talking: the odds of "
-        +"hitting are "+Math.round(combined.fair*1000)/10+"%, roughly 1 in "
+      text:"At "+legs.length+" legs, the chance of all of them hitting is "
+        +Math.round(combined.fair*1000)/10+"%, roughly 1 in "
         +Math.round(1/Math.max(combined.fair,1e-6))+"."});
   return out;
 }
@@ -4038,15 +4037,15 @@ function renderParlayBuilder(ev){
   var sum=document.createElement("div");sum.className="pl-sum";
   if(!legs.length){
     var e=document.createElement("div");e.className="pl-empty";
-    e.textContent="Pick two or more corners to price a ticket.";
+    e.textContent="Pick two or more corners to see the combined odds.";
     sum.appendChild(e);host.appendChild(sum);return;
   }
   var c=parlayCombine(legs);
   var grid=document.createElement("div");grid.className="pl-grid";
   grid.appendChild(_plCell(legs.length+" leg"+(legs.length>1?"s":""),fmtOdds(c.american)));
-  grid.appendChild(_plCell("pays on $100","$"+c.payout));
-  // True chance, de-vigged — always lower than the payout implies, which is the
-  // whole point of showing them side by side.
+  // What the odds imply beside the true, de-vigged chance, which is always
+  // lower: the whole point of showing them side by side.
+  grid.appendChild(_plCell("odds suggest",(Math.round(c.implied*1000)/10)+"%"));
   grid.appendChild(_plCell("true chance",(Math.round(c.fair*1000)/10)+"%",c.ev<0));
   sum.appendChild(grid);
   parlayWarnings(legs,c).forEach(function(w){
@@ -8711,7 +8710,7 @@ function lockReason(f,ev){
 }
 // A challenge rides on specific main-card fights, so it stays available as long as
 // any main-card bout is still undecided — the 9pm main-card clock passing does not
-// nuke the slate while its fights are pending (a decided bout can't be wagered on).
+// nuke the slate while its fights are pending (a decided bout has nothing left to pick).
 function mainCardChallengeOpen(ev){
   if(!ev||!ev.fights)return false;
   return ev.fights.some(function(f){
@@ -10049,6 +10048,8 @@ var WHATS_NEW=[
    desc:"Each room now has a Manage button with its own screen: invite people, room settings as simple switches, the fantasy league, and leave or delete at the bottom. Joining and starting a room each have their own box."}
   ,{id:"2026-12-21-sign-out",emoji:"🚪",title:"Sign out",
    desc:"Menu → Sign Out (or tap your email at the top of the menu) signs this phone out of your account. Your picks, rooms and name stay on your account and come back when you sign in again."}
+  ,{id:"2026-12-21-zpoints-only",emoji:"🏆",title:"Points and bragging rights only",
+   desc:"Parlays now show their combined odds and real chance instead of a payout, and challenge stakes are forfeits: spin the wheel, sing a walkout song, or make up your own. No money amounts anywhere."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -10934,10 +10935,9 @@ function renderPicksWidget(){
   if(parlayOdds.length>1){
     var mult=1;
     parlayOdds.forEach(function(o){mult*=o>0?1+o/100:1-100/o;});
-    var profit=Math.round((mult-1)*10*100)/100;
     var pw=document.createElement("div");pw.className="parlay-wrap";
-    var pl=document.createElement("span");pl.className="parlay-lbl";pl.textContent="Parlay ("+parlayOdds.length+" picks) on $10";
-    var pv=document.createElement("span");pv.className="parlay-val";pv.textContent="$"+profit.toFixed(2)+" profit";
+    var pl=document.createElement("span");pl.className="parlay-lbl";pl.textContent="All "+parlayOdds.length+" picks as a parlay";
+    var pv=document.createElement("span");pv.className="parlay-val";pv.textContent=fmtOdds(mult>=2?Math.round((mult-1)*100):Math.round(-100/(mult-1)));
     pw.appendChild(pl);pw.appendChild(pv);body.appendChild(pw);
   }
 
@@ -11144,8 +11144,16 @@ var _wheelDefaults=[
   {label:"Trash Talk Someone",emoji:"📢",on:false},
   {label:"Bruce Buffer Impression",emoji:"🎤",on:false},
   {label:"Group Selfie",emoji:"🤳",on:false},
-  {label:"$5 Side Bet",emoji:"💵",on:false}
+  {label:"Sing Their Walkout",emoji:"🎵",on:false}
 ];
+// The game is points and bragging rights only (the App Store listing says so),
+// so money never appears as a stake or a wheel forfeit: a typed amount is
+// refused, and one saved before this (the old "$5" presets) reads as something
+// else. send-push keeps the same test (MONEY_RE) for the alert's text.
+var MONEY_MSG="Bragging rights only: no money stakes. Try something else.";
+var MONEY_RE=/[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:bucks?|dollars?|usd|quid|euros?|cents?)\b|\b(?:venmo|cash ?app|paypal|zelle|cash)\b/i;
+function mentionsMoney(t){return MONEY_RE.test(String(t==null?"":t));}
+function stakeText(t){return mentionsMoney(t)?"Bragging rights 🏆":String(t==null?"":t);}
 function _cloneWheelDefaults(){return _wheelDefaults.map(function(c){return {label:c.label,emoji:c.emoji,on:c.on};});}
 var _wheelChallenges=_cloneWheelDefaults();
 function loadWheelChallenges(){
@@ -11155,7 +11163,14 @@ function loadWheelChallenges(){
       var arr=JSON.parse(raw);
       if(Array.isArray(arr)&&arr.length){
         _wheelChallenges=arr.filter(function(c){return c&&typeof c.label==="string";})
-          .map(function(c){return {label:c.label,emoji:c.emoji||"🎲",on:!!c.on};});
+          .map(function(c){
+            // The old "$5 Side Bet" preset, or a typed amount, saved on this phone.
+            if(mentionsMoney(c.label+" "+(c.emoji||"")))return {label:"Sing Their Walkout",emoji:"🎵",on:!!c.on};
+            return {label:c.label,emoji:c.emoji||"🎲",on:!!c.on};
+          }).filter(function(c,i,a){
+            // Two saved money rows would leave the same forfeit on the wheel twice.
+            return c.label!=="Sing Their Walkout"||a.findIndex(function(x){return x.label===c.label;})===i;
+          });
       }
     }
   }catch(e){}
@@ -11210,7 +11225,7 @@ function drawWheel(angle){
 }
 function openWheelSheet(){
   closeTrashSheet();
-  _wheelPayFor=null;_wheelSession++;   // the plain Wheel button pays nothing; Pay up sets it after this
+  _wheelPayFor=null;_wheelSession++;   // the plain Wheel button settles nothing; "Time to spin" sets it after this
   var sheet=document.getElementById("wheelSheet");
   document.getElementById("wheelResult").className="lb-wheel-result";
   document.getElementById("wheelResult").textContent="";
@@ -11298,6 +11313,7 @@ function addChallenge(){
   if(!label)return;
   if(typeof textObjectionable==="function"&&textObjectionable(label)){toast(TF_MSG);return;}
   var emoji=(eIn.value||"").trim()||"🎲";
+  if(mentionsMoney(label+" "+emoji)){toast(MONEY_MSG);return;}
   _wheelChallenges.push({label:label,emoji:emoji,on:true});
   saveWheelChallenges();
   eIn.value="";lIn.value="";lIn.focus();
@@ -15765,7 +15781,7 @@ function hgRender(f){
   var pick=preds[pk(fnEv,f)]||"";
   if(open&&(!mine||mine.round===open)){
     var other=pick===f.f1.n?f.f2.n:pick===f.f2.n?f.f1.n:"";
-    el.appendChild(mk("div","fc-q",pick?"Before round "+open+": still with "+_fnNameShort(pick)+"? Your pick stays; a hedge is a side bet.":"Before round "+open+": back a corner for the rest of the fight."));
+    el.appendChild(mk("div","fc-q",pick?"Before round "+open+": still with "+_fnNameShort(pick)+"? Your pick stays; a hedge is a second call on top.":"Before round "+open+": back a corner for the rest of the fight."));
     var row=mk("div","fc-row");
     (other?[other]:[f.f1.n,f.f2.n]).forEach(function(n){
       var on=!!(mine&&mine.side===n);
@@ -19787,7 +19803,7 @@ function loadLeaderboard(isLive){
 // public `challenges` table; the OUTCOME is never stored — it's derived here
 // from picks + results, so every phone agrees and nothing can be forged.
 var _challenges=[],_chalTarget=null,_chalEvent=null,_chalFightSel=null,_chalStake="Loser spins the wheel 🎡";
-var CHAL_STAKES=["Loser spins the wheel 🎡","$5 💵","Loser buys drinks 🍺"];
+var CHAL_STAKES=["Loser spins the wheel 🎡","Loser sings a walkout song 🎵","Loser does 20 pushups 💪"];
 
 // text-filter:start
 // The app's copy of the text filter in supabase/functions/_shared/textfilter.js
@@ -20168,8 +20184,8 @@ function renderChallengeInbox(){
     sub.textContent=_chalFightLbl(c)+" · "+(c.event_name||"").replace("UFC Fight Night: ","")+(r.how?" · "+r.how:"");
     row.appendChild(sub);
     var paid=_chalPaid(c);
-    var stake=document.createElement("div");stake.className="chal-row-stake";stake.textContent="💰 "+c.stake;row.appendChild(stake);
-    if(paid){var pd=document.createElement("div");pd.className="chal-row-paid";pd.textContent="✅ Paid"+(paid.spin?" · "+paid.spin:"");row.appendChild(pd);}
+    var stake=document.createElement("div");stake.className="chal-row-stake";stake.textContent="🎯 "+stakeText(c.stake);row.appendChild(stake);
+    if(paid){var pd=document.createElement("div");pd.className="chal-row-paid";pd.textContent="✅ Settled"+(paid.spin?" · "+paid.spin:"");row.appendChild(pd);}
     if(incoming&&c.challenger_id&&c.challenger_id!==USER_ID)row.appendChild(safetyActions({kind:"challenge",name:rival,uids:[c.challenger_id],content:_chalFightLbl(c)+" — "+c.stake}));
     if(r.kind==="pending"&&incoming&&c.target_id===USER_ID){
       var acts=document.createElement("div");acts.className="chal-row-actions";
@@ -20184,22 +20200,22 @@ function renderChallengeInbox(){
     }
     if(!paid&&r.kind==="decided"&&r.loser&&_lbBaseName(r.loser)===_lbBaseName(userName)&&/wheel|spin/i.test(c.stake)){
       var acts2=document.createElement("div");acts2.className="chal-row-actions";
-      var spin=document.createElement("button");spin.className="chal-act-btn chal-act-accept";spin.textContent="Pay up — spin now 🎡";
+      var spin=document.createElement("button");spin.className="chal-act-btn chal-act-accept";spin.textContent="Time to spin 🎡";
       (function(cid){spin.onclick=function(){closeChalSheet();openWheelSheet();_wheelPayFor=cid;};})(c.id);
       acts2.appendChild(spin);row.appendChild(acts2);
     }
     list.appendChild(row);
   });
 }
-// Paying a stake. "Pay up" opens the wheel for one challenge (_wheelPayFor);
+// Settling a stake. "Time to spin" opens the wheel for one challenge (_wheelPayFor);
 // the spin it lands on marks that challenge paid (0023: paid_at / paid_spin,
 // through mark_challenge_paid, so the winner sees it too). Kept on this device
 // at once as well (ufc_chal_paid), so a database without 0023 yet, or a failed
-// call, still shows the bet settled here instead of offering Pay up again.
+// call, still shows it settled here instead of offering the spin again.
 var _wheelPayFor=null;
 // Bumped whenever the wheel opens or closes: a spin pays only the challenge
 // it started for, and only if its wheel is still the one on screen (Codex on
-// #326: close mid-spin, tap Pay up on another bet, and the old spin paid it).
+// #326: close mid-spin, tap spin on another challenge, and the old spin settled it).
 var _wheelSession=0;
 function _chalPaidLocal(){try{return JSON.parse(localStorage.getItem("ufc_chal_paid")||"{}")||{};}catch(e){return {};}}
 function _chalPaid(c){
@@ -20210,7 +20226,7 @@ function _chalPaid(c){
 function _markChalPaid(id,spin){
   var l=_chalPaidLocal();l[id]=spin;
   try{localStorage.setItem("ufc_chal_paid",JSON.stringify(l));}catch(e){}
-  toast("Paid up: challenge settled ✅");
+  toast("Challenge settled ✅");
   fetch(SUPABASE_URL+"/rest/v1/rpc/mark_challenge_paid",{method:"POST",headers:_sbHeaders(),body:JSON.stringify({p_id:id,p_spin:spin})})
     .then(function(r){if(r.ok&&typeof fetchChallenges==="function")fetchChallenges();})
     .catch(function(){});
@@ -20245,7 +20261,7 @@ function respondChallenge(c,accept,accBtn,decBtn){
     _challenges.concat([c]).forEach(function(x){if(x.id===c.id){x.status=accept?"accepted":"declined";x.responded_at=x.responded_at||new Date().toISOString();}});
     renderChallengeInbox();updateChalBadge();renderActivityFeed();_rtBroadcastChal();
     if(accept)_triggerPush(c.event_date,"chal-resp-"+c.id,"⚔️ "+userName+" accepted your challenge!",
-      _chalFightLbl(c)+" — "+c.stake+" · It's on!",USER_ID,{includeIds:[c.challenger_id],url:"./?inbox=1",kind:"challenge"});
+      _chalFightLbl(c)+" — "+stakeText(c.stake)+" · It's on!",USER_ID,{includeIds:[c.challenger_id],url:"./?inbox=1",kind:"challenge"});
     toast(accept?"It's on! ⚔️":"Declined");
   }).catch(function(){
     clearTimeout(timer);done();renderChallengeInbox();
@@ -20282,7 +20298,7 @@ function openChallengeCompose(u){
     fc.appendChild(chip("Whole card",!_chalFightSel,function(){_chalFightSel=null;}));
     ev.fights.forEach(function(f){
       if(f.lbl!=="Main Event"&&f.lbl!=="Co-Main"&&f.lbl!=="Main Card")return;
-      if(f.state==="post")return;  // already decided — can't wager on it
+      if(f.state==="post")return;  // already decided — nothing left to call
       fc.appendChild(chip(f.f1.n.split(" ").pop()+" vs "+f.f2.n.split(" ").pop(),_chalFightSel===f,function(){_chalFightSel=f;}));
     });
     var sc=document.getElementById("chalStakeChips");sc.innerHTML="";
@@ -20301,6 +20317,7 @@ function fireChallenge(){
   var stake=(document.getElementById("chalStakeInput").value.trim()||_chalStake||"").slice(0,60);
   if(!stake){toast("Pick the stakes!");return;}
   if(typeof textObjectionable==="function"&&textObjectionable(stake)){toast(TF_MSG);return;}
+  if(mentionsMoney(stake)){toast(MONEY_MSG);return;}
   var btn=document.getElementById("chalSendBtn");btn.disabled=true;
   var row={challenger_id:USER_ID,challenger_name:userName,target_id:_chalTarget.user_id,target_name:_chalTarget.nickname,
     event_date:_chalEvent.date,event_name:_chalEvent.name,
@@ -20423,7 +20440,7 @@ function renderActivityFeed(){
     if(Date.now()-t<=14*DAY_MS){
       // A row answered before responded_at existed keeps the old suffix.
       var verb=answered&&!rt?(c.status==="accepted"?" — it's on!":" (declined)"):"";
-      items.push({t:t,txt:who+" challenged "+them+" · "+c.stake+verb,emoji:"⚔️"});
+      items.push({t:t,txt:who+" challenged "+them+" · "+stakeText(c.stake)+verb,emoji:"⚔️"});
     }
     if(answered&&rt&&Date.now()-rt<=14*DAY_MS)
       items.push({t:rt,emoji:c.status==="accepted"?"🤝":"🙅",
@@ -21025,14 +21042,14 @@ document.addEventListener("DOMContentLoaded",function(){
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">👥 Rooms</div>
     <div style="font-size:11px;color:var(--muted)">Tap 👥 at the top of Ranks to switch between Everyone and a room: a private board for your group, scored exactly like this one, with its own 🏆 belt. Create one and share the invite link, or join with a code. Rooms need an email account so you stay in them on any phone.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚔️ Challenges</div>
-    <div style="font-size:11px;color:var(--muted)">Tap ⚔️ on a rival's row to call them out on one fight or the whole card, with stakes (wheel spin, $5, or your own). They accept or decline; results settle automatically when fights finish. No pick on the contested fight = forfeit. Tie = push, nobody pays. Losers of wheel stakes get a "spin now" button in the inbox.</div>
+    <div style="font-size:11px;color:var(--muted)">Tap ⚔️ on a rival's row to call them out on one fight or the whole card, for bragging rights (a wheel spin, a walkout song, or your own forfeit; never money). They accept or decline; results settle automatically when fights finish. No pick on the contested fight = forfeit. A tie is a push: nobody owes a forfeit. The loser of a wheel challenge gets a "Time to spin" button in the inbox.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⏰ Nudges</div>
     <div style="font-size:11px;color:var(--muted)">Friends who haven't finished their main-card picks for the next card show under "Next up" with their progress (e.g. 3/6). Tap a name to send them a callout push — it's signed with your name. Max 3 nudges per person per day, resets at midnight.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚡ Activity</div>
     <div style="font-size:11px;color:var(--muted)">The Activity strip on the home screen shows pick lock-ins, hot streaks, belt changes, and challenges as they happen — spoiler-free.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">Buttons</div>
     <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">🔥</span><div><div style="font-size:12px;font-weight:600">Trash Talk</div><div style="font-size:11px;color:var(--muted)">AI smack talk, sent as a push</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">⚔️</span><div><div style="font-size:12px;font-weight:600">Challenges</div><div style="font-size:11px;color:var(--muted)">Your inbox — incoming, live & settled bets</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">⚔️</span><div><div style="font-size:12px;font-weight:600">Challenges</div><div style="font-size:11px;color:var(--muted)">Your inbox — incoming, live and settled</div></div></div>
     <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">🎡</span><div><div style="font-size:12px;font-weight:600">Wheel</div><div style="font-size:11px;color:var(--muted)">Random forfeit picker for losers</div></div></div>
     <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">✏️</span><div><div style="font-size:12px;font-weight:600">Profile</div><div style="font-size:11px;color:var(--muted)">Change your name & emoji</div></div></div>
   </div>

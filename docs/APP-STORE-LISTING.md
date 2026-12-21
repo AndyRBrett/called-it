@@ -86,7 +86,7 @@ Fight IQ card, the Home Screen widget.
 
 **Notes for App Review:**
 
-> Called It! MMA Picks is a free pick'em game for groups of friends. Players pick the winner of each MMA bout, and a leaderboard scores them. There is no real-money betting, no purchases and no ads; odds are shown for information only.
+> Called It! MMA Picks is a free pick'em game for groups of friends. Players pick the winner of each MMA bout, and a leaderboard scores them. There is no real-money betting, no purchases and no ads; odds are shown for information only. Parlay Picks, hedges and challenge stakes are scoring and bragging-rights features: they are made with points only, and nothing of value is ever wagered.
 >
 > SIGNING IN: Players sign in with a one-time code sent by email. For review, use the demo account: on the Cards tab tap the avatar (top left) → Sign In / Link Email, enter calleditmmapicks+appreview@gmail.com, tick the 18+ Terms box, and a password box appears in place of "Email me a code". Enter the password above. Anyone can browse without signing in.
 >
@@ -149,7 +149,7 @@ The questionnaire as of 2026-12 (iOS 26 values). Our answers:
 | Violence | Prolonged Graphic or Sadistic Realistic Violence | None | |
 | Violence | Guns or Other Weapons | None | |
 | Chance-based | Gambling | No | No real money anywhere |
-| Chance-based | Simulated Gambling | Infrequent | Odds and Parlay Picks are shown, with no money |
+| Chance-based | Simulated Gambling | None | Changed 2026-12-21: Apple paused the first review over it (an individual account can't ship simulated gambling). Odds are information, picks score points, and no money amount appears anywhere (`check:points`) |
 | Chance-based | Contests | Frequent | The whole game is a leaderboard |
 | Chance-based | Loot Boxes | No | |
 | Age Categories and Override | Override to Higher Age Rating | **18+** | The Terms and sign-in say 18+, and the state app store laws expect the rating to match |

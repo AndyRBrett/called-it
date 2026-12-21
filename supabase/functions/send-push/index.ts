@@ -227,6 +227,9 @@ export function parseCards(js: string): Card[] {
   }
   return out;
 }
+// Points only: an app version from before money stakes were refused can still
+// save one, so its alert says something else. index.html's MONEY_RE, same test.
+const MONEY_RE = /[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:bucks?|dollars?|usd|quid|euros?|cents?)\b|\b(?:venmo|cash ?app|paypal|zelle|cash)\b/i;
 function un(s: string): string { return s.replace(/\\(.)/g, "$1"); }
 let _cards: { at: number; cards: Card[] } | null = null;
 async function loadCards(): Promise<Card[]> {
@@ -426,7 +429,7 @@ async function buildMsg(
     const c = rows[0];
     if (!c || c.event_date !== date) return { ok: false, status: 404, error: "No such challenge" };
     const fight = c.f1 && c.f2 ? `${c.f1.split(" ").pop()} vs ${c.f2.split(" ").pop()}` : "Whole card";
-    const stake = clean(c.stake, 120);
+    const stake = MONEY_RE.test(c.stake) ? "Bragging rights 🏆" : clean(c.stake, 120);
     if (!cm[1]) {
       if (c.challenger_id !== me) return { ok: false, status: 403, error: "Not your challenge" };
       return { ok: true, msg: { title: `⚔️ ${clean(c.challenger_name, 30) || nick} challenged you!`, body: `${fight} — ${stake}`,
