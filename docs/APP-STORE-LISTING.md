@@ -90,7 +90,7 @@ Fight IQ card, the Home Screen widget.
 >
 > SIGNING IN: Players sign in with a one-time code sent by email. For review, use the demo account: on the Cards tab tap the avatar (top left) → Sign In / Link Email, enter calleditmmapicks+appreview@gmail.com, tick the 18+ Terms box, and a password box appears in place of "Email me a code". Enter the password above. Anyone can browse without signing in.
 >
-> WHERE THINGS ARE: Picks tab (your picks for the next card), Live (fight night), League (the leaderboard; 👥 at the top opens rooms), FightBot (help chat). Menu (avatar, top left) → Privacy & Safety has blocked players and the AI on/off switch; League → ✏️ Profile → Delete my account deletes the account and its data.
+> WHERE THINGS ARE: Picks tab (your picks for the next card), Live (fight night), League (opens the Leaderboard; 👥 at the top opens rooms), FightBot (help chat). Menu (avatar, top left) → Privacy & Safety has blocked players and the AI on/off switch; League → ✏️ Profile → Delete my account removes Called It! data. If the same sign-in is used by D&D Table Live, that sign-in and D&D data stay intact.
 >
 > USER CONTENT: Nicknames, room names, roasts, bold calls and challenge stakes are filtered for slurs and hate terms. Every piece of another player's content has 🚩 Report, and any player can be blocked (🚫 Block). The Terms (agreed at sign-in) set zero tolerance for abusive content.
 >
@@ -111,15 +111,18 @@ Nothing is used for tracking, and nothing is shared with data brokers.
 | ------------------------ | --------- | ------------------ | -------- | -------- |
 | Contact Info → Email Address | Yes | Yes | No | App Functionality |
 | Identifiers → User ID | Yes | Yes | No | App Functionality |
+| Identifiers → Device ID (APNs token if iPhone notifications are enabled) | Yes | Yes | No | App Functionality |
 | User Content → Emails or Text Messages (roasts, nudges and challenges sent between players) | Yes | Yes | No | App Functionality |
-| User Content → Other User Content (nickname, picks, rooms, fantasy drafts, fight-night calls, bold calls, reports) | Yes | Yes | No | App Functionality |
+| User Content → Gameplay Content (picks, fantasy drafts, fight-night calls and bold calls) | Yes | Yes | No | App Functionality |
+| User Content → Other User Content (nickname, room names and reports) | Yes | Yes | No | App Functionality |
 | Usage Data → Product Interaction (daily AI usage counts, for limits) | Yes | Yes | No | App Functionality |
 
 Not collected: location, contacts, health, financial info, browsing history,
 search history, diagnostics, purchases, sensitive info, photos or videos,
 audio. The IP address the AI limits keep for 30 days isn't used for location,
-so it isn't a "Coarse Location" answer; the push token is a delivery address,
-not a "Device ID".
+so it isn’t used to collect Coarse Location. When notifications are enabled,
+Called It! stores the device-level APNs token with the account ID to deliver
+notifications; it is not used for tracking. See [Apple’s data type definitions](https://developer.apple.com/app-store/app-privacy-details/).
 
 ## Age rating (General → App Information → Age Ratings → Set Up Age Ratings)
 
