@@ -91,7 +91,7 @@ check("our own functions still read everything", (await as("service_role", null,
 await db.exec(`delete from auth.users where id = '${B}'`);
 check("deleting an account takes its old-phone mapping with it", (await db.query(`select 1 from legacy_pick_ids`)).rows.length === 0);
 
-// Run the real Called It! deletion RPC after 0040/0041 are in place.
+// Test the fresh migration chain, then re-apply 0014 as an existing project would.
 {
   const SHARED = id(7), OLD_SHARED = id(8), SOLO = id(9), OLD_SOLO = id(0);
   await db.exec(`
@@ -127,8 +127,9 @@ check("deleting an account takes its old-phone mapping with it", (await db.query
     await rowsFor("picks", [SOLO, OLD_SOLO]) === 2
     && await rowsFor("picks_backup_delete_fixture", [SOLO, OLD_SOLO]) === 2
     && await rowsFor("legacy_pick_ids", [SOLO]) === 1);
+  await db.exec(readFileSync(join(DIR, "0014_delete_account.sql"), "utf8"));
   const solo = await deleteAs(SOLO);
-  check("a Called It!-only delete removes the login and both sets of picks",
+  check("re-applying 0014 preserves old-phone cleanup and the Called It!-only login delete",
     solo.picks === 2 && solo.login === 1
     && await rowsFor("picks", [SOLO, OLD_SOLO]) === 0
     && await rowsFor("picks_backup_delete_fixture", [SOLO, OLD_SOLO]) === 0

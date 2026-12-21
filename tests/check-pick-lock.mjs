@@ -448,7 +448,7 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
 // (Since 0014 that RPC is delete_my_account, which also runs as the owner so
 // the lock lets locked picks through; check:delete runs it on a locked pick.)
 check("Delete account goes through an owner RPC, never a plain picks DELETE the lock would refuse",
-  /\/rest\/v1\/rpc\/delete_my_account/.test(html) && /delete from picks where user_id = me/.test(readFileSync(join(ROOT, "supabase/migrations/0014_delete_account.sql"), "utf8")));
+  /\/rest\/v1\/rpc\/delete_my_account/.test(html) && /delete from picks where user_id = any\(pick_ids\)/.test(readFileSync(join(ROOT, "supabase/migrations/0014_delete_account.sql"), "utf8")));
 
 // 11. Only email accounts write picks (0015). Applied last: every earlier
 // section runs as a bare uid with no is_anonymous claim, which 0015 refuses.
