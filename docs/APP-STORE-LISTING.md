@@ -86,13 +86,13 @@ Fight IQ card, the Home Screen widget.
 
 **Notes for App Review:**
 
-> Called It! MMA Picks is a free pick'em game for groups of friends. Players pick the winner of each MMA bout, and a leaderboard scores them. There is no real-money betting, no purchases and no ads; odds are shown for information only.
+> Called It! MMA Picks is a free pick'em game for groups of friends. Players pick the winner of each MMA bout, and a leaderboard scores them. There is no real-money betting, no purchases and no ads; odds are shown for information only. Parlay Picks, hedges and challenge stakes are scoring and bragging-rights features: they are made with points only, and nothing of value is ever wagered.
 >
 > SIGNING IN: Players sign in with a one-time code sent by email. For review, use the demo account: on the Cards tab tap the avatar (top left) → Sign In / Link Email, enter calleditmmapicks+appreview@gmail.com, tick the 18+ Terms box, and a password box appears in place of "Email me a code". Enter the password above. Anyone can browse without signing in.
 >
 > WHERE THINGS ARE: Picks tab (your picks for the next card), Live (fight night), League (opens the Leaderboard; 👥 at the top opens rooms), FightBot (help chat). Menu (avatar, top left) → Privacy & Safety has blocked players and the AI on/off switch; League → ✏️ Profile → Delete my account removes Called It! data. If the same sign-in is used by D&D Table Live, that sign-in and D&D data stay intact.
 >
-> USER CONTENT: Nicknames, room names, roasts, bold calls and challenge stakes are filtered for slurs and hate terms. Every piece of another player's content has 🚩 Report, and any player can be blocked (🚫 Block). The Terms (agreed at sign-in) set zero tolerance for abusive content.
+> USER CONTENT: Nicknames, room names, roasts, bold calls and challenge stakes are filtered for slurs and hate terms. Every piece of another player's content has 🚩 Report, and any player can be blocked (🚫 Block). Sending trash talk and nudges unlocks once an account has picks on 2 cards, and they only reach people who share a room with the sender. The Terms (agreed at sign-in) set zero tolerance for abusive content.
 >
 > AGE: The app is for adults 18+. Where a state law applies, the app asks Apple's Declared Age Range before it opens.
 >
@@ -149,7 +149,7 @@ The questionnaire as of 2026-12 (iOS 26 values). Our answers:
 | Violence | Prolonged Graphic or Sadistic Realistic Violence | None | |
 | Violence | Guns or Other Weapons | None | |
 | Chance-based | Gambling | No | No real money anywhere |
-| Chance-based | Simulated Gambling | Infrequent | Odds and Parlay Picks are shown, with no money |
+| Chance-based | Simulated Gambling | None | Changed 2026-12-21: Apple paused the first review over it (an individual account can't ship simulated gambling). Odds are information, picks score points, and no money amount appears anywhere (`check:points`) |
 | Chance-based | Contests | Frequent | The whole game is a leaderboard |
 | Chance-based | Loot Boxes | No | |
 | Age Categories and Override | Override to Higher Age Rating | **18+** | The Terms and sign-in say 18+, and the state app store laws expect the rating to match |
@@ -169,5 +169,5 @@ These answers alone come out at 13+; the override makes the store show 18+.
   knowing that; the other option is hiding those four numbers in the iPhone
   app only.
 - **Review account:** Andy makes it in Supabase before submitting, and can
-  delete it after approval. Its picks show on the Everyone board like any
-  player's.
+  delete it after approval. Boards are private to a room (0040), so it sees
+  only itself until it starts or joins one, and nobody sees its picks.

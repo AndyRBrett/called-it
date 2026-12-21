@@ -84,8 +84,9 @@ function makeCtx(opts = {}) {
     document: { getElementById: (id) => el(id), createElement: (t) => ({ tag: t, className: "", textContent: "", children: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = String(v); }, appendChild(c) { this.children.push(c); } }), createTextNode: (t) => ({ text: t }) },
     navigator: {},
     toast: (m) => ctx.__toasts.push(m), __toasts: [],
-    openAcct: () => { ctx.__acct++; el("acctBg").classList.add("open"); }, __acct: 0,
+    openAcct: (why) => { ctx.__acct++; ctx.__why = why || null; el("acctBg").classList.add("open"); }, __acct: 0,
     loadLeaderboard: () => { ctx.__lb++; }, __lb: 0,
+    _picksPastStale: () => { ctx.__stale++; }, __stale: 0, fetchCommunityPicks: () => {},
     openLeaderboard: () => { ctx.__lbOpen++; }, __lbOpen: 0,
     confirm: () => true, prompt: () => null,
     _anyOverlayOpen: () => false,
@@ -116,7 +117,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   const ctx = makeCtx({ email: "me@x.test", rooms: [R1] });
   const base = { date: "2026-10-03", mainCard: true };
   const everyone = ctx.roomScope(base);
-  check("Everyone: the scope passes through with no users filter", !("users" in everyone) && everyone.date === base.date && everyone.mainCard === true);
+  check("All friends: the scope passes through with no users filter", !("users" in everyone) && everyone.date === base.date && everyone.mainCard === true);
   await ctx.roomsLoad();
   ctx.selectRoom("r1");
   const inRoom = ctx.roomScope(base);
@@ -124,7 +125,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("the caller's scope object is never mutated", !("users" in base));
   check("the choice persists across reloads", ctx.__store.get("ufc_lb_room") === "r1");
   ctx.lbRoom = "gone";
-  check("a room you left (or that was deleted) falls back to Everyone", !("users" in ctx.roomScope(base)));
+  check("a room you left (or that was deleted) falls back to All friends", !("users" in ctx.roomScope(base)));
 }
 
 // --- a room's board is the main board, filtered ------------------------------------
@@ -201,7 +202,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   const ctx = makeCtx({});
   await ctx.joinRoom(" ab12-cd ");
   check("no email: nothing is sent to the database", ctx.__calls.filter((c) => c.url).length === 0);
-  check("no email: the Link-an-email sheet opens, saying why", ctx.__acct === 1 && /join room AB12CD/.test(ctx.__els.acctDesc.textContent) && /email/.test(ctx.__els.acctDesc.textContent));
+  check("no email: the Link-an-email sheet opens, saying why", ctx.__acct === 1 && /join room AB12CD/.test(ctx.__why.text) && ctx.__why.title === "Sign In for Rooms");
   check("no email: the join is remembered for after sign-in", ctx.__store.get("ufc_room_join") === "AB12CD");
   ctx.__email = "me@x.test";
   ctx.__calls.length = 0;
@@ -542,7 +543,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   await ctx.leaveRoom("r2");
   const del = ctx.__calls.find((x) => x.method === "DELETE");
   check("leaving deletes only MY membership row", del && /room_members\?room_id=eq\.r2&user_id=eq\.u-me$/.test(del.url));
-  check("leaving the room on screen switches the board to Everyone", ctx.lbRoom === null);
+  check("leaving the room on screen switches the board to All friends", ctx.lbRoom === null);
   ctx.__calls.length = 0;
   await ctx.leaveRoom("r1");
   const del2 = ctx.__calls.find((x) => x.method === "DELETE");
@@ -606,17 +607,17 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   ctx._roomsAt = 0;
   ctx.roomsRefreshForBoard();
   await settle();
-  check("an unchanged roster doesn't re-render the board", ctx.__lb === 0);
+  check("an unchanged roster doesn't re-render the board, or drop the picks already read", ctx.__lb === 0 && ctx.__stale === 0);
   rooms[0].room_members.push({ user_id: "u-new" });
   ctx._roomsAt = 0;
   ctx.roomsRefreshForBoard();
   await settle();
-  check("a member who joined shows up: the board re-renders with them", ctx.__lb === 1 && ctx._curRoom().members.includes("u-new"));
+  check("a member who joined shows up: the picks are read again (0040) and the board re-renders once with them", ctx.__lb === 1 && ctx.__stale === 1 && ctx._curRoom().members.includes("u-new"));
   rooms.length = 0;
   ctx._roomsAt = 0; ctx.__lb = 0;
   ctx.roomsRefreshForBoard();
   await settle();
-  check("a room deleted under you falls back to Everyone and re-renders", ctx.__lb === 1 && ctx._curRoom() === null);
+  check("a room deleted under you falls back to All friends and re-renders", ctx.__lb === 1 && ctx._curRoom() === null);
   const inR = ctx.roomHas({ members: ["u-me"] });
   check("roomHas matches members only (prototype-free)", inR("u-me") && !inR("u-x") && !inR("constructor"));
 }
@@ -687,7 +688,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
       }));
       check("boot from an invite, no account: the Link-an-email sheet opens for that room", st.acct && /join room AB12CD/.test(st.desc));
       check("boot from an invite: the code is held, the URL is cleaned, nothing is joined yet", st.pending === "AB12CD" && !/join=/.test(st.url) && joinCalls === 0);
-      check("the Ranks bar carries the room picker (Everyone by default)", /Everyone/.test(st.btn || ""));
+      check("the Ranks bar carries the room picker (All friends by default)", /All friends/.test(st.btn || ""));
       check("no page errors while booting from an invite", errors.length === 0 || (console.error("    " + errors.join("\n    ")), false));
     } finally { await browser.close(); server.close(); }
   }

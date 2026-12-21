@@ -107,8 +107,10 @@ const pols = (await db.query(`
   select tablename || '.' || policyname || ' ' || cmd || ' ' || roles::text as p from pg_policies
   where schemaname='public' and tablename in ${CORE} order by 1`)).rows.map((r) => r.p);
 check("core tables: the policy set matches production", JSON.stringify(pols) === JSON.stringify(EXPECTED.policies), `got  ${pols.join(" | ")}`);
-const hides = (await db.query(`select qual from pg_policies where tablename='picks' and policyname='picks_select'`)).rows[0]?.qual || "";
-check("picks_select hides a pick until its bout locks (0017)", /pick_lock_for/.test(hides));
+const qualOf = async (p) => (await db.query(`select qual from pg_policies where tablename='picks' and policyname=$1`, [p])).rows[0]?.qual || "";
+check("picks_select shows the anon key nothing (0040)", (await qualOf("picks_select")) === "false");
+const hides = await qualOf("picks_select_auth");
+check("picks_select_auth hides a pick until its bout locks (0017), and outside your rooms for good (0040)", /pick_lock_for/.test(hides) && /my_circle/.test(hides));
 const trg = (await db.query(`
   select distinct event_object_table || '.' || trigger_name as t from information_schema.triggers
   where event_object_schema='public' and event_object_table in ${CORE} order by 1`)).rows.map((r) => r.t);

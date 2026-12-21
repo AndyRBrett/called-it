@@ -227,6 +227,9 @@ export function parseCards(js: string): Card[] {
   }
   return out;
 }
+// Points only: an app version from before money stakes were refused can still
+// save one, so its alert says something else. index.html's MONEY_RE, same test.
+const MONEY_RE = /[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:quid|euros?|cents?)\b|(?:\d|\b(?:a|few|five|ten|twenty|fifty|hundred))\s*(?:bucks?|quid|grand)\b|\b(?:dollars?|usd|eur|gbp|venmo|cash ?app|paypal|zelle|cash)\b|\b(?:usd|eur|gbp|cad|aud|mxn)\s*\d|\d\s*(?:usd|eur|gbp|cad|aud|mxn)\b/i;
 function un(s: string): string { return s.replace(/\\(.)/g, "$1"); }
 let _cards: { at: number; cards: Card[] } | null = null;
 async function loadCards(): Promise<Card[]> {
@@ -386,6 +389,13 @@ async function buildMsg(
     }
   }
   const nick = await nickOf(me);
+  // Every social push stays inside the sender's rooms: the app shows you only
+  // people you share a room with (0040), so nobody else should hear from you
+  // either. "X is picking!" used to go to every subscriber there is. Read from
+  // room_members, never taken from the request; unreadable = nothing sent.
+  const circle = await circleOf(sb, sbHeaders, me);
+  if (!circle) return { ok: false, status: 503, error: "Could not read your rooms" };
+  const NOT_MATES = { ok: false as const, status: 403, error: "Only people in your rooms can hear from you" };
 
   // "X is picking!" / "X is locked in!": only about yourself.
   const pm = /^pick-(first|done)-(.+)$/.exec(t);
@@ -393,9 +403,12 @@ async function buildMsg(
     if (pm[2] !== me) return { ok: false, status: 403, error: "Can only announce your own picks" };
     const card = (await loadCards()).find((c) => c.date === date);
     if (!card) return { ok: false, status: 409, error: "No such card" };
+    // On your own so far: nobody to tell, and not an error.
+    if (!circle.size) return { ok: false, status: 200, error: "Nobody to tell" };
+    const mates = [...circle];
     return { ok: true, msg: pm[1] === "first"
-      ? { title: `🎯 ${nick} is picking!`, body: `${nick} just made their first pick for ${shortName(card)}`, exclude_user_id: me }
-      : { title: `🥊 ${nick} is locked in!`, body: `${nick} completed all main card picks for ${shortName(card)}`, exclude_user_id: me } };
+      ? { title: `🎯 ${nick} is picking!`, body: `${nick} just made their first pick for ${shortName(card)}`, include_user_ids: mates, exclude_user_id: me }
+      : { title: `🥊 ${nick} is locked in!`, body: `${nick} completed all main card picks for ${shortName(card)}`, include_user_ids: mates, exclude_user_id: me } };
   }
 
   // Nudge: from you, to the one person the type names, at most 3 a day. The
@@ -410,6 +423,7 @@ async function buildMsg(
         !UID_RE.test(to[0]) || nm[1] !== to[0].slice(0, 8) || !/^[1-3]$/.test(nm[3])) {
       return { ok: false, status: 403, error: "Bad nudge" };
     }
+    if (!circle.has(to[0])) return NOT_MATES;
     const card = (await loadCards()).filter((c) => c.date >= date && c.fights.some((f) => f.state === "pre"))
       .sort((a, b) => a.date < b.date ? -1 : 1)[0];
     return { ok: true, msg: { title: "⏰ Card locks soon!",
@@ -426,13 +440,15 @@ async function buildMsg(
     const c = rows[0];
     if (!c || c.event_date !== date) return { ok: false, status: 404, error: "No such challenge" };
     const fight = c.f1 && c.f2 ? `${c.f1.split(" ").pop()} vs ${c.f2.split(" ").pop()}` : "Whole card";
-    const stake = clean(c.stake, 120);
+    const stake = MONEY_RE.test(c.stake) ? "Bragging rights 🏆" : clean(c.stake, 120);
     if (!cm[1]) {
       if (c.challenger_id !== me) return { ok: false, status: 403, error: "Not your challenge" };
+      if (!circle.has(c.target_id)) return NOT_MATES;
       return { ok: true, msg: { title: `⚔️ ${clean(c.challenger_name, 30) || nick} challenged you!`, body: `${fight} — ${stake}`,
         include_user_ids: [c.target_id], url: "./?inbox=1", kind: "challenge" } };
     }
     if (c.target_id !== me || c.status !== "accepted") return { ok: false, status: 403, error: "Not yours to accept" };
+    if (!circle.has(c.challenger_id)) return NOT_MATES;
     return { ok: true, msg: { title: `⚔️ ${clean(c.target_name, 30) || nick} accepted your challenge!`, body: `${fight} — ${stake} · It's on!`,
       include_user_ids: [c.challenger_id], url: "./?inbox=1", kind: "challenge" } };
   }
@@ -452,7 +468,28 @@ async function buildMsg(
   }
   const to = body.include_user_ids.filter((u) => typeof u === "string" && UID_RE.test(u) && u !== me).slice(0, 60);
   if (!to.length) return { ok: false, status: 400, error: "No valid targets" };
-  return { ok: true, msg: { title: `🎤 ${persona} (via ${nick})`, body: text, include_user_ids: to, exclude_user_id: me } };
+  const mates = to.filter((u) => circle.has(u));
+  if (!mates.length) return NOT_MATES;
+  return { ok: true, msg: { title: `🎤 ${persona} (via ${nick})`, body: text, include_user_ids: mates, exclude_user_id: me } };
+}
+
+// Everyone who shares a room with this player (never themself): the only
+// people a social push may reach. null when it can't be read.
+export async function circleOf(sb: string, h: Record<string, string>, uid: string): Promise<Set<string> | null> {
+  try {
+    const mine = await fetch(`${sb}/rest/v1/room_members?user_id=eq.${encodeURIComponent(uid)}&select=room_id&limit=1000`, { headers: h });
+    if (!mine.ok) return null;
+    const rooms = ((await mine.json()) as { room_id: string }[]).map((r) => r.room_id).filter((r) => UID_RE.test(r));
+    const out = new Set<string>();
+    // A room holds at most 50 people, so 20 rooms at a time stay under
+    // PostgREST's 1,000-row answer.
+    for (let i = 0; i < rooms.length; i += 20) {
+      const r = await fetch(`${sb}/rest/v1/room_members?room_id=in.(${rooms.slice(i, i + 20).join(",")})&select=user_id&limit=1000`, { headers: h });
+      if (!r.ok) return null;
+      for (const m of (await r.json()) as { user_id: string }[]) if (m.user_id && m.user_id !== uid) out.add(m.user_id);
+    }
+    return out;
+  } catch { return null; }
 }
 
 // Blocks (0013_safety.sql): everyone the verified sender has blocked or been

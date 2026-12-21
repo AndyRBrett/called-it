@@ -50,10 +50,11 @@ security boundary is RLS, documented as code in
 Because the anon key is public, every table the frontend touches must have RLS
 enabled with least-privilege policies:
 
-- `picks` — `SELECT` is public (the leaderboard is public by design): one
-  policy per role, `picks_select` (anon) and `picks_select_auth`
-  (authenticated), since `0011_picks_read_policies.sql` removed two duplicates
-  that had been made in the dashboard. Writes (`INSERT`/`UPDATE`/`DELETE`) are
+- `picks` — private to a group since `0040_friends_only_board.sql`: `anon`
+  reads nothing (`picks_select` is `false`); a signed-in player reads their own
+  rows and, once each bout locks, those of people they share a room with
+  (`picks_select_auth`, through `my_circle()`). `challenges` and
+  `card_picked_bouts` follow the same circle. Writes (`INSERT`/`UPDATE`/`DELETE`) are
   restricted to the `authenticated` role and scoped to the owner via
   `auth.uid()::text = user_id`.
 - `push_subs` / `notif_log` — no anon access; written only by the `send-push`
@@ -163,9 +164,9 @@ for the authoritative policy definitions. Keep RLS in version control: run
     row. Trash talk differs: the roast *is* the message, so its body is the
     sender's text (capped at `MAX_BODY`), the persona in its title is read from
     that text, and the title names the verified sender (`… (via <nickname>)`).
-    Without `include_user_ids` it goes to every subscriber but the sender; with
-    them, to any user IDs named (up to 60), and user IDs are public because
-    `picks` is.
+    It must name who gets it (up to 60), and like every social push it reaches
+    only people the sender shares a room with (`circleOf`, read from
+    `room_members`, never from the request; unreadable means nothing is sent).
 
     **Only established players may send any social push.** Every one of them
     puts text the sender chose in front of other people (the roast, a

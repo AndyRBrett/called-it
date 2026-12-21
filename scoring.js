@@ -26,7 +26,7 @@
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-13-1";
+var SCORING_VERSION="2026-12-21-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -71,6 +71,41 @@ if(typeof FIGHTER_ALIASES!=="undefined")setNameAliases(FIGHTER_ALIASES);
 function nmKey(n){
   var s=_nmFold(n);
   return _nmAlias&&Object.prototype.hasOwnProperty.call(_nmAlias,s)?_nmAlias[s]:s;
+}
+// A fighter's name for a short label: the surname, without a trailing Jr. or
+// III ("Clancy", not "Jr."), with the words that belong to it ("Saint Denis",
+// "del Valle"). When two fighters on one listed card share it, the first
+// initial says which ("D. Rodriguez"), and the full name when that isn't
+// enough. Display only: matching is nmKey's job.
+var _NM_PARTICLE_RE=/^(?:saint|st\.?|de|del|della|da|das|do|dos|di|du|van|von|der|den|la|le|el|al|bin|ben)$/i;
+function _surNm(n){
+  var w=String(n==null?"":n).trim().split(/\s+/);
+  while(w.length>1&&/^(?:jr|sr|ii|iii|iv)\.?$/i.test(w[w.length-1]))w.pop();
+  var i=w.length-1;
+  while(i>1&&_NM_PARTICLE_RE.test(w[i-1]))i--;
+  return w.slice(i).join(" ");
+}
+var _shortNmFor=null,_shortNmMap=null;
+function shortNm(n){
+  var evs=typeof EVENTS!=="undefined"&&Array.isArray(EVENTS)?EVENTS:[];
+  if(_shortNmFor!==evs){
+    _shortNmFor=evs;_shortNmMap=Object.create(null);
+    evs.forEach(function(ev){
+      var by=Object.create(null);
+      (ev&&ev.fights||[]).forEach(function(f){[f.f1,f.f2].forEach(function(x){
+        var full=x&&x.n;if(!full)return;
+        var k=_surNm(full).toLowerCase();(by[k]=by[k]||[]).push(full);
+      });});
+      Object.keys(by).forEach(function(k){
+        if(by[k].length<2)return;
+        var ini=by[k].map(function(x){return x.charAt(0).toLowerCase();});
+        by[k].forEach(function(x,i){
+          _shortNmMap[x]=ini.indexOf(ini[i])!==ini.lastIndexOf(ini[i])?x:x.charAt(0)+". "+_surNm(x);
+        });
+      });
+    });
+  }
+  return _shortNmMap[n]||_surNm(n);
 }
 // True when two fighter names refer to the same person. Blank never matches
 // blank — an undecided bout has winner:"" and must not read as "you were right".

@@ -322,7 +322,9 @@ function myIdentity(){
 // Read as the signed-in player when the app's token is still good: since 0017
 // a pick is hidden from everyone but its owner until its bout locks, so an
 // anon read leaves your own picks on the upcoming card out ("0 of 14 picked").
-// A token the server refuses falls back to the anon key once.
+// Boards are private to people who share a room (0040), so the anon key reads
+// nobody's picks: with no good token the Lab has none to show, and L.noSession
+// says why (the Lab never renews the login itself: see writeupBlock).
 function fetchPicks(){
   var PAGE=1000,q="/rest/v1/picks?select=user_id,event_name,event_date,f1,f2,pick,method,confidence,nickname,updated_at,bonus_pick,id&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc&promotion=eq.ufc";
   function page(from,acc,bearer){
@@ -331,8 +333,8 @@ function fetchPicks(){
       .then(function(rows){acc=acc.concat(Array.isArray(rows)?rows:[]);return rows.length<PAGE?acc:page(from+PAGE,acc,bearer);});
   }
   var tok=_labSessionToken();
-  if(!tok)return page(0,[],SUPABASE_ANON);
-  return page(0,[],tok).catch(function(e){if(e.status===401||e.status===403)return page(0,[],SUPABASE_ANON);throw e;});
+  if(!tok){L.noSession=true;return Promise.resolve([]);}
+  return page(0,[],tok).catch(function(e){if(e.status===401||e.status===403){L.noSession=true;return [];}throw e;});
 }
 function buildEngine(){
   var env={EVENTS:EVENTS,RESULTS_ARCHIVE:RESULTS_ARCHIVE,FIGHTER_STATS:FIGHTER_STATS,RANKINGS:RANKINGS,USER_ID:L.me};
@@ -395,7 +397,7 @@ function viewIQ(root){
   root.appendChild(body);
   function draw(){
     var mine=L.picks.filter(function(p){return p.player===L.player;});
-    if(!mine.length){body.appendChild(card(null,h("div",{class:"empty",text:"No picks yet — make some on the cards and your Fight IQ builds itself."})));return;}
+    if(!mine.length){body.appendChild(card(null,h("div",{class:"empty",text:L.noSession?"Open the app and sign in, then come back: your picks and your friends' show here once it knows it's you.":"No picks yet. Make some on the cards and your Fight IQ builds itself."})));return;}
     var iq=FL.fightIQ(mine,{odds:L.odds,stats:FIGHTER_STATS,group:L.picks});
     var nick=(players().filter(function(u){return u.player===L.player;})[0]||{}).nickname||"";
     if(L.belt===undefined){try{L.belt=L.kernel.computeBeltLineage(L.boardRows);}catch(e){L.belt=null;}}
@@ -436,7 +438,7 @@ function viewIQ(root){
     iq.insights.forEach(function(i){ins.appendChild(h("li",null,h("span",{class:"ico",text:i.good?"✅":"⚠️"}),h("span",{text:i.text})));});
     body.appendChild(card("What your picks say",ins));
     // Every split, grouped by what it splits on, biggest sample first.
-    var KINDS=[["division","Weight class"],["segment","Card position"],["market","Betting line"],["style","Style matchup"],["form","Form"],["locks","Locks"],["crowd","The group"]];
+    var KINDS=[["division","Weight class"],["segment","Card position"],["market","Odds"],["style","Style matchup"],["form","Form"],["locks","Locks"],["crowd","The group"]];
     var t=h("table",{class:"wl"},h("tr",null,h("th",{text:"Split"}),h("th",{class:"num",text:"W"}),h("th",{class:"num",text:"L"}),h("th",{class:"num",text:"Hit %"})));
     var seen={};
     KINDS.concat(iq.splits.map(function(x){return [x.kind,x.kind];})).forEach(function(k){
@@ -558,7 +560,7 @@ function fightCardEl(fc,sn){
   if(fc.weakness)cell("🪫 Weakness",fc.weakness.text,fc.weakness.pct+"% right");
   if(fc.nemesis)cell("😈 Nemesis",fc.nemesis.name,"cost "+fc.nemesis.n+" picks");
   if(fc.rival)cell("⚔️ Rival",fc.rival.nickname,"split picks: you "+fc.rival.you+" · them "+fc.rival.them);
-  if(fc.bestCall)cell("💰 Best call",fc.bestCall.pick+" ("+FL.fmtOdds(fc.bestCall.odds)+")","over "+fc.bestCall.over);
+  if(fc.bestCall)cell("🎯 Best call",fc.bestCall.pick+" ("+FL.fmtOdds(fc.bestCall.odds)+")","over "+fc.bestCall.over);
   if(fc.worstMiss)cell("🤡 Worst miss",fc.worstMiss.pick+" ("+FL.fmtOdds(fc.worstMiss.odds)+")","lost to "+fc.worstMiss.over);
   if(fc.market)cell("📈 Market rep",fc.market.label,fc.market.detail);
   if(fc.belt)cell("🏆 Belt",fc.belt.reigns+" reign"+(fc.belt.reigns===1?"":"s")+" · "+fc.belt.defenses+" defense"+(fc.belt.defenses===1?"":"s"),
@@ -672,7 +674,7 @@ function drawFightCard(ctx,fc,sn,pal){
   if(fc.weakness)cells.push(["🪫 WEAKNESS",fc.weakness.text,fc.weakness.pct+"% right"]);
   if(fc.nemesis)cells.push(["😈 NEMESIS",fc.nemesis.name,"cost "+fc.nemesis.n+" picks"]);
   if(fc.rival)cells.push(["⚔️ RIVAL",fc.rival.nickname,"you "+fc.rival.you+" · them "+fc.rival.them]);
-  if(fc.bestCall)cells.push(["💰 BEST CALL",fc.bestCall.pick+" ("+FL.fmtOdds(fc.bestCall.odds)+")","over "+fc.bestCall.over]);
+  if(fc.bestCall)cells.push(["🎯 BEST CALL",fc.bestCall.pick+" ("+FL.fmtOdds(fc.bestCall.odds)+")","over "+fc.bestCall.over]);
   if(fc.worstMiss)cells.push(["🤡 WORST MISS",fc.worstMiss.pick+" ("+FL.fmtOdds(fc.worstMiss.odds)+")","lost to "+fc.worstMiss.over]);
   if(fc.belt)cells.push(["🏆 BELT",fc.belt.reigns+" reign"+(fc.belt.reigns===1?"":"s")+" · "+fc.belt.defenses+" def.",(fc.belt.holding?"champ now · ":"")+"longest "+fc.belt.longest+" card"+(fc.belt.longest===1?"":"s")]);
   if(fc.market)cells.push(["📈 MARKET",fc.market.label,""]);
@@ -984,7 +986,7 @@ function viewMatchup(root){
     if(hist.length){
       var ht=h("table",null,h("tr",null,h("th",{text:"Fighter"}),h("th",{text:"Opponent"}),h("th",{class:"num",text:"Open"}),h("th",{class:"num",text:"Close"})));
       hist.forEach(function(x){m.history[x[0]].slice(-4).forEach(function(r){ht.appendChild(h("tr",null,h("td",{text:x[1]}),h("td",{text:r.opponent}),h("td",{class:"num",text:FL.fmtOdds(r.open)}),h("td",{class:"num",text:r.close==null?"open":FL.fmtOdds(r.close)})));});});
-      out.appendChild(card("Betting history",h("div",{class:"wrap-scroll"},ht)));
+      out.appendChild(card("Odds history",h("div",{class:"wrap-scroll"},ht)));
     }
   }
   root.appendChild(card("Pick a matchup",first?bout:h("div",{class:"empty",text:"No upcoming bouts with fighter stats yet — check back once the next card is set."})));

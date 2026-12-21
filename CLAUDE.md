@@ -65,8 +65,12 @@ other.
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:mycards` | My Cards reporting a card's record, points or finish the card-scoped board doesn't, putting another player's card or another promotion's pick in your history, or counting a card still in progress in your totals or best card |
 | `npm run check:filter` | a slur or hate term getting through a nickname, room name, stake, bold call or roast (in the app, send-push or the database), the three copies of the filter disagreeing, or a real name or place blocked |
+| `npm run check:circle` | someone's name, picks, record or challenge readable by a stranger, by an anonymous or signed-out phone, or by a player who left the room; a roommate's pick readable before it locks; a group losing its old-device history; a challenge or social push reaching anyone outside the sender's rooms; or the app reading picks before its session is ready |
+| `npm run check:points` | a money amount ("$5", "pays on $100", 💵) in anything a player or the AI prompts say, a money stake or wheel forfeit accepted, an old saved one still shown, or the app's and send-push's `MONEY_RE` disagreeing. Apple paused the first review over simulated gambling: the game is points and bragging rights only |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:firstcard` | The first card guide offering a locked or finished bout, giving a lock time the lock rules don't, letting a pick through after the bout locked during sign-in, writing a pick any way but `pick()`, calling a pick saved before the account has it, or shipping switched on |
+| `npm run check:howto` | a phone's first ever open greeting a new player with the changelog, the welcome showing twice or to someone who already had the app, or How to play stating a point value scoring.js doesn't |
+| `npm run check:menu` | a menu row landing outside the five groups, the themes unfolding by default, or FightBot's guide describing an older order |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
 | `npm run check:wifi` | The weak-signal resync re-sending a pick on a locked or finished bout, uploading any way but `syncPick`, firing more than once a minute, the picks-database preconnect going missing, or shipping switched on |
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
@@ -425,10 +429,15 @@ title, desc}`, `id` as `YYYY-MM-DD-slug`, appended at the end so ids stay
 ascending. Never edit or remove a past entry: its `id` may already be the
 checkpoint a browser's `localStorage` (`ufc_whatsnew_seen`) is holding.
 
-**A checkpoint-less browser is shown everything, not baselined silently.**
-`seen===null` covers two different browsers — a brand-new install, and an
-existing user whose browser simply predates a given entry — and both get the
-same (capped) list. Baselining silently would mean nobody who already had the
+**A brand-new phone gets the welcome instead** (`openHowTo(true)`, since
+2026-12-21): a tiny script ahead of every other sets `ufc_new_player` when no
+`ufc_` key exists yet, `checkWhatsNew` opens How to play in place of this popup,
+and opening it sets the checkpoint. An invite link goes first. `check:howto`
+holds it.
+
+**Any other checkpoint-less browser is shown everything, not baselined silently.**
+`seen===null` then means an existing user whose browser simply predates a given
+entry, and they get the (capped) list. Baselining silently would mean nobody who already had the
 app installed before a feature shipped ever hears about it. Only once a real
 checkpoint exists do the older entries stop showing. Always capped at
 `WHATS_NEW_MAX` (5), so neither a long-dormant browser nor, eventually, a
@@ -629,7 +638,7 @@ by `check:lock` / `check:picklock`:
 
 **Because picks stay open longer, nobody else's pick is readable until that
 bout locks** (`0017_picks_hidden_until_lock.sql`): the owner always reads their
-own rows; anyone else only once `pick_lock_for(...) + LOCK_GRACE` has passed
+own rows; a roommate (0040) only once `pick_lock_for(...) + LOCK_GRACE` has passed
 (the grace, or someone could read the room and still write within it), or for a
 card more than 2 days old. Our functions read with the service key; that is
 why the fight change alert's picks read moved off the anon key. The nickname
@@ -1864,6 +1873,33 @@ If a stage goes wrong: `docs/ROLLBACK.md` (known-good branch
 `backup/pre-engine-migration-2026-09-24`, picks snapshot
 `picks_backup_2026_09_24`).
 
+## Boards are private: you see only people you share a room with (0040)
+
+Until 2026-12-21 every pick on a locked bout, every nickname and every
+challenge was readable with the app's public key, so a stranger who never
+signed in could read the whole group's records. `0040_friends_only_board.sql`
+closes it **in the database**: `anon` reads no picks and no challenges; a
+signed-in player reads their own rows plus those of `my_circle()` (everyone in
+a room with them), still only once a bout locks (0017). `card_picked_bouts`
+follows the same circle, and a challenge can be sent only by an email account to
+a roommate. `send-push` keeps every social push inside `circleOf` (pick alerts
+used to go to every subscriber there is). Rules that follow:
+
+- **No room = just you.** The board with no room selected is **All friends**
+  (it was Everyone): every roommate, whatever the room. `boardPrivateEl` explains
+  an empty one and offers the room sheet or the sign-in.
+- **A read of anyone's picks needs the player's own token.** `_sbFetchAll` waits
+  for `_authReady`, renews a refused token before retrying, and never falls back
+  to the anon key, which answers `[]`, not an error. `loadPickRows` drops its
+  copy when the reader changes (`_picksWho`) or a roommate joins or leaves
+  (`_circleSig`). Server functions keep using the service key.
+- **`legacy_pick_ids` holds a group's history together**: pre-account rows under
+  an old device id, mapped by hand to the account they belong to and visible to
+  whoever can see that account. Rows go in through the SQL editor only.
+
+`check:circle` runs it in PGlite. Applied by hand, after the app that waits for
+the token is live.
+
 ## The database rebuilds from the repo, and the repo is checked against production
 
 `picks`, `push_subs` and `notif_log` were created in the dashboard before this
@@ -1906,7 +1942,8 @@ select m, ok from (values
   ('0035 room bingo points',       exists(select 1 from pg_proc where proname='set_room_bingo_points')),
   ('0036 room season length',      exists(select 1 from pg_proc where proname='set_room_season_months')),
   ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
-  ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable'))
+  ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable')),
+  ('0040 friends-only board',      exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual='false') and exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select_auth' and qual like '%my_circle%'))
 ) t(m, ok);
 ```
 
@@ -2045,6 +2082,9 @@ it. The migration is applied by hand.
 
 - **Every field has a name.** A text box, select or checkbox needs a `<label>` (around it or `for=` it), `aria-label`, `aria-labelledby` or `title`; a placeholder alone doesn't count. An icon-only button (x, ✕, an emoji) needs an `aria-label` or `title`. `npm run check:labels` fails otherwise.
 - **Every theme stays readable.** In each theme block, `--text`, `--muted`, `--muted2`, `--gold` and `--green` need 4.5:1 against `--bg`, `--card` and `--card2`; `--red` and `--loss` need 3:1. Fight Night keeps a near-black stage on every theme, so a light theme sets dark-surface values in its own `body[data-theme="…"] .fn-mode{}` block; `--text`, `--muted2` and `--gold` there need 4.5:1 on black, `--red` 3:1. `npm run check:contrast` fails otherwise.
+- **How to play is built from `scoring.js`** (`// howto:start`): a rule change
+  changes its text by itself. A new tab, or a new thing a player must know on day
+  one, goes in there too.
 - **Bump `SW_VERSION` in `sw.js`** whenever you change `index.html` / `data.js`
   so installed PWAs fetch the new version instead of a cached broken one.
 - **An app open downloads only what changed.** `sw.js`'s network-first files

@@ -109,7 +109,7 @@ async function ask(body, who, auth) {
 // identical on every turn, ~5k tokens); every other action sends a plain string.
 const sysText = (body) => typeof body.system === "string" ? body.system
   : Array.isArray(body.system) ? body.system.map((b) => b.text || "").join("") : "";
-let r = await ask({ question: "How do locks work?", screen: "Ranks",
+let r = await ask({ question: "How do locks work?", screen: "League",
   history: [{ role: "user", text: "What's the belt?" }, { role: "bot", text: "The top scorer of each card takes it." }] });
 check("a question comes back 200 with an answer", r.status === 200 && /Lock it/.test(r.json.breakdown));
 check("it is answered by Claude, never Grok (even with a Grok key set)", r.calls.length === 1 && r.calls[0].url.includes("anthropic.com"));
@@ -138,7 +138,7 @@ check("the system prompt is the guide plus its rules", sys.includes(G) && /from 
     (src.match(/cacheSystem: action === "guide"/g) || []).length === 2 && !/cacheSystem: true/.test(src));
 }
 check("the question, the screen and the earlier turns reach the model", user.includes("How do locks work?") &&
-  user.includes("The user is on: Ranks") && user.includes("User: What's the belt?") && user.includes("FightBot: The top scorer"));
+  user.includes("The user is on: League") && user.includes("User: What's the belt?") && user.includes("FightBot: The top scorer"));
 check("none of the roast's material reaches the guide (no profiles, no gloves-off rule)",
   !/Soft Hands|unfiltered|profan|swear freely/i.test(sys + user));
 check("the answer is bounded (max_tokens ≤ 400)", r.calls[0].body.max_tokens <= 400);
@@ -370,7 +370,7 @@ try {
   await page.fill("#botInput", "belt?");
   await page.press("#botInput", "Enter");
   await page.waitForFunction(() => document.querySelectorAll("#botHistory .loading").length === 0);
-  check("…asking from there says the screen is Ranks", sent[sent.length - 1].screen === "Ranks");
+  check("…asking from there says the screen is League", sent[sent.length - 1].screen === "League");
   await page.keyboard.press("Escape");
   st = await page.evaluate(() => ({ bot: document.getElementById("botModal").classList.contains("open"),
     lb: document.getElementById("lbPanel").classList.contains("open"), locked: document.body.style.position === "fixed" }));
