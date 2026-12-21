@@ -498,6 +498,15 @@ async function main() {
     });
     assert("Year Wrapped is in the menu in December and not in October", menu.dec === "" && menu.oct === "none");
     assert("Edit Profile shows in the menu's account area only when signed in", menu.signedIn ? menu.profile === "" : menu.profile === "none");
+    // Themes sit folded under one row that names the one in use.
+    const th = await page.evaluate(() => {
+      const list = document.getElementById("themeList"), now = document.getElementById("themeNow"), was = document.body.getAttribute("data-theme") || "octagon";
+      window.openMoreMenu(); const closed = list.hidden && !!now.textContent;
+      document.getElementById("themeToggle").click(); const opened = !list.hidden;
+      window.setTheme("neon"); const named = now.textContent; window.setTheme(was);
+      window.closeMoreMenu(); return { closed, opened, named };
+    });
+    assert("Menu → Theme opens the list and names the theme in use", th.closed && th.opened && th.named === "Apex Neon");
     // iOS zooms in on focus into a field under 16px and stays zoomed, which
     // sends the fixed header and tab bar sliding around. Every text field, the
     // fighter search and the dynamically built selects included, is 16px+.
