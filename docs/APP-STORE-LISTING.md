@@ -92,7 +92,7 @@ Fight IQ card, the Home Screen widget.
 >
 > WHERE THINGS ARE: Picks tab (your picks for the next card), Live (fight night), League (opens the Leaderboard; 👥 at the top opens rooms), FightBot (help chat). Menu (avatar, top left) → Privacy & Safety has blocked players and the AI on/off switch; League → ✏️ Profile → Delete my account removes Called It! data. If the same sign-in is used by D&D Table Live, that sign-in and D&D data stay intact.
 >
-> USER CONTENT: Nicknames, room names, roasts, bold calls and challenge stakes are filtered for slurs and hate terms. Every piece of another player's content has 🚩 Report, and any player can be blocked (🚫 Block). The Terms (agreed at sign-in) set zero tolerance for abusive content.
+> USER CONTENT: Nicknames, room names, roasts, bold calls and challenge stakes are filtered for slurs and hate terms. Every piece of another player's content has 🚩 Report, and any player can be blocked (🚫 Block). Sending trash talk and nudges unlocks once an account has picks on 2 cards, and they only reach people who share a room with the sender. The Terms (agreed at sign-in) set zero tolerance for abusive content.
 >
 > AGE: The app is for adults 18+. Where a state law applies, the app asks Apple's Declared Age Range before it opens.
 >
