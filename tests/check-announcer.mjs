@@ -182,6 +182,7 @@ const dataJs = "var RANKINGS={\"Ana Ruiz\":7};\nvar EVENTS=" + JSON.stringify([{
   { lbl: "Prelim", wc: "Women's Flyweight", title: false, f1: { n: "Ana Ruiz", r: "10-1-1", rk: "" }, f2: { n: "Bea Cole", r: "9-2-0", rk: "" } }
 ] }]) + ";\n";
 const statsJs = "var FIGHTER_STATS=" + JSON.stringify({ "Diego Lopes": { ht: `5' 11"` }, "Charles Oliveira": { ht: `5' 10"` } }) + ";\n";
+const OLDHOST = "44444444-4444-4444-4444-444444444444";
 const HOST = "11111111-1111-1111-1111-111111111111", GUEST = "22222222-2222-2222-2222-222222222222", ANONU = "33333333-3333-3333-3333-333333333333";
 let ENV = {}, calls = [], clips = new Map(), quota = new Map(), speechBodies = [], speechKeys = [];
 const reset = (e = {}) => { ENV = { SUPABASE_URL: SB, SB_ANON_KEY: "anon", SB_SERVICE_ROLE_KEY: "svc", DND_OPENAI_API_KEY: "sk-dnd", ...e }; calls = []; quota = new Map(); speechBodies = []; speechKeys = []; };
@@ -191,9 +192,10 @@ globalThis.fetch = async (url, init = {}) => {
   if (url === SB + "/auth/v1/user") {
     const tok = (init.headers?.Authorization || "").replace("Bearer ", "");
     if (tok === "tok-" + ANONU) return ok({ id: ANONU, is_anonymous: true });
+    if (tok === "tok-" + OLDHOST) return ok({ id: OLDHOST, email: "o@y.z", is_anonymous: false, created_at: "2026-06-01T00:00:00Z" });
     return tok.startsWith("tok-") ? ok({ id: tok.slice(4), email: "x@y.z", is_anonymous: false }) : ok({}, 401);
   }
-  if (url.startsWith(SB + "/rest/v1/rooms")) return ok(url.includes("owner_id=eq." + HOST) ? [{ id: "r1" }] : []);
+  if (url.startsWith(SB + "/rest/v1/rooms")) return ok(url.includes("owner_id=eq." + HOST) || url.includes("owner_id=eq." + OLDHOST) ? [{ id: "r1" }] : []);
   if (url.startsWith(SB + "/rest/v1/announcer_clips?select")) { const k = url.match(/key=eq\.([0-9a-f]+)/)[1]; return ok(clips.has(k) ? [{ audio: clips.get(k) }] : []); }
   if (url === SB + "/rest/v1/announcer_clips" && init.method === "POST") { const b = JSON.parse(init.body); if (!clips.has(b.key)) clips.set(b.key, b.audio); return new Response("", { status: 201 }); }
   if (url.startsWith(SB + "/rest/v1/announcer_clips?created_at")) return new Response("", { status: 204 });
@@ -264,6 +266,25 @@ reset({ ANNOUNCER_DAILY_CAP: "1" });
 clips = new Map(); quota.set("*|announcer", 1);
 r = await res(B);
 check("fn: the app-wide cap answers busy", r.status === 429 && r.j.error === "busy" && speechCalls() === 0);
+
+// The app's existing players (accounts made before AI_UNLIMITED_BEFORE) have
+// no personal daily cap; the app-wide caps still hold for them.
+reset({ ANNOUNCER_USER_DAILY_CAP: "1" });
+clips = new Map();
+await res(B, "tok-" + OLDHOST);
+r = await res({ date: DATE, f1: "Ana Ruiz", f2: "Bea Cole" }, "tok-" + OLDHOST);
+check("fn: an account made before the cutoff has no personal or network cap", r.status === 200 && speechCalls() === 2
+  && !quota.has(OLDHOST + "|announcer") && ![...quota.keys()].some(k => k.startsWith("ip:")));
+reset({ ANNOUNCER_DAILY_CAP: "1" });
+clips = new Map(); quota.set("*|announcer", 1);
+check("fn: …but the app-wide cap still holds for it", (await res(B, "tok-" + OLDHOST)).j.error === "busy");
+const G = M.aiGrandfathered;
+check("fn: the cutoff: made before it, an email account; on or after it, anonymous or unknown, capped",
+  G({ created_at: "2026-12-21T03:24:59Z" }) && !G({ created_at: "2026-12-21T03:25:00Z" }) && !G({ created_at: "2025-01-01T00:00:00Z", is_anonymous: true })
+  && !G({}) && !G(null) && !G({ created_at: "garbage" }) && G({ created_at: "2026-12-22T00:00:00Z" }, "2027-01-01T00:00:00Z"));
+const bodyOf = f => (/export function aiGrandfathered\([^]*?\): boolean \{([^]*?)\n\}/.exec(readFileSync(join(ROOT, f), "utf8")) || [])[1];
+check("fn: announcer-voice and ai-breakdown apply the same rule",
+  !!bodyOf("supabase/functions/announcer-voice/index.ts") && bodyOf("supabase/functions/announcer-voice/index.ts") === bodyOf("supabase/functions/ai-breakdown/index.ts"));
 
 // The migration.
 const sql = readFileSync(join(ROOT, "supabase/migrations/0031_announcer_clips.sql"), "utf8");

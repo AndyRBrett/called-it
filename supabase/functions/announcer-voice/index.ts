@@ -55,13 +55,22 @@ function clientIp(req: Request): string {
   const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
   return parts.length ? parts[parts.length - 1] : "unknown";
 }
-async function verifyUser(sb: string, anonKey: string, token: string): Promise<{ id: string; anon: boolean } | null> {
+// The app's existing players have no personal daily limit (Andy, 2026-12-21),
+// the same rule as ai-breakdown's aiGrandfathered: an email account made
+// before AI_UNLIMITED_BEFORE skips the per-account and per-network caps. The
+// app-wide caps still apply. check:announcer holds the two copies equal.
+export function aiGrandfathered(u: { created_at?: unknown; is_anonymous?: unknown } | null | undefined, cutoff: string = Deno.env.get("AI_UNLIMITED_BEFORE") ?? "2026-12-21T03:25:00Z"): boolean {
+  if (!u || u.is_anonymous === true || typeof u.created_at !== "string") return false;
+  const t = Date.parse(u.created_at), c = Date.parse(cutoff);
+  return Number.isFinite(t) && Number.isFinite(c) && t < c;
+}
+async function verifyUser(sb: string, anonKey: string, token: string): Promise<{ id: string; anon: boolean; unlimited: boolean } | null> {
   if (!sb || !token) return null;
   try {
     const r = await fetch(`${sb}/auth/v1/user`, { headers: { "apikey": anonKey, "Authorization": `Bearer ${token}` } });
     if (!r.ok) return null;
     const u = await r.json();
-    return u && typeof u.id === "string" && u.id ? { id: u.id, anon: u.is_anonymous === true || !u.email } : null;
+    return u && typeof u.id === "string" && u.id ? { id: u.id, anon: u.is_anonymous === true || !u.email, unlimited: aiGrandfathered(u) } : null;
   } catch {
     return null;
   }
@@ -165,8 +174,10 @@ Deno.serve(async (req) => {
     // Budgets, narrowest first, only for a clip that has to be made.
     const cap = num("ANNOUNCER_USER_DAILY_CAP", 30);
     const budgets: [string, string, number, string][] = [
-      [who.id, "announcer", cap, "daily-cap"],
-      ["ip:" + clientIp(req), "announcer", cap * 3, "daily-cap"],
+      ...(who.unlimited ? [] : [
+        [who.id, "announcer", cap, "daily-cap"],
+        ["ip:" + clientIp(req), "announcer", cap * 3, "daily-cap"],
+      ] as [string, string, number, string][]),
       ["*", "announcer", num("ANNOUNCER_DAILY_CAP", 120), "busy"],
       ["*", "global", num("AI_GLOBAL_DAILY_CAP", 1500), "busy"],
     ];

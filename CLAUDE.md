@@ -1003,6 +1003,19 @@ but never refreshes it (refresh tokens rotate, so that would sign the app out)
 and asks the user to open the app once if it has expired.
 It runs on `MODEL`, like the other analysis actions. `check:iq` holds all of it.
 
+**Existing players have no personal daily AI limit; new accounts do** (Andy,
+2026-12-21). An email account whose GoTrue `created_at` is before
+`AI_UNLIMITED_BEFORE` (default `2026-12-21T03:25:00Z`, a secret) skips the
+account (`all`, `fight-iq`) and per-IP daily buckets in `ai-breakdown`, and the
+per-account and per-network ones in `announcer-voice` (`aiGrandfathered`, kept
+in both, `check:announcer` holds them equal). Anonymous accounts never qualify.
+Everyone still takes from the app-wide `AI_GLOBAL_DAILY_CAP` (and
+`ANNOUNCER_DAILY_CAP`) and the per-minute burst limits, which bound the bill.
+Accounts made after the cutoff, Apple's review account included, get
+`AI_DAILY_CAP` (20 since that day, was 60) and `IQ_DAILY_CAP` (3). The Lab skips
+its own 3-a-day device cap once a fight-iq reply says `unlimited: true`.
+`check:iq` holds it.
+
 ## FightBot the guide answers from APP_GUIDE, and APP_GUIDE is tested
 
 ⋯ More → FightBot Help (and Ranks → ℹ) is a chat that explains how the app

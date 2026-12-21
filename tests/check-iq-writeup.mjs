@@ -29,7 +29,15 @@ globalThis.fetch = async (url, init) => {
   url = String(url);
   if (url === "https://sb.test/auth/v1/user") {
     const m = /^Bearer tok\.(.+)\.sig$/.exec(init.headers.Authorization || "");
-    return m ? new Response(JSON.stringify({ id: m[1] }), { status: 200 }) : new Response("{}", { status: 401 });
+    if (!m) return new Response("{}", { status: 401 });
+    // "old-" accounts were made before AI_UNLIMITED_BEFORE (the app's existing
+    // players); "oldanon-" too, but anonymous; "new-" after it. Any other id
+    // has no created_at, which counts as new.
+    const id = m[1], u = { id };
+    if (id.startsWith("old-")) Object.assign(u, { email: "o@x.y", is_anonymous: false, created_at: "2026-06-01T00:00:00Z" });
+    if (id.startsWith("oldanon-")) Object.assign(u, { is_anonymous: true, created_at: "2026-06-01T00:00:00Z" });
+    if (id.startsWith("new-")) Object.assign(u, { email: "n@x.y", is_anonymous: false, created_at: "2026-12-22T00:00:00Z" });
+    return new Response(JSON.stringify(u), { status: 200 });
   }
   if (url === "https://sb.test/rest/v1/rpc/ai_quota_take") {
     DB.rpcCalls++;
@@ -131,6 +139,37 @@ check(`...and a global daily ceiling bounds the whole function (AI_GLOBAL_DAILY_
 DB.rows.delete("*|global");
 check("every accepted call is counted per IP and globally", (DB.rows.get("*|global") ?? 0) === 0 &&
   (await ask({}, "counted-viewer", { ip: "10.7.7.7" })).status === 200 && DB.rows.get("ip:10.7.7.7|all") === 1 && DB.rows.get("*|global") === 1);
+
+// 4c. The app's existing players (email accounts made before
+// AI_UNLIMITED_BEFORE) have no personal daily cap; new accounts do.
+check(`new accounts get ${M.AI_DAILY_CAP} AI calls a day (AI_DAILY_CAP default 20)`, M.AI_DAILY_CAP === 20 && /AI_DAILY_CAP"\) \?\? "20"/.test(src));
+check("the cutoff is the moment Andy asked (2026-12-21T03:25Z), and a secret can move it", /AI_UNLIMITED_BEFORE"\) \?\? "2026-12-21T03:25:00Z"/.test(src));
+const oldWho = "old-player", oldCodes = [];
+for (let i = 0; i < M.IQ_DAILY_CAP + 3; i++) oldCodes.push(await ask({}, oldWho, { ip: "10.6.6.6" }));
+check("an existing player writes past the Fight IQ cap", oldCodes.every((x) => x.status === 200) && oldCodes.every((x) => x.json.unlimited === true));
+check("...and spends no account or network budget", !DB.rows.has(oldWho + "|fight-iq") && !DB.rows.has(oldWho + "|all") && !DB.rows.has("ip:10.6.6.6|all"));
+DB.rows.set("old-greedy|all", M.AI_DAILY_CAP); DB.rows.set("ip:10.5.5.5|all", M.AI_IP_DAILY_CAP);
+r = await ask({}, "old-greedy", { action: "trash-talk", ip: "10.5.5.5", body: { persona: "Joe Rogan", targets: ["Bob"] } });
+check("an existing player isn't stopped by a spent account or network budget", r.status === 200 && r.calls.length >= 1);
+DB.rows.set("*|global", M.AI_GLOBAL_DAILY_CAP);
+r = await ask({}, "old-player", { ip: "10.6.6.6" });
+check("...but the app-wide ceiling still holds for everyone", r.status === 429 && r.json.error === "busy" && r.calls.length === 0);
+DB.rows.delete("*|global");
+const newCodes = [];
+for (let i = 0; i < M.IQ_DAILY_CAP + 1; i++) newCodes.push(await ask({}, "new-player"));
+check("an account made after the cutoff keeps the caps (and is told it isn't unlimited)",
+  newCodes.slice(0, M.IQ_DAILY_CAP).every((x) => x.status === 200 && x.json.unlimited === false) && newCodes[M.IQ_DAILY_CAP].status === 429);
+const anonCodes = [];
+for (let i = 0; i < M.IQ_DAILY_CAP + 1; i++) anonCodes.push((await ask({}, "oldanon-player")).status);
+check("an old anonymous account keeps the caps (a fresh one is one signup away)", anonCodes[M.IQ_DAILY_CAP] === 429);
+const G = M.aiGrandfathered;
+check("aiGrandfathered: before the cutoff only, email accounts only, unknown means capped",
+  G({ created_at: "2026-12-21T03:24:59Z" }) && !G({ created_at: "2026-12-21T03:25:00Z" }) && !G({ created_at: "2025-01-01T00:00:00Z", is_anonymous: true })
+  && !G({}) && !G(null) && !G({ created_at: "garbage" }));
+const lab = readFileSync(join(ROOT, "lab.html"), "utf8");
+check("the Lab skips its device cap only for an account the server called unlimited",
+  /if\(!_iqUnlimited\(\)&&_iqUsage\(\)\.n>=IQ_WRITEUPS_PER_DAY\)/.test(lab) && /x\.j\.unlimited===true\)localStorage\.setItem\("ufc_ai_unlimited","1"\);else localStorage\.removeItem\("ufc_ai_unlimited"\)/.test(lab)
+  && /error==="daily-cap"\)\{try\{localStorage\.removeItem\("ufc_ai_unlimited"\)/.test(lab));
 
 // The outage escape hatch serves the Lab too (it only ever sends a session token).
 ENV.REQUIRE_SESSION = "0";
