@@ -101,6 +101,18 @@ check("a refused token is renewed before the retry, never swapped for the public
   /status===401&&!retried\)\{_sbToken=null;return _refreshSession\(\)/.test(all) && /status===401&&!retried\)\{_sbToken=null;return _refreshSession\(\)/.test(fn("_cardPickedBouts")));
 check("the kept picks are dropped when the reader changes", /if\(st\.who!==who\)\{st\.stale=true;st\.past=null;\}/.test(fn("loadPickRows")));
 check("...and when someone joins or leaves a room", /if\(moved\)\{\s*_picksPastStale\(\);fetchCommunityPicks\(\);/.test(fn("roomsLoad")));
+{
+  // A room ends: neither side may read the other's missing picks as a forfeit.
+  const src = fn("_chalUnread") + fn("resolveChallenge");
+  const run = (me, rooms, sig, picks) => new Function("USER_ID", "_rooms", "_circleSig", "_sessEmail", "_chalEvLocked", "_lbBaseName", "_findFightResult", "_lbRows", "_userFightPick", "_userEventScore", "_eventFinished", "pickPts",
+    src + `;return ["fight","card"].map(function(k){return resolveChallenge({status:"accepted",challenger_id:"A",target_id:"B",challenger_name:"a",target_name:"b",event_date:"2026-01-01",f1:k==="fight"?"x":"",f2:k==="fight"?"y":""});});`)(
+    me, rooms, sig, () => "e@x", () => true, (n) => n, () => ({}), [], (n) => picks[n] ?? null, (n) => ({ pts: picks[n] || 0, resolved: picks[n] == null ? 0 : 1 }), () => true, (p) => p);
+  const both = [{ members: ["A", "B"] }], kinds = (rs) => rs.map((r) => r.kind + ":" + (r.winner || "")).join();
+  check("a finished challenge between roommates still has its winner, and a no-show still forfeits",
+    kinds(run("A", both, "A,B", { a: 2, b: 1 })) === "decided:a,decided:a" && kinds(run("A", both, "A,B", { a: 2 })) === "decided:a,decided:a" && kinds(run("B", both, "A,B", { a: 2 })) === "decided:a,decided:a");
+  check("...once they share no room, neither side claims the win", kinds(run("A", [], "", { a: 2 })) === "void:,void:" && kinds(run("B", [], "", { b: 1 })) === "void:,void:");
+  check("...and nothing is decided before the rooms load", kinds(run("A", [], null, { a: 2 })) === "open:,open:");
+}
 check("no board calls itself Everyone", !/"Everyone"/.test(["_syncRoomBtn", "renderRoomSheet", "loadLeaderboard"].map(fn).join("")) && !/👥 Everyone/.test(html));
 const lab = readFileSync(join(ROOT, "lab.html"), "utf8");
 check("the Lab says how to get your picks back when its sign-in has expired", /L\.noSession/.test(lab));

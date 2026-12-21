@@ -20146,6 +20146,16 @@ function _userEventScore(base,evDate){
   return{pts:pts,resolved:resolved};
 }
 // → {kind:"pending"|"declined"|"void"|"open"|"push"|"decided", winner?, loser?, how?}
+// A player's picks are only readable while you share a room (0040), so a
+// missing pick is a forfeit only for someone whose picks you can read. After a
+// room ends each side would otherwise see the other as the no-show, and itself
+// as the winner, even of a challenge settled months ago. null: nobody missing
+// that you can't read. Rooms not loaded yet: still in play, not a verdict.
+function _chalUnread(c,cMissing,tMissing){
+  function hidden(uid){return !!uid&&uid!==USER_ID&&!_rooms.some(function(r){return r.members.indexOf(uid)>=0;});}
+  if(!(cMissing&&hidden(c.challenger_id))&&!(tMissing&&hidden(c.target_id)))return null;
+  return _circleSig===null&&_sessEmail()?{kind:"open"}:{kind:"void",how:"you no longer share a room"};
+}
 function resolveChallenge(c){
   if(c.status==="declined")return{kind:"declined"};
   if(c.status==="pending")return _chalEvLocked(c)?{kind:"void",how:"not accepted before lock-in"}:{kind:"pending"};
@@ -20154,6 +20164,7 @@ function resolveChallenge(c){
     var res=_findFightResult(c.event_date,c.f1,c.f2);
     if(!res||!_lbRows)return{kind:"open"};
     var cp=_userFightPick(cb,c.event_date,c.f1,c.f2),tp=_userFightPick(tb,c.event_date,c.f1,c.f2);
+    var gone=_chalUnread(c,!cp,!tp);if(gone)return gone;
     if(!cp&&!tp)return{kind:"void",how:"neither picked"};
     if(!cp)return{kind:"decided",winner:c.target_name,loser:c.challenger_name,how:"forfeit — no pick"};
     if(!tp)return{kind:"decided",winner:c.challenger_name,loser:c.target_name,how:"forfeit — no pick"};
@@ -20164,6 +20175,7 @@ function resolveChallenge(c){
   }
   if(!_eventFinished(c.event_date)||!_lbRows)return{kind:"open"};
   var cs=_userEventScore(cb,c.event_date),ts=_userEventScore(tb,c.event_date);
+  var left=_chalUnread(c,!cs.resolved,!ts.resolved);if(left)return left;
   if(!cs.resolved&&!ts.resolved)return{kind:"void",how:"neither picked"};
   if(!cs.resolved)return{kind:"decided",winner:c.target_name,loser:c.challenger_name,how:"forfeit — no picks"};
   if(!ts.resolved)return{kind:"decided",winner:c.challenger_name,loser:c.target_name,how:"forfeit — no picks"};
