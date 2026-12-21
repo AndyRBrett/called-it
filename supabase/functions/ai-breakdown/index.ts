@@ -1118,7 +1118,7 @@ export const APP_GUIDE = `APP: "Called It! MMA Picks" (Called It! for short), a 
 
 HOME SCREEN
 - Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open, locked, right or wrong; tap a bout to pick it; See all past picks opens the full My Picks list), Live (opens FN Mode, the fight-night view), League (opens Ranks, the leaderboard) and FightBot.
-- Top bar: your avatar on the left opens the Menu (your account at the top: Sign In / Link Email and Edit Profile; then Ask FightBot, Fight Lab (Fight IQ) right under it, Challenges, Rooms, Invite friends, Notifications (Result Spoilers is inside it), Privacy & Safety, Year Wrapped in December, themes, Add to Home Screen); the magnifier on the right jumps to fighter search.
+- Top bar: your avatar on the left opens the Menu (your account at the top: Sign In / Link Email, Edit Profile and Sign Out; then Ask FightBot, Fight Lab (Fight IQ) right under it, Challenges, Rooms, Invite friends, Notifications (Result Spoilers is inside it), Privacy & Safety, Year Wrapped in December, themes, Add to Home Screen); the magnifier on the right jumps to fighter search.
 - The Next Event card counts down to the next main card and shows how many of its bouts you have picked, how many have a method, and how many of your 2 🔒 locks you have used; its button (Finish your picks) opens FN Mode on the first bout you still need to pick.
 - AI features ask once before the first request is sent (what goes to Anthropic or xAI, and that your email and account ID never do). Turn them off or back on in Menu → Privacy & Safety.
 - The countdown shows the next main card. Filter tabs pick a weight class.
@@ -1175,6 +1175,7 @@ MENU (tap your avatar, top left)
 - Invite friends: your own invite link (email accounts only). It shows how many people joined through it and how many are playing (picks on 2 cards); never names. Someone new who opens it and signs up counts as yours.
 - 🎖️ Founding member: the badge next to a name on Ranks. Every email account created before 1 January 2027 is a founding member; it is automatic, nothing to tap.
 - Sign In / Link Email: sign in with an email (one-time code). It is required to make picks, and it means your picks and stats survive a new phone or a cleared browser. Linking keeps the same account and picks. To move to a new phone, sign in there with the same email. If the menu says "Signed out · Tap to sign back in", the sign-in on that phone expired: sign in again with the same email and your picks, rooms and name are all still there (nothing is lost).
+- Sign Out: in the Menu under Edit Profile once you're signed in (or tap your email at the top of the Menu, then Sign out). It signs this phone out and stops this phone's notifications for that account; your picks, rooms and name stay on the account and come back when you sign in again with the same email. To switch accounts, sign out and then sign in with the other email.
 - Fight Lab, Year Wrapped (listed in December only), themes (Called It!, the default; Apex Neon, Stars & Stripes, Noche, Silver Bullet, Seasonal), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
@@ -1204,7 +1205,7 @@ export const GUIDE_UI_LABELS = [
   "Ranks", "FN Mode", "Cards", "Picks", "Live", "League", "Menu", "Finish your picks", "Quick Pick", "Compare Fighters", "🤖 Ask FightBot", "🎰 Parlay Picks", "⚡ AI",
   "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap",
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 Everyone",
-  "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Fight Lab", "Year Wrapped",
+  "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "Fight Lab", "Year Wrapped",
   "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Watch Party", "Hub",
   "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "📸 Photo credits", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "Manage", "Picks before lock", "Join a room", "Start a room",
   "🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents", "📝 Your scorecard",

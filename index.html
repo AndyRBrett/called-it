@@ -1755,6 +1755,8 @@ body.tv-on .tabbar{display:none}
 .credits-by{color:var(--muted);font-size:12.5px;margin:2px 0}
 .credits-link{font-size:12.5px;color:var(--gold)}
 .credits-empty{color:var(--muted)}
+.acct-out{display:block;width:100%;margin:12px 0 4px;padding:11px 14px;border-radius:12px;border:1px solid var(--muted2);background:transparent;color:var(--text);font:700 14px var(--font-body);cursor:pointer}
+.acct-out:disabled{opacity:.6;cursor:default}
 .nm-del-link{display:block;width:100%;background:none;border:none;color:var(--muted);padding:0;margin-top:14px;font:500 12.5px var(--font-body);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .nm-del-link:hover{color:#ff5555}
 .nm-del-actions{display:flex;gap:10px}
@@ -2692,7 +2694,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="nm-box">
     <div class="nm-top"><h3 id="acctTitle">Protect Your Picks</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeAcct()">x</button></div>
     <p id="acctDesc">Link an email so your picks and stats survive a new phone or a cleared browser.</p>
-    <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b></div>
+    <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b>
+      <button type="button" class="acct-out" id="acctOutBtn" onclick="acctSignOut()">Sign out</button></div>
     <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()">
     <div class="nm-err" id="acctErr"></div>
     <label class="acct-agree"><input type="checkbox" id="acctAgree" onchange="document.getElementById('acctErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
@@ -2890,6 +2893,10 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <button class="btn-more-item" id="profileBtn" onclick="closeMoreMenu();openEditName()" title="Your name, avatar and account deletion" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           <span>Edit Profile</span>
+        </button>
+        <button class="btn-more-item" id="signOutBtn" onclick="closeMoreMenu();openAcct()" title="Sign out of this account on this device" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span>Sign Out</span>
         </button>
         </div>
         <div class="btn-more-sep"></div>
@@ -4949,6 +4956,7 @@ function _syncProfile(){
   if(sub)sub.textContent=em?em:_lostEmail()?"Signed out · Tap to sign back in":"Not signed in · Tap to sign in";
   // Edit Profile sits under the sign-in row, for a signed-in account.
   var pb=document.getElementById("profileBtn");if(pb)pb.style.display=em?"":"none";
+  var so=document.getElementById("signOutBtn");if(so)so.style.display=em?"":"none";
   // Year Wrapped is a December thing: the year is nearly done by then.
   var wb=document.getElementById("wrappedBtn");if(wb)wb.style.display=new Date().getMonth()===11?"":"none";
   // Room Playback: December, and January to look back at the year just ended.
@@ -6211,11 +6219,12 @@ function openEditName(){
 function confirmDeleteAccount(){document.getElementById("delBg").classList.add("open");}
 function closeDeleteConfirm(){document.getElementById("delBg").classList.remove("open");}
 // Removes this app's own keys ("ufc_") from localStorage and sessionStorage,
-// nothing else: the D&D app keeps its data under the same site.
-function _clearOwnStorage(){
+// nothing else: the D&D app keeps its data under the same site. keep lists
+// "ufc_" keys to leave (Sign out keeps the look of the app).
+function _clearOwnStorage(keep){
   [window.localStorage,window.sessionStorage].forEach(function(st){
     try{
-      var ks=[];for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf("ufc_")===0)ks.push(k);}
+      var ks=[];for(var i=0;i<st.length;i++){var k=st.key(i);if(k&&k.indexOf("ufc_")===0&&!(keep&&keep.indexOf(k)>=0))ks.push(k);}
       ks.forEach(function(k){st.removeItem(k);});
     }catch(e){}
   });
@@ -6357,7 +6366,7 @@ function openAcct(){
   _acctMode=(em||!_sbToken)?"signin":"link";
   document.getElementById("acctTitle").textContent=em?"Account":"Protect Your Picks";
   document.getElementById("acctDesc").textContent=em
-    ?"Your picks are protected. Enter a different email to switch accounts."
+    ?"Your picks are protected. To switch accounts, sign out or enter a different email."
     :"Link an email so your picks and stats survive a new phone or a cleared browser. We'll send a one-time code.";
   var row=document.getElementById("acctSignedRow");
   if(em){row.style.display="block";document.getElementById("acctEmailCur").textContent=em;}
@@ -6373,6 +6382,7 @@ function openAcct(){
   document.getElementById("acctPass").value="";_acctReviewSync();
   document.getElementById("acctCode").value="";
   document.getElementById("acctAgree").checked=false;
+  _signOutSure=false;var ob=document.getElementById("acctOutBtn");if(ob){ob.disabled=false;ob.textContent="Sign out";}
   document.getElementById("acctBg").classList.add("open");
 }
 function closeAcct(){document.getElementById("acctBg").classList.remove("open");if(_acctHoldsPick){_acctHoldsPick=false;window._pp=null;}}
@@ -6400,6 +6410,59 @@ function acctSend(){
       .then(function(r){if(!r.ok)throw new Error("update "+r.status);done("email_change");})
       .catch(function(){_acctOtp(email,done,fail);});
   }else{_acctOtp(email,done,fail);}
+}
+// Sign out (Andy, 2026-12-21: there was no way to). Only a signed-in email
+// account sees the button. This device stops getting the account's pushes
+// (its own web push row or iPhone token, never the account's other devices),
+// the login on this device is revoked, and this app's "ufc_" storage is
+// cleared apart from the look of the app; the D&D app's data is untouched.
+// The reload starts a fresh anonymous session, so the app is back to browsing;
+// signing in again brings the account's picks and rooms back.
+var SIGN_OUT_KEEP=["ufc_theme","ufc_whatsnew_seen"];
+// Picks changed on this phone that haven't reached the account yet, on bouts
+// still open. Signing out clears the phone's copy, so these would be lost:
+// the first tap tries to send them and warns, a second tap signs out anyway.
+var _signOutSure=false;
+function _signOutUnsent(){
+  try{
+    if(typeof wifiResyncList!=="function"||typeof _unsentMap!=="function")return 0;
+    return wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);},_unsentMap()).length;
+  }catch(e){return 0;}
+}
+function acctSignOut(){
+  if(!_sessEmail())return;
+  var btn=document.getElementById("acctOutBtn");
+  var n=_signOutUnsent();
+  if(n&&!_signOutSure){
+    _signOutSure=true;
+    try{if(typeof wifiResync==="function")wifiResync(Date.now());}catch(e){}
+    var err=document.getElementById("acctErr");
+    if(err){err.textContent=(n===1?"1 pick hasn't":n+" picks haven't")+" reached your account yet, so signing out now would lose "+(n===1?"it":"them")+". Wait for a signal, or tap Sign out anyway.";err.style.display="block";}
+    if(btn)btn.textContent="Sign out anyway";
+    return;
+  }
+  if(btn){btn.disabled=true;btn.textContent="Signing out…";}
+  var jobs=[];
+  try{
+    if(typeof _nativeApp==="function"&&_nativeApp()){if(typeof _nativeDisablePush==="function")jobs.push(Promise.resolve(_nativeDisablePush()).catch(function(){}));}
+    else if("serviceWorker" in navigator&&USER_ID){
+      jobs.push(navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){
+        if(!sub)return;
+        var ep=sub.endpoint;sub.unsubscribe().catch(function(){});
+        return fetch(SUPABASE_URL+"/rest/v1/push_subs?user_id=eq."+encodeURIComponent(USER_ID)+"&endpoint=eq."+encodeURIComponent(ep),{method:"DELETE",headers:_sbHeaders()});
+      }).catch(function(){}));
+    }
+  }catch(e){}
+  var tok=(_readSession()||{}).access_token||_sbToken;
+  if(tok)jobs.push(fetch(SUPABASE_URL+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:SUPABASE_ANON,Authorization:"Bearer "+tok}}).catch(function(){}));
+  // Never hang on the network: whatever hasn't answered in 4 seconds is let go.
+  var wait=Promise.race([Promise.all(jobs),new Promise(function(r){setTimeout(r,4000);})]);
+  wait.then(function(){
+    if(_refreshTimer)clearTimeout(_refreshTimer);
+    _sbToken=null;
+    _clearOwnStorage(SIGN_OUT_KEEP);
+    location.reload();
+  });
 }
 // App Review's sign-in (Apple guideline 2.1 wants a demo account, and Apple's
 // reviewer can't read a code we email). One address, set up by Andy in Supabase
@@ -7006,11 +7069,13 @@ function _nativeEnablePush(){
     return P.register();
   }).catch(function(){_nativeEnabling=false;toast("Could not subscribe to notifications");});
 }
+// Resolves once both are done (Sign out waits on it before it reloads).
 function _nativeDisablePush(){
-  var P=_nativePush(),tok=_nativeToken();
-  if(P)P.unregister().catch(function(){});
-  if(tok)fetch(SUPABASE_URL+"/rest/v1/apns_devices?token=eq."+encodeURIComponent(tok),{method:"DELETE",headers:_sbHeaders()}).catch(function(){});
+  var P=_nativePush(),tok=_nativeToken(),jobs=[];
+  if(P)jobs.push(P.unregister().catch(function(){}));
+  if(tok)jobs.push(fetch(SUPABASE_URL+"/rest/v1/apns_devices?token=eq."+encodeURIComponent(tok),{method:"DELETE",headers:_sbHeaders()}).catch(function(){}));
   try{localStorage.removeItem("ufc_apns_token");}catch(e){}
+  return Promise.all(jobs);
 }
 // On every load and after a preference change: if push is on and iOS still
 // allows it, ask for the token again; 'registration' below re-registers it.
@@ -9982,6 +10047,8 @@ var WHATS_NEW=[
    desc:"Fighter photos from Wikimedia Commons now credit the person who took each one, with its license and a link to its page. Find them in Menu → Privacy & Safety → 📸 Photo credits."}
   ,{id:"2026-12-20-rooms",emoji:"👥",title:"Rooms, tidied up",
    desc:"Each room now has a Manage button with its own screen: invite people, room settings as simple switches, the fantasy league, and leave or delete at the bottom. Joining and starting a room each have their own box."}
+  ,{id:"2026-12-21-sign-out",emoji:"🚪",title:"Sign out",
+   desc:"Menu → Sign Out (or tap your email at the top of the menu) signs this phone out of your account. Your picks, rooms and name stay on your account and come back when you sign in again."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
