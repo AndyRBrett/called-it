@@ -757,8 +757,14 @@ function shareCard(fc,sn,img,btn){
 // browser; the ai-breakdown "fight-iq" action only writes prose around them,
 // in a voice it picks at random, and refuses to state a number it wasn't given.
 // Capped per device per day (IQ_WRITEUPS_PER_DAY) — each one is a paid call —
-// and again, best-effort, on the server.
+// and again, on the server. The device cap holds only once the server has
+// said this account has a daily limit (ufc_ai_unlimited "0"): an existing
+// player (ai-breakdown's aiGrandfathered) gets "1", and until either answer
+// arrives the server decides, so a player who used three before this shipped
+// isn't stopped here before the server can say they're unlimited.
 var IQ_WRITEUPS_PER_DAY=3;
+function _iqUnlimited(){try{return localStorage.getItem("ufc_ai_unlimited")!=="0";}catch(e){return false;}}
+function _iqSetUnlimited(v){try{localStorage.setItem("ufc_ai_unlimited",v?"1":"0");}catch(e){}}
 function _iqUsage(){var t=PE.isoDate(new Date()),u=null;try{u=JSON.parse(localStorage.getItem("ufc_iq_writeups")||"null");}catch(e){}return u&&u.day===t?u:{day:t,n:0};}
 function _iqSpend(){var u=_iqUsage();u.n++;try{localStorage.setItem("ufc_iq_writeups",JSON.stringify(u));}catch(e){}}
 function iqFactsFor(iq){
@@ -780,7 +786,7 @@ function writeupBlock(iq){
   var btn=h("button",{class:"act",style:"margin-top:12px",text:"✍️ Write the scouting report"});
   if(iq.record.n<5){btn.disabled=true;btn.title="Needs at least 5 decided picks";}
   btn.addEventListener("click",function(){
-    if(_iqUsage().n>=IQ_WRITEUPS_PER_DAY){out.textContent="That's "+IQ_WRITEUPS_PER_DAY+" scouting reports today — the scouts are off until tomorrow.";return;}
+    if(!_iqUnlimited()&&_iqUsage().n>=IQ_WRITEUPS_PER_DAY){out.textContent="That's "+IQ_WRITEUPS_PER_DAY+" scouting reports today — the scouts are off until tomorrow.";return;}
     // ai-breakdown answers only to a signed-in account (session JWT). The Lab
     // borrows the app's saved session but never refreshes it itself: refresh
     // tokens rotate, and a refresh here would strand the app's copy and sign
@@ -806,10 +812,11 @@ function writeupBlock(iq){
       .then(function(x){
         if(x.ok&&x.j.breakdown){
           _iqSpend();
+          _iqSetUnlimited(x.j.unlimited===true);
           out.textContent="";
           out.appendChild(h("p",{style:"margin:0",text:x.j.breakdown}));
           if(x.j.tone)out.appendChild(h("div",{class:"muted",style:"margin-top:6px;font-size:12px",text:"Voice: "+x.j.tone}));
-        }else if(x.j&&x.j.error==="daily-cap"){out.textContent="That's today's scouting reports used up — back tomorrow.";}
+        }else if(x.j&&x.j.error==="daily-cap"){_iqSetUnlimited(false);out.textContent="That's today's scouting reports used up — back tomorrow.";}
         else if(x.status===401){out.textContent="Open the app once to refresh your sign-in, then come back for the scouting report.";}
         else out.textContent=(x.j&&x.j.error)||"Couldn't write it right now — try again.";
       })

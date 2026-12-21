@@ -744,9 +744,22 @@ export const IQ_TONES = [
   "a friend roasting them in the group chat — affectionate, merciless",
 ];
 export const IQ_DAILY_CAP = Number(Deno.env.get("IQ_DAILY_CAP") ?? "3");
-// Every action, per account per UTC day. Generous for a person (a card night
-// is a few breakdowns, a chat, a roast or two), small for a script.
-export const AI_DAILY_CAP = Number(Deno.env.get("AI_DAILY_CAP") ?? "60");
+// Every action, per account per UTC day, for accounts made on or after
+// AI_UNLIMITED_BEFORE. Enough for a card night (a few breakdowns, a chat, a
+// roast or two), small for a script.
+export const AI_DAILY_CAP = Number(Deno.env.get("AI_DAILY_CAP") ?? "20");
+// The app's existing players have no personal daily AI limit (Andy,
+// 2026-12-21): an email account made before this instant skips the account,
+// Fight IQ and per-network daily caps. Anonymous accounts never do (a fresh
+// one is one signup call away), and the app-wide AI_GLOBAL_DAILY_CAP and the
+// per-minute burst limits still apply to everyone. The time is the account's
+// created_at as GoTrue reports it, so nobody can claim it.
+export const AI_UNLIMITED_BEFORE = Deno.env.get("AI_UNLIMITED_BEFORE") ?? "2026-12-21T03:25:00Z";
+export function aiGrandfathered(u: { created_at?: unknown; is_anonymous?: unknown } | null | undefined, cutoff: string = AI_UNLIMITED_BEFORE): boolean {
+  if (!u || u.is_anonymous === true || typeof u.created_at !== "string") return false;
+  const t = Date.parse(u.created_at), c = Date.parse(cutoff);
+  return Number.isFinite(t) && Number.isFinite(c) && t < c;
+}
 // An account alone is not a limit: anonymous sign-in is open, so a fresh uid
 // (and a fresh per-account budget) costs one call to /auth/v1/signup. Two
 // lasting buckets nobody can mint their way around sit on top of it: per
@@ -768,13 +781,13 @@ export const AI_GLOBAL_DAILY_CAP = Number(Deno.env.get("AI_GLOBAL_DAILY_CAP") ??
 // that mode a session bearer is accepted unverified too (GoTrue may be the
 // thing that's down, and the Lab only ever sends its session token), and the
 // IP and global buckets below still bound the spend. Read per request.
-async function verifyUser(sb: string, anonKey: string, token: string): Promise<string | null> {
+async function verifyUser(sb: string, anonKey: string, token: string): Promise<{ id: string; unlimited: boolean } | null> {
   if (!sb || !token) return null;
   try {
     const r = await fetch(`${sb}/auth/v1/user`, { headers: { "apikey": anonKey, "Authorization": `Bearer ${token}` } });
     if (!r.ok) return null;
     const u = await r.json();
-    return u && typeof u.id === "string" && u.id ? u.id : null;
+    return u && typeof u.id === "string" && u.id ? { id: u.id, unlimited: aiGrandfathered(u) } : null;
   } catch {
     return null;
   }
@@ -1452,12 +1465,17 @@ Deno.serve(async (req) => {
   const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   // The verified account every call now answers to (see "Who is asking").
   let uid: string | null = null;
+  // An existing player (aiGrandfathered): no personal daily caps. Only ever
+  // true for a session GoTrue verified, never with REQUIRE_SESSION=0.
+  let unlimited = false;
   if ((Deno.env.get("REQUIRE_SESSION") ?? "1") !== "0") {
     if (!bearer || bearer === ANON_KEY) {
       return new Response(JSON.stringify({ error: "sign-in-required" }), { status: 401, headers: CORS });
     }
-    uid = await verifyUser(SB_URL, ANON_KEY, bearer);
-    if (!uid) return new Response(JSON.stringify({ error: "sign-in-required" }), { status: 401, headers: CORS });
+    const who = await verifyUser(SB_URL, ANON_KEY, bearer);
+    if (!who) return new Response(JSON.stringify({ error: "sign-in-required" }), { status: 401, headers: CORS });
+    uid = who.id;
+    unlimited = who.unlimited;
   } else if (ANON_KEY && bearer !== ANON_KEY && !(bearer.split(".").length === 3 && bearer.length > 40)) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: CORS });
   }
@@ -1530,7 +1548,7 @@ Deno.serve(async (req) => {
     }
     // The write-up budget is the verified account's, never a claimed viewerId.
     const viewer = uid ?? (body.viewerId || clientIp(req)).trim();
-    const took = uid ? await quotaTake(SB_URL, Deno.env.get("SB_SERVICE_ROLE_KEY") ?? "", uid, "fight-iq", IQ_DAILY_CAP) : "unavailable";
+    const took = unlimited ? "taken" : uid ? await quotaTake(SB_URL, Deno.env.get("SB_SERVICE_ROLE_KEY") ?? "", uid, "fight-iq", IQ_DAILY_CAP) : "unavailable";
     if (took === "over" || (took === "unavailable" && iqCapReached(viewer))) {
       return new Response(JSON.stringify({ error: "daily-cap", cap: IQ_DAILY_CAP }), { status: 429, headers: CORS });
     }
@@ -1577,13 +1595,14 @@ Deno.serve(async (req) => {
   // The daily budgets, taken only once the request is known to be valid (a
   // malformed one shouldn't cost a call): the whole function's, this IP's,
   // then the account's. Each is lasting; an unreachable table falls back to
-  // the same caps in memory, never to none.
+  // the same caps in memory, never to none. An existing player (unlimited)
+  // takes from the app-wide budget only.
   {
     const svc = Deno.env.get("SB_SERVICE_ROLE_KEY") ?? "";
     const budgets: [string, string, number, string][] = [
       ["*", "global", AI_GLOBAL_DAILY_CAP, "busy"],
-      ["ip:" + ip, "all", AI_IP_DAILY_CAP, "daily-cap"],
-      ...(uid ? [[uid, "all", AI_DAILY_CAP, "daily-cap"] as [string, string, number, string]] : []),
+      ...(unlimited ? [] : [["ip:" + ip, "all", AI_IP_DAILY_CAP, "daily-cap"] as [string, string, number, string]]),
+      ...(uid && !unlimited ? [[uid, "all", AI_DAILY_CAP, "daily-cap"] as [string, string, number, string]] : []),
     ];
     for (const [who, bucket, cap, err] of budgets) {
       const took = await quotaTake(SB_URL, svc, who, bucket, cap);
@@ -1702,7 +1721,7 @@ Your last draft used figures that aren't in the facts (${bad.join(", ")}). Write
     if (!text.trim() || bad.length) {
       return new Response(JSON.stringify({ error: "Couldn't write it without making something up — try again." }), { status: 502, headers: CORS });
     }
-    return new Response(JSON.stringify({ breakdown: text.trim(), tone: iqTone, model: MODEL }), { status: 200, headers: CORS });
+    return new Response(JSON.stringify({ breakdown: text.trim(), tone: iqTone, model: MODEL, unlimited }), { status: 200, headers: CORS });
   }
   // Which provider produced the text actually being returned — NOT simply the
   // last one called. `provider` and `fellBack` track the most recent call, and
