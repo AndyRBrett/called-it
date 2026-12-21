@@ -41,7 +41,7 @@ const timers = [];
 const ctx = vm.createContext({
   document: { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: () => mkEl("") },
   navigator: {}, window: {}, Math, String, console,
-  _psSurname: n => String(n || "").trim().split(/\s+/).slice(-1)[0],
+  shortNm: n => String(n || "").trim().split(/\s+/).slice(-1)[0],
   setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimeout: () => {}
 });
 vm.runInContext(rv, ctx);

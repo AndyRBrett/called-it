@@ -256,6 +256,23 @@ if (!Array.isArray(events) || !events.length) {
         (collisions.length ? " — " + collisions.join("; ") : ""), collisions.length === 0);
 }
 
+// Short labels (pick buttons, chips, the bonus list): the surname, never the
+// "Jr." or "III" after it or half of "Saint Denis", and an initial when two
+// fighters on one card share it. "Rodriguez" twice on the Jan 16 card, "Jr."
+// twice in a bonus list and a "Denis" were all on screen.
+{
+  const b = (a, z) => ({ f1: { n: a }, f2: { n: z } });
+  const sctx = vm.createContext({ console, EVENTS: [
+    { fights: [b("Yair Rodriguez", "Steve Garcia"), b("Daniel Rodriguez", "Roberto Soldic"), b("Ana Silva", "Alan Silva")] },
+    { fights: [b("Benoit Saint Denis", "Sean Clancy Jr."), b("Joshua Van", "Rafael Garcia")] }] });
+  vm.runInContext(readFileSync(join(ROOT, "scoring.js"), "utf8"), sctx);
+  const sh = (list) => list.map((n) => sctx.shortNm(n)).join("|");
+  check("a short name is the surname, without Jr. / III and with Saint, del or da", sh(["Benoit Saint Denis", "Sean Clancy Jr.", "Sean King III", "Yadier del Valle", "Bruno Gustavo da Silva", "Joshua Van", "Aori", ""]) === "Saint Denis|Clancy|King|del Valle|da Silva|Van|Aori|", sh(["Benoit Saint Denis", "Sean Clancy Jr."]));
+  check("two on one card get initials, the same initial gets the full name, two on different cards neither", sh(["Yair Rodriguez", "Daniel Rodriguez", "Ana Silva", "Alan Silva", "Steve Garcia", "Rafael Garcia"]) === "Y. Rodriguez|D. Rodriguez|Ana Silva|Alan Silva|Garcia|Garcia");
+  const page = readFileSync(join(ROOT, "index.html"), "utf8");
+  check("the page cuts no fighter's name down by hand", !/\.split\(" "\)\.pop\(\)/.test(page));
+}
+
 if (failures) {
   console.error(`\nfighter-rename: ${failures} check(s) failed — a rename can silently unscore correct picks.`);
   process.exit(1);
