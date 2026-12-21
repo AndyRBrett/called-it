@@ -59,6 +59,16 @@ jobs:
       issues: write        # the data-health tracking issue
     outputs:
       pushed: ${{ steps.push.outputs.pushed }}
+    # ESPN's scoreboard is public but unlicensed, so for the App Store
+    # submission (2026-12-21) the server no longer reads it: no results
+    # backup (RESULTS_ESPN, scrape.py) and no start times (TIMES_ESPN:
+    # official_times.py and scrape.py's international clock lookup; health.py
+    # stops comparing clocks with old readings).
+    # Wikipedia alone fills results; clocks fall back to the slot guesses.
+    # Set either to "1" to read ESPN again. tests/test_official_times.py holds it.
+    env:
+      RESULTS_ESPN: "0"
+      TIMES_ESPN: "0"
     steps:
       # main's tip, not the dispatch's SHA: a queued run waits behind one that
       # commits fresh results, and starting from the older snapshot would gate

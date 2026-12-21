@@ -158,10 +158,9 @@ These answers alone come out at 13+; the override makes the store show 18+.
 
 ## Open before submitting
 
-- **ESPN in the data** (`docs/MODERNIZATION.md`, App Store checklist):
-  the results backup (`RESULTS_ESPN`) and card start times (`TIMES_ESPN`)
-  still read ESPN on the server, which the plan says to switch off before
-  submitting. The app itself already skips ESPN's live round and headshots.
+- **ESPN in the data:** done 2026-12-21. The server no longer reads ESPN for
+  the results backup (`RESULTS_ESPN`) or card start times (`TIMES_ESPN`);
+  the app itself already skipped ESPN's live round and headshots.
 - **Content rights tick:** ufc.com's terms (modified 2026-10-27) bar scraping
   and building databases from "associated sites linked to www.ufc.com"; they
   don't name ufcstats.com, so it is unclear whether UFC Stats is covered. The

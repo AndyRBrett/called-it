@@ -888,6 +888,10 @@ def fetch_espn_times(ev_name, ev_date):
 # backup for the friends-only web app; a paid or store build must drop it. Set
 # RESULTS_ESPN=0 to switch it off without a code change.
 RESULTS_ESPN = os.environ.get("RESULTS_ESPN", "1") != "0"
+# The same switch official_times.py reads: with TIMES_ESPN=0 (update.yml, since
+# the App Store submission) resolve_event_times doesn't ask ESPN for an
+# international card's clock either, so it takes the regional slot.
+TIMES_ESPN = os.environ.get("TIMES_ESPN", "1") != "0"
 
 _ESPN_METHODS = {"KO/TKO", "Submission", "Decision", "Decision (Unanimous)",
                  "Decision (Split)", "Decision (Majority)", "DQ"}
@@ -1308,7 +1312,7 @@ def resolve_event_times(ev_name, ev_date, default_main, default_prelim, loc=""):
     if default_main != "TBD":            # US/Canada card → fixed ET slot is authoritative
         return default_main, default_prelim
     region, rmain, rprelim = _regional_default_times(loc)
-    main, prelim = fetch_espn_times(ev_name, ev_date)
+    main, prelim = fetch_espn_times(ev_name, ev_date) if TIMES_ESPN else (None, None)
     if main and espn_agrees_with_region(main, rmain):
         print(f"  ESPN times for {ev_name}: main {main} ET / prelim {prelim} ET",
               file=sys.stderr)
