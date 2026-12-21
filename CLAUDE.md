@@ -65,6 +65,7 @@ other.
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:mycards` | My Cards reporting a card's record, points or finish the card-scoped board doesn't, putting another player's card or another promotion's pick in your history, or counting a card still in progress in your totals or best card |
 | `npm run check:filter` | a slur or hate term getting through a nickname, room name, stake, bold call or roast (in the app, send-push or the database), the three copies of the filter disagreeing, or a real name or place blocked |
+| `npm run check:points` | a money amount ("$5", "pays on $100", 💵) in anything a player or the AI prompts say, a money stake or wheel forfeit accepted, an old saved one still shown, or the app's and send-push's `MONEY_RE` disagreeing. Apple paused the first review over simulated gambling: the game is points and bragging rights only |
 | `npm run check:locks` | a 🔒 lock scoring differently on the board, belt or challenges, legacy stars scoring, or a third lock on a card |
 | `npm run check:firstcard` | The first card guide offering a locked or finished bout, giving a lock time the lock rules don't, letting a pick through after the bout locked during sign-in, writing a pick any way but `pick()`, calling a pick saved before the account has it, or shipping switched on |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |

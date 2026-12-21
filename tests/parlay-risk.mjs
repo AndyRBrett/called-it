@@ -62,14 +62,14 @@ check("a bout with no line, or a pick who isn't in it, produces no leg",
 const three = ["Ana Reyes", "Cara Boyd", "Elle Ward"].map((p, i) =>
   leg(bout(p, "X" + i, -110, -110), p));
 const c3 = combine(three);
-check("the payout is the product of the legs",
-  near(c3.decimal, 1.909 ** 3, 0.01) && c3.payout === Math.round(1.909 ** 3 * 100));
+check("the combined odds are the product of the legs, and imply exactly that chance",
+  near(c3.decimal, 1.909 ** 3, 0.01) && near(c3.implied, 1 / c3.decimal, 1e-9));
 check("the true chance is the product of the DE-VIGGED legs, not the implied ones",
   near(c3.fair, 0.125, 0.001) && c3.fair < c3.implied);
 check("expected return is negative and worsens with each leg added",
   c3.ev < 0 && c3.ev < combine(three.slice(0, 2)).ev);
 check("an empty ticket prices to nothing rather than to 1",
-  combine([]).fair === 0 && combine([]).payout === 0);
+  combine([]).fair === 0 && combine([]).implied === 0);
 
 // --- warnings -------------------------------------------------------------
 const STATS = {
@@ -83,7 +83,7 @@ const texts = (ws) => ws.map((w) => w.text).join(" ");
 
 check("no legs, no warnings", warn([]).length === 0);
 check("the compounding margin is quantified for a multi-leg ticket",
-  /margin compounds/i.test(texts(warn(three))));
+  /margin compounds.*about 5% lower.*about 13% lower/i.test(texts(warn(three))));
 check("a single leg isn't lectured about compounding",
   !/compounds/i.test(texts(warn(three.slice(0, 1)))));
 
@@ -96,13 +96,13 @@ check("legs that both win by finish are flagged as correlated",
 check("a decision-heavy fighter doesn't get called a finisher",
   !/Ward/.test(texts(warn([three[0], three[2]]))));
 
-// A longshot leg carries the ticket, and saying so is more useful than the
-// payout number next to it.
+// A longshot leg decides the parlay, and saying so is more useful than the
+// combined odds next to it.
 const longshot = leg(bout("Dana Ito", "Chalk", 600, -900), "Dana Ito");
 check("a longshot leg is named with its real chance",
   /Longshot leg/.test(texts(warn([three[0], longshot], {}))));
 
-// An all-favourites ticket pays little but still needs everything to land.
+// An all-favourites parlay looks safe but still needs everything to land.
 const favs = ["F1", "F2", "F3"].map((p, i) => leg(bout(p, "D" + i, -300, 240), p));
 check("an all-favourites ticket states the chance of at least one upset",
   /Every leg is a favourite/.test(texts(warn(favs, {}))));

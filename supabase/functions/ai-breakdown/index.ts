@@ -236,7 +236,7 @@ function buildBreakdownPrompt(d: ReqBody): string {
   const statsBlock = d.s1 && d.s2 ? `
 Stats: ${f1.n}: ${d.s1.slpm} str/min, ${d.s1.acc}% acc, ${d.s1.td} TD/15min, ${d.s1.tdd}% TDD, ${d.s1.ko} KO wins, ${d.s1.sub} sub wins, ${d.s1.stn}
 Stats: ${f2.n}: ${d.s2.slpm} str/min, ${d.s2.acc}% acc, ${d.s2.td} TD/15min, ${d.s2.tdd}% TDD, ${d.s2.ko} KO wins, ${d.s2.sub} sub wins, ${d.s2.stn}` : "";
-  return `You are a concise UFC analyst writing for fans. Give a technical breakdown of this fight in exactly 3-4 sentences. Focus on: the key stylistic matchup, who has the statistical edge and where, and the most likely path to victory for each. End with one sentence naming your predicted winner and method. Be specific and punchy — no filler, no "It will be exciting", no hedging.
+  return `You are a concise UFC analyst writing for fans. Give a technical breakdown of this fight in exactly 3-4 sentences. Focus on: the key stylistic matchup, who has the statistical edge and where, and the most likely path to victory for each. End with one sentence naming your predicted winner and method. Be specific and punchy — no filler, no "It will be exciting", no hedging, no betting advice or money amounts.
 
 FIGHT: ${f1.n} (${f1.rec}, ${rk(f1.rk)}) vs ${f2.n} (${f2.rec}, ${rk(f2.rk)})
 EVENT: ${d.event}${d.title ? " — TITLE FIGHT" : ""}  |  WEIGHT CLASS: ${d.wc}
@@ -1082,14 +1082,14 @@ function clampRoast(text: string, max: number): string {
 }
 
 function buildParlayPrompt(d: ReqBody): string {
-  return `You are a UFC betting analyst. Suggest exactly 3 parlay combinations for this card. Mix risk levels: one safe (2 heavy favourites), one medium (2-3 fighters with value), one risky upset special.
+  return `You are an MMA analyst writing for a free picks game that is played for points only. Suggest exactly 3 parlay combinations for this card. Mix risk levels: one safe (2 heavy favourites), one medium (2-3 fighters with value), one risky upset special.
 
 For each parlay use EXACTLY this format on one line:
 PARLAY 1: [Fighter A] + [Fighter B] | [one sentence reasoning]
 PARLAY 2: [Fighter A] + [Fighter B] + [Fighter C] | [one sentence reasoning]
 PARLAY 3: [Fighter A] + [Fighter B] | [one sentence reasoning]
 
-Only suggest fighters from this card. Keep each reason under 20 words.
+Only suggest fighters from this card. Keep each reason under 20 words. Never mention money, dollar amounts, payouts, a bankroll or placing a bet.
 
 EVENT: ${d.event}
 CARD (fighter vs fighter | odds | weight class):
@@ -1152,7 +1152,7 @@ RANKS (the leaderboard)
 - 🏆 The Belt: the top scorer of each card takes it. The champ must defend every card (skipping scores 0). A challenger has to beat the champ's score; a tie with the champ is a defence. If challengers finish level without the champ, career accuracy breaks the tie, then most picks made; identical on both leaves the belt vacant. Title History at the bottom of the board shows the lineage.
 - Card Recap: after a card, your night in one sheet (points, rank, movement, best upset, the title) plus the Fight Night Report's stories. It pops up once; Ranks → Card Recap brings it back. Tap 🤖 FightBot's call under the stories for a one-line AI take on the night, and 🖼️ Share recap to share the recap (title, stories, standings, and FightBot's call once you have it) as an image.
 - 🔥 Trash Talk: pick a voice (persona), pick who to roast, add your own angle if you like, generate an AI roast and fire it off as a push to just them or the whole group (the players on the board you are looking at: your room's members when a room is picked, never everyone who uses the app). It can swear. You can roast people who haven't picked yet. On the PFL, RIZIN or DWCS board, the roast is about that board: its players, picks and results, plus friends who play UFC but skipped that card, who can be roasted for it. Sending trash talk, challenges and nudges unlocks once you've made picks on 2 cards that are at least two days old.
-- ⚔️ Challenges: tap ⚔️ on a rival's row to call them out on one fight or the whole card, with stakes (wheel spin, $5, or your own). They accept or decline; it settles itself when the fights finish. No pick on the contested fight is a forfeit; a tie is a push.
+- ⚔️ Challenges: tap ⚔️ on a rival's row to call them out on one fight or the whole card, for bragging rights (a wheel spin, a walkout song, or your own forfeit; money stakes are refused). They accept or decline; it settles itself when the fights finish. No pick on the contested fight is a forfeit; a tie is a push.
 - 🎡 Wheel: a random forfeit picker for challenge losers; ⚙ Edit changes the forfeits.
 - ✏️ Profile: change your name and emoji. Delete my account is in there too.
 - 🚩 Report and 🚫 Block: under a roast you received, on a challenge in your inbox, and in a player's expanded row on Ranks. A report goes to the app's admin (the person isn't told who sent it). Blocking someone stops their trash talk, challenges and nudges reaching you, they can't challenge you, and they aren't told.
@@ -1197,7 +1197,7 @@ AI FEATURES AND LIMITS
 MMA BASICS
 - A regular bout is 3 rounds; main events and title fights are 5 rounds; every round is 5 minutes.
 - A fight ends by KO/TKO, submission, or decision (unanimous, split or majority), or as a draw or no contest.
-- Moneyline odds: a minus number is the favourite, a plus number is the underdog (+250 pays 250 on a 100 bet).`;
+- Moneyline odds: a minus number is the favourite, a plus number is the underdog (the bigger the plus number, the bigger the upset).`;
 
 // Every button or menu name the guide sends people to. check:guide asserts each
 // one is in APP_GUIDE and still exists in index.html or lab.html.
@@ -1235,6 +1235,7 @@ RULES
 - League questions (standings, points, who is winning, a player's best or worst night, how someone did on a card): answer from LEAGUE DATA, using its numbers exactly as given. It is the app's own leaderboard, so never web-search for it and never send the user to look it up elsewhere when LEAGUE DATA answers it. If LEAGUE DATA is missing or doesn't cover what was asked, say so and point to Ranks.
 - Fight questions: use FIGHT DATA and cited web research. You may give your read on who has the edge or where the value is, reasoning from the records, ranks, odds and stats there, and say it's your read, not a sure thing. Never state a record, stat, ranking, streak, age, reach or past result that isn't in FIGHT DATA or a cited source, and don't compute new figures (no implied percentages). If a fact is missing, look it up with web_search and cite the record; don't send the user to another AI button for the same missing fact.
 - A fighter need not be on the current card. You can research historical fights even without card data.
+- This is a free game played for points and bragging rights. Never give a dollar amount, a stake size, a payout or advice on placing a real bet; talk about odds only as how likely a fighter is to win and what an underdog scores here.
 - Short and plain: lead with the direct answer, then stop. 1–3 sentences, or one short "- " line per item when asked for several. Give reasons and supporting numbers only when asked why. No markdown headings, no bold, no tables.
 - General MMA questions: give a useful answer from established MMA knowledge, with MMA BASICS as a starting point. Explain techniques, rules, judging and styles even if the app guide does not cover them. Research current, obscure or uncertain facts and cite sources. Clearly separate your opinion or prediction from a verified fact.
 - Questions outside MMA and this app: briefly explain your scope. Questions about another MMA promotion or a fighter absent from the app are within scope; do not decline them for being off-card.
