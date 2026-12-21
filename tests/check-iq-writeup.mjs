@@ -167,9 +167,9 @@ check("aiGrandfathered: before the cutoff only, email accounts only, unknown mea
   G({ created_at: "2026-12-21T03:24:59Z" }) && !G({ created_at: "2026-12-21T03:25:00Z" }) && !G({ created_at: "2025-01-01T00:00:00Z", is_anonymous: true })
   && !G({}) && !G(null) && !G({ created_at: "garbage" }));
 const lab = readFileSync(join(ROOT, "lab.html"), "utf8");
-check("the Lab skips its device cap only for an account the server called unlimited",
-  /if\(!_iqUnlimited\(\)&&_iqUsage\(\)\.n>=IQ_WRITEUPS_PER_DAY\)/.test(lab) && /x\.j\.unlimited===true\)localStorage\.setItem\("ufc_ai_unlimited","1"\);else localStorage\.removeItem\("ufc_ai_unlimited"\)/.test(lab)
-  && /error==="daily-cap"\)\{try\{localStorage\.removeItem\("ufc_ai_unlimited"\)/.test(lab));
+check("the Lab's device cap holds only once the server has said the account is capped (unknown defers to the server)",
+  /if\(!_iqUnlimited\(\)&&_iqUsage\(\)\.n>=IQ_WRITEUPS_PER_DAY\)/.test(lab) && /localStorage\.getItem\("ufc_ai_unlimited"\)!=="0"/.test(lab)
+  && /_iqSetUnlimited\(x\.j\.unlimited===true\)/.test(lab) && /error==="daily-cap"\)\{_iqSetUnlimited\(false\)/.test(lab));
 
 // The outage escape hatch serves the Lab too (it only ever sends a session token).
 ENV.REQUIRE_SESSION = "0";

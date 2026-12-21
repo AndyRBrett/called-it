@@ -1012,8 +1012,9 @@ in both, `check:announcer` holds them equal). Anonymous accounts never qualify.
 Everyone still takes from the app-wide `AI_GLOBAL_DAILY_CAP` (and
 `ANNOUNCER_DAILY_CAP`) and the per-minute burst limits, which bound the bill.
 Accounts made after the cutoff, Apple's review account included, get
-`AI_DAILY_CAP` (20 since that day, was 60) and `IQ_DAILY_CAP` (3). The Lab skips
-its own 3-a-day device cap once a fight-iq reply says `unlimited: true`.
+`AI_DAILY_CAP` (20 since that day, was 60) and `IQ_DAILY_CAP` (3). The Lab's own
+3-a-day device cap holds only once a fight-iq reply has said the account is
+capped (`unlimited: false` or `daily-cap`); until then the server decides.
 `check:iq` holds it.
 
 ## FightBot the guide answers from APP_GUIDE, and APP_GUIDE is tested
