@@ -1893,6 +1893,11 @@ used to go to every subscriber there is). Rules that follow:
 `check:circle` runs it in PGlite. Applied by hand, after the app that waits for
 the token is live.
 
+Apply `0041_delete_legacy_picks.sql` after 0040. It updates Delete My Account
+to remove the caller's linked old-phone picks and rollback copies, plus the
+links themselves, in the same transaction. A D&D login and campaign stay
+intact. Applying the migration itself does not delete any player data.
+
 ## The database rebuilds from the repo, and the repo is checked against production
 
 `picks`, `push_subs` and `notif_log` were created in the dashboard before this
