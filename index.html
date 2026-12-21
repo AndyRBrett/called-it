@@ -29,7 +29,7 @@
      the only fix that is not a guess.
      Cost: env(safe-area-inset-top) is now 0 in standalone, so .safe-top
      collapses and the status bar is system black rather than theme-tinted.
-     Every theme but Silver Bullet is near-black there already, and Silver
+     Every theme but Ice Cold is near-black there already, and Silver
      Bullet deliberately painted that strip dark (#0d1418) too, so the visible
      change is close to nil. If this is ever reverted, the banner blur comes
      back with it.
@@ -80,7 +80,7 @@ body[data-theme="usa"]{--bg:#070a13;--card:#0e1322;--card2:#161d33;--surface:#16
 /* USA flourishes: Old Glory ribbon under the header (blue union + repeating red/white
    stripes, NOT three solid bands which reads French), tiled faded white stars in the
    page + hero backgrounds, and an eagle beside the wordmark. */
-/* Design bar under the header, the Stars & Stripes answer to Silver Bullet's
+/* Design bar under the header, the Stars & Stripes answer to Ice Cold's
    ridge + tagline and Noche's papel picado: a waving Old Glory band (navy
    union with a staggered star field, seven red/white stripes) over a navy
    tagline strip. It replaced the 4px ribbon that used to hang off .hdr::after
@@ -702,7 +702,13 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .btn-more-item:hover{background:var(--btn-bg)}
 .btn-more-item svg{width:20px;height:20px;color:var(--muted);flex-shrink:0}
 .btn-more-sep{height:1px;background:var(--border);margin:6px 8px}
-.btn-more-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px}
+.btn-more-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 12px 4px;margin:0}
+.drawer-sec{border-top:1px solid var(--border);margin-top:6px;padding-top:6px}
+.menu-val{margin-left:auto;color:var(--muted);font-size:14px;font-weight:500}
+.menu-chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);margin:0 4px 0 2px;flex-shrink:0;transition:transform .15s}
+#themeToggle[aria-expanded="true"] .menu-chev{transform:rotate(225deg) translate(-2px,-2px)}
+.theme-list[hidden]{display:none}
+.theme-list{padding-left:12px}
 .drawer-legal{font-size:12px;line-height:1.45;color:var(--muted);padding:14px 12px 0;margin:0}
 .drawer-legal a,.acct-legal a,.acct-agree a{color:inherit;text-decoration:underline}
 .acct-legal{font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0 0;text-align:center}
@@ -2015,7 +2021,7 @@ body[data-season="oct"]{--se-bg:#08050e;--se-card:#160b1f;--se-card2:#25102f;--s
 body[data-season="nov"]{--se-bg:#140d06;--se-card:#241608;--se-card2:#35200d;--se-ink:#fdf1e0;--se-mut:#b3946f;--se-mut2:#e2cbac;--se-accent:#8c3b1b;--se-accent2:#e8a33d;--se-glow:rgba(232,163,61,.42)}
 body[data-season="dec"]{--se-bg:#05110b;--se-card:#0b2014;--se-card2:#11301d;--se-ink:#f2fbf5;--se-mut:#8bae9a;--se-mut2:#c4dfd0;--se-accent:#c1272d;--se-accent2:#f2d06b;--se-glow:rgba(242,208,107,.42)}
 /* chrome: a design bar under the header — the seasonal answer to Stars &
-   Stripes' flag and Silver Bullet's ridge. A 28px band drawn in the month's
+   Stripes' flag and Ice Cold's ridge. A 28px band drawn in the month's
    own motif (fireworks, hearts, shamrocks, rain, fiesta bunting, surf, the
    flag, flames, a football field, jack-o'-lantern teeth and bats, flannel,
    candy cane) over a tagline strip that carries the month's line. It replaced
@@ -2129,7 +2135,7 @@ body[data-theme="silver"]{
   --stripe-border:rgba(13,20,24,.1);--btn-bg:rgba(255,255,255,.3);--pill-bg:rgba(255,255,255,.26);
   --bar-bg:rgba(13,20,24,.16);--pending-bg:rgba(13,20,24,.05);--hdr-bg:#c4cdd5;
   --red:#a30d24;--red-dim:rgba(163,13,36,.12);--red-border:rgba(163,13,36,.55);
-  /* Accent text is a deeper Rockies blue than the can's #0071ce, which was
+  /* Accent text is a deeper blue than the can's #0071ce, which was
      2.4:1 on the silver page; the tints keep the can's blue. */
   --gold:#00467f;--gold-dim:rgba(0,113,206,.1);--gold-border:rgba(0,113,206,.5);
   --green:#0b4526;--green-dim:rgba(11,69,38,.14);--green-border:rgba(11,69,38,.55);
@@ -2186,7 +2192,7 @@ body[data-theme="silver"].cold-on .sv-ridge{filter:saturate(1.3) brightness(1.12
    again the moment a translucent status bar is reinstated. */
 .safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
   z-index:600;background:var(--hdr-bg);pointer-events:none}
-/* Silver Bullet is the only light theme and the status-bar style is
+/* Ice Cold is the only light theme and the status-bar style is
    black-translucent, which forces white system text — so its strip stays dark,
    matching the tagline band. */
 body[data-theme="silver"] .safe-top{background:#0d1418}
@@ -2912,7 +2918,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <header class="hdr">
   <!-- The avatar opens the menu drawer (#moreMenu, below), as on iOS. -->
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
+  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
     <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters" title="Search fighters">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
@@ -2934,7 +2940,12 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <button class="drawer-x" onclick="closeMoreMenu()" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="drawer-scroll">
-        <!-- Sign-in and profile together: the account, then who you are on the board. -->
+        <!-- The menu in the order people reach for it: your account, the people you
+             play with, your own numbers, help, then settings with Sign Out last.
+             The bottom tabs (Cards, Picks, Live, League, FightBot) aren't repeated,
+             except FightBot under Help, where a stuck player looks. App Review's
+             notes and support.html name Sign In / Link Email, Privacy & Safety and
+             Sign Out: keep those labels (docs/APP-STORE-LISTING.md, check:menu). -->
         <div class="drawer-acct">
         <button class="btn-more-item" id="acctBtn" onclick="openAcct();closeMoreMenu()" title="Account">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -2944,31 +2955,9 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
           <span>Edit Profile</span>
         </button>
-        <button class="btn-more-item" id="signOutBtn" onclick="closeMoreMenu();openAcct()" title="Sign out of this account on this device" style="display:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-          <span>Sign Out</span>
-        </button>
         </div>
-        <div class="btn-more-sep"></div>
-        <button class="btn-more-item" id="howtoBtn" onclick="closeMoreMenu();openHowTo(false)" title="How picks, points, locks and rooms work">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4M12 17h.01"/></svg>
-          <span>How to play</span>
-        </button>
-        <button class="btn-more-item" id="botBtn" onclick="closeMoreMenu();openBot('Home')" title="Ask anything about MMA, picks or this app">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></svg>
-          <span>Ask FightBot</span>
-        </button>
-        <!-- Fight Lab: a separate, read-only page (lab.html) — Fight IQ, market,
-             fight-week brief, matchup lab, watch-party ticker. A plain link, so
-             nothing on this page depends on it loading. -->
-        <a class="btn-more-item" id="labBtn" href="lab.html" onclick="closeMoreMenu()" title="Fight IQ, odds movement, matchups and more" style="text-decoration:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>
-          <span>Fight Lab</span>
-        </a>
-        <button class="btn-more-item" id="chalMenuBtn" onclick="closeMoreMenu();openChallengeInbox()" title="Challenges you sent and received">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 21 18v3h-3l-2.5-2.5"/></svg>
-          <span>Challenges</span>
-        </button>
+        <section class="drawer-sec" aria-labelledby="mnFriends">
+        <h2 class="btn-more-label" id="mnFriends">Play with friends</h2>
         <button class="btn-more-item" id="roomsMenuBtn" onclick="closeMoreMenu();openRoomSheet()" title="Watch Party rooms: your group's own board">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Rooms</span>
@@ -2977,18 +2966,24 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
           <span>Invite friends</span>
         </button>
-        <button class="btn-more-item" id="notifBell" onclick="closeMoreMenu();openNotifSheet()" title="Choose which notifications you get">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span>Notifications</span><span class="theme-check">&#10003;</span>
+        <button class="btn-more-item" id="chalMenuBtn" onclick="closeMoreMenu();openChallengeInbox()" title="Challenges you sent and received">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M9.5 6.5 21 18v3h-3l-2.5-2.5"/></svg>
+          <span>Challenges</span>
         </button>
-        <button class="btn-more-item" id="safetyBtn" onclick="closeMoreMenu();openSafety()" title="Privacy policy, reporting and blocked players">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Privacy &amp; Safety</span>
-        </button>
+        </section>
+        <section class="drawer-sec" aria-labelledby="mnYou">
+        <h2 class="btn-more-label" id="mnYou">Your game</h2>
         <button class="btn-more-item" id="myCardsBtn" onclick="closeMoreMenu();openMyCards()" title="Your record, card by card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
           <span>My Cards</span>
         </button>
+        <!-- Fight Lab: a separate, read-only page (lab.html) — Fight IQ, market,
+             fight-week brief, matchup lab, watch-party ticker. A plain link, so
+             nothing on this page depends on it loading. -->
+        <a class="btn-more-item" id="labBtn" href="lab.html" onclick="closeMoreMenu()" title="Fight IQ, odds movement, matchups and more" style="text-decoration:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg>
+          <span>Fight Lab</span>
+        </a>
         <button class="btn-more-item" id="wrappedBtn" onclick="closeMoreMenu();openWrapped()" title="Your year of picks, Wrapped">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zm0 0c1.5-3 5-4 5-1.5S14 8 12 8z"/></svg>
           <span>Year Wrapped</span>
@@ -2997,8 +2992,29 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
           <span>Room Playback</span>
         </button>
-        <div class="btn-more-sep"></div>
-        <div class="btn-more-label">Theme</div>
+        </section>
+        <section class="drawer-sec" aria-labelledby="mnHelp">
+        <h2 class="btn-more-label" id="mnHelp">Help</h2>
+        <button class="btn-more-item" id="howtoBtn" onclick="closeMoreMenu();openHowTo(false)" title="How picks, points, locks and rooms work">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4M12 17h.01"/></svg>
+          <span>How to play</span>
+        </button>
+        <button class="btn-more-item" id="botBtn" onclick="closeMoreMenu();openBot('Home')" title="Ask anything about MMA, picks or this app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9 17h6"/></svg>
+          <span>Ask FightBot</span>
+        </button>
+        </section>
+        <section class="drawer-sec" aria-labelledby="mnSettings">
+        <h2 class="btn-more-label" id="mnSettings">Settings</h2>
+        <button class="btn-more-item" id="notifBell" onclick="closeMoreMenu();openNotifSheet()" title="Choose which notifications you get">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Notifications</span><span class="theme-check">&#10003;</span>
+        </button>
+        <button class="btn-more-item" id="themeToggle" onclick="toggleThemeList()" aria-expanded="false" aria-controls="themeList" title="Change how the app looks">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+          <span>Theme</span><span class="menu-val" id="themeNow"></span><span class="menu-chev" aria-hidden="true"></span>
+        </button>
+        <div id="themeList" class="theme-list" hidden>
         <button class="btn-more-item theme-item" data-theme="octagon" onclick="setTheme('octagon')">
           <span class="theme-swatch" style="background:linear-gradient(135deg,#0f0f14 55%,#e8192c 55%)"></span>
           <span>Called It!</span><span class="theme-check">&#10003;</span>
@@ -3019,7 +3035,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         </button>
         <button class="btn-more-item theme-item" data-theme="silver" onclick="setTheme('silver')">
           <span class="theme-swatch" style="background:linear-gradient(135deg,#e9eef2 0 34%,#0071ce 34% 64%,#c8102e 64% 84%,#0d1418 84%)"></span>
-          <span>Silver Bullet</span><span class="theme-check">&#10003;</span>
+          <span>Ice Cold</span><span class="theme-check">&#10003;</span>
         </button>
         <button class="btn-more-item theme-item" data-theme="seasonal" onclick="setTheme('seasonal')">
           <span class="theme-swatch" style="background:linear-gradient(135deg,#ff7518 0 25%,#c1272d 25% 50%,#2f9e44 50% 75%,#6a3fd6 75%)"></span>
@@ -3035,11 +3051,20 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span class="theme-swatch" style="background:linear-gradient(135deg,#141009 45%,#ff6a1a 45%,#ff6a1a 72%,#ffc63d 72%)"></span>
           <span>Knockout Fire</span><span class="theme-check">&#10003;</span>
         </button> -->
-        <div class="btn-more-sep"></div>
+        </div>
+        <button class="btn-more-item" id="safetyBtn" onclick="closeMoreMenu();openSafety()" title="Privacy policy, reporting and blocked players">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Privacy &amp; Safety</span>
+        </button>
         <button class="btn-more-item" id="installBtn" onclick="showInstall();closeMoreMenu()" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="6" x2="12" y2="12"/><polyline points="9 9 12 6 15 9"/></svg>
           <span>Add to Home Screen</span>
         </button>
+        <button class="btn-more-item" id="signOutBtn" onclick="closeMoreMenu();openAcct()" title="Sign out of this account on this device" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span>Sign Out</span>
+        </button>
+        </section>
         <p class="drawer-legal">Called It! MMA Picks is a free picks game between friends. Not affiliated with, endorsed by or sponsored by any fight promotion. Odds are shown for information only; there is no wagering in this app.<br><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="support.html" target="_blank" rel="noopener">Support</a></p>
       </div>
 </nav>
@@ -3054,7 +3079,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="tab-btn" id="tabLeague" data-tab="league" onclick="goTab('league')" aria-label="League (Ranks)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>League</span></button>
   <button class="tab-btn" id="tabBot" data-tab="bot" onclick="goTab('bot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M12 8v5M9.5 10.5h5"/></svg><span>FightBot</span></button>
 </nav>
-<div class="silver-tag" aria-hidden="true"><div class="sv-ridge"></div><span class="silver-tag-row"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/></svg><span>As cold as the <b>Rockies</b></span><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/></svg></span></div>
+<div class="silver-tag" aria-hidden="true"><div class="sv-ridge"></div><span class="silver-tag-row"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/></svg><span>Ice cold <b>picks</b></span><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/></svg></span></div>
 <div class="season-tag" aria-hidden="true"><div class="se-band"></div><span class="season-tag-row"></span></div>
 <div class="usa-tag" aria-hidden="true"><div class="us-flag"></div><span class="usa-tag-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3L2 9.2h7.6z"/></svg><span>Land of the free &middot; Home of the <b>brave</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3L2 9.2h7.6z"/></svg></span></div>
 <div class="sport-bar" id="sportBar" role="tablist" aria-label="Sport" hidden></div>
@@ -4975,7 +5000,7 @@ function _isOpen(id){var e=document.getElementById(id);return !!(e&&e.classList.
 function toggleMoreMenu(){if(_isOpen("moreMenu"))closeMoreMenu();else openMoreMenu();}
 function openMoreMenu(){
   var m=document.getElementById("moreMenu");if(!m||m.classList.contains("open"))return;
-  _syncProfile();
+  _syncProfile();_syncThemeNow();toggleThemeList(false);
   _drawerFocus=document.activeElement;
   m.classList.add("open");
   var bg=document.getElementById("drawerBg");if(bg)bg.classList.add("open");
@@ -5023,6 +5048,17 @@ function _syncProfile(){
   var wb=document.getElementById("wrappedBtn");if(wb)wb.style.display=new Date().getMonth()===11?"":"none";
   // Room Playback: December, and January to look back at the year just ended.
   var pbb=document.getElementById("playbackBtn");if(pbb)pbb.style.display=playbackDue()?"":"none";
+}
+// Themes fold under one row that names the one you're on: six of them open
+// pushed everything after them off the screen.
+function toggleThemeList(on){
+  var l=document.getElementById("themeList"),b=document.getElementById("themeToggle");if(!l||!b)return;
+  var show=on===undefined?l.hidden:!!on;
+  l.hidden=!show;b.setAttribute("aria-expanded",show?"true":"false");
+}
+function _syncThemeNow(){
+  var v=document.getElementById("themeNow"),t=document.querySelector('#themeList .theme-item.active span:nth-of-type(2)');
+  if(v)v.textContent=t?t.textContent:"";
 }
 // The account card at the top of the menu: sign in first, then the profile.
 function _drawerAccount(){
@@ -5337,7 +5373,7 @@ function setTheme(t){
   document.body.classList.add("theme-fade");
   clearTimeout(_themeFadeT);
   _themeFadeT=setTimeout(function(){document.body.classList.remove("theme-fade");},420);
-  applyTheme(t);try{localStorage.setItem("ufc_theme",t);}catch(e){}
+  applyTheme(t);_syncThemeNow();try{localStorage.setItem("ufc_theme",t);}catch(e){}
 }
 
 /* ===== SEASONAL =====
@@ -5592,7 +5628,7 @@ setInterval(function(){
    pipeline had to change. */
 function applySilver(){
   var t=document.querySelector(".logo-text");
-  if(t)t.innerHTML='The Silver <span>Bullet</span>';
+  if(t)t.innerHTML='Ice <span>Cold</span>';
   // the leaderboard host has no width until its panel is laid out, so rebuild
   // on the next frame as well as now
   svBuildRidges();
@@ -5628,7 +5664,7 @@ function silverCrack(el){
     fz.frequency.setValueAtTime(5200,t+.07);
     fz.frequency.exponentialRampToValueAtTime(2600,t+2.0);
   }catch(e){}
-  try{toast(["THE SILVER BULLET","ICE COLD, ICE COLD","STAY FROSTY","AS COLD AS IT GETS"][Math.floor(Math.random()*4)]);}catch(e){}
+  try{toast(["ICE COLD","NICE AND COLD","STAY FROSTY","AS COLD AS IT GETS"][Math.floor(Math.random()*4)]);}catch(e){}
 }
 
 
@@ -5711,11 +5747,11 @@ function fallingCanSvg(){
     '<ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/>'+
     '<rect x="5" y="25" width="30" height="15" fill="#0071ce"/>'+
     '<path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/>'+
-    '<rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/>'+
+    '<rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/>'+
     '<ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/>'+
     '<rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg>';
 }
-// Snowfall while Silver Bullet is on. Spawn-and-forget with a cap, cleaned up
+// Snowfall while Ice Cold is on. Spawn-and-forget with a cap, cleaned up
 // on animationend — the same shape as the USA shooting stars.
 var _svLast=0,_svLastCan=0,_svCanGap=7000;
 setInterval(function(){
@@ -10118,6 +10154,8 @@ var WHATS_NEW=[
    desc:"Names, picks, records and challenges show only to people who share a room with you, and pick alerts, nudges, challenges and roasts stay inside your rooms too. The board you knew as Everyone is now All friends, with all its history."}
   ,{id:"2026-12-21-zzzhow-to-play",emoji:"👋",title:"How to play",
    desc:"Menu → How to play explains the whole game on one screen: points, locks, underdogs, when fights lock and the words you'll hear on fight night. New friends get it as a welcome, then a walk through their first pick."}
+  ,{id:"2026-12-21-zzzzmenu",emoji:"🧭",title:"A tidier menu",
+   desc:"Tap your picture: rooms, invites and challenges come first, then your own stats, help and settings. Themes fold into one line, and the silver theme is now called Ice Cold."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11221,7 +11259,7 @@ var _wheelDefaults=[
   {label:"Smelling Salts",emoji:"🧂",on:true},
   {label:"Give a Pick",emoji:"🎯",on:true},
   {label:"Trash Talk Someone",emoji:"📢",on:false},
-  {label:"Bruce Buffer Impression",emoji:"🎤",on:false},
+  {label:"Ring Announcer Impression",emoji:"🎤",on:false},
   {label:"Group Selfie",emoji:"🤳",on:false},
   {label:"Sing Their Walkout",emoji:"🎵",on:false}
 ];
@@ -11245,7 +11283,8 @@ function loadWheelChallenges(){
           .map(function(c){
             // The old "$5 Side Bet" preset, or a typed amount, saved on this phone.
             if(mentionsMoney(c.label+" "+(c.emoji||"")))return {label:"Sing Their Walkout",emoji:"🎵",on:!!c.on};
-            return {label:c.label,emoji:c.emoji||"🎲",on:!!c.on};
+            // A preset that named a real announcer, renamed since it was saved.
+            return {label:/^Bruce Buffer /.test(c.label)?"Ring Announcer Impression":c.label,emoji:c.emoji||"🎲",on:!!c.on};
           }).filter(function(c,i,a){
             // Two saved money rows would leave the same forfeit on the wheel twice.
             return c.label!=="Sing Their Walkout"||a.findIndex(function(x){return x.label===c.label;})===i;
@@ -14179,9 +14218,9 @@ function _rmDetailView(box,r){
   // The pro announcer voice is a setting on this phone, offered to hosts.
   if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
     var anOn=anProOn()&&_aiConsented();
-    sc.appendChild(_rmSetRow("🎤 Pro announcer voice","This phone only, about 10¢ a card. Off uses the free voice.",
+    sc.appendChild(_rmSetRow("🎤 Pro announcer voice","This phone only. Off uses the standard voice.",
       _rmSwitch(anOn,"Pro announcer voice",function(){
-        if(anOn){anSetPro(false);toast("🎤 Back to the free voice");renderRoomSheet();return;}
+        if(anOn){anSetPro(false);toast("🎤 Back to the standard voice");renderRoomSheet();return;}
         // Turning it on goes through the AI consent sheet, like every other AI feature.
         _aiConsentGate().then(function(){anSetPro(true);toast("🎤 Pro announcer voice on for this device");renderRoomSheet();},function(){});
       })));
@@ -21316,7 +21355,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="sv-ridge"></div>
     <div class="us-flag" aria-hidden="true"></div>
     <div class="se-band" aria-hidden="true"></div>
-    <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
+    <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
     <svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg>
     <button class="lb-info-btn" onclick="document.getElementById('lbInfoModal').classList.toggle('open')" title="How scoring works">ℹ</button>
     <button class="lb-info-btn" onclick="loadLeaderboard()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>

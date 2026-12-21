@@ -28,7 +28,7 @@ const prose = (src) => src
   .split("\n")
   .map((l, i) => [i + 1, l])
   .filter(([, l]) => !/^\s*(\/\/|\*|\/\*)/.test(l) && !/\b(MONEY_RE|MONEY_MSG|_TF_FROM)\b/.test(l) && !/\.replace\(/.test(l));
-const MONEY_TEXT = /[$€£]\s?\d|["'][$€£]["']\s*\+|💵|💰|💸|🤑|\bper \$|\bside bets?\b|\b(?:settled|live|your) bets?\b/i;
+const MONEY_TEXT = /[$€£]\s?\d|\d\s?¢|["'][$€£]["']\s*\+|💵|💰|💸|🤑|\bper \$|\bside bets?\b|\b(?:settled|live|your) bets?\b/i;
 for (const f of ["index.html", "lab.html", "support.html", "terms.html", "privacy.html", "kernel.js", "scoring.js",
   "supabase/functions/ai-breakdown/index.ts", "supabase/functions/send-push/index.ts", "supabase/functions/send-reminders/index.ts"]) {
   const src = f === "index.html" ? html : f.includes("send-push") ? push : read(f);

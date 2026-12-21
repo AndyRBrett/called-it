@@ -45,6 +45,7 @@
 #   check:points    — no money amount in anything a player reads, no money typed as a stake or forfeit, and the AI told points only
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:howto     — a phone's first open gets the welcome, not the changelog, and How to play states scoring.js's own numbers
+#   check:menu      — the side menu's rows stay in their groups, and FightBot's guide lists them the same way
 #   check:firstcard — the first card guide offers an open bout, says truly when it locks, re-checks the lock at the pick, and ships switched off
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
 #   check:fightbot  — the FightBot MCP server speaks clean JSON-RPC and answers with the board's numbers
@@ -245,6 +246,9 @@ jobs:
       - name: How to play test
         if: inputs.scope != 'data'
         run: npm run check:howto
+      - name: Side menu order
+        if: inputs.scope != 'data'
+        run: npm run check:menu
       - name: Fight Lab test
         run: npm run check:lab
       - name: ESPN live round test
