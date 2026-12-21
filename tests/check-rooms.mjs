@@ -86,6 +86,7 @@ function makeCtx(opts = {}) {
     toast: (m) => ctx.__toasts.push(m), __toasts: [],
     openAcct: () => { ctx.__acct++; el("acctBg").classList.add("open"); }, __acct: 0,
     loadLeaderboard: () => { ctx.__lb++; }, __lb: 0,
+    _picksPastStale: () => { ctx.__stale++; }, __stale: 0, fetchCommunityPicks: () => {},
     openLeaderboard: () => { ctx.__lbOpen++; }, __lbOpen: 0,
     confirm: () => true, prompt: () => null,
     _anyOverlayOpen: () => false,
@@ -606,12 +607,12 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   ctx._roomsAt = 0;
   ctx.roomsRefreshForBoard();
   await settle();
-  check("an unchanged roster doesn't re-render the board", ctx.__lb === 0);
+  check("an unchanged roster doesn't re-render the board, or drop the picks already read", ctx.__lb === 0 && ctx.__stale === 0);
   rooms[0].room_members.push({ user_id: "u-new" });
   ctx._roomsAt = 0;
   ctx.roomsRefreshForBoard();
   await settle();
-  check("a member who joined shows up: the board re-renders with them", ctx.__lb === 1 && ctx._curRoom().members.includes("u-new"));
+  check("a member who joined shows up: the picks are read again (0040) and the board re-renders once with them", ctx.__lb === 1 && ctx.__stale === 1 && ctx._curRoom().members.includes("u-new"));
   rooms.length = 0;
   ctx._roomsAt = 0; ctx.__lb = 0;
   ctx.roomsRefreshForBoard();
