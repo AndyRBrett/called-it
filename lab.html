@@ -322,7 +322,9 @@ function myIdentity(){
 // Read as the signed-in player when the app's token is still good: since 0017
 // a pick is hidden from everyone but its owner until its bout locks, so an
 // anon read leaves your own picks on the upcoming card out ("0 of 14 picked").
-// A token the server refuses falls back to the anon key once.
+// Boards are private to people who share a room (0040), so the anon key reads
+// nobody's picks: with no good token the Lab has none to show, and L.noSession
+// says why (the Lab never renews the login itself: see writeupBlock).
 function fetchPicks(){
   var PAGE=1000,q="/rest/v1/picks?select=user_id,event_name,event_date,f1,f2,pick,method,confidence,nickname,updated_at,bonus_pick,id&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc&promotion=eq.ufc";
   function page(from,acc,bearer){
@@ -331,8 +333,8 @@ function fetchPicks(){
       .then(function(rows){acc=acc.concat(Array.isArray(rows)?rows:[]);return rows.length<PAGE?acc:page(from+PAGE,acc,bearer);});
   }
   var tok=_labSessionToken();
-  if(!tok)return page(0,[],SUPABASE_ANON);
-  return page(0,[],tok).catch(function(e){if(e.status===401||e.status===403)return page(0,[],SUPABASE_ANON);throw e;});
+  if(!tok){L.noSession=true;return Promise.resolve([]);}
+  return page(0,[],tok).catch(function(e){if(e.status===401||e.status===403){L.noSession=true;return [];}throw e;});
 }
 function buildEngine(){
   var env={EVENTS:EVENTS,RESULTS_ARCHIVE:RESULTS_ARCHIVE,FIGHTER_STATS:FIGHTER_STATS,RANKINGS:RANKINGS,USER_ID:L.me};
@@ -395,7 +397,7 @@ function viewIQ(root){
   root.appendChild(body);
   function draw(){
     var mine=L.picks.filter(function(p){return p.player===L.player;});
-    if(!mine.length){body.appendChild(card(null,h("div",{class:"empty",text:"No picks yet — make some on the cards and your Fight IQ builds itself."})));return;}
+    if(!mine.length){body.appendChild(card(null,h("div",{class:"empty",text:L.noSession?"Open the app and sign in, then come back: your picks and your friends' show here once it knows it's you.":"No picks yet. Make some on the cards and your Fight IQ builds itself."})));return;}
     var iq=FL.fightIQ(mine,{odds:L.odds,stats:FIGHTER_STATS,group:L.picks});
     var nick=(players().filter(function(u){return u.player===L.player;})[0]||{}).nickname||"";
     if(L.belt===undefined){try{L.belt=L.kernel.computeBeltLineage(L.boardRows);}catch(e){L.belt=null;}}

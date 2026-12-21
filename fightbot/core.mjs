@@ -71,23 +71,26 @@ export function load(force) {
   return state;
 }
 
-// Picks: FIGHTBOT_PICKS_FILE (a JSON array, for tests/offline) or the public
-// read. Cached briefly — a chat turn often calls two or three tools in a row.
+// Picks: FIGHTBOT_PICKS_FILE (a JSON array, for tests/offline) or a read of the
+// table. Since 0040 the app's public key sees nobody's picks, so that read needs
+// FIGHTBOT_SUPABASE_KEY in your own environment (never in the repo). Cached briefly — a chat turn often calls two or three tools in a row.
 let picksCache = { at: 0, rows: null };
 const PICKS_TTL_MS = 60000;
 export async function picks(s) {
   if (process.env.FIGHTBOT_PICKS_FILE) return JSON.parse(readFileSync(process.env.FIGHTBOT_PICKS_FILE, "utf8"));
   if (picksCache.rows && Date.now() - picksCache.at < PICKS_TTL_MS) return picksCache.rows;
   if (!s.supabase) throw new Error("no Supabase config found in index.html");
+  const key = process.env.FIGHTBOT_SUPABASE_KEY || s.supabase.key;
   const PAGE = 1000, q = "/rest/v1/picks?select=user_id,event_name,event_date,f1,f2,pick,method,confidence,nickname,updated_at,bonus_pick&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc&promotion=eq.ufc";
   let all = [];
   for (let from = 0; ; from += PAGE) {
-    const r = await fetch(s.supabase.url + q, { headers: { apikey: s.supabase.key, Authorization: "Bearer " + s.supabase.key, Range: `${from}-${from + PAGE - 1}` } });
+    const r = await fetch(s.supabase.url + q, { headers: { apikey: key, Authorization: "Bearer " + key, Range: `${from}-${from + PAGE - 1}` } });
     if (!r.ok) throw new Error("picks read failed: HTTP " + r.status);
     const rows = await r.json();
     all = all.concat(rows);
     if (rows.length < PAGE) break;
   }
+  if (!all.length && !process.env.FIGHTBOT_SUPABASE_KEY) throw new Error("boards are private to a group now: set FIGHTBOT_SUPABASE_KEY to read picks");
   picksCache = { at: Date.now(), rows: all };
   return all;
 }

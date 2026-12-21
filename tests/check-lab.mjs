@@ -616,12 +616,11 @@ else {
     // anon read showed "You've picked 0 of 14" beside a fully picked card.
     check("picks are read with the app's session token, so your own unlocked picks come back",
       picksAuth.length > 0 && picksAuth[0] === "Bearer tok-andy");
-    check("...and a refused token falls back to the anon key instead of emptying the Lab",
+    check("...and a refused token shows how to get them back, never a read on the anon key (it sees nobody's: 0040)",
       await page.evaluate(async () => { const real = window.fetch, seen = [];
-        window.fetch = (u, o) => { seen.push(o.headers.Authorization);
-          return Promise.resolve(new Response(seen.length === 1 ? "{}" : "[]", { status: seen.length === 1 ? 401 : 200 })); };
-        try { const rows = await fetchPicks(); return Array.isArray(rows) && seen[0] === "Bearer tok-andy" && seen[1] === "Bearer " + SUPABASE_ANON; }
-        finally { window.fetch = real; } }));
+        window.fetch = (u, o) => { seen.push(o.headers.Authorization); return Promise.resolve(new Response("{}", { status: 401 })); };
+        try { const rows = await fetchPicks(); return Array.isArray(rows) && rows.length === 0 && L.noSession === true && seen.length === 1 && seen[0] === "Bearer tok-andy"; }
+        finally { window.fetch = real; L.noSession = false; } }));
     check("the device cap stops the 4th write-up before any network call", iqCalls.length === 3 && /scouts are off until tomorrow/.test(iqTxt2));
     check("lab page boots under its CSP with no uncaught or console errors", errs.length === 0 || (console.error(errs.join("\n")), false));
     await page.close();

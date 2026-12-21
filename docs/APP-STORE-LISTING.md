@@ -169,5 +169,5 @@ These answers alone come out at 13+; the override makes the store show 18+.
   knowing that; the other option is hiding those four numbers in the iPhone
   app only.
 - **Review account:** Andy makes it in Supabase before submitting, and can
-  delete it after approval. Its picks show on the Everyone board like any
-  player's.
+  delete it after approval. Boards are private to a room (0040), so it sees
+  only itself until it starts or joins one, and nobody sees its picks.

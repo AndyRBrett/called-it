@@ -305,7 +305,7 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
 {
   const pp = readFileSync(join(ROOT, "privacy.html"), "utf8");
   check("privacy.html runs no script (CSP script-src 'none', no <script>)", !/<script/i.test(pp) && /script-src 'none'/.test(pp));
-  for (const [what, re] of [["picks are public", /Other players can see them/], ["AI providers", /Anthropic/], ["xAI", /xAI/],
+  for (const [what, re] of [["who sees your picks", /Only people who share a room with you can see them/], ["AI providers", /Anthropic/], ["xAI", /xAI/],
     ["deletion", /Delete my account/], ["report and block", /Report[\s\S]*Block/], ["contact", /Contact/]]) {
     check(`privacy.html covers ${what}`, re.test(pp));
   }
