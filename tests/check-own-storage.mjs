@@ -57,6 +57,51 @@ else {
 const delSrc = lift(html, "deleteAccount");
 if (!delSrc || !/_clearOwnStorage\(\)/.test(delSrc)) fail("deleteAccount doesn't call _clearOwnStorage()");
 
+// 2b. Sign out (acctSignOut): clears this app's keys but the look of the app,
+// never the D&D app's; drops only THIS device's push row; revokes this
+// device's login; reloads. Nothing at all when no email account is signed in.
+const outSrc = lift(html, "acctSignOut");
+const keepM = /var SIGN_OUT_KEEP=(\[[^\]]*\]);/.exec(html);
+if (!outSrc || !keepM || !clearSrc) fail("index.html has no acctSignOut() / SIGN_OUT_KEEP");
+else {
+  const run = async (opts) => {
+    const ls = fakeStore({ ufc_preds: "{}", ufc_sb_session: "{}", ufc_theme: "classic", ufc_whatsnew_seen: "x", ufc_push: "1", "dnd-theme": "dark", other: "1" });
+    const ss = fakeStore({ ufc_tap_replay: "1", "dnd-session": "s" });
+    const calls = [], reloads = [], btn = { disabled: false, textContent: "Sign out" };
+    let unsub = 0, nativeOff = 0;
+    const ctx = {
+      window: { localStorage: ls, sessionStorage: ss }, SUPABASE_URL: "https://sb.test", SUPABASE_ANON: "anon",
+      USER_ID: "u1", _sbToken: "jwt", _refreshTimer: null, clearTimeout() {}, setTimeout,
+      Promise, encodeURIComponent,
+      _sessEmail: () => opts.email || null, _readSession: () => ({ access_token: "jwt" }),
+      _sbHeaders: () => ({ apikey: "anon", Authorization: "Bearer jwt" }),
+      _nativeApp: () => !!opts.native, _nativeDisablePush: () => { nativeOff++; },
+      document: { getElementById: (id) => id === "acctOutBtn" ? btn : null },
+      navigator: opts.native ? {} : { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve({ endpoint: "https://push.test/ep1", unsubscribe: () => { unsub++; return Promise.resolve(true); } }) } }) } },
+      fetch: (url, init) => { calls.push({ url, method: init && init.method }); return Promise.resolve({ ok: true }); },
+      location: { reload: () => reloads.push(1) },
+    };
+    vm.runInNewContext(clearSrc + ";var SIGN_OUT_KEEP=" + keepM[1] + ";" + outSrc + ";acctSignOut();", ctx);
+    for (let i = 0; i < 20 && !reloads.length; i++) await new Promise((r) => setTimeout(r, 5));
+    return { ls: ls._keys().join(","), ss: ss._keys().join(","), calls, reloads: reloads.length, unsub, nativeOff, btn };
+  };
+  const web = await run({ email: "a@b.c" });
+  if (web.ls !== "dnd-theme,other,ufc_theme,ufc_whatsnew_seen") fail("localStorage after Sign out: " + web.ls);
+  if (web.ss !== "dnd-session") fail("sessionStorage after Sign out: " + web.ss);
+  if (web.reloads !== 1) fail("Sign out didn't reload");
+  if (!web.calls.some((c) => c.url === "https://sb.test/auth/v1/logout?scope=local" && c.method === "POST")) fail("Sign out didn't revoke this device's login (logout?scope=local)");
+  const del = web.calls.find((c) => c.url.indexOf("/rest/v1/push_subs?") >= 0);
+  if (!del || del.method !== "DELETE" || del.url.indexOf("endpoint=eq." + encodeURIComponent("https://push.test/ep1")) < 0 || del.url.indexOf("user_id=eq.u1") < 0) fail("Sign out must delete only this device's push row: " + (del && del.url));
+  if (web.unsub !== 1) fail("Sign out didn't unsubscribe this browser's push");
+  if (!web.btn.disabled) fail("Sign out's button isn't disabled while it runs");
+  const nat = await run({ email: "a@b.c", native: true });
+  if (nat.nativeOff !== 1 || nat.calls.some((c) => c.url.indexOf("push_subs") >= 0)) fail("Sign out in the iPhone app must drop this phone's APNs token, not the web row");
+  const none = await run({ email: null });
+  if (none.reloads || none.calls.length || none.ls.indexOf("ufc_preds") < 0) fail("Sign out with no email account signed in must do nothing");
+}
+if (!/<div id="acctSignedRow"[^>]*>[^]*?<button type="button" class="acct-out" id="acctOutBtn" onclick="acctSignOut\(\)">Sign out<\/button><\/div>/.test(html)) fail("the Sign out button isn't in the signed-in row of the account sheet");
+if (!/var so=document\.getElementById\("signOutBtn"\);if\(so\)so\.style\.display=em\?"":"none";/.test(html)) fail("the Menu's Sign Out item isn't shown only to a signed-in account");
+
 // 3. The self-heal purges: run every caches.keys() / getRegistrations() line.
 async function purge(line) {
   const deleted = [], unregistered = [];
