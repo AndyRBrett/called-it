@@ -229,7 +229,7 @@ export function parseCards(js: string): Card[] {
 }
 // Points only: an app version from before money stakes were refused can still
 // save one, so its alert says something else. index.html's MONEY_RE, same test.
-const MONEY_RE = /[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:bucks?|dollars?|usd|quid|euros?|cents?)\b|\b(?:venmo|cash ?app|paypal|zelle|cash)\b/i;
+const MONEY_RE = /[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:quid|euros?|cents?)\b|(?:\d|\b(?:a|few|five|ten|twenty|fifty|hundred))\s*(?:bucks?|quid|grand)\b|\b(?:dollars?|usd|eur|gbp|venmo|cash ?app|paypal|zelle|cash)\b|\b(?:usd|eur|gbp|cad|aud|mxn)\s*\d|\d\s*(?:usd|eur|gbp|cad|aud|mxn)\b/i;
 function un(s: string): string { return s.replace(/\\(.)/g, "$1"); }
 let _cards: { at: number; cards: Card[] } | null = null;
 async function loadCards(): Promise<Card[]> {

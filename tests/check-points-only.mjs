@@ -49,8 +49,8 @@ const wheelStart = html.indexOf("var _wheelDefaults=[");
 vm.runInContext(html.slice(wheelStart, end), ctx);
 vm.runInContext(html.slice(end, html.indexOf("function saveWheelChallenges", end)), ctx);
 const money = (t) => vm.runInContext(`mentionsMoney(${JSON.stringify(t)})`, ctx);
-const isMoney = ["$5", "$5 💵", "5 bucks", "20 dollars", "10 USD", "Venmo me", "loser pays cash", "£10", "5 quid", "💸", "10euros"];
-const isFine = ["Loser spins the wheel 🎡", "Loser sings a walkout song 🎵", "20 pushups", "Loser wears a dress to the bar", "Loser cuts 5 pounds", "Cassius Clay impression", "Loser buys the damn beer", ""];
+const isMoney = ["$5", "$5 💵", "5 bucks", "20 dollars", "10 USD", "Venmo me", "loser pays cash", "£10", "5 quid", "💸", "10euros", "USD 20", "EUR 10", "20 CAD", "five dollars", "ten bucks", "a few bucks", "50EUR"];
+const isFine = ["Loser spins the wheel 🎡", "Loser sings a walkout song 🎵", "20 pushups", "Loser wears a dress to the bar", "Loser cuts 5 pounds", "Milwaukee Bucks jersey for a week", "Grand entrance walkout", "Cassius Clay impression", "Loser buys the damn beer", ""];
 check("money is caught however it's typed", isMoney.every(money), isMoney.filter((t) => !money(t)).join(", "));
 check("ordinary forfeits pass", !isFine.some(money), isFine.filter(money).join(", "));
 const stakes = vm.runInNewContext(html.match(/var CHAL_STAKES=(\[.*?\]);/)[1]);
@@ -63,6 +63,8 @@ check("a money forfeit is refused on the wheel", /mentionsMoney\(label\+" "\+emo
 check("an old money stake shows as bragging rights", vm.runInContext(`stakeText("$5 💵")`, ctx) === "Bragging rights 🏆"
   && vm.runInContext(`stakeText("Dinner")`, ctx) === "Dinner");
 check("every place a stake is shown goes through stakeText", !/\+\s*c\.stake\s*\+|"💰|textContent="[^"]*"\+c\.stake/.test(html));
+check("a challenge settled on an old money wheel slot shows no amount", /paid\.spin&&!mentionsMoney\(paid\.spin\)/.test(html)
+  && !/"\s*\+\s*paid\.spin/.test(html.replace(/paid\.spin&&!mentionsMoney\(paid\.spin\)\?" · "\+paid\.spin/, "")));
 ctx.store.ufc_wheel_challenges = JSON.stringify([{ label: "Beer", emoji: "🍺", on: true }, { label: "$5 Side Bet", emoji: "💵", on: true }, { label: "$20", emoji: "🎲", on: false }]);
 const wheel = vm.runInContext("loadWheelChallenges();_wheelChallenges", ctx);
 check("a saved wheel loses its money rows, once, and keeps the rest", wheel.length === 2 && wheel[0].label === "Beer"

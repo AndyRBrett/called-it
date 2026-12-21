@@ -11151,7 +11151,7 @@ var _wheelDefaults=[
 // refused, and one saved before this (the old "$5" presets) reads as something
 // else. send-push keeps the same test (MONEY_RE) for the alert's text.
 var MONEY_MSG="Bragging rights only: no money stakes. Try something else.";
-var MONEY_RE=/[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:bucks?|dollars?|usd|quid|euros?|cents?)\b|\b(?:venmo|cash ?app|paypal|zelle|cash)\b/i;
+var MONEY_RE=/[$€£¥]|💵|💰|💸|💴|💶|💷|🤑|\d\s*(?:quid|euros?|cents?)\b|(?:\d|\b(?:a|few|five|ten|twenty|fifty|hundred))\s*(?:bucks?|quid|grand)\b|\b(?:dollars?|usd|eur|gbp|venmo|cash ?app|paypal|zelle|cash)\b|\b(?:usd|eur|gbp|cad|aud|mxn)\s*\d|\d\s*(?:usd|eur|gbp|cad|aud|mxn)\b/i;
 function mentionsMoney(t){return MONEY_RE.test(String(t==null?"":t));}
 function stakeText(t){return mentionsMoney(t)?"Bragging rights 🏆":String(t==null?"":t);}
 function _cloneWheelDefaults(){return _wheelDefaults.map(function(c){return {label:c.label,emoji:c.emoji,on:c.on};});}
@@ -20185,7 +20185,7 @@ function renderChallengeInbox(){
     row.appendChild(sub);
     var paid=_chalPaid(c);
     var stake=document.createElement("div");stake.className="chal-row-stake";stake.textContent="🎯 "+stakeText(c.stake);row.appendChild(stake);
-    if(paid){var pd=document.createElement("div");pd.className="chal-row-paid";pd.textContent="✅ Settled"+(paid.spin?" · "+paid.spin:"");row.appendChild(pd);}
+    if(paid){var pd=document.createElement("div");pd.className="chal-row-paid";pd.textContent="✅ Settled"+(paid.spin&&!mentionsMoney(paid.spin)?" · "+paid.spin:"");row.appendChild(pd);}
     if(incoming&&c.challenger_id&&c.challenger_id!==USER_ID)row.appendChild(safetyActions({kind:"challenge",name:rival,uids:[c.challenger_id],content:_chalFightLbl(c)+" — "+c.stake}));
     if(r.kind==="pending"&&incoming&&c.target_id===USER_ID){
       var acts=document.createElement("div");acts.className="chal-row-actions";
