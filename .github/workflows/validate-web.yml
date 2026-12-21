@@ -41,6 +41,7 @@
 #   check:walkclock — the walkout clock skips bouts that are over, runs forward on five-minute marks, follows a live card and costs a five-rounder longer
 #   check:sim       — the Fight Sim follows the model's win chance, adds up, keeps finishes inside the bout's rounds, is the same on every open and writes text only
 #   check:filter    — names, room names, stakes, bold calls and roasts pass one slur filter, in the app, send-push and the database
+#   check:circle    — names, picks, records and challenges reach only people who share a room, in the database and in every social push
 #   check:points    — no money amount in anything a player reads, no money typed as a stake or forfeit, and the AI told points only
 #   check:locks     — a 🔒 lock scores the same on the board, belt and challenges; ≤2 per card
 #   check:firstcard — the first card guide offers an open bout, says truly when it locks, re-checks the lock at the pick, and ships switched off
@@ -228,6 +229,9 @@ jobs:
       - name: Text filter test
         if: inputs.scope != 'data'
         run: npm run check:filter
+      - name: Private boards test
+        if: inputs.scope != 'data'
+        run: npm run check:circle
       - name: Points-only test
         if: inputs.scope != 'data'
         run: npm run check:points

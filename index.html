@@ -506,6 +506,10 @@ button.mc-row{cursor:pointer}
 .chal-row{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .chal-row-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .chal-row-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.lb-private{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 16px;margin:0 0 14px;text-align:center}
+.lb-private-t{font-family:var(--font-display);text-transform:uppercase;font-size:18px;line-height:1.15;color:var(--text)}
+.lb-private-d{font-size:13px;line-height:1.45;color:var(--muted);margin:8px auto 14px;max-width:34ch}
+.lb-private-b{width:auto;min-width:180px;padding-left:22px;padding-right:22px}
 .chal-row-stake{font-size:12px;color:var(--gold);margin-top:4px;font-weight:600}
 .chal-row-actions{display:flex;gap:8px;margin-top:9px}
 .chal-act-btn{flex:1;min-height:42px;padding:10px 8px;border-radius:8px;border:none;font:700 13px var(--font-body);cursor:pointer;letter-spacing:.03em;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,opacity .15s}
@@ -4697,10 +4701,10 @@ function _sbFetchAll(query){
     return fetch(SUPABASE_URL+query,{
       headers:{apikey:SUPABASE_ANON,Authorization:_authBearer(),Range:from+"-"+(from+PAGE-1)}
     }).then(function(r){
-      // A stale user JWT (e.g. PWA resumed after the token expired) 401s even
-      // though these reads are public — drop it and retry once on the anon key
-      // while a refresh runs in the background.
-      if(r.status===401&&!retried){_sbToken=null;_ensureFreshToken();return page(from,acc,true);}
+      // A stale user JWT (e.g. PWA resumed after the token expired) 401s. Renew
+      // it, then retry once: since 0040 the anon key reads nobody's picks, so
+      // falling back to it before the renewal came back showed an empty board.
+      if(r.status===401&&!retried){_sbToken=null;return _refreshSession().catch(function(){}).then(function(){return page(from,acc,true);});}
       if(!r.ok)throw new Error("HTTP "+r.status);
       return r.json().then(function(rows){
         if(!Array.isArray(rows))return acc;
@@ -4709,7 +4713,10 @@ function _sbFetchAll(query){
       });
     });
   }
-  return _ensureFreshToken().then(function(){return page(0,[],false);});
+  // Not before the session is in place: at boot these reads would go out on
+  // the anon key, which (0040) sees nobody's picks. A token minted before the
+  // email was linked still says anonymous and would see no roommates either.
+  return Promise.resolve(_authReady).catch(function(){}).then(_ensureFreshToken).then(_accountToken).then(function(){return page(0,[],false);});
 }
 // picks-store:start
 // ===== One copy of everyone's UFC picks, and only the open cards re-read =====
@@ -4734,7 +4741,10 @@ var PICKS_COLS="user_id,event_name,event_date,f1,f2,pick,method,confidence,nickn
 // 30 minutes: a rename or a deleted account normally reaches open apps at once
 // (_rtBroadcast); this timer only backstops a missed broadcast.
 var PICKS_CUT_DAYS=3,PICKS_PAST_TTL_MS=30*60*1000;
-var _pickStore={cut:null,past:null,pastAt:0,pastReq:null,pastReqCut:null,stale:false};
+var _pickStore={cut:null,past:null,pastAt:0,pastReq:null,pastReqCut:null,stale:false,who:null};
+// What the server let us read depends on who asked (0040: yourself and your
+// roommates), so a sign-in, a sign-out or a renewed login re-reads the past.
+function _picksWho(){return (typeof USER_ID!=="undefined"&&USER_ID||"")+(typeof _sbToken!=="undefined"&&_sbToken?"|in":"|out");}
 function _picksCut(now){return new Date(now-PICKS_CUT_DAYS*DAY_MS).toISOString().slice(0,10);}
 function _picksPastStale(){_pickStore.stale=true;}
 // updated_at as a number, to the microsecond: PostgREST trims trailing zeros
@@ -4769,13 +4779,15 @@ function _picksQuery(op,cut){
 function loadPickRows(){
   var st=_pickStore,now=Date.now(),cut=_picksCut(now);
   var isPast=function(p){return !!p&&typeof p.event_date==="string"&&p.event_date<cut;};
+  var who=_picksWho();
+  if(st.who!==who){st.stale=true;st.past=null;}
   if(!st.past||st.cut!==cut||st.stale||now-st.pastAt>PICKS_PAST_TTL_MS){
     if(!st.pastReq||st.pastReqCut!==cut||st.stale){
-      st.stale=false;st.pastReqCut=cut;
+      st.stale=false;st.pastReqCut=cut;st.who=who;
       var req=st.pastReq=_sbFetchAll(_picksQuery("lt",cut)).then(function(rows){
         // Kept only if nothing newer was asked for meanwhile (a rename mid-read).
         rows=(Array.isArray(rows)?rows:[]).filter(isPast);
-        if(st.pastReq===req){st.past=rows;st.cut=cut;st.pastAt=Date.now();st.pastReq=null;}
+        if(st.pastReq===req){st.past=rows;st.cut=cut;st.pastAt=Date.now();st.pastReq=null;if(_picksWho()!==who)st.stale=true;}
         return rows;
       },function(err){
         if(st.pastReq===req){st.pastReq=null;st.stale=true;}   // the next call tries again
@@ -10050,6 +10062,8 @@ var WHATS_NEW=[
    desc:"Menu → Sign Out (or tap your email at the top of the menu) signs this phone out of your account. Your picks, rooms and name stay on your account and come back when you sign in again."}
   ,{id:"2026-12-21-zpoints-only",emoji:"🏆",title:"Points and bragging rights only",
    desc:"Parlays now show their combined odds and real chance instead of a payout, and challenge stakes are forfeits: spin the wheel, sing a walkout song, or make up your own. No money amounts anywhere."}
+  ,{id:"2026-12-21-zzprivate-boards",emoji:"🔐",title:"Your board is private now",
+   desc:"Names, picks, records and challenges show only to people who share a room with you, and pick alerts, nudges, challenges and roasts stay inside your rooms too. The board you knew as Everyone is now All friends, with all its history."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11703,7 +11717,7 @@ function openTrashTalk(){
   // talk: they join as a no-picks sender under the name they set.
   if(!me&&String(userName||"").trim())me=_trashNoPicks(userName,USER_ID,true);
   if(!me){toast("Set your name to trash talk!");return;}
-  if(!opponents.length){toast(sport?"Nobody else to roast on the "+_sportName(sport)+" board yet":"Nobody else on the board to roast yet!");return;}
+  if(!opponents.length){toast(sport?"Nobody else to roast on the "+_sportName(sport)+" board yet":(_rooms.length?"Nobody else on the board to roast yet!":"Roasts go to friends in your rooms. Tap 👥 to start one."));return;}
   _trashMe=me;_trashOpponents=opponents;_trashMyRank=myRank;_trashPersona="";
   _trashLbMode=mode;_trashLbEvName=evName;
   _trashBoardIds=opponents.map(function(o){return o.user_id;}).filter(Boolean);
@@ -13320,11 +13334,12 @@ function _fnIndexPicks(users){
   });
   return idx;
 }
-// The selected room, or null for Everyone. A room you've left, or that its
-// owner deleted, falls back to Everyone rather than an empty board.
+// The selected room, or null for All friends: you and everyone you share any
+// room with, which is all the server shows you (0040). A room you've left, or
+// that its owner deleted, falls back to that rather than an empty board.
 function _curRoom(){return lbRoom?_roomById(lbRoom):null;}
 // Add the selected room's members to a standings scope (a copy: the caller's
-// object is never mutated). Everyone = the scope unchanged.
+// object is never mutated). All friends = the scope unchanged.
 function roomScope(scope){
   var r=_curRoom(),s={};
   scope=scope||{};
@@ -13373,13 +13388,20 @@ function _roomRpc(fn,args){
     return _refreshSession().then(function(ok){if(!ok)throw err;return call();});
   });
 }
+// Everyone you share a room with, as one string to compare; null until rooms load.
+var _circleSig=null;
+function _circleSigOf(rooms){
+  var ids=Object.create(null);
+  rooms.forEach(function(r){r.members.forEach(function(u){ids[u]=true;});});
+  return Object.keys(ids).sort().join(",");
+}
 function _lbPanelOpen(){var p=document.getElementById("lbPanel");return !!(p&&p.classList.contains("open"));}
 function roomsLoad(){
   // Account A's rooms must never be shown to account B: drop the cache the
   // moment the identity changes, before the request, and keep it empty if
   // the request fails.
   if(_roomsFor!==USER_ID){_rooms=[];_roomsFor=USER_ID;}
-  if(!_sessEmail()){_rooms=[];_syncRoomBtn();return Promise.resolve(_rooms);}
+  if(!_sessEmail()){_rooms=[];_circleSig=null;_syncRoomBtn();return Promise.resolve(_rooms);}
   var had=!!_curRoom(),sig=_roomSig(_curRoom()),who=USER_ID;
   _roomsAt=Date.now();
   var q="&order=created_at.asc";
@@ -13412,10 +13434,18 @@ function roomsLoad(){
               members:(r.room_members||[]).map(function(m){return m.user_id;})};
     });
     _syncRoomBtn();
+    // Who you share a room with is whose picks the server shows you (0040):
+    // someone joining or leaving means the picks already read are out of date.
+    var circle=_circleSigOf(_rooms),moved=_circleSig!==null&&_circleSig!==circle;
+    _circleSig=circle;
+    if(moved){
+      _picksPastStale();fetchCommunityPicks();
+      if(_lbPanelOpen()){loadLeaderboard();sig=null;}
+    }
     // Re-render when the board on screen is now wrong: it rendered before the
-    // rooms arrived (as Everyone), or the room's roster changed since.
+    // rooms arrived (as All friends), or the room's roster changed since.
     var now=_curRoom();
-    if(_lbPanelOpen()&&((!had&&now)||(had&&(!now||_roomSig(now)!==sig))))loadLeaderboard();
+    if(sig!==null&&_lbPanelOpen()&&((!had&&now)||(had&&(!now||_roomSig(now)!==sig))))loadLeaderboard();
     if(document.getElementById("roomBg")&&document.getElementById("roomBg").classList.contains("open"))renderRoomSheet();
     return _rooms;
   }).catch(function(){if(_roomsFor!==USER_ID)_rooms=[];_syncRoomBtn();return _rooms;});
@@ -13424,15 +13454,15 @@ function roomsLoad(){
 // room on screen, at most once a minute, so a member who joins or leaves shows
 // up without reopening the sheet. roomsLoad re-renders only if it changed.
 function roomsRefreshForBoard(){
-  if(!_curRoom()||Date.now()-_roomsAt<60000)return;
+  if(!_rooms.length||Date.now()-_roomsAt<60000)return;
   roomsLoad();
 }
 function _syncRoomBtn(){
   var b=document.getElementById("lbRoomBtn");if(!b)return;
   var r=_curRoom();
-  b.textContent="👥 "+(r?r.name:"Everyone");
+  b.textContent="👥 "+(r?r.name:"All friends");
   b.classList.toggle("active",!!r);
-  b.setAttribute("aria-label","Board: "+(r?r.name:"Everyone")+". Change room");
+  b.setAttribute("aria-label","Board: "+(r?r.name:"All friends")+". Change room");
   if(typeof _syncFantasyBtn==="function")_syncFantasyBtn();
 }
 function selectRoom(id){
@@ -13801,7 +13831,7 @@ function _rmBingoEditor(r,rule){
   });
   return box;
 }
-// Rooms open as a list (Everyone, then each room with Manage); Manage opens
+// Rooms open as a list (All friends, then each room with Manage); Manage opens
 // that room's own screen in the same sheet (_rmDetail). Built with
 // textContent throughout: room names are other people's input.
 var _rmDetail=null;
@@ -13845,7 +13875,7 @@ function renderRoomSheet(){
     b.onclick=function(){selectRoom(id);closeRoomSheet();};
     return b;
   };
-  box.appendChild(row(null,"🌍 Everyone","the whole board"));
+  box.appendChild(row(null,"👥 All friends","everyone you share a room with"));
   _rooms.forEach(function(r){
     var item=_rmEl("div","rm-item");
     item.appendChild(row(r.id,"👥 "+r.name,_rmMembersLine(r)+" · code "+r.code+(r.owner_id===USER_ID?" · you run it":"")));
@@ -17075,7 +17105,7 @@ function bingoRender(ev,fights){
   });
   body.appendChild(grid);
   var hd=document.createElement("div");hd.className="bg-race-hd";
-  hd.textContent=(room?"Your room":"Everyone tonight")+" · first full row, column or diagonal takes it, and every extra line counts"+(rule?" · pays "+bingoRuleText(rule):"");
+  hd.textContent=(room?"Your room":"Your friends tonight")+" · first full row, column or diagonal takes it, and every extra line counts"+(rule?" · pays "+bingoRuleText(rule):"");
   body.appendChild(hd);
   race.slice(0,6).forEach(function(r){
     var row=document.createElement("div");row.className="bg-race-row"+(r.isMe?" me":"")+(r.st.bingoAt&&r.st.bingoAt===leader.st.bingoAt?" win":"");
@@ -18510,16 +18540,16 @@ function _lbNextEvent(nowMs){
 // is how the board behaved before.
 function _cardPickedBouts(date){
   if(!date)return Promise.resolve([]);
-  // A stale session token (a PWA resumed after it expired) 401s; drop it and
-  // retry once on the anon key while a refresh runs, as _sbFetchAll does.
+  // A stale session token (a PWA resumed after it expired) 401s; renew it and
+  // retry once, as _sbFetchAll does.
   function call(retried){
     return fetch(SUPABASE_URL+"/rest/v1/rpc/card_picked_bouts",{method:"POST",headers:_sbHeaders(),body:JSON.stringify({p_date:date})})
       .then(function(r){
-        if(r.status===401&&!retried){_sbToken=null;_ensureFreshToken();return call(true);}
+        if(r.status===401&&!retried){_sbToken=null;return _refreshSession().catch(function(){}).then(function(){return call(true);});}
         return r.ok?r.json():[];
       });
   }
-  return call(false).then(function(a){return Array.isArray(a)?a:[];}).catch(function(){return [];});
+  return Promise.resolve(_authReady).catch(function(){}).then(function(){return call(false);}).then(function(a){return Array.isArray(a)?a:[];}).catch(function(){return [];});
 }
 // A board row for a player whose picks on this card are all still hidden: on
 // the board with nothing scored, the count of bouts they have in, and 🙈 chips.
@@ -19063,7 +19093,7 @@ function seasonEndCheck(rows,room,rule,months,today){
     },evs,"").filter(function(h){return h.season.end<=cand.end;});
     seasonTitles(hist).forEach(function(t){titles[t.key]=t.titles;});
   }catch(e){console.warn("[season titles]",e);}
-  var go=function(){seasonEndShow(cand,sorted,champs,room?room.name:"Everyone",me,titles);};
+  var go=function(){seasonEndShow(cand,sorted,champs,room?room.name:"All friends",me,titles);};
   if(el&&!el.hidden)setTimeout(go,RV_SHOW_MS+700);else go();
   return true;
 }
@@ -19100,7 +19130,7 @@ function seasonKickoffCard(rows,room,rule,months,today,events,me){
   var started=seasonRows(own,s).some(function(p){return p.event_date<today;});
   return {key:"kick|"+s.id+"|"+(room?room.id:"all"),season:s,
     stamp:"🚀 "+(s.n?"Season "+s.n:s.short)+" is on",
-    pick:s.label+" · "+(room?room.name:"Everyone")+" · "+(started?"Fresh board since "+_seasonDayTxt(s.start):"Everyone starts at 0"),
+    pick:s.label+" · "+(room?room.name:"All friends")+" · "+(started?"Fresh board since "+_seasonDayTxt(s.start):"Everyone starts at 0"),
     lines:lines,pts:pts};
 }
 function seasonKickoffShow(c){
@@ -19307,6 +19337,26 @@ function seasonRivalText(r){
   return t;
 }
 // seasons:end
+// With no room there is nobody to compare with: boards show only people who
+// share a room (0040). Say so, with the one tap that fixes it. Null once you're
+// in a room (or while your rooms are still loading).
+function boardPrivateEl(){
+  var signed=!!_sessEmail();
+  if(signed&&(_rooms.length||_circleSig===null))return null;
+  var lost=!signed&&typeof _lostEmail==="function"&&_lostEmail();
+  var c=document.createElement("div");c.className="lb-private";
+  var t=document.createElement("div");t.className="lb-private-t";
+  t.textContent=lost?"Sign back in to see your board":signed?"It's just you here so far":"Boards are private to your group";
+  var d=document.createElement("div");d.className="lb-private-d";
+  d.textContent=lost?LOST_LINE
+    :signed?"Start a room and send your friends the link, or join theirs. Only people in a room together see each other's picks and records."
+    :"Only people in a room together see each other's names, picks and records. Sign in, then start a room or join a friend's.";
+  var b=document.createElement("button");b.type="button";b.className="nm-btn lb-private-b";
+  b.textContent=lost?"Sign back in":signed?"Start or join a room":"Sign in";
+  b.onclick=function(){if(signed)openRoomSheet();else _needAccount("Sign in to start or join a room.");};
+  c.appendChild(t);c.appendChild(d);c.appendChild(b);
+  return c;
+}
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
   // Another sport selected: its own board (sports block), never the UFC one.
@@ -19322,6 +19372,9 @@ function loadLeaderboard(isLive){
     var rows=res[0],_hidden=res[1]||[],_early=res[2]||[];
     if(_gen!==_lbGen)return;          // a newer load (e.g. a sport switch) owns the board now
     if(!Array.isArray(rows)||(rows.length===0&&!_hidden.length)){
+      body.innerHTML="";
+      var _pv0=boardPrivateEl();
+      if(_pv0){body.appendChild(_pv0);return;}
       body.innerHTML='<div class="lb-empty">No picks submitted yet.<br>Make some picks to appear here!</div>';
       return;
     }
@@ -19414,7 +19467,7 @@ function loadLeaderboard(isLive){
     }
     var _sBar=_season?seasonBarEl(_season,_sNow,_seasonM,_boardRows,sorted,_today,_hist):null;
     if(_season&&lbSeasonHall){
-      body.innerHTML="";body.appendChild(_sBar);body.appendChild(seasonHallEl(_hist,_room?_room.name:"Everyone",typeof USER_ID!=="undefined"?USER_ID:""));
+      body.innerHTML="";body.appendChild(_sBar);body.appendChild(seasonHallEl(_hist,_room?_room.name:"All friends",typeof USER_ID!=="undefined"?USER_ID:""));
       return;
     }
     if(sorted.length===0){
@@ -19433,6 +19486,7 @@ function loadLeaderboard(isLive){
       if(_season){_le.textContent="";_le.appendChild(document.createTextNode(_season.id===_sNow.id?_season.label+" starts at 0 with the next card.":"No picks in "+_season.label+"."));
         _le.appendChild(document.createElement("br"));_le.appendChild(document.createTextNode(_season.id===_sNow.id?"Make your picks to take the lead.":"Page back for an earlier season."));}
       body.innerHTML="";if(_sBar)body.appendChild(_sBar);body.appendChild(_le);
+      var _pv1=boardPrivateEl();if(_pv1)body.appendChild(_pv1);
       if(_room){var _re=body.querySelector(".lb-empty");if(_re){_re.textContent="";_re.appendChild(document.createTextNode("Nobody in "+_room.name+" has picks here yet."));_re.appendChild(document.createElement("br"));_re.appendChild(document.createTextNode("Share the invite from 👥 to fill the room."));}}
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
@@ -19442,6 +19496,7 @@ function loadLeaderboard(isLive){
     var medals=["🥇","🥈","🥉"];
     body.innerHTML="";
     if(_sBar)body.appendChild(_sBar);
+    var _pv2=boardPrivateEl();if(_pv2)body.appendChild(_pv2);
     // 📈 The race: how the season's leaders got here, card by card, scored
     // the way this board is (room, Main Card filter, room bingo).
     if(_season){
@@ -20339,7 +20394,7 @@ function fireChallenge(){
     // 404 = the challenges table doesn't exist (migration 0003 not applied);
     // 401/403 = auth/RLS rejected the write. Surface which, so it's debuggable.
     if(e&&e.status===404)toast("Challenges table missing — apply migration 0003 in Supabase");
-    else if(e&&(e.status===401||e.status===403))toast("Not signed in — reopen the app and try again");
+    else if(e&&(e.status===401||e.status===403))toast("Challenges are for people in your rooms, once you're signed in with an email.");
     else toast("Could not send"+(e&&e.status?" (HTTP "+e.status+")":" — check connection"));
   });
 }
@@ -21040,7 +21095,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">🏆 The Belt</div>
     <div style="font-size:11px;color:var(--muted)">Top scorer of each card takes the belt. The champ defends every event — skip a card and anyone who scores can steal it. A challenger has to <b>beat</b> the champ's score, not match it: a tie involving the champ is a successful defence.<br><br>If the champ is out of it and challengers finish level, the belt goes to the highest <b>career accuracy</b> (the % on your row), then to whoever has made the most picks. If two are identical on both, the belt is vacated. Tap Title History at the bottom of the board for the full lineage — a belt won on a tiebreak says so.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">👥 Rooms</div>
-    <div style="font-size:11px;color:var(--muted)">Tap 👥 at the top of Ranks to switch between Everyone and a room: a private board for your group, scored exactly like this one, with its own 🏆 belt. Create one and share the invite link, or join with a code. Rooms need an email account so you stay in them on any phone.</div>
+    <div style="font-size:11px;color:var(--muted)">Boards are private: you and the people you share a room with see each other's names, picks and records, and nobody else does. Tap 👥 at the top of Ranks to switch between all your friends and one room, scored exactly the same way, with its own 🏆 belt. Create one and share the invite link, or join with a code. Rooms need an email account so you stay in them on any phone.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚔️ Challenges</div>
     <div style="font-size:11px;color:var(--muted)">Tap ⚔️ on a rival's row to call them out on one fight or the whole card, for bragging rights (a wheel spin, a walkout song, or your own forfeit; never money). They accept or decline; results settle automatically when fights finish. No pick on the contested fight = forfeit. A tie is a push: nobody owes a forfeit. The loser of a wheel challenge gets a "Time to spin" button in the inbox.</div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⏰ Nudges</div>
@@ -21056,7 +21111,7 @@ document.addEventListener("DOMContentLoaded",function(){
   <div class="lb-ctl">
     <div class="lb-ctl-row">
       <div class="sport-bar lb-sport-bar" id="lbSportBar" role="tablist" aria-label="Sport" hidden></div>
-      <button class="lb-room-btn" id="lbRoomBtn" onclick="openRoomSheet()" aria-haspopup="dialog">👥 Everyone</button>
+      <button class="lb-room-btn" id="lbRoomBtn" onclick="openRoomSheet()" aria-haspopup="dialog">👥 All friends</button>
       <button class="lb-room-btn" id="lbFantasyBtn" onclick="openFantasy()" aria-haspopup="dialog" aria-label="Fantasy league" hidden>🏟️ Fantasy</button>
     </div>
     <div class="lb-modebar" data-bar="mode">

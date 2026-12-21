@@ -96,6 +96,12 @@ const CHALS = {
 // Blocks (0013_safety.sql): who has blocked whom. blocksState: "ok", "down" (500)
 // or "missing" (404: 0013 not applied).
 let BLOCKS = [], blocksState = "ok";
+// Rooms (0006): everyone above plays in one room; Zed (a subscriber too) is in
+// another, so nothing social may cross between them. roomsDown: unreadable.
+const ZED = "2ed00000-0000-4000-8000-000000000009";
+let ROOMS = { r1: [...SUBS.map((s) => s.user_id), EVE], r2: [ZED] }, roomsDown = false;
+SUBS.push({ user_id: ZED, nickname: "zed", endpoint: "https://fcm.googleapis.com/" + ZED, p256dh: "k", auth: "a", live_results: true });
+HISTORY.push(...["2026-09-26", "2026-10-01"].map((d) => ({ user_id: ZED, event_date: d, f1: "Old A", f2: "Old B", pick: "Old A", nickname: "zed" })));
 // Per-kind switches (0019_notif_categories.sql): user_id -> kinds switched off.
 // prefsState: "ok", or "missing" (0019 not applied: the column doesn't exist).
 let PREFS_OFF = {}, prefsState = "ok", prefsReads = [];
@@ -170,6 +176,13 @@ globalThis.fetch = async (url, init = {}) => {
   }
   // The roast inbox (0016_roast_inbox.sql): every row send-push writes. A
   // "missing" table (404) must not stop the push.
+  if (url.startsWith(SB + "/rest/v1/room_members")) {
+    if (roomsDown) return json({ error: "down" }, 500);
+    const u = decodeURIComponent(url), me = /user_id=eq\.([^&]+)/.exec(u), inr = /room_id=in\.\(([^)]*)\)/.exec(u);
+    if (me) return json(Object.keys(ROOMS).filter((r) => ROOMS[r].includes(me[1])).map((room_id) => ({ room_id })));
+    if (inr) return json(inr[1].split(",").flatMap((r) => (ROOMS[r] || []).map((user_id) => ({ user_id }))));
+    return json({ error: "room_members read must name a player or rooms" }, 400);
+  }
   if (url.startsWith(SB + "/rest/v1/roast_inbox")) {
     if ((init.method || "GET") === "POST") {
       if (inboxState === "missing") return json({ code: "PGRST205" }, 404);
@@ -299,7 +312,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   NOW = MAIN - 50 * 60_000;
   const ok = await send({ event_date: "2026-10-03", type: "main", ...FORGED });
   check("...and in the hour before, goes to everyone with the server's text (ET offset applied)",
-    ok.status === 200 && ok.sent.length === 4 && clean(ok) && ok.sent[0].title === "🥊 UFC Fight Night — Main Card");
+    ok.status === 200 && ok.sent.length === SUBS.length && clean(ok) && ok.sent[0].title === "🥊 UFC Fight Night — Main Card");
   NOW = MAIN - 3 * 3600_000;
 }
 
@@ -382,7 +395,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   // 2026-10-01 is exactly SOCIAL_CARD_AGE_DAYS before NOW (2026-10-03): it counts.
   HISTORY.push({ user_id: EVE, event_date: "2026-10-01", f1: "Old A", f2: "Old B", pick: "Old A", nickname: "Eve" });
   const ok = await send({ event_date: "2026-10-03", type: "trash-talk-20", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("eve") });
-  check("...and can once a second real card, exactly two days old, is on record (to every other subscriber)", ok.status === 200 && ok.sent.length === SUBS.length && !ok.to.includes(EVE));
+  check("...and can once a second real card, exactly two days old, is on record (to every other subscriber)", ok.status === 200 && ok.sent.length === SUBS.length - 1 && !ok.to.includes(EVE) && !ok.to.includes(ZED));
   picksDown = true;
   const down = await send({ event_date: "2026-10-03", type: "trash-talk-21", body: "Nice pick. — Joe Rogan", include_user_ids: ["b0b00000-0000-4000-8000-000000000002"] }, { auth: jwt("alice") });
   check("the gate fails closed: an unreadable history sends nothing", down.status === 503 && down.sent.length === 0);
@@ -393,6 +406,30 @@ for (const t of ["brief", "swap-old-bout"]) {
   const noCards = await send({ event_date: "2026-10-03", type: "trash-talk-22", body: "Nice pick. — Joe Rogan", include_user_ids: ["b0b00000-0000-4000-8000-000000000002"] }, { auth: jwt("alice") });
   check("...and so does an unreadable data.js (no list of real cards, nothing sent)", noCards.status === 503 && noCards.sent.length === 0);
   dataDown = false; NOW = was;
+}
+
+// Rooms: a social push reaches only people the sender shares a room with.
+{
+  const A = "a11ce000-0000-4000-8000-000000000001", B = "b0b00000-0000-4000-8000-000000000002";
+  const none = (r) => r.sent.length === 0 && r.inbox.length === 0;
+  const pick = await send({ event_date: "2026-10-03", type: "pick-done-" + A }, { auth: jwt("alice") });
+  check("rooms: 'is locked in!' stays with roommates, never every subscriber", pick.status === 200 && pick.sent.length === 3 && !pick.to.includes(ZED) && !pick.to.includes(A));
+  const mixed = await send({ event_date: "2026-10-03", type: "trash-talk-60", body: "Nice pick. — Joe Rogan", include_user_ids: [B, ZED] }, { auth: jwt("alice") });
+  check("rooms: a roast naming a stranger skips them, inbox included", mixed.status === 200 && mixed.to.join() === B && mixed.inbox.map((r) => r.recipient_id).join() === B);
+  const only = await send({ event_date: "2026-10-03", type: "trash-talk-61", body: "Nice pick. — Joe Rogan", include_user_ids: [ZED] }, { auth: jwt("alice") });
+  check("rooms: ...and one naming only strangers is refused", only.status === 403 && none(only));
+  const nudge = await send({ event_date: "2026-10-03", type: "nudge-2ed00000-a11ce000-1", include_user_ids: [ZED] }, { auth: jwt("alice") });
+  check("rooms: a stranger can't be nudged", nudge.status === 403 && none(nudge));
+  CHALS.c9 = { ...CHALS.c1, target_id: ZED, target_name: "Zed" };
+  const chal = await send({ event_date: "2026-10-03", type: "chal-c9" }, { auth: jwt("bob") });
+  check("rooms: a challenge to a stranger isn't announced", chal.status === 403 && none(chal));
+  const keep = ROOMS; ROOMS = {};
+  const alone = await send({ event_date: "2026-10-03", type: "pick-first-" + A }, { auth: jwt("alice") });
+  check("rooms: with no room there is nobody to tell (200, nothing sent, never a broadcast)", alone.status === 200 && none(alone));
+  ROOMS = keep; roomsDown = true;
+  const down = await send({ event_date: "2026-10-03", type: "trash-talk-62", body: "Nice pick. — Joe Rogan", include_user_ids: [B] }, { auth: jwt("alice") });
+  check("rooms: unreadable rooms send nothing (503)", down.status === 503 && none(down));
+  roomsDown = false;
 }
 
 // Blocks: a social push never crosses one, in either direction.
@@ -418,7 +455,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   const res = await send({ event_date: "2026-10-03", type: "result:jose-aldo-sean-o-malley:loss" });
   check("result pushes aren't social: a block doesn't touch them", res.status === 200 && res.to.join() === B);
   const brief = await send({ event_date: "2026-10-03", type: "brief", title: "b", body: "b" }, { service: SERVICE });
-  check("...nor our own functions' pushes", brief.status === 200 && brief.sent.length === 4);
+  check("...nor our own functions' pushes", brief.status === 200 && brief.sent.length === SUBS.length);
   blocksState = "down";
   const down = await send({ event_date: "2026-10-03", type: "trash-talk-33", body: "Nice pick. — Joe Rogan", include_user_ids: SUBS.map((s) => s.user_id) }, { auth: jwt("carol") });
   check("an unreadable block list fails closed (503, nothing sent)", down.status === 503 && down.sent.length === 0);
@@ -431,7 +468,7 @@ for (const t of ["brief", "swap-old-bout"]) {
 // Our own functions are trusted as given, and only with the right key.
 {
   const brief = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers", url: "./lab.html#week" }, { service: SERVICE });
-  check("X-Service-Key: the Friday brief goes out as composed", brief.status === 200 && brief.sent.length === 4 && brief.sent[0].title === "📋 Fight Week Brief");
+  check("X-Service-Key: the Friday brief goes out as composed", brief.status === 200 && brief.sent.length === SUBS.length && brief.sent[0].title === "📋 Fight Week Brief");
   const wrong = await send({ event_date: "2026-10-03", type: "brief", title: "x", body: "y" }, { service: "service-kez" });
   check("...a wrong key is just an anon caller (403)", wrong.status === 403 && wrong.sent.length === 0);
   const swap = await send({ event_date: "2026-10-03", type: "swap-a-b", title: "x", body: "y", include_user_ids: ["b0b00000-0000-4000-8000-000000000002"] }, { service: SERVICE });
@@ -451,7 +488,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   PREFS_OFF = { [A]: ["brief"], [B]: ["roast", "nudge"] };
   const brief = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers", url: "./lab.html#week" }, { service: SERVICE });
   check("the Friday brief skips the account that switched the brief off, and reaches everyone else",
-    brief.status === 200 && brief.to.join() === [B, C, "da7e0000-0000-4000-8000-000000000004"].sort().join());
+    brief.status === 200 && brief.to.join() === [B, C, "da7e0000-0000-4000-8000-000000000004", ZED].sort().join());
   const roast = await send({ event_date: "2026-10-03", type: "trash-talk-50", body: "Nice pick. — Joe Rogan", include_user_ids: [B, C] }, { auth: jwt("alice") });
   check("a roast doesn't buzz the target who switched trash talk off...", roast.status === 200 && roast.to.join() === C);
   check("...but still lands in their in-app inbox", roast.inbox.map((r) => r.recipient_id).sort().join() === [B, C].sort().join());
@@ -459,7 +496,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("a kind nobody switched off goes to everyone it's for", res.status === 200 && res.to.join() === [A, B].sort().join());
   prefsState = "missing";
   const before = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers" }, { service: SERVICE });
-  check("before 0019 is applied (no column) the push goes to everyone, as it always did", before.status === 200 && before.sent.length === 4);
+  check("before 0019 is applied (no column) the push goes to everyone, as it always did", before.status === 200 && before.sent.length === SUBS.length);
   prefsState = "ok"; PREFS_OFF = {};
   check("the switches are read with the service key (the row is owner-only)", prefsReads.length > 0);
 }
@@ -475,7 +512,7 @@ for (const t of ["brief", "swap-old-bout"]) {
   // Inert until the secrets exist: no device read, no Apple call, web as before.
   APNS_DEVS = [{ token: tokB, user_id: B, env: "production", live_results: false }]; apnsReads = 0; APPLE = [];
   const inert = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers" }, { service: SERVICE });
-  check("with no APNS_* secrets send-push never reads apns_devices or calls Apple", inert.status === 200 && apnsReads === 0 && APPLE.length === 0 && inert.sent.length === 4);
+  check("with no APNS_* secrets send-push never reads apns_devices or calls Apple", inert.status === 200 && apnsReads === 0 && APPLE.length === 0 && inert.sent.length === SUBS.length);
 
   // A real P-256 key, the way Apple issues one (.p8 = PKCS#8 PEM).
   const { generateKeyPairSync, createVerify } = await import("node:crypto");

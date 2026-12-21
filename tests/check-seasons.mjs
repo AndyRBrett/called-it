@@ -223,7 +223,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("level at the top", L([u("A", 7), u("C", 7)], "C") === "Season 1 · Jan–Feb 2027 · T1 of 2 · tied for the lead");
   check("a finished season says where you finished", ctx.seasonShareLine(S("2026-12-01", 2), [u("A", 9), u("C", 5)], "C", true) === "2026 season · finished #2 of 2");
   check("nobody scored yet, or you're not on the board: no line", L([u("A", 0), u("C", 0)], "C") === "" && L([u("A", 3)], "C") === "" && ctx.seasonShareText(null, "2027-01-15", "C") === "" && ctx.seasonShareText([], "2027-01-15", "C") === "");
-  check("the Share card reads the Everyone board, never a room's", /seasonShareLine\(s,boardStandings\(sr,\{\}\),me,/.test(blk) && /var plan=seasonPlan\(null\)/.test(blk));
+  check("the Share card reads the All friends board, never a room's", /seasonShareLine\(s,boardStandings\(sr,\{\}\),me,/.test(blk) && /var plan=seasonPlan\(null\)/.test(blk));
   check("the Share card and Copy text both carry it", /buildShareImage\(ev,st\)/.test(html) && /if\(st\)lines\.push\("🏁 "\+st\)/.test(html));
 }
 
@@ -266,7 +266,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   vm.runInContext("seasonEndShow=function(s,sorted,champs,board,me,titles){__shown.push([s.id,champs.map(function(u){return u.nickname;}).join('+'),board,me,JSON.stringify(titles)]);return true;};", Object.assign(ectx, { __shown: shown }));
   const rows = [{ user_id: "A", event_date: "2026-11-01" }, { user_id: "A", event_date: "2026-12-12" }, { user_id: "B", event_date: "2026-12-12" },
     { user_id: "B", event_date: "2025-12-06" }, { user_id: "B", event_date: "2025-11-06" }, { user_id: "B", event_date: "2025-10-06" }];
-  check("the 2026 season ends the night its last card finishes", ectx.seasonEndCheck(rows, null, null, 2, "2026-12-13") && shown.length === 1 && shown[0][0] === "2026" && shown[0][1] === "A" && shown[0][2] === "Everyone");
+  check("the 2026 season ends the night its last card finishes", ectx.seasonEndCheck(rows, null, null, 2, "2026-12-13") && shown.length === 1 && shown[0][0] === "2026" && shown[0][1] === "A" && shown[0][2] === "All friends");
   check("the card counts the board's titles up to that season", shown[0][4] === JSON.stringify({ a: 1, b: 1 }));
   check("and only once on this phone", !ectx.seasonEndCheck(rows, null, null, 2, "2026-12-14") && shown.length === 1);
   check("a room gets its own card", ectx.seasonEndCheck(rows, { id: "room-1", name: "Crew", members: ["A", "B"] }, null, 2, "2026-12-20") && shown[1][2] === "Crew");
@@ -475,7 +475,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const K = (r, room, today) => kctx.seasonKickoffCard(r, room, null, 2, today, kctx.EVENTS, "A");
   const c = K(rows, null, "2027-01-05");
   check("Season 1 opens with a kickoff card", c && c.stamp === "🚀 Season 1 is on" && c.key === "kick|2027-01-01_2m|all");
-  check("everyone starts at 0 before the first card", c && /Everyone · Everyone starts at 0$/.test(c.pick) && c.pts === 0);
+  check("everyone starts at 0 before the first card", c && /All friends · Everyone starts at 0$/.test(c.pick) && c.pts === 0);
   check("it names the defending champ from the season before", c && c.lines[0][0] === "🏆 Defending champ · 2026" && c.lines[0][1] === "A");
   check("the next card, the calendar and the end date", c && c.lines[1][0] === "Next card · Jan 10" && c.lines[1][1] === "Lee vs Kim" && c.lines[2][1] === 3 && c.lines[3][0] === "Season ends" && c.lines[3][1] === "Feb 28");
   const tonight = K(rows, null, "2027-01-10");
