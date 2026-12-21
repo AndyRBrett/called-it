@@ -104,9 +104,9 @@ else {
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(2600);
     check("the second open is quiet: no welcome, no changelog", !(await isOpen(page, "howto-overlay")) && !(await isOpen(page, "wn-overlay")));
-    await page.evaluate(() => startCardClose());
-    check("the list goes away for good on its X", await page.evaluate(() => { startCardSync(); return document.getElementById("startCard").hidden; }));
-    await page.evaluate(() => { openMoreMenu(); document.getElementById("howtoBtn").click(); });
+    await page.evaluate(() => window.startCardClose());
+    check("the list goes away for good on its X", await page.evaluate(() => { window.startCardSync(); return document.getElementById("startCard").hidden; }));
+    await page.evaluate(() => { window.openMoreMenu(); document.getElementById("howtoBtn").click(); });
     check("Menu → How to play opens it any time", await isOpen(page, "howto-overlay") && !(await isOpen(page, "moreMenu"))
       && await page.evaluate(() => document.getElementById("howto-heading").textContent === "How to play" && document.getElementById("howto-go").textContent === "Got it"));
     await page.keyboard.press("Escape");
