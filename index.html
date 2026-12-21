@@ -6382,6 +6382,7 @@ function openAcct(){
   document.getElementById("acctPass").value="";_acctReviewSync();
   document.getElementById("acctCode").value="";
   document.getElementById("acctAgree").checked=false;
+  _signOutSure=false;var ob=document.getElementById("acctOutBtn");if(ob){ob.disabled=false;ob.textContent="Sign out";}
   document.getElementById("acctBg").classList.add("open");
 }
 function closeAcct(){document.getElementById("acctBg").classList.remove("open");if(_acctHoldsPick){_acctHoldsPick=false;window._pp=null;}}
@@ -6418,12 +6419,32 @@ function acctSend(){
 // The reload starts a fresh anonymous session, so the app is back to browsing;
 // signing in again brings the account's picks and rooms back.
 var SIGN_OUT_KEEP=["ufc_theme","ufc_whatsnew_seen"];
+// Picks changed on this phone that haven't reached the account yet, on bouts
+// still open. Signing out clears the phone's copy, so these would be lost:
+// the first tap tries to send them and warns, a second tap signs out anyway.
+var _signOutSure=false;
+function _signOutUnsent(){
+  try{
+    if(typeof wifiResyncList!=="function"||typeof _unsentMap!=="function")return 0;
+    return wifiResyncList(EVENTS,preds,function(ev,f){return !fightLocked(ev,f);},_unsentMap()).length;
+  }catch(e){return 0;}
+}
 function acctSignOut(){
   if(!_sessEmail())return;
-  var btn=document.getElementById("acctOutBtn");if(btn){btn.disabled=true;btn.textContent="Signing out…";}
+  var btn=document.getElementById("acctOutBtn");
+  var n=_signOutUnsent();
+  if(n&&!_signOutSure){
+    _signOutSure=true;
+    try{if(typeof wifiResync==="function")wifiResync(Date.now());}catch(e){}
+    var err=document.getElementById("acctErr");
+    if(err){err.textContent=(n===1?"1 pick hasn't":n+" picks haven't")+" reached your account yet, so signing out now would lose "+(n===1?"it":"them")+". Wait for a signal, or tap Sign out anyway.";err.style.display="block";}
+    if(btn)btn.textContent="Sign out anyway";
+    return;
+  }
+  if(btn){btn.disabled=true;btn.textContent="Signing out…";}
   var jobs=[];
   try{
-    if(typeof _nativeApp==="function"&&_nativeApp()){if(typeof _nativeDisablePush==="function")_nativeDisablePush();}
+    if(typeof _nativeApp==="function"&&_nativeApp()){if(typeof _nativeDisablePush==="function")jobs.push(Promise.resolve(_nativeDisablePush()).catch(function(){}));}
     else if("serviceWorker" in navigator&&USER_ID){
       jobs.push(navigator.serviceWorker.ready.then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){
         if(!sub)return;
@@ -7048,11 +7069,13 @@ function _nativeEnablePush(){
     return P.register();
   }).catch(function(){_nativeEnabling=false;toast("Could not subscribe to notifications");});
 }
+// Resolves once both are done (Sign out waits on it before it reloads).
 function _nativeDisablePush(){
-  var P=_nativePush(),tok=_nativeToken();
-  if(P)P.unregister().catch(function(){});
-  if(tok)fetch(SUPABASE_URL+"/rest/v1/apns_devices?token=eq."+encodeURIComponent(tok),{method:"DELETE",headers:_sbHeaders()}).catch(function(){});
+  var P=_nativePush(),tok=_nativeToken(),jobs=[];
+  if(P)jobs.push(P.unregister().catch(function(){}));
+  if(tok)jobs.push(fetch(SUPABASE_URL+"/rest/v1/apns_devices?token=eq."+encodeURIComponent(tok),{method:"DELETE",headers:_sbHeaders()}).catch(function(){}));
   try{localStorage.removeItem("ufc_apns_token");}catch(e){}
+  return Promise.all(jobs);
 }
 // On every load and after a preference change: if push is on and iOS still
 // allows it, ask for the token again; 'registration' below re-registers it.

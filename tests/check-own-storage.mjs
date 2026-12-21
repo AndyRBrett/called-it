@@ -60,30 +60,36 @@ if (!delSrc || !/_clearOwnStorage\(\)/.test(delSrc)) fail("deleteAccount doesn't
 // 2b. Sign out (acctSignOut): clears this app's keys but the look of the app,
 // never the D&D app's; drops only THIS device's push row; revokes this
 // device's login; reloads. Nothing at all when no email account is signed in.
-const outSrc = lift(html, "acctSignOut");
+const outSrc = lift(html, "acctSignOut"), unsentSrc = lift(html, "_signOutUnsent");
 const keepM = /var SIGN_OUT_KEEP=(\[[^\]]*\]);/.exec(html);
-if (!outSrc || !keepM || !clearSrc) fail("index.html has no acctSignOut() / SIGN_OUT_KEEP");
+if (!outSrc || !unsentSrc || !keepM || !clearSrc) fail("index.html has no acctSignOut() / SIGN_OUT_KEEP");
 else {
   const run = async (opts) => {
     const ls = fakeStore({ ufc_preds: "{}", ufc_sb_session: "{}", ufc_theme: "classic", ufc_whatsnew_seen: "x", ufc_push: "1", "dnd-theme": "dark", other: "1" });
     const ss = fakeStore({ ufc_tap_replay: "1", "dnd-session": "s" });
-    const calls = [], reloads = [], btn = { disabled: false, textContent: "Sign out" };
-    let unsub = 0, nativeOff = 0;
+    const calls = [], reloads = [], btn = { disabled: false, textContent: "Sign out" }, err = { textContent: "", style: {} };
+    let unsub = 0, nativeOff = 0, nativeDone = false, nativeDoneAtReload = null, resyncs = 0;
     const ctx = {
       window: { localStorage: ls, sessionStorage: ss }, SUPABASE_URL: "https://sb.test", SUPABASE_ANON: "anon",
       USER_ID: "u1", _sbToken: "jwt", _refreshTimer: null, clearTimeout() {}, setTimeout,
       Promise, encodeURIComponent,
       _sessEmail: () => opts.email || null, _readSession: () => ({ access_token: "jwt" }),
       _sbHeaders: () => ({ apikey: "anon", Authorization: "Bearer jwt" }),
-      _nativeApp: () => !!opts.native, _nativeDisablePush: () => { nativeOff++; },
-      document: { getElementById: (id) => id === "acctOutBtn" ? btn : null },
+      _nativeApp: () => !!opts.native,
+      _nativeDisablePush: () => { nativeOff++; return new Promise((r) => setTimeout(() => { nativeDone = true; r(); }, 20)); },
+      EVENTS: [], preds: {}, fightLocked: () => false, _unsentMap: () => ({}),
+      wifiResyncList: () => new Array(opts.unsent || 0).fill({}), wifiResync: () => { resyncs++; },
+      document: { getElementById: (id) => id === "acctOutBtn" ? btn : id === "acctErr" ? err : null },
       navigator: opts.native ? {} : { serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: () => Promise.resolve({ endpoint: "https://push.test/ep1", unsubscribe: () => { unsub++; return Promise.resolve(true); } }) } }) } },
       fetch: (url, init) => { calls.push({ url, method: init && init.method }); return Promise.resolve({ ok: true }); },
-      location: { reload: () => reloads.push(1) },
+      location: { reload: () => { reloads.push(1); nativeDoneAtReload = nativeDone; } },
     };
-    vm.runInNewContext(clearSrc + ";var SIGN_OUT_KEEP=" + keepM[1] + ";" + outSrc + ";acctSignOut();", ctx);
-    for (let i = 0; i < 20 && !reloads.length; i++) await new Promise((r) => setTimeout(r, 5));
-    return { ls: ls._keys().join(","), ss: ss._keys().join(","), calls, reloads: reloads.length, unsub, nativeOff, btn };
+    vm.runInNewContext(clearSrc + ";var SIGN_OUT_KEEP=" + keepM[1] + ";var _signOutSure=false;" + unsentSrc + ";" + outSrc + ";acctSignOut();", ctx);
+    const settle = async () => { for (let i = 0; i < 40 && !reloads.length; i++) await new Promise((r) => setTimeout(r, 5)); };
+    await settle();
+    const first = { reloads: reloads.length, calls: calls.length, err: err.textContent, btn: btn.textContent, resyncs };
+    if (opts.unsent) { vm.runInContext("acctSignOut();", ctx); await settle(); }
+    return { ls: ls._keys().join(","), ss: ss._keys().join(","), calls, reloads: reloads.length, unsub, nativeOff, nativeDoneAtReload, btn, first };
   };
   const web = await run({ email: "a@b.c" });
   if (web.ls !== "dnd-theme,other,ufc_theme,ufc_whatsnew_seen") fail("localStorage after Sign out: " + web.ls);
@@ -96,6 +102,13 @@ else {
   if (!web.btn.disabled) fail("Sign out's button isn't disabled while it runs");
   const nat = await run({ email: "a@b.c", native: true });
   if (nat.nativeOff !== 1 || nat.calls.some((c) => c.url.indexOf("push_subs") >= 0)) fail("Sign out in the iPhone app must drop this phone's APNs token, not the web row");
+  if (nat.nativeDoneAtReload !== true) fail("Sign out reloaded before the iPhone's token was dropped");
+  // Unsent picks (Codex on #481): the first tap tries to send them and warns,
+  // with nothing cleared; a second tap signs out anyway.
+  const un = await run({ email: "a@b.c", unsent: 2 });
+  if (un.first.reloads || un.first.calls || !/2 picks haven't reached your account yet/.test(un.first.err) || un.first.btn !== "Sign out anyway" || un.first.resyncs !== 1)
+    fail("Sign out with unsent picks must warn and try to send them first: " + JSON.stringify(un.first));
+  if (un.reloads !== 1 || un.ls !== "dnd-theme,other,ufc_theme,ufc_whatsnew_seen") fail("a second tap on Sign out anyway must sign out");
   const none = await run({ email: null });
   if (none.reloads || none.calls.length || none.ls.indexOf("ufc_preds") < 0) fail("Sign out with no email account signed in must do nothing");
 }
