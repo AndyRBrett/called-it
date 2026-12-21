@@ -320,6 +320,16 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
   check("terms.html says zero tolerance, and names Report and Block", /zero tolerance/i.test(terms) && /Report[\s\S]*Block/.test(terms));
   check("signing in asks for the Terms tick (18+, Terms and Privacy linked) right above the send button",
     /<label class="acct-agree"><input type="checkbox" id="acctAgree"[^\n]*18 or older[^\n]*href="terms\.html"[^\n]*href="privacy\.html"[^\n]*<\/label>\n\s*<button class="nm-btn" id="acctSendBtn"/.test(html));
+  {
+    // App Review's password sign-in: one address only, behind the same Terms
+    // tick, through GoTrue's password grant, and the password never kept.
+    const ps = html.slice(html.indexOf("function acctPassSignIn"), html.indexOf("function _acctOtp"));
+    check("the App Review password sign-in is for one address, needs the Terms tick and keeps no password",
+      /var REVIEW_EMAIL="calleditmmapicks\+appreview@gmail\.com";/.test(html) && /if\(!_acctIsReview\(email\)\|\|!pass\)return;/.test(ps) &&
+        /acctAgree"\)\.checked/.test(ps) && /grant_type=password/.test(ps) && /passEl\.value="";/.test(ps) &&
+        !/localStorage\.setItem\([^)]*pass/i.test(ps) && (html.match(/grant_type=password/g) || []).length === 1 &&
+        /if\(_acctIsReview\(email\)\)\{_acctReviewSync\(\);return;\}/.test(html));
+  }
   check("terms.html sets the age at 18", /at least 18 years old/.test(terms) && !/\b17\b/.test(terms.replace(/Effective[^<]*/, "")));
   // Opening a legal page from the menu is a navigation through sw.js; it must be
   // cached under its own key, never over the app shell './' (Codex on #289), or
