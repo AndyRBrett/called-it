@@ -498,6 +498,32 @@ async function main() {
     });
     assert("Year Wrapped is in the menu in December and not in October", menu.dec === "" && menu.oct === "none");
     assert("Edit Profile shows in the menu's account area only when signed in", menu.signedIn ? menu.profile === "" : menu.profile === "none");
+    // Live with nothing on says what's next; its button goes on to the picks,
+    // and a swipe there can't pick a bout nobody can see.
+    const wait = await page.evaluate(() => {
+      const real = window.fnIsLive; window.fnIsLive = () => false;
+      try {
+        window.goTab("live");
+        const m = document.getElementById("fnMode"), shown = (id) => getComputedStyle(document.getElementById(id)).display !== "none";
+        const w = { on: m.classList.contains("fn-mode-wait"), wait: shown("fnWaitBody"), pre: shown("fnPreBody"), next: document.getElementById("fnw-next").textContent, tall: document.getElementById("fnWaitBody").getBoundingClientRect().bottom <= innerHeight };
+        const before = JSON.stringify(window.preds);
+        const t = (type, x) => { const e = new Event(type, { bubbles: true }); e.touches = e.changedTouches = [{ clientX: x, clientY: 300 }]; m.dispatchEvent(e); };
+        t("touchstart", 300); t("touchend", 100); w.swiped = JSON.stringify(window.preds) !== before || document.getElementById("acctBg").classList.contains("open");
+        document.getElementById("fnw-picks").click(); w.after = shown("fnPreBody") && !shown("fnWaitBody");
+        window.goTab("cards"); return w;
+      } finally { window.fnIsLive = real; }
+    });
+    assert("Live with no card on says what's next, then goes on to the picks " + JSON.stringify(wait), wait.on && wait.wait && !wait.pre && /^(Next up|Last card): /.test(wait.next) && wait.tall && !wait.swiped && wait.after);
+    // Compare, Sim it and AI are one tap away under every bout, and stay open through a redraw.
+    const tools = await page.evaluate(() => {
+      const b = document.querySelector("#app .tools-btn"), box = b && document.getElementById(b.getAttribute("aria-controls"));
+      if (!box) return null;
+      const closed = box.hidden; b.click();
+      const has = [...box.querySelectorAll("button")].map((x) => x.textContent), open = !box.hidden;
+      window.render(); const b2 = document.querySelector("#app .tools-btn"), kept = b2.getAttribute("aria-expanded") === "true"; b2.click();
+      return { closed, open, kept, has };
+    });
+    assert("More about this fight holds AI, Compare and Sim it, and survives a redraw " + JSON.stringify(tools), tools && tools.closed && tools.open && tools.kept && tools.has[0] === "⚡ AI" && tools.has[1] === "Compare Fighters");
     // Themes sit folded under one row that names the one in use.
     const th = await page.evaluate(() => {
       const list = document.getElementById("themeList"), now = document.getElementById("themeNow"), was = document.body.getAttribute("data-theme") || "octagon";
