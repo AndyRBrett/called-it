@@ -267,6 +267,10 @@ UFC and Getty. Any paid feed would sit behind a Supabase function so its key
 never ships in the app, and buying one first needs Andy to change his saved
 rule against paying for services for his free hobby apps.
 
+## Later: the Ice Cold header ridge (idea, not started)
+
+The Ice Cold theme's header ridge is a mountain range that turns blue when a bout goes live. That is close to Coors Light's color-changing mountains. The idea is to redraw it as icicles that turn blue the same way (`svBuildRidges` and `.sv-ridge` in index.html). Andy said not yet on Dec 21, 2026, so the ridge stays as it is until he raises it.
+
 ## Apple guidelines this rests on (read 2026-12-18, last updated 2026-10-16)
 
 - 4.2: "elevate it beyond a repackaged website"; 4.2.2 no "web clippings".
