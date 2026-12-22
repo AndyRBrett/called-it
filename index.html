@@ -4908,24 +4908,6 @@ function _restoreMyPicks(){
   });
 }
 // picks-restore:end
-function reconcileMyPicks(){
-  if(!Object.keys(preds).length&&!Object.keys(preds_method).length)return;
-  // Only clear local picks when the ENTIRE table is empty (admin wipe signal).
-  // Checking only this user's rows would false-positive on a sync failure.
-  fetch(SUPABASE_URL+"/rest/v1/picks?select=user_id&limit=1",{
-    headers:{apikey:SUPABASE_ANON,Authorization:_authBearer()}
-  }).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(rows){
-    if(!Array.isArray(rows)||rows.length>0)return;
-    preds={};preds_method={};preds_conf={};preds_fotn={};resolvedPicks={};
-    try{localStorage.removeItem("ufc_preds");}catch(e){}
-    try{localStorage.removeItem("ufc_method");}catch(e){}
-    try{localStorage.removeItem("ufc_conf");}catch(e){}
-    try{localStorage.removeItem("ufc_fotn");}catch(e){}
-    try{localStorage.removeItem("ufc_resolved");}catch(e){}
-    render();
-    toast("Picks were reset — make new picks!");
-  }).catch(function(){});
-}
 // Supabase REST caps responses at 1000 rows — page with Range headers so no
 // picks are silently dropped as the table grows. Callers must pass a stable
 // ORDER (ideally ending in a unique column combo) or rows can shift between pages.
@@ -13951,13 +13933,13 @@ function guestOffer(code){
     }
     var go=_htEl("button","nm-btn",ev?"Make my picks":"Sign in to join");go.type="button";
     go.onclick=function(){
-      if(!ev){closeGuest();guestSignIn(code);return;}
+      if(!ev){closeGuest();guestSignIn(code,r&&r.name);return;}
       guestStart(code,r&&r.name);openFN(ev);
     };
     box.appendChild(go);
     if(ev){
       var si=_htEl("button","ht-alt","I already have an account");si.type="button";
-      si.onclick=function(){closeGuest();guestSignIn(code);};box.appendChild(si);
+      si.onclick=function(){closeGuest();guestSignIn(code,r&&r.name);};box.appendChild(si);
     }
     box.appendChild(_htEl("p","gs-fine",(ev?"No sign-up to start: your picks stay on this phone until you sign in. ":"")+"Free, for points only. For ages 18 and up."));
     if(_iosBrowser())box.appendChild(_htEl("p","gs-fine","Already have the app? Open it, tap 👥 on League and type "+code+"."));
@@ -13975,10 +13957,11 @@ function guestStart(code,name){
 }
 // Signing in: the code waits where a tapped invite's always has, and
 // _postSignIn picks it up.
-function guestSignIn(code){
-  code=code||(_guest&&_guest.code);if(!code)return;
+function guestSignIn(code,name){
+  if(!code){code=_guest&&_guest.code;name=_guestRoom();}
+  if(!code)return;
   try{localStorage.setItem("ufc_room_join",code);}catch(e){}
-  openAcct({title:"Join "+_guestRoom(),text:_guestCount()?"Your picks go with you.":"Then your picks count on its board."});
+  openAcct({title:"Join "+(name||"the room"),text:_guestCount()?"Your picks go with you.":"Then your picks count on its board."});
 }
 function _guestCount(){return _guest?Object.keys(_guest.mine).filter(function(k){return preds[k];}).length:0;}
 // Called by _postSignIn before it joins anything: hands over the room and the
@@ -13992,7 +13975,9 @@ function guestEnd(){
     if(g.mine[k]&&preds[k]&&fightLocked(ev,f)){delete preds[k];delete preds_method[k];delete preds_conf[k];late++;}
   });});
   if(late){save();saveMethod();saveConf();}
-  try{localStorage.setItem("ufc_room_join",g.code);}catch(e){}
+  // A code already waiting is the later choice (they opened another room's
+  // invite and signed in from there), so it wins over the room they tried.
+  try{if(!localStorage.getItem("ufc_room_join"))localStorage.setItem("ufc_room_join",g.code);}catch(e){}
   _guest=null;_guestSave();
   // A new account has no name yet: ask for one, then send the picks.
   if(!window._pp)window._pp=function(){syncAllPicks();};
@@ -21880,7 +21865,6 @@ document.addEventListener("DOMContentLoaded",function(){
     }
   }
   setTimeout(checkWhatsNew, 1200);
-  setTimeout(reconcileMyPicks, 1500);
   setTimeout(syncAllPicks, 2000);
   setTimeout(fetchCommunityPicks, 3000);
   // Skip the full-table poll while the app is backgrounded (returning to the

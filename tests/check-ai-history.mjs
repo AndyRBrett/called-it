@@ -309,10 +309,6 @@ try {
       if(payload.question==='Delayed advice')await new Promise(resolve=>releaseAnswer=resolve);
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({breakdown:'No recorded meeting. Gautier is a middleweight.',sources:[{url:source.url,title:'Career records'},{url:'javascript:alert(1)',title:'bad'}]})});
     }
-    // An empty picks table is the app's admin-wipe signal (reconcileMyPicks),
-    // which clears local picks: answering '[]' there raced the userPicks checks.
-    if(/\/rest\/v1\/picks\?select=user_id&limit=1/.test(route.request().url()))
-      return route.fulfill({status:200,contentType:'application/json',body:'[{"user_id":"someone"}]'});
     return route.fulfill({status:200,contentType:'application/json',body:'[]'});
   });
   await page.addInitScript(()=>{localStorage.setItem('ufc_whatsnew_seen','9999');localStorage.setItem('ufc_ai_consent','1');});

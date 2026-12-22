@@ -119,6 +119,15 @@ try {
   check("League says how to open the room's board, and shows no one", /board opens when you sign in/.test(s) && /Join Garage/.test(s), s);
   s = await page.evaluate(() => { guestSignIn(); return { o: __open(), t: document.getElementById("acctTitle").textContent, d: document.getElementById("acctDesc").textContent, tick: document.getElementById("acctAgree").checked }; });
   check("joining goes through the usual sign-in, Terms tick and all", s.o.includes("acctBg") && s.t === "Join Garage <b>Crew</b>" && /picks go with you/.test(s.d) && s.tick === false, JSON.stringify(s));
+  s = await page.evaluate(async () => {
+    closeAcct(); const asGuest = JSON.stringify(_guest), was = preds; const g = localStorage.getItem("ufc_guest");
+    window._roomApi = () => Promise.resolve([{ name: "Second Crew", players: 2 }]);
+    await guestOffer("BBBBBBBBBB"); document.querySelector("#guestBody .ht-alt").click();
+    const t = document.getElementById("acctTitle").textContent; guestEnd(); const joins = localStorage.getItem("ufc_room_join");
+    closeAcct(); _guest = JSON.parse(asGuest); localStorage.setItem("ufc_guest", g); preds = was; localStorage.removeItem("ufc_room_join"); window._pp = null;
+    return { t, joins };
+  });
+  check("signing in from another room's invite joins that room, not the one being tried", s.t === "Join Second Crew" && s.joins === "BBBBBBBBBB", JSON.stringify(s));
   s = await page.evaluate(() => {
     closeAcct(); window._pp = null; EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post";
     const order = []; window._sessEmail = () => "a@b.c"; window._roomsAfterSignIn = () => order.push("join " + localStorage.getItem("ufc_room_join") + " guest=" + _guestOn()); window.syncAllPicks = () => order.push("send " + Object.values(preds).join()); window.checkName = (cb) => { order.push("name"); userName = "🥊 New"; cb(); };

@@ -17,6 +17,9 @@
 //   - a magic link that fails to verify goes back to the session it replaced
 //   - in a browser: the menu says "Signed out · Tap to sign back in", Rooms
 //     and the sign-in sheet say sign back in, with the email filled in
+//   - a signed-out phone keeps its picks. Startup used to read an empty picks
+//     table as "an admin wiped the game" and clear them; since 0040 the public
+//     key sees nobody's picks, so every signed-out start looked like that
 //
 // Unit checks run the real auth section of index.html in a VM against a
 // stubbed GoTrue; the last section boots the app headlessly.
@@ -192,6 +195,7 @@ for (const [label, reply] of [["a refusal", { status: 400, json: { msg: "not fou
         sessionStorage.setItem("seeded", "1");
         localStorage.setItem("ufc_sb_session", JSON.stringify({ access_token: "old", refresh_token: "rt-1", expires_at: now - 10, user_id: "u-andy", email: "andy@example.com" }));
         localStorage.setItem("ufc_name", "🥊 AB"); localStorage.setItem("ufc_whatsnew_seen", "9999");
+        localStorage.setItem("ufc_preds", JSON.stringify({ "2026-10-10|Main|A One|B Two": "A One" }));
       } catch (e) {}
     }, NOW);
     await page.route(/supabase\.co/, (route) => {
@@ -220,6 +224,8 @@ for (const [label, reply] of [["a refusal", { status: 400, json: { msg: "not fou
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(800);
     check("browser: a reload stays signed out as the same player, minting nothing", await page.evaluate(() => window.USER_ID === "u-andy") && !calls.some((u) => /signup/.test(u)));
+    await page.waitForTimeout(3000);
+    check("browser: ...and its picks are still on the phone, though the server shows it nobody's", await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem("ufc_preds") || "{}")).join() === "A One") && calls.some((u) => /\/rest\/v1\/picks/.test(u)));
     check("browser: no page errors", errors.length === 0 || (console.error("    " + errors.join("\n    ")), false));
   } finally { await browser.close(); server.close(); }
 }
