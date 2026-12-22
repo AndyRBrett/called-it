@@ -10126,7 +10126,7 @@ function localClock(ev,t){
   var ms=_segMs(ev,t);
   if(ms===null)return to12hr(t);
   try{
-    var d=new Date(ms),z=d.toLocaleTimeString("en-US",{timeZoneName:"short"}).split(" ").pop();
+    var d=new Date(ms),z=d.toLocaleTimeString("en-US",{timeZoneName:"short"}).replace(/^.*\s/,"");
     var day=d.toLocaleDateString("en-CA")===ev.date?"":" ("+d.toLocaleDateString("en-US",{weekday:"short"})+")";
     return d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\u202f/g," ")+" "+(_TZ_PLAIN[z]||z)+day;
   }catch(e){return to12hr(t)+" ET";}
