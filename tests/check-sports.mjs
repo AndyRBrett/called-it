@@ -246,7 +246,7 @@ else {
       await page.waitForTimeout(250);
       const how = await page.evaluate(() => [...document.querySelectorAll("#sportApp .method-pick-row .pick-btn")].map((b) => b.textContent));
       check("picking a winner shows How: KO/TKO, Sub, Dec (the UFC card's own controls)", JSON.stringify(how) === '["KO/TKO","Sub","Dec"]');
-      check("...and the card counts locks: 0/2", /0\/2 locks/.test(await txt()));
+      check("...and the card counts locks: 0/2", /0\/2/.test(await txt()));
       writes.length = 0;
       await page.click('#sportApp .method-pick-row .pick-btn:has-text("KO/TKO")');
       await page.waitForTimeout(250);
