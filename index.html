@@ -845,7 +845,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .stat:last-child{border-right:none}
 .sv{font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.05em;line-height:1;color:var(--text)}
 .sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;font-weight:500}
-.filter-wrap{padding:10px var(--gut);border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card)}
+.filter-wrap{margin-bottom:var(--sec);padding:10px var(--gut);border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card)}
 .filter-wrap::-webkit-scrollbar{display:none}
 .ftab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--border);background:none;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:var(--font-body)}
 .ftab:hover{color:var(--muted2);border-color:var(--border2)}
@@ -872,7 +872,7 @@ body.sport-other .ps-all{display:none}
    band per card with its bouts in corners. */
 .sport-hero{padding:var(--sec) var(--gut)}
 .sport-hero .cd-wrap{display:flex}
-.sport-stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:10px}
+.sport-stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:0 var(--gut) var(--sec)}
 /* Ranks: sport + room on one row, the UFC-only period tabs beneath it. */
 .lb-ctl{padding:10px 12px 2px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .lb-ctl-row{display:flex;align-items:center;gap:8px}
@@ -1072,7 +1072,7 @@ body.sport-other .ps-all{display:none}
   background:currentColor;opacity:.3;margin-right:6px;vertical-align:middle}
 .lb-scope-btn.active{background:none;color:var(--red);border-color:var(--red);box-shadow:none}
 .lb-scope-btn.active::before{opacity:1}
-.picks-widget{background:var(--card);border-top:1px solid var(--border);margin:var(--sec) var(--gut);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card)}
+.picks-widget{background:var(--card);border-top:1px solid var(--border);margin:0 var(--gut) var(--sec);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card)}
 .picks-toggle{width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:var(--font-body);transition:background .15s}
 .picks-toggle:hover{background:rgba(255,255,255,.02)}
 .picks-toggle-left{display:flex;align-items:center;gap:10px}
