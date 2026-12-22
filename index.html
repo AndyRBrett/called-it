@@ -5299,7 +5299,7 @@ function renderPicksSheet(){
   list.textContent="";cta.hidden=true;
   if(!ev){title.textContent="Your Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
   title.textContent=ev.name;
-  when.textContent=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+(ev.time?" · Main card "+to12hr(ev.time)+" ET":"");
+  when.textContent=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+(ev.time?" · Main card "+localClock(ev,ev.time):"");
   var picked=0,open=0,right=0,done=0,firstOpen=null;
   ev.fights.forEach(function(f){
     var ak=_myPickKey(ev,f),mine=ak?preds[ak]:"",decided=boutDecided(f),locked=!decided&&fightLocked(ev,f);
@@ -6188,7 +6188,7 @@ function updateCountdown(){
     // The ET card date (noon, so no timezone moves it a day) and the main card's
     // ET bell, the way every event block states it.
     var wt=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
-    if(!isNaN(h))wt+=" · Main card "+to12hr(ev.time)+" ET";
+    if(!isNaN(h))wt+=" · Main card "+localClock(ev,ev.time);
     if(when.textContent!==wt)when.textContent=wt;
   }
   _heroPicks(ev,diff<=0&&!evConcluded(ev));
@@ -10116,6 +10116,22 @@ function to12hr(t){
   var ap=h>=12?"PM":"AM";h=h%12||12;
   return h+":"+(m===0?"00":String(m).padStart(2,"0"))+" "+ap;
 }
+// local-clock:start
+// A card's clocks are kept in Eastern time; a player reads them in their own.
+// "Main card 9:00 PM ET" beside "Locks at 8:00 PM" on the same phone made
+// everyone outside the east do the sum. The zone is always named, and the day
+// too when the start falls on another date there.
+var _TZ_PLAIN={EST:"ET",EDT:"ET",CST:"CT",CDT:"CT",MST:"MT",MDT:"MT",PST:"PT",PDT:"PT",AKST:"AKT",AKDT:"AKT",HST:"HT",HDT:"HT"};
+function localClock(ev,t){
+  var ms=_segMs(ev,t);
+  if(ms===null)return to12hr(t);
+  try{
+    var d=new Date(ms),z=d.toLocaleTimeString("en-US",{timeZoneName:"short"}).replace(/^.*\s/,"");
+    var day=d.toLocaleDateString("en-CA")===ev.date?"":" ("+d.toLocaleDateString("en-US",{weekday:"short"})+")";
+    return d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\u202f/g," ")+" "+(_TZ_PLAIN[z]||z)+day;
+  }catch(e){return to12hr(t)+" ET";}
+}
+// local-clock:end
 // fight-week-intel:start
 // Curated fight-week links (interviews, breakdowns, camp pieces), built by
 // intel.py into the static intel.json and fetched once per session. It is a
@@ -10413,6 +10429,8 @@ var WHATS_NEW=[
    desc:"Compare, Sim it and ⚡ AI now sit under More about this fight, so your pick stands out. Live says what's next between cards. Small text is bigger, and two fighters with the same surname show their initials."}
   ,{id:"2026-12-22-pick-flow",emoji:"🥊",title:"Run through the whole card",
    desc:"Make your picks now shows the whole card as bars on top, lets you change a pick by tapping the other fighter, and ends on a Card called screen: your locks, your boldest underdog and what it's worth if they all hit."}
+  ,{id:"2026-12-22-zlocal-times",emoji:"🕗",title:"Fight times in your time zone",
+   desc:"Main card and prelim times now show in your own time zone, so there's no more adding or subtracting from Eastern."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11009,9 +11027,9 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var evname=document.createElement("div");evname.className="ev-name";evname.textContent=ev.name;band.appendChild(evname);
   var evrow=document.createElement("div");evrow.className="ev-row";
   function det(icon,txt){var d=document.createElement("span");d.className="ev-detail";d.textContent=txt;evrow.appendChild(d);}
-  if(ev.venue||ev.loc){det("pin",[ev.venue,ev.loc].filter(Boolean).join(", "));}det("tv",ev.tv);det("clk","Main card "+to12hr(ev.time)+" ET");
-  if(ev.prelimTime){det("clk","Prelims "+to12hr(ev.prelimTime)+" ET");}
-  if(ev.earlyPrelimTime){det("clk","Early prelims "+to12hr(ev.earlyPrelimTime)+" ET");}
+  if(ev.venue||ev.loc){det("pin",[ev.venue,ev.loc].filter(Boolean).join(", "));}det("tv",ev.tv);det("clk","Main card "+localClock(ev,ev.time));
+  if(ev.prelimTime){det("clk","Prelims "+localClock(ev,ev.prelimTime));}
+  if(ev.earlyPrelimTime){det("clk","Early prelims "+localClock(ev,ev.earlyPrelimTime));}
   band.appendChild(evrow);
   var badges=document.createElement("div");badges.className="ev-badges";
   if(isFeat){var bn=document.createElement("span");bn.className="badge b-next";bn.textContent="Next Up";badges.appendChild(bn);}
