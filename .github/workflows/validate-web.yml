@@ -57,6 +57,7 @@
 #   check:home      — the next card starts open and later ones closed, a search still opens its card, and a tap sticks
 #   check:league    — League opens on the standings, what isn't urgent sits below, and a failed load can be tried again
 #   check:roomhome  — who in your room is in for the next card: counts only, members only, gone at the first bell
+#   check:matchups  — a room's matchups score by the board, never move once finished, pair everyone who plays, and only members can draw or read them
 #   check:swap      — a bout pulled from a card alerts exactly the people who picked it, once, before it locks
 #   check:iq        — the AI Fight IQ write-up never states a number it wasn't given, stays on Claude, is capped
 #   check:guide     — FightBot's app guide matches scoring.js and the app's real buttons, stays on Claude, is bounded
@@ -284,6 +285,9 @@ jobs:
       - name: Your room on the home screen
         if: inputs.scope != 'data'
         run: npm run check:roomhome
+      - name: Room matchups
+        if: inputs.scope != 'data'
+        run: npm run check:matchups
       - name: AI historical fight questions
         if: inputs.scope != 'data'
         run: npm run check:history

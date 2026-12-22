@@ -380,6 +380,28 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rst-add{background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer}
 .rst-add .rst-av{background:none;border:2px dashed var(--border2)}
 .rst-add .rst-av::before{display:none}
+.rst-mm{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;justify-content:center;text-align:left;margin:0 0 12px;padding:8px 12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font:400 13px/1.35 var(--font-body);cursor:pointer}
+.rst-mm b{font-weight:700;font-size:14px}.rst-mm span{color:var(--muted)}
+/* Room matchups on League (matchups block). */
+.mm{margin:0 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--border2);border-radius:14px}
+.mm-hd{font:700 13px var(--font-body);color:var(--text);margin:0 0 10px}
+.mm-me{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 8px;background:var(--card2);border:1px solid var(--border);border-radius:12px}
+.mm-side{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
+.mm-av{width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font:700 20px var(--font-body);color:var(--text)}
+.mm-nm{max-width:100%;font-weight:700;font-size:14px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm-rec{font-size:12px;color:var(--muted)}
+.mm-sc{font:700 22px var(--font-body);color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mm-w .mm-a .mm-av,.mm-l .mm-b .mm-av{border-color:var(--green)}
+.mm-say{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--text);text-align:center}
+.mm-rest,.mm-tbl{list-style:none;margin:10px 0 0;padding:0}
+.mm-g{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;min-height:32px;font-size:13px;color:var(--text);border-top:1px solid var(--border)}
+.mm-l,.mm-r{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mm-l{text-align:right}
+.mm-s{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.mm-win{font-weight:700}.mm-win::after{content:" ✓";color:var(--green)}
+.mm-last{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.mm-recs{margin-top:8px}.mm-recs summary{min-height:44px;display:flex;align-items:center;font:600 13px var(--font-body);color:var(--text);cursor:pointer}
+.mm-recs summary::before{content:"▸";margin-right:8px;color:var(--muted)}.mm-recs[open] summary::before{content:"▾"}
+.mm-tbl{margin:0}.mm-tbl li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;color:var(--text);border-top:1px solid var(--border)}.mm-tbl b{font-variant-numeric:tabular-nums}.mm-mine{font-weight:700}
+.mm-how{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .sc-hd{display:flex;align-items:center;justify-content:space-between}
 .sc-t{font:700 15px var(--font-body);color:var(--text);margin:0}
 .sc-x{width:44px;height:44px;margin-right:-14px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer}
@@ -1711,7 +1733,9 @@ path.lb-race-l{fill:none}
 /* The title on the line tonight (room-belt block): the room's 🏆 champion, their
    defense count, and who walks out with the belt if the card ended now. */
 .fnl-belt{margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.04));border:1px solid rgba(212,175,55,.4)}
-.fnl-belt[hidden]{display:none}
+.fnl-belt[hidden],.fnl-mm[hidden],.fn-tv .fnl-mm{display:none}
+.fnl-mm{display:flex;flex-direction:column;gap:3px;margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.fnl-mm-t{font:700 13px var(--font-body);color:#fff}.fnl-mm-s{font:600 12px var(--font-body);color:rgba(255,255,255,.7)}
 .fnl-belt-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:700 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .fnl-belt-ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .fnl-belt-def{white-space:nowrap}
@@ -2758,6 +2782,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <div class="fnl-panel">
         <div class="fnl-belt" id="fnl-belt" hidden></div>
+        <div class="fnl-mm" id="fnl-mm" hidden></div>
         <div class="fnl-panel-hd">League tonight</div>
         <div class="fnl-stand" id="fnl-stand"></div>
         <section class="fnl-lead" id="fnl-lead" aria-label="Room Lead Watch" hidden></section>
@@ -8332,6 +8357,7 @@ function updateFNLive(){
   if(jump)jump.classList.toggle("show",!fnAutoFollow&&liveIdx>=0&&liveIdx!==fnIdx);
   fnRenderStandings();
   if(typeof fnRenderBelt==="function")try{fnRenderBelt();}catch(e){console.warn("[belt]",e);}
+  if(typeof mmRenderLive==="function")try{mmRenderLive();}catch(e){console.warn("[matchups]",e);}
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   if(typeof fcRender==="function")try{fcRender(f);}catch(e){console.warn("[calls]",e);}
   if(typeof hgRender==="function")try{hgRender(f);}catch(e){console.warn("[hedges]",e);}
@@ -10442,6 +10468,8 @@ var WHATS_NEW=[
    desc:"See who in your room is in for the next card: a ring fills around each friend as they pick, with a tick when they've called every fight. Who they picked stays hidden until each fight locks."}
   ,{id:"2026-12-22-zzzzzone-badge",emoji:"🟩",title:"One badge everywhere",
    desc:"The rounded C!T badge from the iPhone app is now the web app's icon and header too, and the 2027 season badges match it. To get the new icon on your Home Screen, add the app again from the Share menu."}
+  ,{id:"2026-12-22-zzzzzzmatchups",emoji:"🆚",title:"Room matchups",
+   desc:"Every card now pairs your room up, one against one. More points on the card wins, and your record builds all season. See who you face on the home screen, and everyone's matchups on League with your room selected."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -13907,13 +13935,16 @@ function roomStripSync(){
     });
   }
   roomsRefreshForBoard();          // who's in the room, re-read at most once a minute
+  if(typeof mmLoad==="function")mmLoad(room,ev);   // draws this card's matchups the first time anyone looks
   if(!_rst.rows){box.hidden=true;box._sig="";return;}   // never a guess: it shows once the counts are in
   var names=Object.create(null);
   (_commRows||[]).forEach(function(p){if(p.user_id&&p.nickname)names[p.user_id]=p.nickname;});
   var mine=ev.fights.filter(function(f){var k=_myPickKey(ev,f);return k&&!pickSendState(k);}).length;
   if(typeof userName==="string"&&userName)names[USER_ID]=userName;
   var ppl=roomStripPeople(room,ev,_rst.rows,USER_ID,mine,names),total=ev.fights.length;
-  var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];})]);
+  ppl.forEach(function(p){if(p.nick)names[p.id]=p.nick;});
+  var mb=typeof mmBrief==="function"?mmBrief(room,ev,(_commRows||[]).slice().reverse(),names):null;
+  var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];}),mb&&[mb.name,mb.say]]);
   if(box._sig===sig&&!box.hidden)return;
   box._sig=sig;box.textContent="";box.hidden=false;
   var top=_htEl("div","rst-top");top.appendChild(_htEl("h2","rst-nm","👥 "+room.name));
@@ -13921,6 +13952,11 @@ function roomStripSync(){
   go.onclick=function(){selectRoom(room.id);goTab("league");};
   top.appendChild(go);box.appendChild(top);
   box.appendChild(_htEl("p","rst-say",roomStripSay(ppl,total)));
+  if(mb){
+    var mg=_htEl("button","rst-mm");mg.type="button";
+    mg.appendChild(_htEl("b",null,"🆚 You vs. "+(mb.m.foe?mb.name:"the room")));mg.appendChild(_htEl("span",null,mb.say));
+    mg.onclick=function(){mmOpen(room.id);};box.appendChild(mg);
+  }
   var ul=_htEl("ul","rst-who");
   ppl.forEach(function(p){
     var nm=splitNick(p.nick),label=p.me?"You":(nm.name||"New here"),li=_htEl("li","rst-p"+(p.all?" rst-in":""));
@@ -13936,6 +13972,229 @@ function roomStripSync(){
   box.appendChild(ul);
 }
 // room-strip:end
+// matchups:start
+// Room matchups (0041_room_matchups.sql): on every card the room's players are
+// paired off, one against one, and records build over the season. The database
+// keeps only who faces whom; results are worked out here from the board's own
+// scorer (boardStandings for that card, room members only), so a matchup can
+// never disagree with the standings. More points on the card wins, level is a
+// draw. Someone who made no picks loses to someone who did; if neither did, it
+// doesn't count. With an odd number one player faces the room: the average of
+// everyone else in the draw who picked. Room bingo points don't count here.
+// Names go in with textContent.
+var MM_POLL_MS=300000;
+var _mm={room:"",key:"",at:0,rows:null,busy:"",off:false};
+// The room's matchups; asking for a card also draws it if it hasn't been. At
+// most one request per room and card every five minutes. mmSync redraws.
+function mmLoad(room,ev){
+  if(!room||!ev||_mm.off||!_sessEmail())return;
+  var key=room.id+"|"+ev.date+"|"+room.members.length;
+  if(_mm.room!==room.id){_mm.room=room.id;_mm.rows=null;}
+  if(_mm.key!==key){_mm.key=key;_mm.at=0;}
+  if(_mm.busy===key||Date.now()-_mm.at<MM_POLL_MS)return;
+  _mm.busy=key;
+  _roomRpc("room_matchups",{p_room:room.id,p_date:ev.date}).then(function(a){
+    if(_mm.key!==key)return;
+    var was=JSON.stringify(_mm.rows);
+    _mm.busy="";_mm.at=Date.now();_mm.rows=Array.isArray(a)?a:[];
+    if(JSON.stringify(_mm.rows)!==was){roomStripSync();if(_lbPanelOpen())loadLeaderboard(true);}
+  }).catch(function(e){
+    if(_mm.key!==key)return;
+    _mm.busy="";_mm.at=Date.now();
+    if(/room_matchups|does not exist|schema cache/i.test((e&&e.message)||""))_mm.off=true;
+  });
+}
+function mmRowsFor(room){return room&&_mm.room===room.id?_mm.rows:null;}
+// A card's state: "pre", "live" or "final", or null when there's no record of it.
+function mmCardState(date){
+  var ev=EVENTS.filter(function(e){return e.date===date;})[0];
+  if(_eventFinished(date))return "final";
+  if(ev)return picksLocked(ev)?"live":"pre";
+  return date>=_fzTodayET()?"pre":null;
+}
+function _mmRound(n){return Math.round(n*10)/10;}
+function _mmPts(n){return n%1===0?String(n):n.toFixed(1);}
+// One entry per drawn card, oldest first: {date, state, games:[{a,b,pa,pb,res}]}.
+// b is null for "the room"; pa/pb are null for someone with no picks on it; res
+// is "a", "b", "d" (a draw) or null (not over, or nobody picked).
+function mmCards(mrows,picks,members){
+  var by=Object.create(null);
+  (mrows||[]).forEach(function(m){if(m&&m.event_date&&m.user_a)(by[m.event_date]=by[m.event_date]||[]).push(m);});
+  return Object.keys(by).sort().map(function(d){
+    var st=mmCardState(d),pts=Object.create(null),ids=[];
+    if(st!=="pre")boardStandings(picks||[],{date:d,users:members}).forEach(function(u){if(u.user_id)pts[u.user_id]=userPts(u);});
+    by[d].forEach(function(m){ids.push(m.user_a);if(m.user_b)ids.push(m.user_b);});
+    var of=function(id){return id in pts?pts[id]:null;};
+    return {date:d,state:st,games:by[d].map(function(m){
+      var a=of(m.user_a),b=null;
+      if(m.user_b)b=of(m.user_b);
+      else{
+        var o=ids.filter(function(x){return x!==m.user_a&&x in pts;});
+        if(o.length)b=_mmRound(o.reduce(function(t,x){return t+pts[x];},0)/o.length);
+      }
+      var res=null;
+      if(st==="final"&&(a!==null||b!==null))res=a===null?"b":b===null?"a":a>b?"a":b>a?"b":"d";
+      return {a:m.user_a,b:m.user_b||null,pa:a,pb:b,res:res};
+    })};
+  });
+}
+// Records over a season's finished cards: user_id -> {w,l,d}.
+function mmRecords(cards,season){
+  var r=Object.create(null),at=function(id){return r[id]||(r[id]={w:0,l:0,d:0});};
+  cards.forEach(function(c){
+    if(season&&(c.date<season.start||c.date>season.end))return;
+    c.games.forEach(function(g){
+      if(!g.res)return;
+      var a=at(g.a),b=g.b?at(g.b):null;
+      if(g.res==="d"){a.d++;if(b)b.d++;}
+      else if(g.res==="a"){a.w++;if(b)b.l++;}
+      else{a.l++;if(b)b.w++;}
+    });
+  });
+  return r;
+}
+function mmRecText(r){r=r||{w:0,l:0,d:0};return r.w+"-"+r.l+(r.d?"-"+r.d:"");}
+// How two players stand against each other over every card, from a's side.
+function mmSeries(cards,a,b){
+  var s={w:0,l:0,d:0};
+  cards.forEach(function(c){c.games.forEach(function(g){
+    if(!g.res||!b||!((g.a===a&&g.b===b)||(g.a===b&&g.b===a)))return;
+    if(g.res==="d")s.d++;else if((g.res==="a")===(g.a===a))s.w++;else s.l++;
+  });});
+  return s;
+}
+function mmGameOf(card,me){return card?card.games.filter(function(g){return g.a===me||g.b===me;})[0]||null:null;}
+// My matchup, always from my side.
+function mmMine(card,me){
+  var g=mmGameOf(card,me);if(!g)return null;
+  var a=g.a===me;
+  return {foe:a?g.b:g.a,me:a?g.pa:g.pb,them:a?g.pb:g.pa,res:!g.res?null:g.res==="d"?"d":(g.res==="a")===a?"w":"l"};
+}
+function mmSeriesText(s,name){
+  var n=s.w+s.l+s.d;
+  if(!n)return "Your first matchup with "+name+".";
+  var t=mmRecText({w:Math.max(s.w,s.l),l:Math.min(s.w,s.l),d:s.d});
+  return s.w===s.l?"You're level with "+name+", "+t+".":(s.w>s.l?"You lead ":name+" leads ")+t+".";
+}
+// The line under your matchup. m from mmMine, s from mmSeries.
+function mmSay(m,s,name,state){
+  if(!m.foe){
+    if(state==="pre")return "Odd one out this card, so you're up against the room: beat everyone else's average.";
+    if(state==="live")return m.me===null?"You have no picks on this card.":m.them===null||m.me===m.them?"Level with the room.":m.me>m.them?"You're beating the room's average.":"The room's average is ahead of you.";
+    return m.res==="w"?"You beat the room.":m.res==="l"?"The room got you this time.":m.res==="d"?"Level with the room: a draw.":"No picks, so it doesn't count.";
+  }
+  if(state==="pre")return mmSeriesText(s,name);
+  if(state==="live"){
+    if(m.me===null&&m.them===null)return "Neither of you has picks on this card yet.";
+    if(m.me===null)return "You have no picks on this card.";
+    if(m.them===null)return name+" has no picks on this card.";
+    var d=Math.abs(m.me-m.them),p=_mmPts(d)+(d===1?" point":" points");
+    return !d?"All level.":m.me>m.them?"You're up by "+p+".":name+" is up by "+p+".";
+  }
+  return m.res==="w"?"You won this one. "+mmSeriesText(s,name):m.res==="l"?name+" won this one. "+mmSeriesText(s,name):m.res==="d"?"A draw. "+mmSeriesText(s,name):"Neither of you picked, so it doesn't count.";
+}
+// user_id -> nickname from pick rows, newest first.
+function mmNames(rows){
+  var n=Object.create(null);
+  (rows||[]).forEach(function(p){if(p.user_id&&!n[p.user_id]&&p.nickname&&String(p.nickname).trim())n[p.user_id]=p.nickname;});
+  return n;
+}
+function _mmWho(names,id){
+  if(!id)return {emoji:"👥",name:"The room"};
+  var s=splitNick(id===USER_ID?(typeof userName==="string"&&userName)||names[id]:names[id]);
+  return {emoji:s.emoji||(s.name||"?").charAt(0).toUpperCase(),name:id===USER_ID?"You":s.name||"New here"};
+}
+// The home strip's line and the live view's: who you face on this card. null
+// when you aren't in its draw.
+function mmBrief(room,ev,picks,names){
+  var rows=mmRowsFor(room);if(!rows||!rows.length||!ev)return null;
+  var cards=mmCards(rows,picks,room.members),card=cards.filter(function(c){return c.date===ev.date;})[0],m=mmMine(card,USER_ID);
+  if(!m)return null;
+  var nm=_mmWho(names,m.foe).name;
+  return {m:m,state:card.state,name:nm,say:mmSay(m,mmSeries(cards,USER_ID,m.foe),nm,card.state)};
+}
+function _mmSide(cls,who,rec){
+  var d=_htEl("div","mm-side "+cls);
+  d.appendChild(_htEl("span","mm-av",who.emoji));d.appendChild(_htEl("span","mm-nm",who.name));
+  if(rec!=null)d.appendChild(_htEl("span","mm-rec",rec));
+  return d;
+}
+function _mmScore(a,b,state){return state==="pre"?"vs":(a===null?"–":_mmPts(a))+" : "+(b===null?"–":_mmPts(b));}
+// League's Matchups panel for a room: yours on top, everyone else's under it,
+// then the season's records. `season` is the one on screen; a finished one
+// shows its records only. null when there's nothing to show.
+function mmBoardEl(room,picks,names,ev,season,past){
+  var rows=mmRowsFor(room);if(!rows||!rows.length)return null;
+  var cards=mmCards(rows,picks,room.members),card=past||!ev?null:cards.filter(function(c){return c.date===ev.date;})[0]||null;
+  if(!past&&ev){var sn=seasonOf(ev.date,seasonPlan(room));if(sn)season=sn;}
+  var recs=mmRecords(cards,season),ids=Object.keys(recs);
+  if(!card&&!ids.length)return null;
+  var box=_htEl("section","mm");box.id="mmPanel";box.setAttribute("aria-label","Room matchups");
+  box.appendChild(_htEl("h3","mm-hd","🆚 "+(card?"Matchups · "+ev.name.replace("UFC Fight Night: ",""):"Matchups")));
+  if(card){
+    var m=mmMine(card,USER_ID);
+    if(m){
+      var foe=_mmWho(names,m.foe),t=_htEl("div","mm-me"+(m.res?" mm-"+m.res:""));
+      t.appendChild(_mmSide("mm-a",_mmWho(names,USER_ID),mmRecText(recs[USER_ID])));
+      t.appendChild(_htEl("div","mm-sc",_mmScore(m.me,m.them,card.state)));
+      t.appendChild(_mmSide("mm-b",foe,m.foe?mmRecText(recs[m.foe]):"average"));
+      box.appendChild(t);
+      box.appendChild(_htEl("p","mm-say",mmSay(m,mmSeries(cards,USER_ID,m.foe),foe.name,card.state)));
+    }
+    var rest=card.games.filter(function(g){return g.a!==USER_ID&&g.b!==USER_ID;});
+    if(rest.length){
+      var ul=_htEl("ul","mm-rest");
+      rest.forEach(function(g){
+        var a=_mmWho(names,g.a),b=_mmWho(names,g.b),li=_htEl("li","mm-g");
+        li.appendChild(_htEl("span","mm-l"+(g.res==="a"?" mm-win":""),a.name));
+        li.appendChild(_htEl("span","mm-s",_mmScore(g.pa,g.pb,card.state)));
+        li.appendChild(_htEl("span","mm-r"+(g.res==="b"?" mm-win":""),b.name));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+  }
+  // How the last one went, until the next card's begins.
+  var last=past?null:cards.filter(function(c){return c.state==="final"&&(!card||c.date<card.date)&&mmGameOf(c,USER_ID);}).pop(),lm=last&&mmMine(last,USER_ID);
+  if(lm&&lm.res){
+    var ln=_mmWho(names,lm.foe).name;if(!lm.foe)ln="the room";
+    box.appendChild(_htEl("p","mm-last","Last card: "+(lm.res==="w"?"you beat "+ln:lm.res==="l"?(lm.foe?ln:"The room")+" beat you":"you drew with "+ln)+(lm.me!==null&&lm.them!==null?", "+_mmPts(Math.max(lm.me,lm.them))+" to "+_mmPts(Math.min(lm.me,lm.them)):"")+"."));
+  }
+  if(ids.length){
+    var de=_htEl("details","mm-recs");if(past)de.open=true;
+    de.appendChild(_htEl("summary",null,(season?season.label.split(" · ")[0]+" records":"Records")));
+    var pct=function(r){var n=r.w+r.l+r.d;return n?(r.w+r.d/2)/n:0;};
+    ids.sort(function(x,y){return pct(recs[y])-pct(recs[x])||recs[y].w-recs[x].w||_mmWho(names,x).name.localeCompare(_mmWho(names,y).name);});
+    var ol=_htEl("ul","mm-tbl");
+    ids.forEach(function(id){
+      var w=_mmWho(names,id),li=_htEl("li",id===USER_ID?"mm-mine":null);
+      li.appendChild(_htEl("span",null,w.emoji+" "+w.name));li.appendChild(_htEl("b",null,mmRecText(recs[id])));ol.appendChild(li);
+    });
+    de.appendChild(ol);box.appendChild(de);
+  }
+  if(!ids.length)box.appendChild(_htEl("p","mm-how","Every card pairs the room up. More points on the card wins the matchup."));
+  return box;
+}
+// The live view's one line, under the belt: your matchup as it stands.
+function mmRenderLive(){
+  var el=document.getElementById("fnl-mm");if(!el)return;
+  var r=_curRoom()||roomStripRoom(),b=r&&fnEv?mmBrief(r,fnEv,_lbRows||[],mmNames(_lbRows)):null;
+  if(!b||b.state==="pre"){el.hidden=true;return;}
+  el.hidden=false;el.textContent="";
+  var sc=function(n){return n===null?"–":_mmPts(n);};
+  el.appendChild(_htEl("span","fnl-mm-t","🆚 You "+sc(b.m.me)+" · "+b.name+" "+sc(b.m.them)));
+  el.appendChild(_htEl("span","fnl-mm-s",b.say));
+}
+// Straight to the panel, from the home strip.
+function mmOpen(roomId){
+  selectRoom(roomId);goTab("league");
+  var n=0,t=setInterval(function(){
+    var p=document.getElementById("mmPanel");
+    if(p){p.scrollIntoView({block:"center"});}
+    if(p||++n>30)clearInterval(t);
+  },150);
+}
+// matchups:end
 // Board refreshes (manual, live, the 2-minute timer) re-read the roster of the
 // room on screen, at most once a minute, so a member who joins or leaves shows
 // up without reopening the sheet. roomsLoad re-renders only if it changed.
@@ -20140,6 +20399,15 @@ function loadLeaderboard(isLive){
         seasonTitles(_hist).forEach(function(t){if(t.key)_titleN[t.key]=t.titles;});
       }catch(e){console.warn("[season hall]",e);_hist=[];}
     }
+    // 🆚 Room matchups: who faces whom on this card, and the season's records.
+    var _mmEl=null;
+    if(_room&&typeof mmBoardEl==="function"){
+      try{
+        mmLoad(_room,nextEv);
+        var _mmN=mmNames(rows);_hidden.forEach(function(h){if(h.user_id&&h.nickname&&!_mmN[h.user_id])_mmN[h.user_id]=h.nickname;});
+        _mmEl=mmBoardEl(_room,_boardRows,_mmN,nextEv,_season||_sNow,!!_season&&_season.id!==_sNow.id);
+      }catch(e){console.warn("[matchups]",e);}
+    }
     var _sBar=_season?seasonBarEl(_season,_sNow,_seasonM,_boardRows,sorted,_today,_hist):null;
     if(_season&&lbSeasonHall){
       body.innerHTML="";body.appendChild(_sBar);body.appendChild(seasonHallEl(_hist,_room?_room.name:"All friends",typeof USER_ID!=="undefined"?USER_ID:""));
@@ -20165,6 +20433,7 @@ function loadLeaderboard(isLive){
       if(_room){var _re=body.querySelector(".lb-empty");if(_re){_re.textContent="";_re.appendChild(document.createTextNode("Nobody in "+_room.name+" has picks here yet."));_re.appendChild(document.createElement("br"));_re.appendChild(document.createTextNode("Share the invite from 👥 to fill the room."));}}
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
+      if(_mmEl)body.appendChild(_mmEl);
       return;
     }
     var anyResolved=sorted.some(function(u){return u.correct>0||u.picks.some(function(p){return p.result===false||!!p.outcome;});});
@@ -20212,6 +20481,7 @@ function loadLeaderboard(isLive){
       var _hdrLbl=_allPre?"Next up":_allPost?"Latest":"Live";
       evHdr.textContent=_hdrLbl+": "+nextEv.name.replace("UFC Fight Night: ","").replace("UFC ","UFC ");
       body.appendChild(evHdr);
+      if(_mmEl&&_near){body.appendChild(_mmEl);_mmEl=null;}
       // A room's Tale of the Tape: its top two, head to head, before and during the card.
       var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(_tapeEl);}
       // Slacker nudges — call out anyone who hasn't picked before lock-in.
@@ -20251,6 +20521,7 @@ function loadLeaderboard(isLive){
         }
       }
     }
+    if(_mmEl)_below.unshift(_mmEl);
     // Tie-aware ranking by points: users on equal points share a rank (1,1,3,…),
     // so before any fights resolve — everyone on 0 pts — nobody gets a solo podium.
     var ranks=[],tieCount={};
