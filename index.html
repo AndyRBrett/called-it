@@ -15074,7 +15074,7 @@ function _roomsBoot(){
         var busy=(typeof _anyOverlayOpen==="function"&&_anyOverlayOpen())||!!(wn&&wn.classList.contains("open"));
         if(busy&&tries++<200){setTimeout(attempt,1500);return;}
         // No account yet: a look at the room and the next card before signing in.
-        if(!_sessEmail()&&!_lostEmail()&&typeof guestOffer==="function"){guestOffer(code);return;}
+        if(!_sessEmail()&&typeof _lostEmail==="function"&&!_lostEmail()){guestOffer(code);return;}
         // iOS opened the link in Safari, not the Home Screen app (separate
         // storage, usually no account here). Say how to join in the app.
         if(fromLink&&_iosBrowser()&&!confirm("This opened in Safari. To join in the app on your Home Screen instead, open it, tap 👥 on League and type "+code+".\n\nOK joins here in Safari; Cancel to use the app.")){
