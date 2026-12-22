@@ -34,24 +34,23 @@ html{touch-action:manipulation}
 @supports (-webkit-touch-callout:none){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:max(16px,1em)!important}}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:12px 16px 0}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);padding:8px 16px 0}
 /* The iPhone app draws under the status bar: the header starts below the
    clock (it sat under it, "← Cards" over the time, TestFlight 2026-12-20) and
    the page ends above the home indicator. Both insets are 0 in a browser. */
-header{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+header{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 body{padding-bottom:env(safe-area-inset-bottom,0px)}
 .top{display:flex;align-items:center;gap:12px;max-width:880px;margin:0 auto}
 .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted2);font-size:14px;min-height:44px;padding:0 14px;border:1px solid var(--border2);border-radius:999px}
 h1{font:400 30px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.5px;margin:0;flex:1}
 h1 span{color:var(--red)}
-/* One row of tabs that scrolls sideways: seven of them in a grid took three
-   rows, left Hub alone on the last, and cut "Fight W…" short on a small phone.
-   It runs edge to edge so a half-shown tab says there are more. */
-nav{display:flex;gap:6px;max-width:880px;margin:4px auto 0;padding:6px 16px 10px;margin-inline:-16px;overflow-x:auto;scroll-padding:0 48px;scrollbar-width:none;overscroll-behavior-x:contain}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:none;min-height:44px;background:var(--card);border:1px solid var(--border);border-radius:999px;color:var(--muted2,var(--muted));font:600 14px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer;white-space:nowrap}
-nav button[aria-selected="true"]{color:var(--on-accent,#fff);background:var(--red);border-color:var(--red)}
-@media (min-width:912px){nav{margin-inline:auto;padding-inline:0}}
+/* Five tabs, all on screen at once: nothing to swipe for. Dream match is the
+   other half of Matchup, and the schedule sits under Fight Week. */
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:880px;margin:4px auto 0;padding:4px 0 8px}
+nav button{min-width:0;min-height:50px;background:none;border:0;border-radius:12px;color:var(--muted2,var(--muted));font:600 12px/1.1 Inter,system-ui,sans-serif;padding:4px 0;cursor:pointer;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav button span{font-size:17px;line-height:1}
+nav button[aria-selected="true"]{color:var(--on-accent,#fff);background:var(--red)}
+@media (max-width:350px){nav{display:flex;gap:2px}nav button{flex:1 1 auto;font-size:11px}}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 main{max-width:880px;margin:0 auto;padding:16px 16px 64px}
 .dm-pick{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:12px}
@@ -60,9 +59,6 @@ main{max-width:880px;margin:0 auto;padding:16px 16px 64px}
 .dm-btn{min-height:44px;background:var(--red);color:var(--on-accent,#fff);border:0;border-radius:10px;padding:0 14px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 .dm-btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border2);font-size:14px}
 .dm-btn:disabled,button.act:disabled{opacity:.45;cursor:default}
-.dm-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.dm-opts .dm-btn,.dm-opts select{width:100%}
-.dm-go{width:100%;margin-top:8px}
 .dm-after{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .dm-close{display:none}
 .dm-vs{display:flex;gap:10px;align-items:baseline;justify-content:center;font:400 28px/1.1 'Bebas Neue',Impact,sans-serif;text-align:center;flex-wrap:wrap}
@@ -135,13 +131,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .wlchips{display:inline-flex;gap:2px;flex-wrap:wrap;justify-content:center}
 .wlchips i{width:16px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 Inter,system-ui,sans-serif;background:var(--card2);color:var(--muted)}
 .wlchips i.W{background:var(--green-dim);color:var(--green)}.wlchips i.L{background:var(--loss-dim);color:var(--loss)}
-/* A fight whose odds moved */
-.mv{padding:14px 0;border-top:1px solid var(--border)}
-.mv:first-child{padding-top:0;border-top:0}.mv:last-child{padding-bottom:0}
-.mv-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.mv-top .num{white-space:nowrap;font-variant-numeric:tabular-nums}
-.mv-vs{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:2px}
-.mv .spark{margin:8px 0 6px}
 /* Two players, one row a rating */
 .vs-row{display:grid;grid-template-columns:34px 1fr 34px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}
 .vs-row .n{font:400 22px/1 'Bebas Neue',Impact,sans-serif;text-align:center;color:var(--muted)}
@@ -242,12 +231,47 @@ details[open]>summary{margin-bottom:10px}
 .fc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 @media (max-width:360px){.fc-name{font-size:32px}.fc-top{letter-spacing:.06em}}
 .wu:not(:empty){margin-top:12px}
+/* A section that says its headline while closed, and opens on a tap. */
+.acc{padding:0 16px;margin-bottom:8px}
+.acc>summary{min-height:60px;padding:9px 0;gap:12px;margin:0}
+.acc>summary h2{font-size:19px}
+.acc[open]>summary{margin-bottom:2px}
+.acc[open]{padding-bottom:16px}
+.acc-t{min-width:0;flex:1}.acc-t div{font-size:13px;line-height:1.35;color:var(--muted);margin-top:3px}
+.acc[open] .acc-t div{display:none}
+.acc h3{margin:18px 0 6px}
+/* The player's card at a glance; Full card opens the rest of it. */
+.fcard.mini{padding:14px 14px 12px}
+.mini .fc-top,.mini .fc-trait .dt,.mini .fc-quip,.mini .fc-grid,.mini .fc-badges,.mini .fc-foot{display:none}
+.mini .fc-name{font-size:32px;margin:0 0 2px}
+.mini .fc-traits{gap:5px;margin:10px 0 0;padding:9px 12px}
+.mini .fc-trait{grid-template-columns:20px 118px 1fr 28px}
+.mini .fc-trait .bar{grid-column:3;grid-row:1}.mini .fc-trait .rt{grid-column:4;grid-row:1;font-size:20px;min-width:0}
+.mini .fc-form{margin-top:10px}
+.fc-actions.three{grid-template-columns:1fr 1fr 1fr}.fc-actions.three button{padding:0 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--muted2,var(--muted));font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.est{display:flex;justify-content:space-between;gap:12px;font-weight:700}.est span:last-child{text-align:right}
+.est b{display:block;font:400 30px/1 'Bebas Neue',Impact,sans-serif}
+.playrow{display:flex;gap:8px;margin-top:14px}.playrow .dm-btn{flex:1}.playrow select.mu-sel{flex:0 0 116px;width:116px;min-width:0}
+.card>.dm-pick:first-of-type{margin-top:0}
+.tiles.three{grid-template-columns:repeat(3,1fr)}.tiles.three .tile{padding:12px 10px}.tiles.three .tile:last-child:nth-child(odd){grid-column:auto}
+.cmp.tight{table-layout:fixed}.cmp.tight td,.cmp.tight th{padding:6px 2px}.cmp.tight th:nth-child(2){width:50%}.cmp.tight .wlchips{flex-wrap:nowrap;gap:2px}.cmp.tight .wlchips i{width:15px;padding:0}
+.study{width:100%;background:none;border:0;border-top:1px solid var(--border);color:inherit;font:inherit;text-align:left;display:flex;gap:10px;align-items:center;padding:9px 0;min-height:52px;cursor:pointer}
+.study:first-of-type{border-top:0}.study .go{color:var(--muted);font-size:20px;line-height:1}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) 60px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.mv:first-child{padding-top:0;border-top:0}.mv:last-child{padding-bottom:0}
+.mv .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.mv .r strong{font-size:14px}
+.mv .spark{height:30px}.mv .tag{color:var(--gold)}
+.dm-btn.more{margin-top:12px}
 .mu-sel{width:100%;font-size:16px}
 .tk{padding:11px 0;border-top:1px solid var(--border)}.tk:first-child{padding-top:0;border-top:0}.tk:last-child{padding-bottom:0}.tk .small{margin-top:3px}
 .cmpb{flex:none;align-self:center;min-height:36px;background:var(--card2);border:1px solid var(--border2);border-radius:999px;color:var(--text);font:600 13px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
 .who{display:flex;gap:10px;align-items:center;margin-bottom:14px}.who select{flex:1;font-weight:600}
 
 @media (max-width:560px){h1{font-size:26px}.tile .v{font-size:26px}}
+@media (max-width:350px){.mv{grid-template-columns:minmax(0,1fr) auto}.mv>:nth-child(2){display:none}.cmp.tight .wlchips{gap:1px}.cmp.tight .wlchips i{width:13px;font-size:10px}.playrow .dm-btn{padding:0 6px}.tiles.three .tile{padding:10px 8px}.tiles.three .v{font-size:20px}}
 </style>
 </head>
 <body>
@@ -272,13 +296,11 @@ if(!_css&&_t!=="octagon"){document.documentElement.style.visibility="hidden";
     <h1>Fight <span>Lab</span></h1>
   </div>
   <nav role="tablist" id="tabs" aria-label="Fight Lab">
-    <button role="tab" data-tab="iq" aria-controls="main">🧠 Fight IQ</button>
-    <button role="tab" data-tab="week" aria-controls="main">📰 Fight Week</button>
-    <button role="tab" data-tab="matchup" aria-controls="main">🔬 Matchup</button>
-    <button role="tab" data-tab="dream" aria-controls="main">🥊 Dream match</button>
-    <button role="tab" data-tab="market" aria-controls="main">📈 Market</button>
-    <button role="tab" data-tab="party" aria-controls="main">🍻 Watch Party</button>
-    <button role="tab" data-tab="hub" aria-controls="main">🗓️ Schedule</button>
+    <button role="tab" data-tab="iq" aria-controls="main"><span aria-hidden="true">🧠</span>Fight IQ</button>
+    <button role="tab" data-tab="week" aria-controls="main"><span aria-hidden="true">📰</span>Fight Week</button>
+    <button role="tab" data-tab="matchup" aria-controls="main"><span aria-hidden="true">🔬</span>Matchup</button>
+    <button role="tab" data-tab="market" aria-controls="main"><span aria-hidden="true">📈</span>Market</button>
+    <button role="tab" data-tab="party" aria-controls="main"><span aria-hidden="true">🏁</span>Results</button>
   </nav>
 </header>
 <main id="main" role="tabpanel" tabindex="-1"><span class="sr" role="status">Loading the lab…</span><div class="skel" style="height:64px"></div><div class="skel" style="height:420px"></div><div class="skel" style="height:140px"></div></main>
@@ -552,6 +574,7 @@ function viewIQ(root){
     if(!mine.length){body.appendChild(noPicks("Pick a few fights and this fills in with your picker type, six ratings and how you do on underdogs, favorites and locks."));return;}
     var me=isMe(),c=cardOf(L.player),iq=c.iq,sn=c.sn,fc=c.fc;
     var cardEl=fightCardEl(fc,sn);
+    cardEl.classList.add("mini");
     body.appendChild(cardEl);
     // The image is drawn ahead of the tap: iOS only lets navigator.share
     // run straight off the gesture, and drawing + encoding a PNG in the click
@@ -559,66 +582,60 @@ function viewIQ(root){
     var img={blob:null};
     var art=applyCardArt(cardEl,cardArtFor(L.player,fc.archetype.key));
     renderCardImage(fc,sn,cardEl,art).then(function(b){img.blob=b;}).catch(function(){img.blob=null;});
-    body.appendChild(h("div",{class:"fc-actions"},
-      h("button",{class:"act",text:"📤 Share card",onclick:function(){shareCard(fc,sn,img,this);}}),
-      h("button",{class:"act alt",text:"⬇️ Save image",onclick:function(){saveCard(fc,sn,img,this);}})));
+    body.appendChild(h("div",{class:"fc-actions three"},
+      h("button",{class:"act",text:"📤 Share",onclick:function(){shareCard(fc,sn,img,this);}}),
+      h("button",{class:"act alt",text:"⬇️ Save",onclick:function(){saveCard(fc,sn,img,this);}}),
+      h("button",{class:"act alt","aria-expanded":"false",text:"Full card",onclick:function(){var m=cardEl.classList.toggle("mini");this.textContent=m?"Full card":"Less";this.setAttribute("aria-expanded",String(!m));}})));
     var decided=iq.record.n;
     if(!decided)body.appendChild(card("Your first results are coming",h("p",{class:"muted",text:"You have "+mine.length+" pick"+(mine.length===1?"":"s")+" in. The ratings start once those fights are over."})));
     sinceBlock(body,c);
     if(decided&&fc.xp.locked.length)body.appendChild(badgeBlock(fc.xp,me));
-    if(decided){
+    if(iq.insights.length){
       var ins=h("ul",{class:"list"});
-      if(!iq.insights.length)ins.appendChild(h("li",null,h("span",{class:"muted",text:"Nothing stands out yet. A habit needs at least "+FL.MIN_SAMPLE+" finished picks to show."})));
       iq.insights.forEach(function(i){ins.appendChild(h("li",null,h("span",{class:"ico",text:i.good?"✅":"⚠️"}),h("span",{text:i.text})));});
-      body.appendChild(card(me?"What your picks say":"What their picks say",ins));
+      body.appendChild(acc(me?"What your picks say":"What their picks say",iq.insights[0].text,ins));
     }
     versusBlock(body,c);
-    // Head to head: on a bout you split, exactly one of you was right, so
-    // the rival's wins are your losses. Two named columns, not one "16–20".
-    if(iq.rivals.length){
-      var rv=h("table",{class:"h2h"},h("tr",null,h("th",{text:"Rival"}),h("th",{class:"num",text:me?"You":"Them"}),h("th",{class:"num",text:"Rival"})));
-      iq.rivals.forEach(function(r){
-        var up=r.rec.w>r.rec.l,dn=r.rec.w<r.rec.l;
-        rv.appendChild(h("tr",null,h("td",{text:r.nickname}),
-          h("td",{class:"num"+(up?" good":""),text:String(r.rec.w)}),
-          h("td",{class:"num"+(dn?" bad":""),text:String(r.rec.l)})));
-      });
-      body.appendChild(card("Head to head",h("div",{class:"sub",text:"Who was right on the fights you split. "+FL.MIN_SAMPLE+" or more to show."}),rv));
-    }
-    if(decided)body.appendChild(card("The numbers",h("div",{class:"tiles"},
-      recTile(iq.record,"Record, "+pctTxt(iq.record.pct)+" right"),
-      tile(iq.points,"Points"),
-      tile(iq.methods.called?pctTxt(iq.methods.pct):"—","Methods right, "+iq.methods.hit+" of "+iq.methods.called),
-      recTile(iq.locks,"Locks 🔒"),
-      tile(iq.clv.n?signed(iq.clv.avg," pts"):"—","Odds move after "+(me?"your":"their")+" picks"))));
-    body.appendChild(card("Scouting report",h("div",{class:"muted small",text:fc.archetype.name+": "+fc.archetype.blurb}),writeupBlock(iq)));
-    if(!decided)return;
-    // Every split, grouped by what it splits on, biggest sample first.
-    var KINDS=[["division","Weight class"],["segment","Card position"],["market","Odds"],["style","Style matchup"],["form","Form"],["locks","Locks"],["crowd","The group"]];
-    var t=h("table",{class:"wl"},h("tr",null,h("th",{text:"Split"}),h("th",{class:"num",text:"Right"}),h("th",{class:"num",text:"Wrong"}),h("th",{class:"num",text:"Hit %"})));
-    var seen={};
-    KINDS.concat(iq.splits.map(function(x){return [x.kind,x.kind];})).forEach(function(k){
-      if(seen[k[0]])return;seen[k[0]]=1;
-      var rows=iq.splits.filter(function(x){return x.kind===k[0];}).sort(function(a,b){return b.rec.n-a.rec.n;});
-      if(!rows.length)return;
-      t.appendChild(h("tr",{class:"split-kind"},h("td",{colspan:"4",text:k[1]})));
-      rows.forEach(function(x){
-        t.appendChild(h("tr",null,h("td",{text:x.key}),h("td",{class:"num good",text:String(x.rec.w)}),h("td",{class:"num bad",text:String(x.rec.l)}),h("td",{class:"num",text:pctTxt(x.rec.pct)})));
-      });
-    });
-    body.appendChild(fold("Every split",h("div",{class:"wrap-scroll"},t),
-      h("p",{class:"muted small",text:"Styles come from each fighter's career averages. Win streaks count only the fights before the one you picked."})));
-    body.appendChild(fold("How the ratings work",
-      h("p",{class:"muted small",style:"margin-top:0",text:"50 is par on every rating. For underdogs and favorites, par is the number of wins the odds expected from your picks. For methods and locks, it's how the rest of your board did. Market Timing is how far the odds moved your way after you picked. Consistency is how steady your hit rate is from card to card."}),
-      h("p",{class:"muted small",text:"A dash means there aren't enough finished picks yet. Everything updates after each card. XP and levels are for fun: they never touch the leaderboard."})));
+    if(decided)body.appendChild(numbersBlock(iq,me));
+    body.appendChild(acc("Scouting report","A write-up of "+(me?"your":"their")+" picks, in a random voice",h("div",{class:"muted small",text:fc.archetype.name+": "+fc.archetype.blurb}),writeupBlock(iq)));
   }
   draw();
 }
-// A card that opens on a tap, for the long tables.
-function fold(title){
-  var d=h("details",{class:"card"},h("summary",null,h("h2",{text:title})));
-  for(var i=1;i<arguments.length;i++)d.appendChild(arguments[i]);
+// A section with its headline showing: title, one line of what's inside, and
+// the rest on a tap.
+function acc(title,hint){
+  var d=h("details",{class:"card acc"},h("summary",null,h("div",{class:"acc-t"},h("h2",{text:title}),hint?h("div",{text:hint}):null)));
+  for(var i=2;i<arguments.length;i++)if(arguments[i])d.appendChild(arguments[i]);
   return d;
+}
+// The first few rows of a list, and a button for the rest.
+function short(rows,n,what){
+  if(rows.length===n+1)n++; // never a tap for one row
+  var box=h("div",null,rows.slice(0,n));
+  if(rows.length>n)box.appendChild(h("button",{type:"button",class:"dm-btn ghost more",text:"Show "+(rows.length-n)+" more "+what,onclick:function(){
+    this.remove();rows.slice(n).forEach(function(x){box.appendChild(x);});if(rows[n].tabIndex<0)rows[n].tabIndex=-1;rows[n].focus({preventScroll:true});}}));
+  return box;
+}
+// Totals, every split and what a rating means, behind one tap.
+function numbersBlock(iq,me){
+  var KINDS=[["division","Weight class"],["segment","Card position"],["market","Odds"],["style","Style matchup"],["form","Form"],["locks","Locks"],["crowd","The group"]];
+  var t=h("table",{class:"wl"},h("tr",null,h("th",{text:"Split"}),h("th",{class:"num",text:"Right"}),h("th",{class:"num",text:"Wrong"}),h("th",{class:"num",text:"Hit %"})));
+  var seen={};
+  KINDS.concat(iq.splits.map(function(x){return [x.kind,x.kind];})).forEach(function(k){
+    if(seen[k[0]])return;seen[k[0]]=1;
+    var rows=iq.splits.filter(function(x){return x.kind===k[0];}).sort(function(a,b){return b.rec.n-a.rec.n;});
+    if(!rows.length)return;
+    t.appendChild(h("tr",{class:"split-kind"},h("td",{colspan:"4",text:k[1]})));
+    rows.forEach(function(x){
+      t.appendChild(h("tr",null,h("td",{text:x.key}),h("td",{class:"num good",text:String(x.rec.w)}),h("td",{class:"num bad",text:String(x.rec.l)}),h("td",{class:"num",text:pctTxt(x.rec.pct)})));
+    });
+  });
+  return acc(me?"All your numbers":"All their numbers",iq.points+" points"+(iq.methods.called?", "+iq.methods.hit+" of "+iq.methods.called+" methods":"")+(iq.locks.n?", locks "+iq.locks.w+"–"+iq.locks.l:""),
+    h("div",{class:"tiles"},recTile(iq.record,"Record, "+pctTxt(iq.record.pct)+" right"),tile(iq.points,"Points"),
+      tile(iq.methods.called?pctTxt(iq.methods.pct):"—","Methods right, "+iq.methods.hit+" of "+iq.methods.called),recTile(iq.locks,"Locks 🔒")),
+    h("div",{class:"wrap-scroll",style:"margin-top:10px"},t),
+    h("h3",{text:"How the ratings work"}),
+    h("p",{class:"muted small",style:"margin:0",text:"50 is par. For underdogs and favorites, that's the wins the odds expected from your picks. For methods and locks, it's how the rest of your board did. Market Timing is how far the odds moved your way after you picked, and Consistency is how steady you are from card to card. A dash means too few finished picks yet."}));
 }
 // What the latest card changed: the reason to come back after a fight night.
 function sinceBlock(body,c){
@@ -626,23 +643,25 @@ function sinceBlock(body,c){
   if(!last)return;
   var x=null;try{x=FL.sinceLast(c.mine,L.picks,{odds:L.odds,stats:FIGHTER_STATS,belt:belts(),beltPrev:beltBefore(last),baseName:c.base});}catch(e){console.warn(e);}
   if(!x)return;
-  var box=card("Since the last card",h("div",{class:"sub",text:(x.event||fmtDate(x.date))+": "+x.rec.w+" of "+x.rec.n+" right, "+x.points+" point"+(x.points===1?"":"s")}));
   var rows=h("div");
   if(x.xp)rows.appendChild(h("div",{class:"chg"},h("span",{text:"⭐ XP"+(x.level.to>x.level.from?", up to level "+x.level.to:"")}),h("b",{class:"good",text:"+"+fmtXP(x.xp)})));
   x.badges.forEach(function(b){rows.appendChild(h("div",{class:"chg"},h("span",{text:b.emoji+" "+b.name}),h("b",{class:"good",text:"New badge"})));});
   x.traits.slice(0,3).forEach(function(t){var up=t.to>t.from;
     rows.appendChild(h("div",{class:"chg"},h("span",{text:t.emoji+" "+t.label}),h("b",{class:up?"good":"bad","aria-label":"from "+t.from+" to "+t.to,text:t.from+" → "+t.to+(up?" ▲":" ▼")})));});
   if(!rows.firstChild)return;
-  box.appendChild(rows);body.appendChild(box);
+  var hint=[x.rec.w+" of "+x.rec.n+" right"];if(x.xp)hint.push("+"+fmtXP(x.xp)+" XP");
+  if(x.badges.length)hint.push("new badge "+x.badges[0].emoji+" "+x.badges[0].name);
+  else if(x.traits.length)hint.push(x.traits[0].label+" "+x.traits[0].from+" → "+x.traits[0].to);
+  body.appendChild(acc("Since the last card",hint.join(", "),h("div",{class:"sub",style:"margin-top:0",text:(x.event||fmtDate(x.date))+", "+x.points+" point"+(x.points===1?"":"s")}),rows));
 }
 function badgeBlock(xp,me){
-  var box=card(me?"Next badges":"Their next badges");
-  FL.nextBadges(xp,3).forEach(function(b){
+  var nb=FL.nextBadges(xp,3),n0=nb[0],box=h("div");
+  nb.forEach(function(b){
     box.appendChild(h("div",{class:"bg-row"},h("span",{class:"e",text:b.emoji,"aria-hidden":"true"}),h("span",null,h("strong",{text:b.name}),h("div",{class:"muted small",text:b.desc})),
       b.need?h("span",{class:"muted small",text:b.have+" of "+b.need}):h("span"),
       b.need?h("div",{class:"bar","aria-hidden":"true"},h("i",{style:"width:"+Math.round(100*b.have/b.need)+"%"})):null));
   });
-  return box;
+  return acc(me?"Next badges":"Their next badges",n0.emoji+" "+n0.name+(n0.need?", "+n0.have+" of "+n0.need:": "+n0.desc),box);
 }
 // Two players' ratings side by side, against whoever you split picks with most.
 function versusBlock(body,c){
@@ -663,7 +682,18 @@ function versusBlock(body,c){
     });
   }
   go();
-  body.appendChild(card("Side by side",h("div",{class:"who",style:"margin-bottom:12px"},h("span",{class:"muted small",text:"Compare with"}),sel),out));
+  // Head to head: on a bout you split, exactly one of you was right, so the
+  // rival's wins are your losses. Two named columns, not one "16–20".
+  var me=isMe(),rv=null,top=c.iq.rivals[0];
+  if(top){
+    rv=h("table",{class:"h2h"},h("tr",null,h("th",{text:"Fights you split"}),h("th",{class:"num",text:me?"You":"Them"}),h("th",{class:"num",text:"Friend"})));
+    c.iq.rivals.forEach(function(r){
+      var up=r.rec.w>r.rec.l,dn=r.rec.w<r.rec.l;
+      rv.appendChild(h("tr",null,h("td",{text:r.nickname}),h("td",{class:"num"+(up?" good":""),text:String(r.rec.w)}),h("td",{class:"num"+(dn?" bad":""),text:String(r.rec.l)})));
+    });
+  }
+  body.appendChild(acc(me?"You and your friends":"Against friends",top?(me?"":whoName()+": ")+top.rec.w+"–"+top.rec.l+" when you and "+top.nickname+" disagree":"Ratings side by side",
+    rv,h("div",{class:"who",style:"margin:"+(rv?"18px":"0")+" 0 12px"},h("span",{class:"muted small",text:"Compare with"}),sel),out));
 }
 // Two shares of one total, meeting in the middle; the larger is lit.
 function tapeBar(a,b){
@@ -1077,28 +1107,26 @@ var ODDS_NOTE="Chances come from the betting odds, with the bookmaker's cut take
 function viewMarket(root){
   var now=new Date();
   var up=L.engine.upcoming(now,"ufc");
-  var all=FL.marketMovers(up,L.odds,now),movers=all.filter(function(m){return Math.abs(m.move)>=1;}).slice(0,6);
-  var mv=h("div");
-  movers.forEach(function(m){
+  var all=FL.marketMovers(up,L.odds,now),movers=all.filter(function(m){return Math.abs(m.move)>=1;}).slice(0,8);
+  var mv=short(movers.map(function(m){
     var side=m.move>=0?0:1,c=m.bout.competitors;
     var hist=L.odds.lookup(m.event.date,c[0].name,c[1].name);
     var o=side===0?m.open.a:m.open.b,n=side===0?m.current.a:m.current.b;
-    mv.appendChild(h("div",{class:"mv"},
-      h("div",{class:"mv-top"},h("strong",{text:c[side].name}),h("strong",{class:"num",text:FL.fmtOdds(o)+" → "+FL.fmtOdds(n)})),
-      h("div",{class:"mv-vs"},h("span",{class:"muted small",text:"vs "+c[1-side].name+" · "+fmtDate(m.event.date)}),
-        m.steam?h("span",{class:"pill",text:"Fast move"}):m.dogGaining?h("span",{class:"pill g",text:"Underdog rising"}):null),
-      hist?spark(hist.series,side,c[side].name):null,
-      h("div",{class:"small",text:"Chance to win: "+chance(m.open,side)+" → "+chance(m.current,side)})));
-  });
+    var tag=m.steam?"Fast move":m.dogGaining?"Underdog rising":"";
+    return h("div",{class:"mv"},
+      h("div",{style:"min-width:0"},h("strong",{text:c[side].name}),h("div",{class:"muted small",text:"vs "+c[1-side].name+", "+new Date(m.event.date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}).replace(" ","\u00a0")}),tag?h("div",{class:"small tag",text:tag}):null),
+      (hist&&spark(hist.series,side,c[side].name))||h("span"),
+      h("div",{class:"r"},h("strong",{text:chance(m.open,side)+" → "+chance(m.current,side)}),h("div",{class:"muted small",text:FL.fmtOdds(o)+" → "+FL.fmtOdds(n)})));
+  }),4,"moves");
   if(!movers.length)mv.appendChild(h("div",{class:"empty",text:all.length?"The odds on upcoming fights have barely moved.":"Odds for upcoming fights show up here once bookmakers post them."}));
-  root.appendChild(card("Biggest movers",h("div",{class:"sub",text:"Who the odds have moved toward since they opened"}),mv,
-    h("p",{class:"muted small",text:ODDS_NOTE+(movers.length<all.length&&movers.length?" "+(all.length-movers.length)+" more fight"+(all.length-movers.length===1?" has":"s have")+" moved less.":"")+(movers.some(function(m){return m.steam;})?" A fast move is 4 points or more within a day.":"")})));
+  root.appendChild(card("Biggest movers",h("div",{class:"sub",text:"Chance to win, from when the odds opened to now"}),mv,
+    h("p",{class:"muted small",text:ODDS_NOTE+(movers.some(function(m){return m.steam;})?" A fast move is 4 points or more within a day.":"")})));
 
   var crowd=FL.crowdVsMarket(up,L.picks,L.odds);
   if(crowd.length){
     var ul=h("ul",{class:"list"});
     crowd.forEach(function(x){ul.appendChild(h("li",null,h("span",{class:"ico",text:"🤔"}),h("span",{text:x.share+"% of your board has "+x.crowd+". The odds give "+x.market+" a "+x.marketProb+"% chance."})));});
-    root.appendChild(card("Your board against the odds",ul));
+    root.appendChild(acc("Your board against the odds",crowd[0].share+"% have "+crowd[0].crowd+", the odds don't",ul));
   }
 
   var body=h("div");
@@ -1110,31 +1138,37 @@ function viewMarket(root){
     var v=FL.versusMarket(mine,L.odds);
     if(!v.n){body.appendChild(noPicks("Once fights you picked are over, this shows whether you did better than the odds expected."));return;}
     var by=Math.abs(v.edge);
-    body.appendChild(card((me?"You":whoName())+" against the odds",h("div",{class:"tiles"},
-      tile(v.wins+" of "+v.n,"Picks right"),
-      tile("~"+(v.expWins<10?Math.round(v.expWins*10)/10:Math.round(v.expWins)),"Wins the odds expected"),
-      tile(by+" pts",v.edge>=0?"Better than the odds":"Below the odds",v.edge>=0?"good":"bad"),
-      tile(v.dogs.n?signed(v.dogs.vsExpected," pts"):"—","On "+v.dogs.n+" underdog"+(v.dogs.n===1?"":"s"),v.dogs.n?(v.dogs.vsExpected>=0?"good":"bad"):""),
-      tile(v.avgClv==null?"—":signed(v.avgClv," pts"),"Odds move after "+(me?"you pick":"they pick")),
-      tile(v.againstMove.n?v.againstMove.w+" of "+v.againstMove.n:"—","Right when the odds moved away")),
-      h("p",{class:"muted small",text:(v.n<15?"Only "+v.n+" pick"+(v.n===1?"":"s")+" so far, so expect this to swing. ":"")+"Points are percentage points of win chance. "+ODDS_NOTE})));
+    body.appendChild(card((me?"You":whoName())+" against the odds",h("div",{class:"tiles three"},
+      tile(v.wins+" of "+v.n,"Right"),
+      tile("~"+(v.expWins<10?Math.round(v.expWins*10)/10:Math.round(v.expWins)),"Odds expected"),
+      tile(by+" pts",v.edge>=0?"Better than the odds":"Below the odds",v.edge>=0?"good":"bad")),
+      h("p",{class:"muted small",text:(v.n<15?"Only "+v.n+" pick"+(v.n===1?"":"s")+" so far, so expect this to swing. ":"")+"Points are percentage points of win chance."})));
+    var t=null;
     if(v.clvRows.length){
-      var t=h("table",null,h("tr",null,h("th",{text:"Pick"}),h("th",{class:"num",text:"Then"}),h("th",{class:"num",text:"Final"}),h("th",{class:"num",text:"Points"})));
+      t=h("table",null,h("tr",null,h("th",{text:"Pick"}),h("th",{class:"num",text:"Then"}),h("th",{class:"num",text:"Final"}),h("th",{class:"num",text:"Points"})));
       v.clvRows.forEach(function(r){
         t.appendChild(h("tr",null,h("td",null,h("span",{class:r.p.correct?"good":"bad",text:r.p.correct?"✓":"✗","aria-label":r.p.correct?"right":"wrong"}),h("span",{text:" "+r.p.pick})),
           h("td",{class:"num",text:FL.fmtOdds(r.clv.atPick)}),h("td",{class:"num",text:FL.fmtOdds(r.clv.close)}),
           h("td",{class:"num "+(r.clv.pp>=0?"good":"bad"),text:signed(r.clv.pp)})));
       });
-      body.appendChild(card("Odds that moved after "+(me?"you":"they")+" picked",h("div",{class:"sub",text:"Plus means they moved toward "+(me?"your":"their")+" fighter"}),h("div",{class:"wrap-scroll"},t)));
     }
+    if(v.dogs.n||v.avgClv!=null||v.againstMove.n)body.appendChild(acc("Underdogs and timing",
+      [v.dogs.n?signed(v.dogs.vsExpected," pts")+" on "+v.dogs.n+" underdog"+(v.dogs.n===1?"":"s"):null,v.avgClv==null?null:signed(v.avgClv," pts")+" after "+(me?"you pick":"they pick")].filter(Boolean).join(", "),
+      h("div",{class:"tiles"},
+        tile(v.dogs.n?signed(v.dogs.vsExpected," pts"):"—","On "+v.dogs.n+" underdog"+(v.dogs.n===1?"":"s"),v.dogs.n?(v.dogs.vsExpected>=0?"good":"bad"):""),
+        tile(v.avgClv==null?"—":signed(v.avgClv," pts"),"Odds move after "+(me?"you pick":"they pick")),
+        tile(v.againstMove.n?v.againstMove.w+" of "+v.againstMove.n:"—","Right when the odds moved away")),
+      t?h("h3",{text:"Odds that moved after "+(me?"you":"they")+" picked"}):null,
+      t?h("div",{class:"sub",text:"Plus means they moved toward "+(me?"your":"their")+" fighter"}):null,
+      t?h("div",{class:"wrap-scroll"},t):null));
   }
   drawMe();
 }
 
-function toMatchup(b){L.pair=b.competitors[0].name+"\n"+b.competitors[1].name;setTab("matchup");}
+function toMatchup(b){L.mode="";L.pair=b.competitors[0].name+"\n"+b.competitors[1].name;setTab("matchup");}
 function studyRow(ico,b,lines){
-  return h("li",null,h("span",{class:"ico",text:ico}),h("span",{style:"flex:1"},h("strong",{text:vsName(b.competitors)}),h("div",{class:"muted small",text:lines})),
-    h("button",{class:"cmpb",type:"button",onclick:function(){toMatchup(b);},"aria-label":"Compare "+vsName(b.competitors),text:"Compare"}));
+  return h("button",{class:"study",type:"button",onclick:function(){toMatchup(b);},"aria-label":"Compare "+vsName(b.competitors)+". "+lines},h("span",{class:"ico",text:ico,"aria-hidden":"true"}),
+    h("span",{style:"flex:1;min-width:0"},h("strong",{text:vsName(b.competitors)}),h("div",{class:"muted small",text:lines})),h("span",{class:"go",text:"›","aria-hidden":"true"}));
 }
 function viewWeek(root){
   var ev=L.engine.nextEvent(new Date(),"ufc");
@@ -1148,20 +1182,16 @@ function viewWeek(root){
   b.items.forEach(function(i){if(L.picksLate&&i.icon==="🎯")return;ul.appendChild(h("li",null,h("span",{class:"ico",text:i.icon}),h("span",{text:i.text})));});
   root.appendChild(card(ev.name,h("div",{class:"sub",text:when+" · "+fmtDate(ev.date)+(ev.location?" · "+ev.location:"")}),ul,
     !L.picksLate&&b.picked<ev.bouts.length?h("a",{class:"act",style:"margin-top:12px",href:"./",text:b.picked?"Finish your picks":"Make your picks"}):null));
-  if(b.study.length){
-    var su=h("ul",{class:"list"});
-    b.study.forEach(function(s){
-      var c=s.bout.competitors;
-      su.appendChild(studyRow("🔍",s.bout,"The app's model gives "+c[s.side-1].name+" "+Math.round((s.side===1?s.model.p1:s.model.p2)*100)+"%. The odds say "+Math.round((s.side===1?s.market.p1:s.market.p2)*100)+"%."));
-    });
-    root.appendChild(card(b.study.length===1?"One fight worth studying":["","","Two","Three"][b.study.length]+" fights worth studying",h("div",{class:"sub",text:"Where the app's model and the odds disagree most"}),su,h("p",{class:"muted small",text:"A reason to look closer, not a tip."})));
-  }
-  var paper=FL.onPaper(ev,{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel});
-  if(paper.length){
-    var pu=h("ul",{class:"list"});
-    paper.forEach(function(x){pu.appendChild(studyRow(x.icon,x.bout,x.label+". "+x.text));});
-    root.appendChild(card("On paper",h("div",{class:"sub",text:"What the fighters' own numbers say"}),pu));
-  }
+  // One short list: where the model and the odds disagree most, then what the
+  // fighters' own numbers say. Each row opens the two in Matchup.
+  var rows=[],had={};
+  var add=function(ico,bt,txt){if(had[bt.id]||rows.length>=4)return;had[bt.id]=1;rows.push(studyRow(ico,bt,txt));};
+  b.study.slice(0,2).forEach(function(s){
+    var c=s.bout.competitors;
+    add("🔍",s.bout,"The model gives "+c[s.side-1].name+" "+Math.round((s.side===1?s.model.p1:s.model.p2)*100)+"%, the odds "+Math.round((s.side===1?s.market.p1:s.market.p2)*100)+"%.");
+  });
+  FL.onPaper(ev,{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel}).forEach(function(x){add(x.icon,x.bout,x.label+". "+x.text);});
+  if(rows.length)root.appendChild(card("Fights to study",h("div",null,rows)));
   if(b.intel.length){
     var iu=h("ul",{class:"list"});
     b.intel.forEach(function(it){
@@ -1170,15 +1200,42 @@ function viewWeek(root){
         href?h("a",{href:href,target:"_blank",rel:"noopener noreferrer",text:it.title}):h("span",{text:it.title}),
         h("div",{class:"muted small",text:(it.source||"")+(it.fighters&&it.fighters.length?" · "+it.fighters.join(", "):"")}))));
     });
-    root.appendChild(card("Fight Week Intel",iu));
+    root.appendChild(acc("Fight Week Intel",b.intel.length+" stor"+(b.intel.length===1?"y":"ies")+": "+b.intel[0].title,iu));
   }
+  schedule(root);
 }
 
+// Two ways in: a fight on an upcoming card, or any two fighters at all. They
+// were two tabs that each led to the other.
 function viewMatchup(root){
+  var any=L.mode==="any";
+  function b(on,txt,mode){return h("button",{type:"button","aria-pressed":String(on),text:txt,onclick:function(){if(on)return;L.mode=mode;render();}});}
+  root.appendChild(h("div",{class:"seg",role:"group","aria-label":"Which fighters"},b(!any,"Upcoming fights",""),b(any,"Dream match","any")));
+  (any?viewDream:viewBout)(root);
+}
+function resolveName(v){v=String(v||"").trim();if(FIGHTER_STATS[v])return v;var hit=Object.keys(FIGHTER_STATS).filter(function(n){return L.kernel.nmEq(n,v);})[0];return hit||v;}
+// How the model has done on fights it could be tested on fairly: both
+// fighters' numbers were read before the bout. Too few to brag about yet, so
+// it is one honest sentence rather than a panel of percentages.
+function track(){
+  if(L.bt===undefined){try{L.bt=FL.backtest({stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,odds:L.odds});}catch(e){L.bt=null;}}
+  var x=L.bt;if(!x||!x.n)return "";
+  var hit=Math.round(x.n*x.pct/100),fav=x.vsMarket.n?Math.round(x.vsMarket.n*x.vsMarket.market/100):null;
+  return "The model has called "+hit+" of the "+x.n+" fights it could be fairly tested on"+(fav!==null&&x.vsMarket.n===x.n?"; the betting favorite won "+fav+" of them.":".")+(x.n<30?" That's too few to judge it by.":"");
+}
+function matchupOf(a,b){return FL.matchup(resolveName(a),resolveName(b),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});}
+function tapeTable(m){
+  var t=h("table",{class:"cmp tight"},h("tr",null,h("th",{text:m.a}),h("th"),h("th",{text:m.b})));
+  m.rows.forEach(function(r){t.appendChild(h("tr",null,h("td",{class:r.edge===1?"edge good":"",text:String(r.a)}),h("td",{class:"lbl"},r.label,r.bar?tapeBar(r.a,r.b):null),h("td",{class:r.edge===2?"edge good":"",text:String(r.b)})));});
+  var chips=function(f){return f?h("span",{class:"wlchips"},f.split("").map(function(x){return h("i",{class:x,text:x});})):"—";};
+  t.appendChild(h("tr",null,h("td",{class:"frm"},chips(m.formA)),h("td",{class:"lbl",text:"Last fights, newest first"}),h("td",{class:"frm"},chips(m.formB))));
+  return t;
+}
+var TAPE_NOTE="Green marks the better number. Knockouts and submissions count UFC wins only.";
+function viewBout(root){
   // A menu of real matchups, never free text: every upcoming UFC bout whose
   // two fighters both have a UFCStats profile, grouped by card. Choosing one
   // compares it straight away.
-  var names=Object.keys(FIGHTER_STATS);
   var now=new Date(),upcoming=L.engine.upcoming(now,"ufc");
   var pair=[null,null];
   var bout=h("select",{"aria-label":"Pick a bout from an upcoming card",class:"mu-sel mu-bout",onchange:function(){
@@ -1197,45 +1254,32 @@ function viewMatchup(root){
   if(L.pair){bout.value=L.pair;if(bout.value===L.pair)first=L.pair;}
   if(first){bout.value=first;pair=first.split("\n");}
   var out=h("div");
-  function resolveName(v){v=String(v||"").trim();if(FIGHTER_STATS[v])return v;var hit=names.filter(function(n){return L.kernel.nmEq(n,v);})[0];return hit||v;}
   function go(){
     out.textContent="";
     if(!pair[0]||!pair[1])return;
-    var m=FL.matchup(resolveName(pair[0]),resolveName(pair[1]),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});
+    var m=matchupOf(pair[0],pair[1]);
     if(m.missing){out.appendChild(card(null,h("div",{class:"empty",text:"No numbers yet for "+m.missing.join(" or ")+". They show up closer to the card."})));return;}
-    var t=h("table",{class:"cmp"},h("tr",null,h("th",{text:m.a}),h("th"),h("th",{text:m.b})));
-    m.rows.forEach(function(r){t.appendChild(h("tr",null,h("td",{class:r.edge===1?"edge good":"",text:String(r.a)}),h("td",{class:"lbl"},r.label,r.bar?tapeBar(r.a,r.b):null),h("td",{class:r.edge===2?"edge good":"",text:String(r.b)})));});
-    var chips=function(f){return f?h("span",{class:"wlchips"},f.split("").map(function(x){return h("i",{class:x,text:x});})):"—";};
-    t.appendChild(h("tr",null,h("td",{class:"frm"},chips(m.formA)),h("td",{class:"lbl",text:"Last fights, newest first"}),h("td",{class:"frm"},chips(m.formB))));
-    out.appendChild(card("Tale of the tape",t,h("p",{class:"muted small",text:"Green marks the better number. Knockouts and submissions count UFC wins only."})));
+    var play=h("button",{type:"button",class:"dm-btn ghost",text:"🥊 Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};L.mode="any";L.autoplay=true;render();window.scrollTo(0,0);}});
     if(m.model){
-      var p1=Math.round(m.model.p1*100),bt=track();
-      out.appendChild(card("The model's estimate",
-        h("div",{class:"row",style:"justify-content:space-between;flex-wrap:nowrap;font-weight:700"},h("span",{text:m.a+" "+p1+"%"}),h("span",{style:"text-align:right",text:(100-p1)+"% "+m.b})),
+      var p1=Math.round(m.model.p1*100);
+      out.appendChild(card(null,
+        h("div",{class:"est"},h("span",null,h("b",{text:p1+"%"}),m.a),h("span",null,h("b",{text:(100-p1)+"%"}),m.b)),
         h("div",{class:"bar",style:"margin:8px 0 0","aria-hidden":"true"},h("i",{style:"width:"+p1+"%;background:var(--red)"}),h("i",{style:"flex:1;background:var(--muted)"})),
-        h("p",{class:"muted small",text:"The app's own fight model, the same one on the cards. An estimate, not a tip."+(bt?" "+bt:"")})));
-    }
-    if(m.notes.length){var nu=h("ul",{class:"list"});m.notes.forEach(function(n){nu.appendChild(h("li",null,h("span",{class:"ico",text:"•"}),h("span",{text:n})));});out.appendChild(card("What stands out",nu));}
-    if(!m.missing)out.appendChild(h("button",{type:"button",class:"dm-btn ghost dm-go",style:"margin:0 0 14px",text:"🥊 Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};setTab("dream");}}));
+        h("p",{class:"muted small",text:"The app's own estimate, not a tip."}),h("div",{class:"playrow"},play)));
+    }else out.appendChild(h("div",{class:"playrow",style:"margin:0 0 14px"},play));
+    out.appendChild(card("Tale of the tape",tapeTable(m)));
+    if(m.notes.length){var nu=h("ul",{class:"list"});m.notes.forEach(function(n){nu.appendChild(h("li",null,h("span",{class:"ico",text:"•"}),h("span",{text:n})));});out.appendChild(acc("What stands out",m.notes[0],nu));}
     // Their earlier UFC odds; the fight on screen has its own line on the card.
     var hist=[["a",m.a,m.b],["b",m.b,m.a]].map(function(x){return [x[1],m.history[x[0]].filter(function(r){return r.close!=null&&!PE.simpleEq(r.opponent,x[2]);}).slice(-4).reverse()];}).filter(function(x){return x[1].length;});
     if(hist.length){
       var ht=h("table",null,h("tr",null,h("th",{text:"Past fight"}),h("th",{class:"num",text:"Opened"}),h("th",{class:"num",text:"Closed"})));
       hist.forEach(function(x){ht.appendChild(h("tr",{class:"split-kind"},h("td",{colspan:"3",text:x[0]})));
         x[1].forEach(function(r){ht.appendChild(h("tr",null,h("td",{text:"vs "+r.opponent}),h("td",{class:"num",text:FL.fmtOdds(r.open)}),h("td",{class:"num",text:FL.fmtOdds(r.close)})));});});
-      out.appendChild(fold("Their past odds",ht));
+      out.appendChild(acc("Their past odds","Opening and closing odds in earlier fights",ht));
     }
+    out.appendChild(h("p",{class:"muted small",style:"margin:4px 4px 0",text:TAPE_NOTE+(m.model?" "+track():"")}));
   }
-  // How the model has done on fights it could be tested on fairly: both
-  // fighters' numbers were read before the bout. Too few to brag about yet, so
-  // it is one honest sentence rather than a panel of percentages.
-  function track(){
-    if(L.bt===undefined){try{L.bt=FL.backtest({stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,odds:L.odds});}catch(e){L.bt=null;}}
-    var x=L.bt;if(!x||!x.n)return "";
-    var hit=Math.round(x.n*x.pct/100),fav=x.vsMarket.n?Math.round(x.vsMarket.n*x.vsMarket.market/100):null;
-    return "It has called "+hit+" of the "+x.n+" fights it could be fairly tested on"+(fav!==null&&x.vsMarket.n===x.n?"; the betting favorite won "+fav+" of them.":".")+(x.n<30?" That's too few to judge it by.":"");
-  }
-  root.appendChild(card("Pick a matchup",first?bout:h("div",{class:"empty",text:"No upcoming fights to compare yet. Check back once the next card is set."})));
+  root.appendChild(first?h("div",{style:"margin-bottom:12px"},bout):card(null,h("div",{class:"empty",text:"No upcoming fights to compare yet. Check back once the next card is set, or try a dream match."})));
   root.appendChild(out);
   go();
 }
@@ -1245,7 +1289,6 @@ function viewDream(root){
   // FightLab.dreamMatch on the app's own model. Free text with a list to pick
   // from; a name the cache doesn't know gets a plain message, never a guess.
   var names=Object.keys(FIGHTER_STATS).sort();
-  function resolveName(v){v=String(v||"").trim();if(FIGHTER_STATS[v])return v;var hit=names.filter(function(n){return L.kernel.nmEq(n,v);})[0];return hit||v;}
   var dl=h("datalist",{id:"dm-names"});names.forEach(function(n){dl.appendChild(h("option",{value:n}));});
   var main=null;L.engine.upcoming(new Date(),"ufc").some(function(ev){return ev.bouts.some(function(bt){var c=bt.competitors;if(c&&FIGHTER_STATS[c[0].name]&&FIGHTER_STATS[c[1].name]){main={a:c[0].name,b:c[1].name};return true;}return false;});});
   var d=L.dream||main||{a:"",b:""};
@@ -1276,6 +1319,8 @@ function viewDream(root){
     if(m.missing){stage.appendChild(h("div",{class:"err",text:"No numbers for "+m.missing.join(" or ")+". Pick a name from the list."}));return;}
     if(m.same){stage.appendChild(h("div",{class:"err",text:"Pick two different fighters."}));return;}
     L.dream={a:m.a,b:m.b};
+    var cmp=matchupOf(m.a,m.b);tape.textContent="";
+    if(!cmp.missing)tape.appendChild(acc("Tale of the tape","Their numbers side by side",tapeTable(cmp),h("p",{class:"muted small",text:TAPE_NOTE})));
     var p1=Math.round(m.p1*100);
     stage.appendChild(h("div",{class:"dm-vs"},h("span",{text:m.a}),h("b",{text:"vs"}),h("span",{text:m.b})));
     stage.appendChild(h("div",{class:"muted small dm-odds",text:m.model?"The model gives "+(p1>=50?m.a+" "+p1:m.b+" "+(100-p1))+"%. "+m.rounds+" rounds.":"The model can't rate this one, so it's a coin flip. "+m.rounds+" rounds."}));
@@ -1293,7 +1338,7 @@ function viewDream(root){
     });
     var i=0;
     after.appendChild(h("button",{type:"button",class:"dm-btn ghost",text:"⏩ Skip to the result",onclick:function(){stop();while(i<steps.length)steps[i++]();}}));
-    (function next(){if(L.tab!=="dream"||!stage.isConnected){stop();return;}steps[i++]();if(i<steps.length)timer=setTimeout(next,i===1?600:1500);})();
+    (function next(){if(!stage.isConnected){stop();return;}steps[i++]();if(i<steps.length)timer=setTimeout(next,i===1?600:1500);})();
     if(!document.body.classList.contains("dm-tv")&&wrap.getBoundingClientRect().top>innerHeight*.55)wrap.scrollIntoView({block:"start",behavior:"smooth"});
   }
   function bigScreen(on){
@@ -1302,18 +1347,18 @@ function viewDream(root){
     if(on&&wrap.requestFullscreen)wrap.requestFullscreen().catch(function(){});
     else if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});
   }
-  var after=h("div",{class:"dm-after"});
+  var after=h("div",{class:"dm-after"}),tape=h("div");
   var wrap=h("div",{class:"card dm-wrap"},h("button",{type:"button",class:"dm-btn ghost dm-close",text:"✕ Close",onclick:function(){bigScreen(false);}}),stage,after);
   // Leaving full screen with Esc or a swipe closes the big screen too.
   wrap.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement)document.body.classList.remove("dm-tv");});
-  root.appendChild(card("Dream match",
-    h("div",{class:"sub",text:"Any two fighters, played out round by round on the app's fight model"}),
+  root.appendChild(card(null,
     dl,h("div",{class:"dm-pick"},inA,h("b",{text:"VS","aria-hidden":"true"}),inB),
-    h("button",{type:"button",class:"dm-btn dm-go",onclick:function(){play(false);},text:"▶ Play it out"}),
-    h("div",{class:"dm-opts"},rds,h("button",{type:"button",class:"dm-btn ghost",onclick:surprise,text:"🎲 Surprise me"})),
-    h("button",{type:"button",class:"dm-btn ghost dm-go",onclick:function(){bigScreen(true);},text:"📺 Big screen"})));
-  root.appendChild(wrap);
-  stage.appendChild(h("div",{class:"empty",text:"Pick two fighters and tap Play it out."}));
+    h("div",{class:"playrow"},h("button",{type:"button",class:"dm-btn",onclick:function(){play(false);},text:"▶ Play it out"}),rds),
+    h("div",{class:"playrow",style:"margin-top:8px"},h("button",{type:"button",class:"dm-btn ghost",onclick:surprise,text:"🎲 Surprise me"}),
+      h("button",{type:"button",class:"dm-btn ghost",onclick:function(){bigScreen(true);},text:"📺 Big screen"}))));
+  root.appendChild(wrap);root.appendChild(tape);
+  stage.appendChild(h("div",{class:"empty",text:"Any two fighters, played out round by round on the app's fight model."}));
+  if(L.autoplay){L.autoplay=false;play(false);}
 }
 
 function viewParty(root){
@@ -1323,22 +1368,21 @@ function viewParty(root){
   var feed=FL.activityTicker(ev,L.picks);
   var live=ev.bouts.some(function(b){return !b.result;})&&ev.date>=PE.isoDate(new Date(now-86400000));
   var played=L.picks.some(function(p){return p.event===ev;});
-  root.appendChild(h("div",{class:"row",style:"margin:0 0 14px;justify-content:space-between;flex-wrap:nowrap"},h("strong",{text:ev.name}),
-    live?h("span",{class:"pill",text:"live"}):h("span",{class:"muted small",style:"flex:none",text:fmtDate(ev.date)})));
+  var line=ev.name+(live?"":", "+fmtDate(ev.date));
   var board=L.kernel.boardStandings(L.boardRows,{date:ev.date});
   if(board.length){
     var t=h("table",null,h("tr",null,h("th",{text:"#"}),h("th",{text:"Player"}),h("th",{class:"num",text:"Right"}),h("th",{class:"num",text:"Points"}))),rank=0,was=null;
     board.forEach(function(u,i){var pts=L.kernel.userPts(u);if(pts!==was){rank=i+1;was=pts;}
       t.appendChild(h("tr",null,h("td",{text:String(rank)}),h("td",{style:u.user_id===L.me?"font-weight:700":"",text:u.nickname+(u.user_id===L.me?" (you)":"")}),h("td",{class:"num",text:u.correct+" of "+u.total}),h("td",{class:"num",text:String(pts)})));});
-    root.appendChild(card(live?"Standings so far":"How the night finished",t));
+    root.appendChild(card(live?"Standings so far":"How the night finished",h("div",{class:"sub"},line,live?h("span",{class:"pill",style:"margin-left:8px",text:"live"}):null),t));
   }else if(!played&&!L.picksLate){
     root.appendChild(card(null,h("div",{class:"empty"},h("p",{text:"No picks on this card. Pick the next one with friends and the night's standings show here."}),h("a",{class:"act",href:"./",text:"See the next card"}))));
   }
   // One block a fight: the result, then what it did to people. Every lock had
   // its own line, so five players made five rows of "lock hit" under each bout.
-  var box=h("div"),cur=null,at=null,seen={};
+  var rows=[],cur=null,at=null,seen={};
   feed.forEach(function(x){
-    if(x.bout!==at){at=x.bout;box.appendChild(cur=h("div",{class:"tk"},h("strong",{text:x.head||x.text}),x.sub?h("div",{class:"small muted",text:x.sub}):null));return;}
+    if(x.bout!==at){at=x.bout;rows.push(cur=h("div",{class:"tk"},h("strong",{text:x.head||x.text}),x.sub?h("div",{class:"small muted",text:x.sub}):null));return;}
     if(x.lock){
       if(seen[x.bout.id+x.lock])return;seen[x.bout.id+x.lock]=1;
       var who=feed.filter(function(y){return y.bout===x.bout&&y.lock===x.lock;}).map(function(y){return y.who;});
@@ -1346,8 +1390,10 @@ function viewParty(root){
     }
     cur.appendChild(h("div",{class:"small muted",text:x.icon+" "+x.text}));
   });
-  if(!feed.length)box.appendChild(h("div",{class:"muted",text:"Results show here as fights finish."}));
-  root.appendChild(card("Fight by fight",h("div",{class:"sub",text:live?"Newest first, updating every minute":"Newest first"}),box));
+  var box=feed.length?short(rows,L.partyAll?rows.length:4,"fights"):h("div",{class:"muted",text:"Results show here as fights finish."}),mb=box.querySelector(".more");
+  // The live page redraws every minute: a list they opened stays open.
+  if(mb)mb.addEventListener("click",function(){L.partyAll=true;});
+  root.appendChild(card("Fight by fight",h("div",{class:"sub",text:(board.length?"":line+". ")+(live?"Newest first, updating every minute":"Newest first")}),box));
   if(live&&!L.partyTimer)L.partyTimer=setInterval(refreshLive,60000);
 }
 function refreshLive(){
@@ -1358,12 +1404,12 @@ function refreshLive(){
   document.body.appendChild(s);
 }
 
-// Every promotion's upcoming cards in one list, soonest first. The tab was
-// called Hub: a box a promotion, most of them saying "No upcoming events."
-function viewHub(root){
+// Every promotion's upcoming cards in one list, soonest first.
+function schedule(root){
   var now=new Date(),names={},quiet=[],list=[];
   L.engine.promotions().forEach(function(p){names[p.id]=p.name;var up=L.engine.upcoming(now,p.id);if(!up.length)quiet.push(p.name);list=list.concat(up);});
   list.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  if(!list.length)return;
   var box=h("div");
   list.slice(0,15).forEach(function(ev){
     var c=ev.bouts[0]&&ev.bouts[0].competitors,d=new Date(ev.date+"T12:00:00"),pro=names[ev.promotion]||ev.promotion;
@@ -1372,25 +1418,28 @@ function viewHub(root){
       h("div",null,h("strong",{text:head}),h("div",{class:"muted small",text:tag+" · "+ev.bouts.length+" fight"+(ev.bouts.length===1?"":"s")+(ev.location?" · "+ev.location:"")})),
       h("span",{class:"pill"+(ev.promotion==="ufc"?"":" g"),text:pro})));
   });
-  if(!list.length)box.appendChild(h("div",{class:"empty",text:"No cards on the schedule yet."}));
-  root.appendChild(card("Coming up",box,quiet.length&&list.length?h("p",{class:"muted small",text:"Nothing announced yet: "+quiet.join(", ")+"."}):null));
+  var f=list[0],a=acc("Schedule",list.length+" card"+(list.length===1?"":"s")+" coming up. First: "+(names[f.promotion]||f.promotion)+", "+fmtDate(f.date),box,quiet.length?h("p",{class:"muted small",text:"Nothing announced yet: "+quiet.join(", ")+"."}):null);
+  if(L.open==="hub"){a.open=true;L.open=null;setTimeout(function(){a.scrollIntoView({block:"start"});scrollBy(0,-130);},0);}
+  root.appendChild(a);
   if(L.feedProblems.length)console.warn("feed: "+L.feedProblems.join("; "));
 }
 
-var VIEWS={iq:viewIQ,market:viewMarket,week:viewWeek,matchup:viewMatchup,dream:viewDream,party:viewParty,hub:viewHub};
+var VIEWS={iq:viewIQ,week:viewWeek,matchup:viewMatchup,market:viewMarket,party:viewParty};
+// Links and saved tabs from when these were tabs of their own.
+var MOVED={dream:"matchup",hub:"week"};
+function tabFor(t){if(!MOVED[t])return t;if(t==="dream")L.mode="any";else L.open="hub";return MOVED[t];}
 function render(){
   var main=document.getElementById("main");main.textContent="";
-  if(L.tab!=="dream")document.body.classList.remove("dm-tv");
-  if(L.tab!=="hub"&&L.tab!=="dream")L.errors.forEach(function(e){main.appendChild(h("div",{class:"err row",role:"alert"},h("span",{text:e}),h("button",{type:"button",text:"Try again",onclick:function(){location.reload();}})));});
+  if(L.tab!=="matchup")document.body.classList.remove("dm-tv");
+  L.errors.forEach(function(e){main.appendChild(h("div",{class:"err row",role:"alert"},h("span",{text:e}),h("button",{type:"button",text:"Try again",onclick:function(){location.reload();}})));});
   try{VIEWS[L.tab](main);}
   catch(e){console.error(e);main.appendChild(card(null,h("div",{class:"err",text:"This tab hit an error. Your picks are safe: go back to the cards and try again."})));}
   document.querySelectorAll("#tabs button").forEach(function(b){var on=b.dataset.tab===L.tab;
     b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;
-    if(on){main.setAttribute("aria-label",b.textContent.replace(/^\S+\s/,""));
-      var n=b.parentNode;n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2;}
+    if(on)main.setAttribute("aria-label",b.lastChild.textContent);
   });
 }
-function setTab(t){if(!VIEWS[t])t="iq";L.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){}try{localStorage.setItem("ufc_lab_tab",t);}catch(e){}render();window.scrollTo(0,0);}
+function setTab(t){t=tabFor(t);if(!VIEWS[t])t="iq";L.tab=t;try{history.replaceState(null,"","#"+t);}catch(e){}try{localStorage.setItem("ufc_lab_tab",t);}catch(e){}render();window.scrollTo(0,0);}
 document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab);});
 document.getElementById("tabs").addEventListener("keydown",function(e){
   var all=[].slice.call(this.children),i=all.indexOf(document.activeElement);
@@ -1399,8 +1448,8 @@ document.getElementById("tabs").addEventListener("keydown",function(e){
   e.preventDefault();var b=all[(to+all.length)%all.length];setTab(b.dataset.tab);b.focus();
 });
 (function boot(){
-  var t=(location.hash||"").slice(1);
-  if(!VIEWS[t]){try{t=localStorage.getItem("ufc_lab_tab")||"iq";}catch(e){t="iq";}}
+  var t=tabFor((location.hash||"").slice(1));
+  if(!VIEWS[t]){try{t=tabFor(localStorage.getItem("ufc_lab_tab")||"iq");}catch(e){t="iq";}}
   L.tab=VIEWS[t]?t:"iq";
   if(typeof EVENTS==="undefined"||typeof FIGHTER_STATS==="undefined"||!PE||!FL){document.getElementById("main").innerHTML='<div class="err">The lab could not load its data. Head back to the cards and try again.</div>';return;}
   load().then(render).catch(function(e){

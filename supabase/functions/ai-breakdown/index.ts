@@ -1185,14 +1185,12 @@ MENU (tap your avatar, top left)
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
 FIGHT LAB (Menu → Fight Lab; it only reads, never changes picks)
-- The tabs are one row that scrolls sideways. Before you sign in, it reads the picks saved on your phone.
-- 🧠 Fight IQ: your collectible card (archetype, six ratings where 50 is par, signature stat, weakness, nemesis, rival, best call, worst miss, belt history, form), what your last card changed, the badges you are closest to, a side-by-side with any friend on your board, Fight Night XP with levels, badges and a frame that goes bronze, silver, gold and diamond (bragging rights only, never on the leaderboard), and ✍️ a scouting report written in a random voice (3 a day).
+- Five tabs, all on screen: Fight IQ, Fight Week, Matchup, Market and Results. A closed section shows its headline; tap it to open. Before you sign in, it reads the picks saved on your phone.
+- 🧠 Fight IQ: your collectible card (archetype and six ratings where 50 is par). Full card adds your signature stat, weakness, nemesis, rival, best call, worst miss and belt history. Under it: what your last card changed, the badges you are closest to, every split, a side-by-side with any friend on your board, Fight Night XP with levels, badges and a frame that goes bronze, silver, gold and diamond (bragging rights only, never on the leaderboard), and ✍️ a scouting report written in a random voice (3 a day).
 - 📈 Market: the biggest odds moves on upcoming fights, and whether your picks do better than the odds expected.
-- 📰 Fight Week: the fight-week brief (biggest odds move, the fight the group is most split on, the ones worth studying, and on paper: the closest call, the clearest favorite and the style clash). Compare opens a fight in Matchup. The Friday Fight Week Brief push at 7pm ET before a card opens it.
-- 🔬 Matchup: compare the two fighters in any upcoming UFC fight.
-- 🥊 Dream match: any two fighters played out round by round, for fun. 🎲 Surprise me picks two for you.
-- 🍻 Watch Party: the night's standings and every result, fight by fight, live on fight night.
-- 🗓️ Schedule: upcoming cards across promotions, soonest first.
+- 📰 Fight Week: the fight-week brief (biggest odds move, the fight the group is most split on, the ones worth studying, and on paper: the closest call, the clearest favorite and the style clash). Tap a fight to study to open it in Matchup. The Schedule section holds upcoming cards across promotions, soonest first. The Friday Fight Week Brief push at 7pm ET before a card opens it.
+- 🔬 Matchup: compare the two fighters in any upcoming UFC fight, and Play this fight out. Its Dream match side has any two fighters compared and played out round by round, for fun. 🎲 Surprise me picks two for you.
+- 🏁 Results: the night's standings and every result, fight by fight, live on fight night.
 
 YEAR WRAPPED
 - Your year of picks as swipe-through slides (hit rate, best night, biggest upset, streaks, ride-or-die fighter, pick twin, nemesis, title reigns, pick personality), with a shareable image. In December: Menu → Year Wrapped; any time: League → Your Wrapped. It pops up by itself in December.
@@ -1213,7 +1211,7 @@ export const GUIDE_UI_LABELS = [
   "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap",
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 All friends",
   "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Fight Lab", "Year Wrapped",
-  "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Dream match", "Watch Party", "Schedule",
+  "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Dream match", "Play this fight out", "Full card", "Results", "Watch Party", "Schedule",
   "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "📸 Photo credits", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "Manage", "Picks before lock", "Join a room", "Start a room",
   "🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents", "📝 Your scorecard",
 ];

@@ -515,7 +515,18 @@ else {
         booted && txt.length > 40 && !/hit an error|couldn't start|could not load/.test(txt) && asked.includes("/kernel.js"));
       await nb.close();
     }
-    const tabs = ["iq", "market", "week", "matchup", "dream", "party", "hub"];
+    const tabs = ["iq", "week", "matchup", "market", "party"];
+    check("every tab is on screen at once, on a normal phone and the smallest one", await (async () => {
+      const was = page.viewportSize(), bad = [];
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 640 });
+        const r = await page.evaluate(() => [...document.querySelectorAll("#tabs button")].map((b) => { const x = b.getBoundingClientRect(); return { t: b.dataset.tab, ok: x.left >= 0 && x.right <= innerWidth && b.scrollWidth <= b.clientWidth + 1 }; }));
+        if (r.map((x) => x.t).join() !== tabs.join()) bad.push("tabs: " + r.map((x) => x.t));
+        r.filter((x) => !x.ok).forEach((x) => bad.push(`${width}px: ${x.t}`));
+      }
+      await page.setViewportSize(was);
+      return bad.length === 0 || (console.error("    " + bad.join("; ")), false);
+    })());
     for (const t of tabs) {
       await page.click(`#tabs button[data-tab="${t}"]`);
       await page.waitForTimeout(150);
@@ -540,9 +551,15 @@ else {
     });
     check("Matchup is one menu of upcoming bouts (no free text, no any-two-fighters menus), each pair profiled, re-comparing on change",
       mu.text === 0 && mu.selects === 1 && mu.n > 0 && mu.allProfiled && mu.updated);
+    check("one tap on a matchup plays that same fight out", await page.evaluate(() => {
+      const two = document.querySelector("#main select.mu-bout").value.split("\n");
+      [...document.querySelectorAll("#main .dm-btn")].find((b) => /Play this fight out/.test(b.textContent)).click();
+      const vs = [...document.querySelectorAll("#dm-stage .dm-vs span")].map((s) => s.textContent);
+      const back = [...document.querySelectorAll("#main .seg button")].find((b) => /Upcoming/.test(b.textContent)); back.click();
+      return vs.join() === two.join() && document.querySelector("#main select.mu-bout").value === two.join("\n"); }));
     check("...and it offers every upcoming card with a comparable bout (" + mu.withBouts + ")", mu.cards === mu.withBouts);
     // Dream match plays two cached fighters out on a tap.
-    await page.click('#tabs button[data-tab="dream"]');
+    await page.click('#main .seg button:has-text("Dream match")');
     const dm = await page.evaluate(() => new Promise((res) => {
       const btn = [...document.querySelectorAll("#main .dm-btn")].find((b) => /Play it out/.test(b.textContent));
       if (!btn) return res(null);
@@ -551,11 +568,21 @@ else {
       if (!inputs[0].value) inputs[0].value = n[0];
       if (!inputs[1].value || inputs[1].value === inputs[0].value) inputs[1].value = n[1];
       btn.click();
-      setTimeout(() => res({ vs: !!document.querySelector("#dm-stage .dm-vs"), lines: document.querySelectorAll("#dm-stage .dm-line").length, err: !!document.querySelector("#dm-stage .err") }), 2600);
+      setTimeout(() => res({ vs: !!document.querySelector("#dm-stage .dm-vs"), lines: document.querySelectorAll("#dm-stage .dm-line").length, err: !!document.querySelector("#dm-stage .err"), tape: document.querySelectorAll("#main details table.cmp tr").length }), 2600);
     }));
     check("Dream match plays out on a tap (the matchup and the first lines show)", dm && dm.vs && dm.lines >= 1 && !dm.err);
+    check("...with any two fighters' numbers side by side under it", dm && dm.tape > 5);
+    // Links and saved tabs from when Dream match and Schedule were tabs.
+    check("old links still land: #dream on the dream match, #hub on the schedule, opened", await page.evaluate(() => {
+      setTab("dream"); const d = L.tab === "matchup" && !!document.querySelector("#main .dm-pick");
+      setTab("hub"); const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent));
+      const ok = d && L.tab === "week" && !!s && s.open && s.querySelectorAll(".sch").length > 0; return ok; }));
+    check("a fight to study opens that fight in Matchup, even after a dream match", await page.evaluate(() => {
+      setTab("dream"); setTab("week"); const row = document.querySelector("#main button.study"); if (!row) return false;
+      const want = row.querySelector("strong").textContent; row.click();
+      const m = document.querySelector("#main select.mu-bout"); return !!m && m.value.split("\n").join(" vs ") === want; }));
     await page.click('#tabs button[data-tab="iq"]');
-    const iqTxt = await page.evaluate(() => document.getElementById("main").innerText);
+    const iqTxt = await page.evaluate(() => document.getElementById("main").textContent);
     check("Fight IQ opens on the viewer's own picks and shows an archetype", /\(you\)/.test(await page.evaluate(() => document.querySelector("select").selectedOptions[0].textContent)) && /Record/.test(iqTxt));
     const fcard = await page.evaluate(() => { const c = document.querySelector("#main .fcard"); return c ? { cls: c.className, traits: c.querySelectorAll(".fc-trait").length, text: c.textContent } : null; });
     const art = await page.evaluate(() => new Promise((res) => {
@@ -638,6 +665,15 @@ else {
     check("the player picker lists each person once (no ghost identities)", opts.length === 3 && new Set(bases).size === bases.length);
     await page.click('#tabs button[data-tab="iq"]');
     const recTile = await page.evaluate(() => document.querySelector(".tile .v").textContent.replace(/^(\d+)W(\d+)L$/, "$1-$2"));
+    check("Fight IQ is a short page: the card, then sections that say their headline and open on a tap", await (async () => {
+      const was = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 });
+      const r = await page.evaluate(() => { const d = [...document.querySelectorAll("#main details.acc")];
+        const h0 = document.documentElement.scrollHeight, shut = d.every((x) => !x.open), hint = d.every((x) => x.querySelector(".acc-t div")?.textContent.length > 5);
+        d.forEach((x) => x.querySelector("summary").click());
+        return { h0, shut, hint, n: d.length, open: d.every((x) => x.open && x.offsetHeight > 100) }; });
+      await page.setViewportSize(was);
+      return (r.h0 <= 844 * 1.6 && r.shut && r.hint && r.n >= 3 && r.open) || (console.error("    " + JSON.stringify(r)), false);
+    })());
     // The first tap asks for the app's AI consent and sends nothing until it's given.
     await page.click("text=✍️");
     const gateTxt = await page.evaluate(() => document.getElementById("main").innerText);
