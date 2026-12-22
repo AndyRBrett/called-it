@@ -38,7 +38,7 @@ try {
     const day = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
     const bout = (n1, n2, lbl) => ({ f1: { n: n1, r: "9-1-0" }, f2: { n: n2, r: "8-2-0" }, lbl, wc: "Lightweight", odds: null, winner: "", method: "", state: "pre" });
     EVENTS.splice(0, EVENTS.length, { id: "r", name: "Card One", date: day(a.days), time: "21:00", prelimTime: a.days ? "18:00" : "00:00", loc: "Houston", tv: "", fights: [bout("Rosa Vega", "Mia Stone", "Main Event"), bout("Ana Cruz", "Eve Park", "Co-Main")] });
-    buildReg(); USER_ID = "me"; userName = "🥊 Me"; SPORT = "ufc"; _roomsFor = a.owner || "me"; lbRoom = null;
+    buildReg(); USER_ID = "me"; userName = "🥊 Me"; SPORT = "ufc"; _roomsFor = a.owner || "me"; lbRoom = null; _roomsAt = Date.now();
     const ev = EVENTS[0], hit = (u, n, f) => ({ user_id: u, nickname: n, f1: f.f1.n, f2: f.f2.n, updated_at: "2026-01-01T00:00:00Z" });
     window.__asked = 0;
     window._cardPickedBouts = () => { window.__asked++; return Promise.resolve([hit("r1", "🐺 Riley", ev.fights[0]), hit("r1", "🐺 Riley", ev.fights[1]), hit("c1", "Casey", ev.fights[0]), hit("zz", "Outsider", ev.fights[0])]); };
@@ -66,6 +66,21 @@ try {
   check("no room, no strip", !(await setup({ rooms: false })).on);
   check("another account's room never shows", !(await setup({ owner: "someone-else" })).on);
   check("gone once the card has started", !(await setup({ days: 0 })).on);
+  const swap = await page.evaluate(async () => {
+    EVENTS[0].date = new Date(Date.now() + 5 * 864e5).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); EVENTS[0].prelimTime = "18:00"; buildReg();
+    USER_ID = "me"; _roomsFor = "me"; _roomsAt = Date.now(); let reads = 0; window.roomsLoad = () => { reads++; _roomsAt = Date.now(); return Promise.resolve(_rooms); };
+    _rooms = [{ id: "a", name: "Room A", code: "AAAAAA", owner_id: "me", members: ["me", "r1"] }, { id: "b", name: "Room B", code: "BBBBBB", owner_id: "me", members: ["me", "c1"] }];
+    const waits = []; window._cardPickedBouts = () => new Promise((r) => waits.push(r));
+    const box = document.getElementById("roomStrip"), nm = () => (box.hidden ? "" : box.querySelector(".rst-nm").textContent);
+    _rst.key = ""; lbRoom = "a"; roomStripSync(); lbRoom = "b"; roomStripSync();
+    waits[0]([]); await new Promise((r) => setTimeout(r, 20)); const late = nm();
+    waits[1]([]); await new Promise((r) => setTimeout(r, 20)); const shown = nm();
+    lbRoom = "a"; roomStripSync(); const gone = nm();
+    _roomsAt = Date.now() - 61000; roomStripSync();
+    return { asked: waits.length, late, shown, gone, reads };
+  });
+  check("switching rooms drops the old strip and its late answer, and asks for the new one at once", swap.asked === 3 && swap.late === "" && swap.shown === "👥 Room B" && swap.gone === "", JSON.stringify(swap));
+  check("the roster is re-read from the home screen, once a minute at most", swap.reads === 1, JSON.stringify(swap));
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } catch (e) { check("the browser run finished", false, e.message); }
 finally { await browser.close(); server.close(); }

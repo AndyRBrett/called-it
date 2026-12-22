@@ -13858,7 +13858,7 @@ function roomsLoad(){
 // Your room on the home screen: who's in for the next card, before any bout
 // locks. Counts only, never a pick (0021's card_picked_bouts), so nothing here
 // says who anybody took. Gone once the card is under way, when Live has it.
-var _rst={key:"",at:0,rows:null,busy:false};
+var _rst={key:"",at:0,rows:null,busy:""};   // busy: the key a request is out for
 function roomStripRoom(){
   var r=_curRoom();if(r)return r;
   if(_roomsFor!==USER_ID||!_rooms.length)return null;
@@ -13896,12 +13896,18 @@ function roomStripSync(){
   var on=room&&ev&&ev.fights&&ev.fights.length&&curSport()==="ufc"&&!picksLocked(ev)&&!evConcluded(ev);
   if(!on){box.hidden=true;box._sig="";return;}
   var key=room.id+"|"+ev.date;
-  if(_rst.key!==key){_rst.key=key;_rst.rows=null;_rst.at=0;}
-  if(!_rst.busy&&Date.now()-_rst.at>60000){
-    _rst.busy=true;
-    _cardPickedBouts(ev.date).then(function(a){_rst.busy=false;_rst.at=Date.now();if(_rst.key===key)_rst.rows=a||[];roomStripSync();});
+  // Another room or card: the old one's strip goes at once, and its late answer
+  // is dropped without holding up this one's.
+  if(_rst.key!==key){_rst.key=key;_rst.rows=null;_rst.at=0;_rst.busy="";}
+  if(_rst.busy!==key&&Date.now()-_rst.at>60000){
+    _rst.busy=key;
+    _cardPickedBouts(ev.date).then(function(a){
+      if(_rst.key!==key)return;
+      _rst.busy="";_rst.at=Date.now();_rst.rows=a||[];roomStripSync();
+    });
   }
-  if(!_rst.rows)return;            // never a guess: it shows once the counts are in
+  roomsRefreshForBoard();          // who's in the room, re-read at most once a minute
+  if(!_rst.rows){box.hidden=true;box._sig="";return;}   // never a guess: it shows once the counts are in
   var names=Object.create(null);
   (_commRows||[]).forEach(function(p){if(p.user_id&&p.nickname)names[p.user_id]=p.nickname;});
   var mine=ev.fights.filter(function(f){var k=_myPickKey(ev,f);return k&&!pickSendState(k);}).length;
