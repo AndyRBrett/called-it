@@ -7364,6 +7364,20 @@ function _nativeInit(){
   });
   P.addListener("pushNotificationActionPerformed",function(a){_nativeTap(a&&a.notification&&a.notification.data);});
 }
+// The iPhone widget's room line: the room, who you face, your record and how
+// many fights you've picked on the next card. The app hands it over (and null
+// to clear it) whenever it changes, and iOS keeps it on this phone: no sign-in,
+// no ids and no picks go with it. Builds without the RoomWidget plugin, and
+// every browser, do nothing here.
+var _nativeRoomSent=null;
+function _nativeRoomWidget(d){
+  var P=null;try{P=_nativeApp()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.RoomWidget||null;}catch(e){}
+  if(!P)return;
+  var j=d?JSON.stringify(d):"";
+  if(j===_nativeRoomSent)return;
+  _nativeRoomSent=j;
+  try{(d?P.set({json:j}):P.clear()).catch(function(){if(_nativeRoomSent===j)_nativeRoomSent=null;});}catch(e){_nativeRoomSent=null;}
+}
 if(_nativeApp()){try{_nativeInit();}catch(e){console.error("native init failed",e);}}
 // native:end
 function enablePush(){
@@ -13833,7 +13847,7 @@ function roomsLoad(){
   // moment the identity changes, before the request, and keep it empty if
   // the request fails.
   if(_roomsFor!==USER_ID){_rooms=[];_roomsFor=USER_ID;_rst.key="";}
-  if(!_sessEmail()){_rooms=[];_circleSig=null;_syncRoomBtn();roomStripSync();return Promise.resolve(_rooms);}
+  if(!_sessEmail()){_rooms=[];_circleSig=null;_syncRoomBtn();roomStripSync();if(typeof _nativeRoomWidget==="function")_nativeRoomWidget(null);return Promise.resolve(_rooms);}
   var had=!!_curRoom(),sig=_roomSig(_curRoom()),who=USER_ID;
   _roomsAt=Date.now();
   var q="&order=created_at.asc";
@@ -13869,6 +13883,7 @@ function roomsLoad(){
     // Who you share a room with is whose picks the server shows you (0040):
     // someone joining or leaving means the picks already read are out of date.
     startCardSync();roomStripSync();
+    if(!_rooms.length&&typeof _nativeRoomWidget==="function")_nativeRoomWidget(null);
     var circle=_circleSigOf(_rooms),moved=_circleSig!==null&&_circleSig!==circle;
     _circleSig=circle;
     if(moved){
@@ -13945,6 +13960,9 @@ function roomStripSync(){
   var ppl=roomStripPeople(room,ev,_rst.rows,USER_ID,mine,names),total=ev.fights.length;
   ppl.forEach(function(p){if(p.nick)names[p.id]=p.nick;});
   var mb=typeof mmBrief==="function"?mmBrief(room,ev,(_commRows||[]).slice().reverse(),names):null;
+  // The iPhone widget says the same: this room, this card.
+  if(typeof _nativeRoomWidget==="function")_nativeRoomWidget({v:1,date:ev.date,room:String(room.name).slice(0,60),picked:Math.min(mine,total),total:total,
+    foe:mb?(mb.m.foe?String(mb.name).slice(0,40):"the room"):"",record:mb?mb.rec:""});
   var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];}),mb&&[mb.name,mb.say]]);
   if(box._sig===sig&&!box.hidden)return;
   box._sig=sig;box.textContent="";box.hidden=false;
@@ -14113,8 +14131,8 @@ function mmBrief(room,ev,picks,names){
   var rows=mmRowsFor(room);if(!rows||!rows.length||!ev)return null;
   var cards=mmCards(rows,picks,room.members),card=cards.filter(function(c){return c.date===ev.date;})[0],m=mmMine(card,USER_ID);
   if(!m)return null;
-  var nm=_mmWho(names,m.foe).name;
-  return {m:m,state:card.state,name:nm,say:mmSay(m,mmSeries(cards,USER_ID,m.foe),nm,card.state)};
+  var nm=_mmWho(names,m.foe).name,mine=mmRecords(cards,seasonOf(ev.date,seasonPlan(room)))[USER_ID];
+  return {m:m,state:card.state,name:nm,rec:mine?mmRecText(mine):"",say:mmSay(m,mmSeries(cards,USER_ID,m.foe),nm,card.state)};
 }
 function _mmSide(cls,who,rec){
   var d=_htEl("div","mm-side "+cls);

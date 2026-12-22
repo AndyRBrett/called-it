@@ -2088,7 +2088,9 @@ committed. It holds the next three unfinished cards: main event by surname, bout
 count, title flag and the first and main-card bells in UTC, and no promotion
 name. A `data.js` it can't read leaves the file out with a warning and never
 fails the deploy. `tests/test_next_card.py` holds it; the iOS build compiles
-the widget.
+the widget. From app version 1.1 it also shows your room on that card (who you
+face, your record, how many you've picked), which `roomStripSync` hands over
+through `_nativeRoomWidget`; the numbers stay on the phone (`native/CLAUDE.md`).
 
 `check:native` boots the app as a browser and with a fake Capacitor bridge.
 Hooks outside the block use `typeof _nativeApp==="function"&&_nativeApp()`,

@@ -13,11 +13,13 @@ What is specific to this folder:
   `send-push` / `_shared/apns.js`, not here. `check:native` and
   `check:pushauth` hold them.
 - **The Xcode project is generated** by `npx cap add ios` and then edited by
-  hand in five places, which a regeneration would lose: `App/App.entitlements`
-  (push, Declared Age Range, Associated Domains), the two push hooks in `AppDelegate.swift`,
+  hand in seven places, which a regeneration would lose: `App/App.entitlements`
+  (push, Declared Age Range, Associated Domains, App Groups), the two push hooks in `AppDelegate.swift`,
   `SceneDelegate.swift` (the 18+ age check runs before the bridge is
   created; an invite link that opens the app is loaded into the web view,
-  `AppLink`), `OTHER_LDFLAGS` in the App target (`-weak_framework
+  `AppLink`), `RoomWidgetPlugin.swift` (the app's one local plugin and the
+  view controller that registers it), the `CalledItWidget` target (signed with
+  its own `CalledItWidget.entitlements`), `OTHER_LDFLAGS` in the App target (`-weak_framework
   DeclaredAgeRange`, so iOS 15-25 still launch), and `Info.plist`
   (`WKAppBoundDomains`, iPhone portrait, `ITSAppUsesNonExemptEncryption`).
 - **The age check opens the app only for an adult or where no law applies.**
@@ -33,6 +35,11 @@ What is specific to this folder:
   `andyrbrett.github.io` repo, where Apple reads it) and `AppLink.page` in
   `SceneDelegate.swift`, which also refuses any address off /called-it/.
   Nothing else on that host may open the app: the D&D app lives there too.
+- **The widget knows only what the app left on the phone.** `RoomSnapshot.swift`
+  is compiled into both targets and `_nativeRoomWidget` sends exactly its
+  fields: never a sign-in, an id, a pick or a friend's progress (the widget
+  can't refresh it, so it would go stale). It's shown only beside the card it's
+  about. The app group is spelled in three places; `check:native` holds them.
 - **Capacitor versions are pinned** in `package.json` and `package-lock.json`;
   bump them on purpose, in a commit that says so.
 - **Signing and running need a Mac with Xcode** and the Apple Developer

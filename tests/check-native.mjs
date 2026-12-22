@@ -9,7 +9,7 @@
 //     with send-push as platform "ios", a tapped notification routes like
 //     sw.js's notificationclick, and switching push off forgets the device.
 // The server half (send-push's APNs path) is check:pushauth's.
-/* global _nativeApp, espnLiveRefresh, _espnPhotoUrl, enablePush, _prefsGranted, _syncLivePref, togglePush -- page globals, used inside page.evaluate */
+/* global _nativeRoomSent:writable, _nativeApp, espnLiveRefresh, _espnPhotoUrl, enablePush, _prefsGranted, _syncLivePref, togglePush -- page globals, used inside page.evaluate */
 import http from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
@@ -73,6 +73,20 @@ check("the age check opens the app only on eligibility false or an 18+ range",
 check("...and every error Apple returns is unconfirmed, never the app",
   /\} catch \{[^}]*return \.unconfirmed\s*\}/.test(ageFn) && !/catch[^{]*\{[^}]*return \.allowed/.test(ageFn));
 
+// The widget's room line: one shape, one app group, compiled into both the app
+// and the widget. A group named in only one entitlement gives the widget an
+// empty folder and no error, so this holds the three spellings together.
+const read = (f) => readFileSync(join(ROOT, "native/ios/App", f), "utf8");
+const snap = read("CalledItWidget/RoomSnapshot.swift"), pbx = read("App.xcodeproj/project.pbxproj"), wid = read("CalledItWidget/CalledItWidget.swift");
+const group = (snap.match(/static let group = "(group\.[\w.]+)"/) || [])[1];
+const groupIn = (e) => new RegExp("<key>com\\.apple\\.security\\.application-groups</key>\\s*<array>\\s*<string>" + String(group).replace(/\./g, "\\.") + "</string>\\s*</array>").test(e);
+check("the app and its widget claim the same app group, the one the code opens", !!group && groupIn(ent) && groupIn(read("CalledItWidget/CalledItWidget.entitlements")));
+check("...the widget is signed with it in Debug and Release", (pbx.match(/CODE_SIGN_ENTITLEMENTS = CalledItWidget\/CalledItWidget\.entitlements;/g) || []).length === 2);
+check("...and the snapshot is compiled into both targets", (pbx.match(/RoomSnapshot\.swift in Sources \*\/,/g) || []).length === 2);
+check("the app registers its RoomWidget plugin", /let bridge = CalledItBridgeViewController\(\)/.test(swift) && /registerPluginInstance\(RoomWidgetPlugin\(\)\)/.test(read("App/RoomWidgetPlugin.swift")));
+check("the widget shows a room only beside the card it's about", /room\.date == card\.date/.test(wid));
+const snapFields = [...snap.matchAll(/^ {4}let (\w+): (?:String|Int)$/gm)].map((m) => m[1]).sort().join();
+
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".css": "text/css" };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]);
@@ -110,13 +124,16 @@ async function boot(native) {
   if (native) {
     await page.addInitScript((tok) => {
       const L = {};
-      window.__cap = { calls: [], L, granted: false };
+      window.__cap = { calls: [], room: [], L, granted: false };
       window.Capacitor = { isNativePlatform: () => true, getPlatform: () => "ios", Plugins: { PushNotifications: {
         addListener: (ev, fn) => { L[ev] = fn; return Promise.resolve({ remove() {} }); },
         checkPermissions: () => Promise.resolve({ receive: window.__cap.granted ? "granted" : "prompt" }),
         requestPermissions: () => { window.__cap.calls.push("ask"); window.__cap.granted = true; return Promise.resolve({ receive: "granted" }); },
         register: () => { window.__cap.calls.push("register"); setTimeout(() => L.registration && L.registration({ value: tok }), 10); return Promise.resolve(); },
         unregister: () => { window.__cap.calls.push("unregister"); return Promise.resolve(); },
+      }, RoomWidget: {
+        set: (o) => { window.__cap.room.push(JSON.parse(o.json)); return Promise.resolve({ saved: true }); },
+        clear: () => { window.__cap.room.push(null); return Promise.resolve({ saved: true }); },
       } } };
     }, TOKEN);
   }
@@ -181,6 +198,31 @@ try {
     check("a tapped challenge opens the challenge inbox", JSON.stringify(routed[0]) === JSON.stringify(["challenge", "Whole card — Dinner", ""]));
     check("a tapped roast opens the sheet, crediting the sender from its title", JSON.stringify(routed[1]) === JSON.stringify(["", "Nice pick. — Joe Rogan", "Bob"]));
     check("a tap with nothing to show just opens the app", routed.length === 2);
+
+    // The widget's room line: what the home screen's strip says, and no more.
+    const room = await page.evaluate(async () => {
+      const day = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      const bout = (a, b) => ({ f1: { n: a, r: "9-1-0" }, f2: { n: b, r: "8-2-0" }, lbl: "Main Card", wc: "Lightweight", odds: null, winner: "", method: "", state: "pre" });
+      EVENTS.splice(0, EVENTS.length, { id: "w", name: "Card One", date: day(5), time: "21:00", prelimTime: "18:00", loc: "Houston", tv: "", fights: [bout("Rosa Vega", "Mia Stone"), bout("Ana Cruz", "Eve Park")] });
+      buildReg(); render(); SPORT = "ufc"; userName = "🥊 Andy"; USER_ID = "me-1";
+      window._sessEmail = () => "a@b.c"; window.roomsRefreshForBoard = window.mmLoad = () => {}; window.pickSendState = () => null;
+      window._cardPickedBouts = () => Promise.resolve([{ user_id: "u-2", nickname: "🦊 Riley", f1: "Rosa Vega", f2: "Mia Stone" }]);
+      _rooms = [{ id: "r-1", name: "Garage Crew", code: "ABCDEFGHJK", owner_id: "me-1", members: ["me-1", "u-2"], season_months: 6, season_cuts: [] }]; _roomsFor = "me-1";
+      _mm.room = "r-1"; _mm.rows = [{ event_date: day(5), user_a: "u-2", user_b: "me-1" }];
+      preds = {}; preds[pk(EVENTS[0], EVENTS[0].fights[0])] = "Mia Stone";
+      const cap = window.__cap; cap.room = []; _nativeRoomSent = null;
+      const wait = () => new Promise((ok) => setTimeout(ok, 80));
+      roomStripSync(); await wait(); roomStripSync(); roomStripSync(); await wait();
+      const first = cap.room.slice();
+      preds[pk(EVENTS[0], EVENTS[0].fights[1])] = "Ana Cruz"; roomStripSync();
+      const second = cap.room.slice();
+      window._sessEmail = () => null; await roomsLoad();
+      return { day: day(5), first, second, end: cap.room.slice(-1)[0], fields: Object.keys(first[0] || {}).sort().join() };
+    });
+    check("the widget is told the room, who you face and how many you've picked, once per change", room.first.length === 1 && room.second.length === 2 &&
+      JSON.stringify(room.second[1]) === JSON.stringify({ v: 1, date: room.day, room: "Garage Crew", picked: 2, total: 2, foe: "Riley", record: "" }) && room.first[0].picked === 1);
+    check("...with exactly the fields the widget reads, and no pick, id or email", room.fields === snapFields && !/Vega|Stone|Cruz|Park|me-1|u-2|r-1|ABCDEF|@/.test(JSON.stringify(room.second)));
+    check("...and signing out clears it", room.end === null);
 
     await page.evaluate(() => togglePush());
     await page.waitForTimeout(400);
