@@ -32,7 +32,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // A link that opened the app waits in SceneDelegateProxy until the
         // bridge's view appears, so nothing is lost while the check runs.
         window?.rootViewController = AgeGateViewController { [weak self] in
-            let bridge = CAPBridgeViewController()
+            let bridge = CalledItBridgeViewController()
             self?.bridge = bridge
             self?.window?.rootViewController = bridge
             self?.loadPendingLinkWhenReady()
