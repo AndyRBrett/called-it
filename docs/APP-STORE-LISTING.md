@@ -35,7 +35,6 @@ keywords or screenshots).
 > YOUR GROUP, YOUR BOARD
 > • Make a private room, send the invite link, and get your own leaderboard and belt
 > • Seasons crown a champion every few months, with a Hall of Champions
-> • A fantasy league in every room: draft five fighters and score them all year
 >
 > FIGHT NIGHT
 > • Live results and points as each fight ends
@@ -52,9 +51,15 @@ keywords or screenshots).
 >
 > For adults 18 and over. Not affiliated with, endorsed by or sponsored by any fight promotion, fighter or broadcaster.
 
-**Keywords** (100 max, comma separated, 96 used):
+**Fantasy is parked (2026-12-21).** Andy took the room fantasy league out of the app for now (`FANTASY_ON` in
+`index.html`). This doc no longer lists it. Version 1.0 was submitted on 2026-12-20 with the old description bullet
+("A fantasy league in every room: draft five fighters and score them all year") and the keyword "fantasy"; those
+can only change with the next version's metadata, so update them then. Leaving "fantasy drafts" in the privacy
+answers is harmless (it over-discloses).
 
-> mma,pick em,fight picks,predictions,fantasy,leaderboard,friends,league,fight night,combat sports
+**Keywords** (100 max, comma separated, 88 used):
+
+> mma,pick em,fight picks,predictions,leaderboard,friends,league,fight night,combat sports
 
 **URLs**
 
@@ -113,7 +118,7 @@ Nothing is used for tracking, and nothing is shared with data brokers.
 | Identifiers → User ID | Yes | Yes | No | App Functionality |
 | Identifiers → Device ID (APNs token if iPhone notifications are enabled) | Yes | Yes | No | App Functionality |
 | User Content → Emails or Text Messages (roasts, nudges and challenges sent between players) | Yes | Yes | No | App Functionality |
-| User Content → Gameplay Content (picks, fantasy drafts, fight-night calls and bold calls) | Yes | Yes | No | App Functionality |
+| User Content → Gameplay Content (picks, fight-night calls and bold calls; fantasy drafts too while that feature is on) | Yes | Yes | No | App Functionality |
 | User Content → Other User Content (nickname, room names and reports) | Yes | Yes | No | App Functionality |
 | Usage Data → Product Interaction (daily AI usage counts, for limits) | Yes | Yes | No | App Functionality |
 

@@ -10107,7 +10107,7 @@ var WHATS_NEW=[
    desc:"A room’s owner can now tap 👀 Show picks before lock in 👥 Rooms. Inside that room, members see each other’s picks before each fight locks. Everywhere else, picks stay hidden until the fight locks, as before."}
   ,{id:"2026-11-15-fightbot-league",emoji:"🤖",title:"Ask FightBot about the league",
    desc:"FightBot can now answer questions about your group's scores: who's leading all-time, everyone's best night, and how each player did on recent cards. It uses the same numbers as Ranks."}
-  ,{id:"2026-12-02-fantasy-league",emoji:"🏟️",title:"Fantasy league in your room",
+  ,{id:"2026-12-02-fantasy-league",feature:"fantasy",emoji:"🏟️",title:"Fantasy league in your room",
    desc:"Every room now has a fantasy league. Draft up to 5 fighters for the season: a win is 3 points, a KO/TKO or submission win 5. Pick a room on Ranks and tap 🏟️ Fantasy, or tap 🏟️ Fantasy league in 👥 Rooms."}
   ,{id:"2026-12-02-live-scoring",emoji:"📝",title:"Score each round on fight night",
    desc:"In the live view on fight night, tap who won each round (twice for a 10-8). When the result is in, see your card against the judges, and with a room selected on Ranks, against your room's cards."}
@@ -10115,7 +10115,7 @@ var WHATS_NEW=[
    desc:"The live view on fight night now has a running feed above the reactions: each fight's result as it ends, who called it and who missed, and everyone's reactions. With a room selected on Ranks it shows just your room."}
   ,{id:"2026-12-02-watch-plan",emoji:"📅",title:"Plan your fight night",
    desc:"Open Watch Plan on an upcoming fight card to see local start times, add them to your calendar, or share the schedule without spoilers."}
-  ,{id:"2026-12-03-fantasy-league-app",emoji:"🏟️",title:"Fantasy league, rebuilt",
+  ,{id:"2026-12-03-fantasy-league-app",feature:"fantasy",emoji:"🏟️",title:"Fantasy league, rebuilt",
    desc:"Your room's league now plays like a real fantasy app: a live snake draft with a pick clock and a draft board, a queue that picks for you if time runs out, standings with who moved, weekly scores, a feed, team pages and fighter cards with stats. The room's owner starts the draft."}
   ,{id:"2026-12-05-live-view-redesign",emoji:"🧭",title:"A calmer live view",
    desc:"The live fight screen is easier to read mid-fight: the fight, your pick and your scorecard come first, Prev and Next sit beside the fight name, tonight's league and the Tale of the Tape are further down, and the feed folds into one line of reaction counts until you tap it."}
@@ -10210,7 +10210,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-18-zzphoto-credits",emoji:"📸",title:"Photo credits",
    desc:"Fighter photos from Wikimedia Commons now credit the person who took each one, with its license and a link to its page. Find them in Menu → Privacy & Safety → 📸 Photo credits."}
   ,{id:"2026-12-20-rooms",emoji:"👥",title:"Rooms, tidied up",
-   desc:"Each room now has a Manage button with its own screen: invite people, room settings as simple switches, the fantasy league, and leave or delete at the bottom. Joining and starting a room each have their own box."}
+   desc:"Each room now has a Manage button with its own screen: invite people, room settings as simple switches, and leave or delete at the bottom. Joining and starting a room each have their own box."}
   ,{id:"2026-12-21-sign-out",emoji:"🚪",title:"Sign out",
    desc:"Menu → Sign Out (or tap your email at the top of the menu) signs this phone out of your account. Your picks, rooms and name stay on your account and come back when you sign in again."}
   ,{id:"2026-12-21-zpoints-only",emoji:"🏆",title:"Points and bragging rights only",
@@ -10243,7 +10243,9 @@ var WHATS_NEW_MAX=5;
 // a large WHATS_NEW array — never shows an unbounded backlog.
 function unseenWhatsNew(list,seen){
   var threshold=seen===null?"":seen;
-  var out=list.filter(function(e){return e.id>threshold;});
+  // A parked feature's news stays out until it comes back (FANTASY_ON).
+  var parked=function(e){return e.feature==="fantasy"&&!(typeof FANTASY_ON!=="undefined"&&FANTASY_ON);};
+  var out=list.filter(function(e){return e.id>threshold&&!parked(e);});
   out.sort(function(a,b){return a.id<b.id?1:a.id>b.id?-1:0;}); // newest first
   return out.slice(0,WHATS_NEW_MAX);
 }
@@ -14294,7 +14296,7 @@ function _rmDetailView(box,r){
   }
   box.appendChild(set);
 
-  if(typeof openFantasy==="function"){
+  if(typeof openFantasy==="function"&&typeof FANTASY_ON!=="undefined"&&FANTASY_ON){
     var fzs=_rmSec("Fantasy league"),fc=_rmCard(fzs);
     var fz=_rmEl("button","room-act","Open ›");fz.onclick=function(){closeRoomSheet();openFantasy(r.id);};
     fc.appendChild(_rmSetRow("🏟️ Fantasy league","Draft five fighters each and score them all year.",fz));
@@ -14640,6 +14642,11 @@ function roomTapeEl(rows,room,belt,ev){
 }
 // rooms:end
 // fantasy:start
+// Parked as a future idea (Andy, 2026-12-21): FANTASY_ON false hides every
+// way in (the 🏟️ button on League, the room screen's row, What's New), and an
+// old way in says it's off. The tables, everyone's drafts and this code stay;
+// true brings it all back.
+var FANTASY_ON=false;
 // Fantasy league (supabase/migrations/0025_room_fantasy.sql, 0028_fantasy_live_draft.sql):
 // every room runs a season-long league that looks and works like a fantasy app.
 //   League  — your rank and points, the table (with who moved since the last
@@ -15460,6 +15467,7 @@ function _fzFighterCard(n,past){
   return bg;
 }
 function openFantasy(roomId,tab){
+  if(!FANTASY_ON){toast("Fantasy leagues are off for now");return;}
   roomId=roomId||lbRoom;
   if(!_roomById(roomId)){toast("Pick a room first");openRoomSheet();return;}
   if(_fz.room!==roomId||_fz.season!==fantasySeason()){_fz.rows=[];_fz.league=null;_fz.queue=[];_fz.at=0;_fz.sig="";_fz.team=null;_fz.q="";}
@@ -15471,7 +15479,7 @@ function closeFantasy(){_fzStop();_fz.fighter=null;document.getElementById("fant
 // The 🏟️ button beside 👥 on Ranks shows only while a room is selected.
 function _syncFantasyBtn(){
   var b=document.getElementById("lbFantasyBtn");if(!b)return;
-  b.hidden=!_curRoom();
+  b.hidden=!FANTASY_ON||!_curRoom();
 }
 // fantasy:end
 // round-score:start

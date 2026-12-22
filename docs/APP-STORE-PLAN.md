@@ -225,6 +225,19 @@ Open items that are Andy's (dashboard or account settings):
    gets an emailed code). If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).
 
+## Later: the room fantasy league (parked)
+
+Andy's call (2026-12-21): "remove the fantasy option for now. Maybe just keep it
+as a future idea." Every way in is hidden by `FANTASY_ON = false` in the
+`// fantasy:start` block of `index.html` (the 🏟️ button on League, the room
+screen's row, its What's New entries, FightBot's guide). The database
+(`fantasy_picks`, `fantasy_leagues`, `fantasy_queue`, migrations 0025 and 0028),
+the draft code, `scoring.js`'s fantasy scoring and `check:fantasy` all stay, so
+bringing it back is: set `FANTASY_ON = true`, put the guide's Fantasy line and
+labels back in `supabase/functions/ai-breakdown/index.ts`, and add the listing
+bullet and keyword back. No room had drafted when it was parked, so nobody's
+points, belt or season standing changed.
+
 ## Later: paid sources for photos, stats and live rounds (on hold)
 
 Andy's call (2026-12-18): hold, "$49 a month is expensive". Nothing is bought

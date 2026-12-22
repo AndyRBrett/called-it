@@ -1412,6 +1412,10 @@ room still hide them. `check:rooms` runs it in PGlite. Applied by hand.
 
 ## A room's fantasy league (0025)
 
+**Parked (2026-12-21, Andy):** `FANTASY_ON = false` in the fantasy block hides every way in; an old
+way in toasts "Fantasy leagues are off for now". Keep the tables, the code and `check:fantasy` (which
+switches it back on in its sandbox). See docs/APP-STORE-PLAN.md, "Later: the room fantasy league".
+
 Each room has a season-long draft: every member drafts up to 5 UFC fighters
 for the calendar year (`fantasySeason()` moves to next year once the year's
 last card is done), and a fighter can be on one roster per room. Scoring lives
