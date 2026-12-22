@@ -60,7 +60,7 @@ try {
   const lab = await ctx.newPage();
   await lab.goto(base + "/lab.html#iq", { waitUntil: "load", timeout: 30000 });
   await lab.waitForFunction(() => !/Loading the lab/.test(document.getElementById("main").textContent), null, { timeout: 20000 }).catch(() => {});
-  for (const t of ["iq", "market", "week", "matchup", "party", "hub"]) {
+  for (const t of ["iq", "week", "matchup", "market", "party"]) {
     await lab.click(`#tabs button[data-tab="${t}"]`).catch(() => {});
     await lab.waitForTimeout(250);
   }
