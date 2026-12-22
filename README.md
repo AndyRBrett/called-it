@@ -402,8 +402,8 @@ but it is a backstop — not a substitute for finding the break locally.
 | `pages.yml` | Push to `main`, a data update, or manual dispatch | Deploys the site to GitHub Pages |
 | `deploy-functions.yml` | Push to `main` touching `supabase/functions/**` | Deploys the edge functions |
 | `update.yml` | Cron and manual dispatch | Rebuilds and commits `data.js` |
-| `ci.yml` | Every push and pull request | Runs all gates for visibility |
-| `secret-scan.yml` | Every push and pull request | `gitleaks` over full history |
+| `ci.yml` | Every pull request, and pushes to `main` | Runs all gates for visibility |
+| `secret-scan.yml` | Every push, and pull requests from forks | `gitleaks` over full history |
 
 Both deploys are gated on the same checks you run locally: `pages.yml`'s deploy
 job `needs:` the `validate-web.yml` workflow, and `deploy-functions.yml`'s deploy

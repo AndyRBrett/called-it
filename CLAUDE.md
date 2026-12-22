@@ -177,7 +177,10 @@ Pushing to `main` deploys automatically, so the gates also run in CI and
   `--use-api` (server-side bundling): without it the runner pulls Supabase's
   build image from ghcr.io, whose shared rate limit failed four deploys in a
   row on 2026-09-23. Keep it on any new function's deploy line.
-- `.github/workflows/ci.yml` runs everything on every push/PR for visibility.
+- `.github/workflows/ci.yml` runs everything on every PR and on pushes to
+  `main`. **A branch with no PR gets only the secret scan**, so open the PR to
+  see the gates. Don't put `push` back on every branch: each push to an open PR
+  then runs twice and a failure emails twice (`tests/test_ci_triggers.py`).
 
 CI is a backstop, not a substitute: run `verify` locally first so you never
 spend a debug cycle discovering a break in CI (or worse, in prod).
