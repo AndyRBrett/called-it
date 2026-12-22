@@ -40,9 +40,11 @@ is what lets the service worker run inside the web view. A bundled build
    Profiles → Identifiers), with the **Push Notifications** and **Declared Age Range** capabilities
    ticked (Declared Age Range is the 18+ age check, see the table above),
    and the widget's `com.andyrbrett.calledit.widget`. Then register the app group
-   (Identifiers → App Groups → +) `group.com.andyrbrett.calledit`, tick **App
-   Groups** on **both** ids and choose that group in each (Edit → Continue →
-   Save). Without it signing refuses version 1.1 and later.
+   (Identifiers → App Groups → +) `group.com.andyrbrett.calledit`, turn on **App
+   Groups** for **both** ids: open the id, tick App Groups, click Configure,
+   tick the group, then Continue → Assign → Done, and Save (Confirm if Apple
+   warns about profiles: each run makes new ones). Without it signing refuses
+   version 1.1 and later.
    To use a different id, change `appId` in `capacitor.config.json` and
    `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project, and use it as `APNS_TOPIC`.
 3. **Create an APNs key** (Keys → +, Apple Push Notifications service). Download
