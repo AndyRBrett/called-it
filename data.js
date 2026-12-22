@@ -128,13 +128,13 @@ var EVENTS=[
   },
   {
     name:"UFC Fight Night: Salkilld vs. Saint Denis",
-    date:"2027-02-07",
+    date:"2027-02-06",
     venue:"Afterpay Arena",
     loc:"Sydney",
     slug:"UFC_Fight_Night:_Salkilld_vs._Saint_Denis",
     tv:"Paramount+",
-    time:"22:00",
-    prelimTime:"19:00",
+    time:"20:00",
+    prelimTime:"17:00",
     fights:[
       {lbl:"Main Event",wc:"Lightweight",title:false,rematch:false,odds:{f1:-322,f2:245},winner:"",method:"",round:null,state:"pre",f1:{n:"Quillan Salkilld",r:"13-1-0",rk:"",s:null},f2:{n:"Benoit Saint Denis",r:"17-4-0",rk:"",s:null}},
       {lbl:"Co-Main",wc:"Light Heavyweight",title:false,rematch:false,odds:{f1:119,f2:-147},winner:"",method:"",round:null,state:"pre",f1:{n:"Bogdan Guskov",r:"18-4-1",rk:"",s:null},f2:{n:"Robert Whittaker",r:"28-9-0",rk:"",s:null}},
