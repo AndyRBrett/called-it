@@ -1,16 +1,8 @@
 {
- "last_fetch": "2026-12-20T19:48:10Z",
+ "last_fetch": "2026-12-22T16:51:35Z",
  "publish": true,
- "events": 2,
+ "events": 1,
  "report": [
-  {
-   "promotion": "pfl",
-   "event": "PFL Lyon: Lapilus vs. McKee",
-   "date": "2026-12-19",
-   "bouts": 14,
-   "source": "article",
-   "main_event": "Taylor Lapilus vs Mitchell McKee"
-  },
   {
    "promotion": "rizin",
    "event": "Super Rizin 6",
