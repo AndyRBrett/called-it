@@ -1,0 +1,128 @@
+// check:pickflow: the pick screen from the first fight to the finished card.
+//
+// Three things were wrong with the app's main job. A mistapped side couldn't
+// be changed there (the other fighter ignored taps), the bottom bar said
+// "Live" while you were picking, and the run just stopped on the main event
+// without saying the card was in. Held here, in a real browser as a signed-in
+// player with the database stubbed:
+//   1. the other fighter can always be tapped, and that changes the pick
+//   2. Picks is the tab that's lit, and Live from there really goes to Live
+//   3. one bar per fight, in running order, that says what's picked and locked
+//   4. the last fight leads to a summary whose "if they all hit" is pickPts'
+//      own total, and which offers only what is actually left to do
+import { readFileSync, existsSync } from "node:fs";
+import { join, dirname, extname } from "node:path";
+import { fileURLToPath } from "node:url";
+import http from "node:http";
+import { launchChromium } from "./lib/browser.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(join(ROOT, "index.html"), "utf8");
+let failures = 0;
+const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : (failures++, console.error("  ✗ " + name + (extra ? "\n      " + extra : "")));
+const a = html.indexOf("// pick-flow:start"), b = html.indexOf("// pick-flow:end");
+check("the pick-flow block is there and writes text only, never markup", a > 0 && b > a && !/innerHTML|insertAdjacentHTML|outerHTML/.test(html.slice(a, b)));
+check("no money and no promotion's name in it", !/\$\d|\bbet\b|payout|\bUFC\b|ESPN/i.test(html.slice(a, b)));
+
+let chromium = null;
+try { ({ chromium } = await import("playwright")); } catch { /* below */ }
+if (!chromium) { failures++; console.error("  ✗ Playwright not installed (npm install)"); }
+else {
+  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png" };
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split("?")[0]); if (p === "/") p = "/index.html";
+    const file = join(ROOT, p);
+    if (!file.startsWith(ROOT) || !existsSync(file)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }); res.end(readFileSync(file));
+  });
+  await new Promise((r) => server.listen(0, r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const browser = await launchChromium(chromium);
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" });
+    const page = await ctx.newPage(), errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    // The database stores what it's sent and answers every read with nothing.
+    await page.route((u) => !u.href.startsWith(base), (r) => {
+      const q = r.request(), headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+      if (!/\.supabase\.co\/rest\//.test(q.url())) return r.abort();
+      if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+      const sent = q.method() === "POST" ? JSON.parse(q.postData() || "[]") : [];
+      return r.fulfill({ status: q.method() === "POST" ? 201 : 200, headers, contentType: "application/json", body: JSON.stringify([].concat(sent)) });
+    });
+    await page.addInitScript((terms) => {
+      const enc = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"), uid = "11111111-1111-4111-8111-111111111111";
+      const exp = Math.floor(Date.now() / 1000) + 3600;
+      localStorage.setItem("ufc_whatsnew_seen", "9999");
+      localStorage.setItem("ufc_name", "🥊 Tester");
+      localStorage.setItem("ufc_terms", JSON.stringify({ v: terms, at: "2026-12-20" }));
+      localStorage.setItem("ufc_sb_session", JSON.stringify({ user_id: uid, email: "tester@example.com", refresh_token: "r", expires_at: exp,
+        access_token: [enc({ alg: "HS256" }), enc({ sub: uid, email: "tester@example.com", is_anonymous: false, exp }), "x"].join(".") }));
+    }, (html.match(/TERMS_VERSION="([^"]+)"/) || [])[1]);
+    await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
+    // A card of its own, a day ahead, so the test never depends on the real calendar.
+    await page.evaluate(() => {
+      const bout = (n1, n2, lbl, odds) => ({ f1: { n: n1, r: "9-1-0" }, f2: { n: n2, r: "8-2-0" }, lbl, wc: "Lightweight", odds, winner: "", method: "", state: "" });
+      const d = new Date(Date.now() + 3 * 864e5).toLocaleDateString("en-CA");
+      window.__ev = { id: "pf", name: "Fight Night: Vega vs. Stone", date: d, time: "21:00", prelimTime: "18:00", loc: "Houston", tv: "", fights: [
+        bout("Rosa Vega", "Mia Stone", "Main Event", { f1: 260, f2: -320 }), bout("Ana Cruz", "Eve Park", "Co-Main", { f1: -110, f2: -110 }), bout("Kim Lane", "Joy Reed", "Prelim", null)] };
+      EVENTS.splice(0, EVENTS.length, window.__ev); buildReg(); preds = {}; preds_method = {}; preds_conf = {}; render(); openFN(window.__ev);
+    });
+    const st = () => page.evaluate(() => ({ tab: document.querySelector("#tabBar .active").id, i: fnIdx, pick: preds[pk(fnEv, fnFights[fnIdx])] || null, cls: document.getElementById("fnMode").className,
+      next: document.getElementById("fn-next").textContent, ctr: document.getElementById("fn-ctr").textContent,
+      segs: [...document.querySelectorAll("#fn-prog .fn-seg")].map((s) => [s.className, s.getAttribute("aria-label")]), review: !document.getElementById("fn-review").hidden }));
+    let s = await st();
+    check("the Picks tab is lit while you pick, not Live", s.tab === "tabPicks", s.tab);
+    check("one bar per fight, first bout first, none picked", s.segs.length === 3 && s.segs[0][1] === "Fight 1 of 3, Lane vs Reed: no pick yet" && /\bcur\b/.test(s.segs[0][0]) && !s.segs.some((x) => /\bon\b/.test(x[0])), JSON.stringify(s.segs));
+    check("nothing picked: the button skips, and there's no card to review", /^Skip/.test(s.next) && !s.review);
+    await page.click("#fn-f1-wrap"); s = await st();
+    check("a tap picks, and the button now moves on", s.pick === "Kim Lane" && /^Next fight/.test(s.next) && s.review && /1 picked/.test(s.ctr));
+    await page.click("#fn-f2-wrap"); s = await st();
+    check("tapping the other fighter changes the pick", s.pick === "Joy Reed" && /picked Reed/.test(s.segs[0][1]), s.pick);
+    await page.click("#fn-next"); await page.click("#fn-f1-wrap"); await page.click("#fn-extras .fn-ex-btn >> nth=2");
+    await page.click("#fn-next"); await page.click("#fn-f1-wrap"); await page.click("#fn-extras .fn-ex-btn >> nth=0"); await page.click(".fn-ex-lock"); s = await st();
+    check("the last fight finishes the card instead of stopping", s.i === 2 && s.next === "Finish" && /\block\b/.test(s.segs[2][0]) && /, locked$/.test(s.segs[2][1]), JSON.stringify(s));
+    await page.click("#fn-next");
+    const d = await page.evaluate(() => { const b = document.getElementById("fnDoneBody"), f = (w, m, o) => ({ winner: w, method: m, odds: o });
+      const want = pickPts({ pick: "Rosa Vega", method: "KO/TKO", confidence: 1, event_date: fnEv.date }, { ...f("Rosa Vega", "KO/TKO", { f1: 260, f2: -320 }), f1n: "Rosa Vega", f2n: "Mia Stone" })
+        + pickPts({ pick: "Ana Cruz", method: "Dec", confidence: 0, event_date: fnEv.date }, { ...f("Ana Cruz", "Decision", null), f1n: "Ana Cruz", f2n: "Eve Park" }) + pickPts({ pick: "Joy Reed", method: "", confidence: 0, event_date: fnEv.date }, { ...f("Joy Reed", "Decision", null), f1n: "Kim Lane", f2n: "Joy Reed" });
+      return { shown: getComputedStyle(b).display !== "none" && getComputedStyle(document.getElementById("fnPreBody")).display === "none", text: b.innerText, want, focus: document.activeElement.className, best: fnCardSum(fnEv).best, cta: b.querySelector(".cd-cta").textContent }; });
+    check("…with a summary, read out by its heading", d.shown && /card called/i.test(d.text) && /fnd-stamp/.test(d.focus), JSON.stringify(d));
+    check("\"if they all hit\" is the scorer's own total", d.best === d.want && d.text.includes(d.want + " points"), `${d.best} vs ${d.want}`);
+    check("it names the lock and the boldest underdog", /Riding on Vega/.test(d.text) && /Boldest call: Vega, \+260/.test(d.text), d.text);
+    check("it offers what's left (a method, a lock, reminders, a room) and nothing that's done", /1 pick has no method/.test(d.text) && /1 lock left/.test(d.text) && /Remind me/.test(d.text) && /Start a room/.test(d.text) && !/to pick/.test(d.text) && d.cta === "Share my card", d.text);
+    await page.click(".fnd-row >> nth=0"); s = await st();
+    check("the method row goes to the fight that needs one", s.i === 0 && !/fn-mode-done/.test(s.cls), JSON.stringify(s));
+    const part = await page.evaluate(() => { delete preds[pk(fnEv, fnFights[1])]; fnDone(true); const b = document.getElementById("fnDoneBody"); return { t: b.innerText, cta: b.querySelector(".cd-cta").textContent }; });
+    check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish my picks", JSON.stringify(part));
+    await page.click("#fnDoneBody .cd-cta"); s = await st();
+    check("…at the fight without a pick", s.i === 1 && s.pick === null);
+    // The last thing to do is sharing: it must show with nothing else left.
+    const lone = await page.evaluate(() => {
+      const keep = [_rooms, _pushOn, locksOn]; _rooms = [{ id: "r" }]; _pushOn = () => true; locksOn = () => false;
+      fnFights.forEach((f, i) => { if (i !== 1) preds_method[pk(fnEv, f)] = "Dec"; }); fnDone(true);
+      const t = [...document.querySelectorAll("#fnDoneBody .fnd-row")].map((b) => b.textContent);
+      [_rooms, _pushOn, locksOn] = keep; delete preds_method[pk(fnEv, fnFights[0])]; fnDone(false); return t;
+    });
+    check("a part-picked card with nothing else left still offers to share", lone.length === 1 && /Share what I have/.test(lone[0]), JSON.stringify(lone));
+    // Picks the account hasn't got aren't called.
+    const sent = await page.evaluate(() => {
+      const keep = pickSendState, k = fnFights.map((f) => pk(fnEv, f)), s = {}; pickSendState = (x) => s[x] || "";
+      preds[k[1]] = "Ana Cruz"; s[k[0]] = "draft"; fnDone(true); const draft = [fnCardSum(fnEv), document.getElementById("fnDoneBody").innerText];
+      s[k[0]] = "missed"; fnDone(true); const missed = [fnCardSum(fnEv), document.getElementById("fnDoneBody").innerText];
+      pickSendState = keep; delete preds[k[1]]; fnDone(false); return { draft, missed };
+    });
+    check("a pick still waiting for a signal isn't counted in, and the summary says so", sent.draft[0].picked === 2 && sent.draft[0].best === null && /2 of 3 called/i.test(sent.draft[1]) && /1 pick isn't submitted yet/.test(sent.draft[1]), JSON.stringify(sent.draft));
+    check("a pick that missed its lock isn't either", sent.missed[0].picked === 2 && sent.missed[0].missed === 1 && /1 pick missed the lock/.test(sent.missed[1]), JSON.stringify(sent.missed));
+    await page.evaluate(() => { fnIdx = 1; updateFN(); });
+    const over = await page.evaluate(() => { fnFights[0].winner = "Joy Reed"; fnFights[0].state = "post"; const o = fnCardSum(fnEv); fnFights[0].winner = ""; fnFights[0].state = ""; return o.best; });
+    check("once a fight is decided it stops saying \"if they all hit\"", over === null);
+    await page.evaluate(() => goTab("live")); s = await st();
+    check("Live from the pick screen goes to Live", s.tab === "tabLive" && /fn-mode-wait/.test(s.cls), JSON.stringify([s.tab, s.cls]));
+    await page.evaluate(() => closeFN());
+    check("closing resets it for the next open", await page.evaluate(() => { openFN(window.__ev); const c = document.getElementById("fnMode").className; closeFN(); return !/fn-mode-(done|wait)/.test(c); }));
+    check("no page errors", errors.length === 0, errors.join("\n"));
+  } finally { await browser.close(); server.close(); }
+}
+if (failures) { console.error(`\ncheck:pickflow — ${failures} failure(s)`); process.exit(1); }
+console.log("\ncheck:pickflow — a card can be picked, changed and finished in one run.");

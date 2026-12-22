@@ -1363,7 +1363,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-ft.fn-picked{opacity:1}
 #fn-f1-wrap.fn-picked{background:var(--red-dim);box-shadow:inset 0 0 0 1.5px var(--red),0 0 28px var(--red-dim)}
 #fn-f2-wrap.fn-picked{background:var(--gold-dim);box-shadow:inset 0 0 0 1.5px var(--gold),0 0 28px var(--gold-dim)}
-.fn-ft.fn-not-picked{opacity:1;pointer-events:none}
+/* The other side stays tappable: a mistap is fixed with one more tap. */
+.fn-ft.fn-not-picked{opacity:1}
 .fn-pick-hint{font-size:11px;color:rgba(255,255,255,.5);margin-top:18px;letter-spacing:.06em}
 .fn-picked-lbl{display:inline-block;font-size:13px;font-weight:600;color:#fff;margin-top:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 16px;border-radius:20px}
 .fn-picked-lbl:empty{display:none}
@@ -1380,7 +1381,60 @@ button.ps-row:hover{background:var(--btn-bg)}
    reaches the overlay's 24px side padding so the tape scrolls behind it. */
 .fn-foot{position:sticky;bottom:-24px;z-index:2;margin:24px -24px -24px;padding:12px 24px calc(14px + 24px);background:linear-gradient(to top,#000 72%,rgba(0,0,0,0))}
 .fn-foot .fn-nav{margin-top:0}
-.fn-foot .fn-ctr{margin-top:8px}
+.fn-foot .fn-ctr{margin-top:4px;color:rgba(255,255,255,.66);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
+.fn-foot .fn-nb{min-height:48px;justify-content:center;font-size:15px;color:#fff}
+.fn-nb.fn-prev{flex:0 0 52px;padding:0;font-size:18px}
+.fn-nb.fn-prev:disabled{opacity:.35;cursor:default}
+.fn-nb.fn-next{flex:1;max-width:320px}
+.fn-nb.fn-next.go{background:var(--red);border-color:var(--red);color:var(--on-accent);font-weight:700}
+.fn-review{background:none;border:none;color:#fff;font:600 12px var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;padding:0 6px}
+.fn-review[hidden]{display:none}
+/* The card at a glance: one bar per fight, first bout to main event. Filled
+   once it's picked, gold when it carries a lock; tap one to jump to it. */
+.fn-prog{display:flex;gap:3px;width:100%;margin:2px 0 0}
+.fn-seg{flex:1;min-width:0;height:30px;padding:0;background:none;border:none;cursor:pointer;display:flex;align-items:center}
+.fn-seg i{display:block;width:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+.fn-seg.on i{background:var(--red)}
+.fn-seg.lock i{background:var(--gold)}
+.fn-seg.shut:not(.on) i{background:rgba(255,255,255,.09)}
+.fn-seg.cur i{height:9px;border-radius:5px;box-shadow:0 0 0 2px #0a000a,0 0 0 3.5px #fff}
+.fn-seg:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:6px}
+#fnPreBody .fn-wc{margin-bottom:8px}
+#fnPreBody .fn-ev{font-size:16px;letter-spacing:.07em}
+#fnPreBody .fn-pick-hint{margin-top:10px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.66)}
+#fnPreBody .fn-picked-lbl{margin-top:10px}
+.fn-ph{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 18px var(--font-display);color:rgba(255,255,255,.72);background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16)}
+.fn-ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+#fn-f1-wrap.fn-picked .fn-ph{border-color:var(--red)}
+#fn-f2-wrap.fn-picked .fn-ph{border-color:var(--gold)}
+#fnPreBody .fn-mu{align-items:flex-start;flex-wrap:nowrap;margin-top:10px}
+#fnPreBody .fn-vs{margin-top:24px}
+#fnPreBody .fn-ft.fnr{text-align:center}
+#fnPreBody #fn-f2-wrap .fn-nm::before{margin:0 auto 12px}
+#fnPreBody .fnr .form-strip.fn-form{justify-content:center}
+@media (max-height:700px){.fn-ph{width:48px;height:48px;font-size:15px}#fnPreBody .fn-vs{margin-top:16px}}
+/* The end of the pick flow: what you called, what's left, what to do next. */
+#fnDoneBody{display:none;margin:auto 0;width:100%;max-width:420px}
+.fn-mode-done #fnDoneBody{display:block}
+.fn-mode-done #fnPreBody,.fn-mode-done .fn-tvpre{display:none}
+.fnd-stamp{display:inline-block;font:700 32px/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--red);border:3px solid var(--red);border-radius:10px;padding:10px 16px 8px;transform:rotate(-4deg);margin:0 0 18px;outline:none;animation:fndStamp .32s cubic-bezier(.2,1.3,.4,1)}
+.fnd-stamp.part{color:#fff;border-color:rgba(255,255,255,.4);transform:none;animation:none;font-size:26px}
+@keyframes fndStamp{from{opacity:0;transform:rotate(-12deg) scale(1.7)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.fnd-stamp{animation:none}}
+.fnd-ev{font:600 15px var(--font-body);color:#fff;margin:0 0 14px}
+.fnd-tiles{display:flex;gap:8px;margin:0 0 12px}
+.fnd-tile{flex:1;padding:12px 4px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.05)}
+.fnd-tile b{display:block;font:700 22px/1.1 var(--font-display);color:#fff}
+.fnd-tile span{font:500 12px var(--font-body);color:rgba(255,255,255,.72)}
+.fnd-line{font:500 14px/1.5 var(--font-body);color:rgba(255,255,255,.86);margin:0 0 6px}
+.fnd-line b{color:#fff}
+.fnd-warn{color:#fff;font-weight:600}
+.fnd-rows{margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
+.fnd-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:600 14px var(--font-body);text-align:left;cursor:pointer}
+.fnd-row span{flex:1}
+.fnd-row em{font-style:normal;font-weight:500;color:rgba(255,255,255,.72);font-size:13px}
+#fnDoneBody .cd-cta{width:100%;margin-top:14px}
+.fnd-close{background:none;border:none;color:rgba(255,255,255,.86);font:600 14px var(--font-body);min-height:44px;width:100%;margin-top:4px;cursor:pointer}
 .fn-info{width:100%;margin-top:14px}
 .fn-info:empty{display:none}
 .fn-odds{display:flex;align-items:flex-start;gap:8px}
@@ -2628,8 +2682,9 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <button class="cd-cta" id="fnw-picks" type="button" onclick="fnWaitPicks()">Make my picks</button></div>
   <div id="fnPreBody">
     <div class="fn-ev" id="fn-ev"></div>
+    <div class="fn-prog" id="fn-prog" role="group" aria-label="Fights on this card"></div>
     <div class="fn-wc" id="fn-wc"></div>
-    <div class="fn-mu"><div class="fn-ft" id="fn-f1-wrap" role="button" tabindex="0" onclick="fnPick(0)"><div class="fn-nm" id="fn-f1"></div><div class="fn-rc" id="fn-r1"></div><div class="form-strip fn-form" id="fn-fm1"></div></div><div class="fn-vs">VS</div><div class="fn-ft fnr" id="fn-f2-wrap" role="button" tabindex="0" onclick="fnPick(1)"><div class="fn-nm" id="fn-f2"></div><div class="fn-rc" id="fn-r2"></div><div class="form-strip fn-form" id="fn-fm2"></div></div></div>
+    <div class="fn-mu"><div class="fn-ft" id="fn-f1-wrap" role="button" tabindex="0" onclick="fnPick(0)"><div class="fn-ph" id="fn-ph1" aria-hidden="true"></div><div class="fn-nm" id="fn-f1"></div><div class="fn-rc" id="fn-r1"></div><div class="form-strip fn-form" id="fn-fm1"></div></div><div class="fn-vs">VS</div><div class="fn-ft fnr" id="fn-f2-wrap" role="button" tabindex="0" onclick="fnPick(1)"><div class="fn-ph" id="fn-ph2" aria-hidden="true"></div><div class="fn-nm" id="fn-f2"></div><div class="fn-rc" id="fn-r2"></div><div class="form-strip fn-form" id="fn-fm2"></div></div></div>
     <div class="fn-info" id="fn-info"></div>
     <div class="fn-pick-hint" id="fn-pick-hint">Tap a fighter to pick · Swipe to pick</div>
     <div class="fn-picked-lbl" id="fn-picked-lbl"></div>
@@ -2638,10 +2693,11 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fn-bold" id="fn-bold" hidden></div>
     <div class="fn-bold fn-survivor" id="fn-survivor" hidden></div>
     <div class="fn-foot">
-      <div class="fn-nav"><button class="fn-nb" onclick="fnNav(-1)">← Prev</button><button class="fn-nb" onclick="fnNav(1)">Next →</button></div>
-      <div class="fn-ctr" id="fn-ctr"></div>
+      <div class="fn-nav"><button type="button" class="fn-nb fn-prev" id="fn-prev" onclick="fnNav(-1)" aria-label="Previous fight">←</button><button type="button" class="fn-nb fn-next" id="fn-next" onclick="fnNext()">Next fight →</button></div>
+      <div class="fn-ctr"><span id="fn-ctr"></span><button type="button" class="fn-review" id="fn-review" onclick="fnDone(true)" hidden>Review my card</button></div>
     </div>
   </div>
+  <div id="fnDoneBody"></div>
   <div id="fnLiveBody">
     <div class="fnl-hdr">
       <span class="fnl-live-dot">LIVE</span>
@@ -5103,7 +5159,7 @@ function _drawerAccount(){
   if(_sessEmail())openEditName();else openAcct();
 }
 function _syncTabs(){
-  var cur=_isOpen("picksSheet")?"picks":_isOpen("botModal")?"bot":_isOpen("fnMode")?"live":_isOpen("lbPanel")?"league":_tabPicks?"picks":"cards";
+  var cur=_isOpen("picksSheet")?"picks":_isOpen("botModal")?"bot":_isOpen("fnMode")?(fnLive||_fnWaiting?"live":"picks"):_isOpen("lbPanel")?"league":_tabPicks?"picks":"cards";
   var bs=document.querySelectorAll("#tabBar .tab-btn");
   for(var i=0;i<bs.length;i++){
     var on=bs[i].getAttribute("data-tab")===cur;
@@ -5116,7 +5172,8 @@ function goTab(t){
   if(t!=="bot"&&_isOpen("botModal"))closeBot();
   if(t!=="picks"&&_isOpen("picksSheet"))closePicksSheet();
   if(t!=="league"&&_isOpen("lbPanel"))closeLeaderboard();
-  if(t!=="live"&&_isOpen("fnMode"))closeFN();
+  // Live from the pick screen is a real change of screen, not the one showing.
+  if(_isOpen("fnMode")&&(t!=="live"||!(fnLive||_fnWaiting)))closeFN();
   _tabPicks=t==="picks";
   var smooth=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
   if(t==="cards")window.scrollTo({top:0,behavior:smooth});
@@ -6766,7 +6823,7 @@ function _postSignIn(prevId,email){
 }
 function urlB64ToUint8(b64){var pad='='.repeat((4-b64.length%4)%4);var raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));var arr=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);return arr;}
 function _bufToBase64Url(buf){var bytes=new Uint8Array(buf);var str='';for(var i=0;i<bytes.length;i++)str+=String.fromCharCode(bytes[i]);return btoa(str).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function _setBellActive(on){var nb=document.getElementById("notifBell");if(nb){if(on)nb.classList.add("bell-active");else nb.classList.remove("bell-active");}if(typeof _renderNotifSheet==="function")_renderNotifSheet();}
+function _setBellActive(on){if(typeof _fnDoneOn!=="undefined"&&_fnDoneOn)setTimeout(function(){if(_fnDoneOn)_fnDoneDraw(false);},0);var nb=document.getElementById("notifBell");if(nb){if(on)nb.classList.add("bell-active");else nb.classList.remove("bell-active");}if(typeof _renderNotifSheet==="function")_renderNotifSheet();}
 // Result notifications are spoiler-free unless the user opts in to live results.
 function _liveResultsOn(){try{return localStorage.getItem("ufc_live_results")==="1";}catch(e){return false;}}
 // prefs:start
@@ -7485,7 +7542,7 @@ function openFN(evArg){
   // counter reads "1 of N" at the first fight. Copy before reversing — ev.fights is the
   // source of truth for the main card view and must stay main-event-first.
   fnFights=ev.fights.slice().reverse();fnEv=ev;fnPickedAny=false;
-  fnLive=fnIsLive(ev);fnAutoFollow=true;fnWait(false);
+  fnLive=fnIsLive(ev);fnAutoFollow=true;fnWait(false);fnDone(false);
   // Treat fights already resolved when the screen opens as "seen" — don't replay points badges for them.
   _fnRevealed={};fnFights.forEach(function(f){if(f.winner)_fnRevealed[pk(ev,f)]=true;});
   fnIdx=fnLive?Math.max(0,_liveFightIdx(fnFights)):0;
@@ -7521,10 +7578,10 @@ function _fnWaitTick(){
   var n=fnFights.length,done=fnFights.filter(function(f){return preds[pk(fnEv,f)];}).length,b=document.getElementById("fnw-picks");
   b.hidden=over;b.textContent=done>=n?"See my picks":done?"Finish my picks ("+done+" of "+n+")":"Make my picks";
 }
-function fnWaitPicks(){fnWait(false);updateFN();}
+function fnWaitPicks(){fnWait(false);updateFN();_fnGo("pick");}
 function closeFN(){
   var m=document.getElementById("fnMode");
-  fnWait(false);
+  fnWait(false);fnDone(false);
   if(typeof tvToggle==="function")tvToggle(false);
   if(typeof anStop==="function")anStop();
   m.classList.remove("open");m.classList.remove("fn-mode-live");unlockScroll();
@@ -7532,7 +7589,7 @@ function closeFN(){
   var fl=document.getElementById("fnl-floats");if(fl)fl.innerHTML="";
   if(fnPickedAny){render();updatePicksWidget();}
 }
-function fnNav(dir){fnIdx=Math.max(0,Math.min(fnFights.length-1,fnIdx+dir));updateFN();}
+function fnNav(dir){fnDone(false);fnIdx=Math.max(0,Math.min(fnFights.length-1,fnIdx+dir));updateFN();}
 function fnPick(side){
   if(!fnFights.length)return;
   var f=fnFights[fnIdx];if(f.winner)return;
@@ -7564,7 +7621,7 @@ function updateFNPre(){
   document.getElementById("fn-f1").textContent=f.f1.n;document.getElementById("fn-r1").textContent=f.f1.r||"";
   document.getElementById("fn-f2").textContent=f.f2.n;document.getElementById("fn-r2").textContent=f.f2.r||"";
   [["fn-fm1",f.f1],["fn-fm2",f.f2]].forEach(function(x){var el=document.getElementById(x[0]);if(el){el.textContent="";_formPills(el,stOf(x[1]),true);}});
-  document.getElementById("fn-ctr").textContent=(fnIdx+1)+" of "+fnFights.length;
+  fnFlowRender(f);
   var myPick=fnEv?preds[pk(fnEv,f)]:"";
   var w1=document.getElementById("fn-f1-wrap"),w2=document.getElementById("fn-f2-wrap");
   var hint=document.getElementById("fn-pick-hint"),lbl=document.getElementById("fn-picked-lbl");
@@ -7572,7 +7629,8 @@ function updateFNPre(){
   if(myPick){
     w1.className="fn-ft"+(myPick===f.f1.n?" fn-picked":" fn-not-picked");
     w2.className="fn-ft fnr"+(myPick===f.f2.n?" fn-picked":" fn-not-picked");
-    hint.style.display="none";lbl.textContent=(fnLocked?"🔒 Locked: ":"You picked: ")+shortNm(myPick);
+    hint.style.display=fnLocked||f.winner?"none":"";hint.textContent="Changed your mind? Tap the other fighter.";
+    lbl.textContent=(fnLocked?"🔒 Locked: ":"You picked: ")+shortNm(myPick);
   } else {
     w1.className="fn-ft";w2.className="fn-ft fnr";
     hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":"Tap a fighter to pick · Swipe to pick";
@@ -7583,6 +7641,7 @@ function updateFNPre(){
   if(typeof svRenderPick==="function")try{svRenderPick();}catch(e){console.warn("[survivor]",e);}
   _fnInfo(f);
   _fnFitNames();
+  if(_fnDoneOn)_fnDoneDraw(false);
 }
 // A long surname used to break mid-word ("SHAHBAZYA / N"), worst once the picked
 // side's highlight takes some of its width. Shrink both names to the size at
@@ -7861,6 +7920,127 @@ function clashInto(box,f){
   return true;
 }
 // style-clash-ui:end
+// pick-flow:start
+// The pick screen as one run through the card: a bar per fight on top, one
+// button that moves on, and an end. It used to stop dead on the main event
+// with nothing to say the card was in, and a mistapped side couldn't be changed.
+// What a card adds up to so far. `best` is what it pays if every pick lands,
+// from the same pickPts the board scores with; null once a bout is decided,
+// when "if they all hit" has stopped being true.
+function fnCardSum(ev){
+  var o={total:0,picked:0,methods:0,open:0,noMethod:0,locks:0,lockNames:[],dog:null,best:0,drafts:0,missed:0},decided=false;
+  if(!ev||!ev.fights)return o;
+  ev.fights.forEach(function(f){
+    var k=pk(ev,f),p=preds[k],shut=!!f.winner||fightLocked(ev,f);
+    o.total++;
+    if(boutDecided(f))decided=true;
+    if(!p){if(!shut)o.open++;return;}
+    // As _heroPicks counts them: a pick the account hasn't got yet isn't in,
+    // and one that missed its lock never will be.
+    var st=pickSendState(k);
+    if(st==="missed"){o.missed++;return;}
+    if(st)o.drafts++;else o.picked++;
+    var m=preds_method[k]||"",lk=locksOn(ev.date)&&(preds_conf[k]||0)>0;
+    if(m)o.methods++;else if(!shut)o.noMethod++;
+    if(lk){o.locks++;o.lockNames.push(shortNm(p));}
+    var odds=f.odds?(nmEq(p,f.f1.n)?f.odds.f1:f.odds.f2):null;
+    if(dogPtsFor(odds)&&(!o.dog||odds>o.dog.odds))o.dog={n:shortNm(p),odds:odds,pts:dogPtsFor(odds)};
+    o.best+=pickPts({pick:p,method:m,confidence:lk?1:0,event_date:ev.date},{winner:p,method:m,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
+  });
+  if(decided||o.drafts)o.best=null;
+  return o;
+}
+var _fnDoneOn=false;
+function _fnFace(id,n){
+  var el=document.getElementById(id);if(!el||el.dataset.fn===n)return;
+  el.dataset.fn=n;
+  var w=n.trim().split(/\s+/).filter(Boolean);
+  el.textContent=((w[0]||"").charAt(0)+(w.length>1?w[w.length-1].charAt(0):"")).toUpperCase();
+  // A fresh element each time: a photo that lands late belongs to the fighter
+  // it was asked for, never to whoever is on screen by then.
+  var slot=document.createElement("div");slot.className="fn-ph";slot.id=id;slot.setAttribute("aria-hidden","true");slot.dataset.fn=n;slot.textContent=el.textContent;
+  el.parentNode.replaceChild(slot,el);
+  _photoInto(slot,n,true);
+}
+function fnFlowRender(f){
+  var box=document.getElementById("fn-prog"),n=fnFights.length,picked=0;
+  _fnFace("fn-ph1",f.f1.n);_fnFace("fn-ph2",f.f2.n);
+  if(box){
+    var had=document.activeElement&&box.contains(document.activeElement);
+    box.textContent="";
+    fnFights.forEach(function(x,i){
+      var k=pk(fnEv,x),p=preds[k],lk=p&&locksOn(fnEv.date)&&(preds_conf[k]||0)>0,shut=!!x.winner||fightLocked(fnEv,x);
+      if(p)picked++;
+      var b=document.createElement("button");b.type="button";
+      b.className="fn-seg"+(p?" on":"")+(lk?" lock":"")+(shut?" shut":"")+(i===fnIdx?" cur":"");
+      b.setAttribute("aria-label","Fight "+(i+1)+" of "+n+", "+shortNm(x.f1.n)+" vs "+shortNm(x.f2.n)+": "+(p?"picked "+shortNm(p)+(lk?", locked":""):shut?"closed":"no pick yet"));
+      if(i===fnIdx)b.setAttribute("aria-current","step");
+      b.appendChild(document.createElement("i"));
+      b.onclick=function(){fnIdx=i;updateFN();};
+      box.appendChild(b);
+    });
+    if(had&&box.children[fnIdx])box.children[fnIdx].focus({preventScroll:true});
+  }
+  var last=fnIdx>=n-1,mine=!!preds[pk(fnEv,f)],shutNow=!!f.winner||fightLocked(fnEv,f);
+  document.getElementById("fn-ctr").textContent="Fight "+(fnIdx+1)+" of "+n+" · "+picked+" picked";
+  document.getElementById("fn-prev").disabled=fnIdx===0;
+  var nx=document.getElementById("fn-next");
+  nx.textContent=last?(picked?"Finish":"Back to the cards"):mine||shutNow?"Next fight →":"Skip this one →";
+  nx.classList.toggle("go",mine||shutNow||last&&picked>0);
+  document.getElementById("fn-review").hidden=!picked||last;
+}
+function fnNext(){
+  if(fnIdx<fnFights.length-1){fnNav(1);return;}
+  if(fnFights.some(function(f){return preds[pk(fnEv,f)];}))fnDone(true);else closeFN();
+}
+function fnDone(on){
+  var m=document.getElementById("fnMode");
+  _fnDoneOn=!!on&&!!fnEv&&!fnLive;
+  if(m)m.classList.toggle("fn-mode-done",_fnDoneOn);
+  if(_fnDoneOn)_fnDoneDraw(true);
+}
+// Go to the first bout on this card that still needs something.
+function _fnGo(want){
+  for(var i=0;i<fnFights.length;i++){
+    var f=fnFights[i],k=pk(fnEv,f);
+    if(f.winner||fightLocked(fnEv,f))continue;
+    if(want==="pick"?!preds[k]:want==="method"?preds[k]&&!preds_method[k]:preds[k]&&!((preds_conf[k]||0)>0)){fnDone(false);fnIdx=i;updateFN();return;}
+  }
+}
+function _fnDoneDraw(focus){
+  var box=document.getElementById("fnDoneBody");if(!box)return;
+  var s=fnCardSum(fnEv),mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  var all=s.picked>=s.total,n=s.picked+s.drafts,lockOn=locksOn(fnEv.date);
+  box.textContent="";
+  var h=mk("h2","fnd-stamp"+(all?"":" part"),all?"Card called":s.picked+" of "+s.total+" called");h.tabIndex=-1;box.appendChild(h);
+  box.appendChild(mk("p","fnd-ev",fnEv.name));
+  var t=mk("div","fnd-tiles");
+  [[s.picked+"/"+s.total,"Picks"],[s.methods+"/"+s.total,"Methods"]].concat(lockOn?[[s.locks+"/"+LOCKS_PER_CARD,"Locks"]]:[]).forEach(function(x){
+    var d=mk("div","fnd-tile");d.appendChild(mk("b",null,x[0]));d.appendChild(mk("span",null,x[1]));t.appendChild(d);
+  });
+  box.appendChild(t);
+  if(s.drafts)box.appendChild(mk("p","fnd-line fnd-warn","📶 "+(s.drafts===1?"1 pick isn't":s.drafts+" picks aren't")+" submitted yet. "+(s.drafts===1?"It goes":"They go")+" up when you're back online."));
+  if(s.missed)box.appendChild(mk("p","fnd-line fnd-warn","⚠️ "+(s.missed===1?"1 pick":s.missed+" picks")+" missed the lock and won't count."));
+  if(s.best){var p=mk("p","fnd-line");p.appendChild(document.createTextNode("If they all hit: "));p.appendChild(mk("b",null,s.best+(s.best===1?" point":" points")));box.appendChild(p);}
+  if(s.lockNames.length)box.appendChild(mk("p","fnd-line","🔒 Riding on "+s.lockNames.join(" and ")));
+  if(s.dog)box.appendChild(mk("p","fnd-line","🐺 Boldest call: "+s.dog.n+", "+fmtOdds(s.dog.odds)+" underdog"));
+  var rows=mk("div","fnd-rows");
+  var row=function(em,txt,side,go){var b=mk("button","fnd-row");b.type="button";var i=mk("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(mk("span",null,txt));if(side)b.appendChild(mk("em",null,side));b.onclick=go;rows.appendChild(b);};
+  if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
+  if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
+    row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
+  if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
+  if(!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
+  // One main button: the picks still to make while there are any, then sharing.
+  var share=function(){openShare(fnEv);},cta=mk("button","cd-cta",s.open?"Finish my picks":"Share my card");cta.type="button";
+  cta.onclick=s.open?function(){_fnGo("pick");}:share;
+  if(s.open&&n)row("📤","Share what I have so far","",share);
+  if(rows.children.length)box.appendChild(rows);
+  box.appendChild(cta);
+  var x=mk("button","fnd-close",s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){closeFN();};box.appendChild(x);
+  var fm=document.getElementById("fnMode");if(focus&&fm){fm.scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
+}
+// pick-flow:end
 // Method of victory and the 🔒 lock for the bout on screen, the same choices
 // (and the same setters) as the card row, once a pick is in and the bout is open.
 function _fnExtras(f,myPick,closed){
@@ -8465,7 +8645,7 @@ function fnReact(emoji){
   m.addEventListener("touchstart",function(e){t.x=e.touches[0].clientX;t.y=e.touches[0].clientY;},{passive:true});
   m.addEventListener("touchend",function(e){
     var dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;
-    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(fnLive)fnLiveNav(dx<0?1:-1);else if(!_fnWaiting)fnPick(dx<0?0:1);}
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){if(fnLive)fnLiveNav(dx<0?1:-1);else if(!_fnWaiting&&!_fnDoneOn)fnPick(dx<0?0:1);}
   },{passive:true});
 })();
 
@@ -8678,8 +8858,8 @@ function buildShareImage(ev,seasonTxt){
 
   return cv;
 }
-function openShare(){
-  var ev=shareEvent();
+function openShare(evArg){
+  var ev=evArg&&evArg.fights?evArg:shareEvent();
   if(!ev||!_evHasPicks(ev)){toast("Make some picks first!");return;}
   _shareEv=ev;
   var st=_shareSeasonTxt();
@@ -10231,6 +10411,8 @@ var WHATS_NEW=[
    desc:"Tap your picture: rooms, invites and challenges come first, then your own stats, help and settings. Themes fold into one line, and the silver theme is now called Ice Cold."}
   ,{id:"2026-12-21-zzzzztidy",emoji:"✨",title:"Easier to read, all over",
    desc:"Compare, Sim it and ⚡ AI now sit under More about this fight, so your pick stands out. Live says what's next between cards. Small text is bigger, and two fighters with the same surname show their initials."}
+  ,{id:"2026-12-22-pick-flow",emoji:"🥊",title:"Run through the whole card",
+   desc:"Make your picks now shows the whole card as bars on top, lets you change a pick by tapping the other fighter, and ends on a Card called screen: your locks, your boldest underdog and what it's worth if they all hit."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -22064,7 +22246,7 @@ function _pickSentMap(){
 function _pickSentSave(){try{localStorage.setItem(PICK_SENT_KEY,JSON.stringify(_pickSentMap()));}catch(e){}}
 function _pickSentRedraw(){
   if(_pickRedraw||typeof render!=="function")return;
-  _pickRedraw=setTimeout(function(){_pickRedraw=null;render();if(typeof updatePicksWidget==="function")updatePicksWidget();},50);
+  _pickRedraw=setTimeout(function(){_pickRedraw=null;render();if(typeof _fnDoneOn!=="undefined"&&_fnDoneOn)_fnDoneDraw(false);if(typeof updatePicksWidget==="function")updatePicksWidget();},50);
 }
 // syncPick calls this for pick `v`: ok null as it sends (fresh: a selection
 // just made here), then true (stored), "refused" (ok, nothing stored), false
