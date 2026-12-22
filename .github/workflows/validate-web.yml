@@ -51,6 +51,7 @@
 #   check:fightbot  — the FightBot MCP server speaks clean JSON-RPC and answers with the board's numbers
 #   check:brief     — the Friday Fight Week Brief push goes out once, Friday 7pm ET, linking to the Lab
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
+#   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
 #   check:swap      — a bout pulled from a card alerts exactly the people who picked it, once, before it locks
 #   check:iq        — the AI Fight IQ write-up never states a number it wasn't given, stays on Claude, is capped
 #   check:guide     — FightBot's app guide matches scoring.js and the app's real buttons, stays on Claude, is bounded
@@ -260,6 +261,9 @@ jobs:
       - name: Weak-signal pick resync test
         if: inputs.scope != 'data'
         run: npm run check:wifi
+      - name: No stuck zoom test
+        if: inputs.scope != 'data'
+        run: npm run check:zoom
       - name: AI historical fight questions
         if: inputs.scope != 'data'
         run: npm run check:history
