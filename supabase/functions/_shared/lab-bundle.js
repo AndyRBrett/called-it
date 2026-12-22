@@ -545,6 +545,16 @@ export function analyticsInto(globalThis) {
     return null;
   }
 
+  // Card bonus (Fight of the Night), once per card, the way _lbScoreUsers
+  // adds it: the player's bonus_pick for that date against the event's fotn.
+  // Rows come in the board's order and the last one seen for a date wins,
+  // exactly as the board's bonusPicks[date] assignment does.
+  function cardBonuses(mine) {
+    var by = {}, evBy = {};
+    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) { by[p.date] = p.raw.bonus_pick; if (p.event) evBy[p.date] = p.event; } });
+    return Object.keys(by).filter(function (d) { var ev = evBy[d]; return ev && ev.fotn && by[d] === ev.fotn; }).length;
+  }
+
   // --------------------------------------------------------------- Fight IQ --
   // ctx: { odds: oddsIndex, stats: FIGHTER_STATS, group: all resolved picks }
   function fightIQ(mine, ctx) {
@@ -553,14 +563,7 @@ export function analyticsInto(globalThis) {
     var decided = mine.filter(function (p) { return p.decided && p.side !== null; });
     var all = rec(decided);
     var pts = 0; mine.forEach(function (p) { pts += p.points || 0; });
-    // Card bonus (Fight of the Night), once per card, the way _lbScoreUsers
-    // adds it: the player's bonus_pick for that date against the event's fotn.
-    // Rows come in the board's order and the last one seen for a date wins,
-    // exactly as the board's bonusPicks[date] assignment does.
-    var bonusBy = {}, evBy = {};
-    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) { bonusBy[p.date] = p.raw.bonus_pick; if (p.event) evBy[p.date] = p.event; } });
-    var fotn = 0;
-    Object.keys(bonusBy).forEach(function (d) { var ev = evBy[d]; if (ev && ev.fotn && bonusBy[d] === ev.fotn) fotn++; });
+    var fotn = cardBonuses(mine);
     pts += fotn;
     var splits = [];
     function split(kind, key, list) { var r = rec(list); if (r.n) splits.push({ kind: kind, key: key, rec: r }); }
@@ -579,6 +582,13 @@ export function analyticsInto(globalThis) {
     var dogs = priced.filter(function (x) { return x.o > 0; }).map(function (x) { return x.p; });
     var bigDogs = priced.filter(function (x) { return x.o >= 200; }).map(function (x) { return x.p; });
     split("market", "Favorites", favs); split("market", "Underdogs", dogs); split("market", "+200 or longer", bigDogs);
+    // An underdog split is judged against what the odds expected, never against
+    // the player's own average: 8 of 19 at +200 or longer is a great run, and it
+    // was called a weakness for being under their overall hit rate.
+    [["Favorites", favs], ["Underdogs", dogs], ["+200 or longer", bigDogs]].forEach(function (m) {
+      var sp = splits.filter(function (x) { return x.kind === "market" && x.key === m[0]; })[0], v = sp && vsExpected(m[1], idx);
+      if (v && v.n) sp.exp = { wins: v.exp, pct: pct(v.exp, v.n) };
+    });
 
     // Style of the fighter picked against the style of the opponent.
     var byStyle = groupBy(function (p) {
@@ -621,8 +631,9 @@ export function analyticsInto(globalThis) {
       .filter(function (r) { return r.rec.n >= MIN_SAMPLE; })
       .sort(function (a, b) { return b.rec.n - a.rec.n; });
 
-    // Closing-line value across every pick we can price at both ends.
-    var clvs = mine.map(function (p) { return pickCLV(p, idx); }).filter(Boolean);
+    // Closing-line value across every finished pick we can price at both ends,
+    // the same picks the Market tab averages.
+    var clvs = decided.map(function (p) { return pickCLV(p, idx); }).filter(Boolean);
     var avgClv = clvs.length ? round1(clvs.reduce(function (s, c) { return s + c.pp; }, 0) / clvs.length) : null;
 
     // Worst active lock skid.
@@ -637,22 +648,26 @@ export function analyticsInto(globalThis) {
 
     // Insights: splits that differ from the player's own baseline, by enough
     // and on enough picks to be worth a sentence.
-    var base = all.pct || 0, insights = [];
+    // ctx.who: whose picks these are, when it isn't the reader ("Riley" → "their").
+    var base = all.pct || 0, insights = [], W = voice(ctx.who);
+    splits.forEach(function (s) { s.gap = round1(s.rec.pct - (s.exp ? s.exp.pct : base)); });
+    var dogGap = (splits.filter(function (s) { return s.key === "Underdogs" && s.rec.n >= MIN_SAMPLE; })[0] || {}).gap;
     splits.forEach(function (s) {
       if (s.rec.n < MIN_SAMPLE || s.kind === "segment") return;
-      var gap = s.rec.pct - base;
-      if (Math.abs(gap) < 8 && s.kind !== "market") return;
-      insights.push({ kind: s.kind, weight: Math.abs(gap) * Math.sqrt(s.rec.n), good: gap >= 0,
-        text: describe(s, gap) });
+      if (Math.abs(s.gap) < (s.kind === "market" ? 4 : 8)) return;
+      // The long shots are inside Underdogs: say it once unless they differ.
+      if (s.key === "+200 or longer" && dogGap !== undefined && (dogGap >= 0) === (s.gap >= 0)) return;
+      insights.push({ kind: s.kind, weight: Math.abs(s.gap) * Math.sqrt(s.rec.n), good: s.gap >= 0,
+        text: describe(s, s.gap, W) });
     });
-    rivalry.slice(0, 3).forEach(function (r) {
+    rivalry.filter(function (r) { return Math.abs(r.rec.pct - 50) >= 8; }).slice(0, 2).forEach(function (r) {
       insights.push({ kind: "rival", weight: Math.abs(r.rec.pct - 50) * Math.sqrt(r.rec.n) / 2, good: r.rec.w >= r.rec.l,
-        text: "When you and " + r.nickname + " disagree, you're " + fmtRec(r.rec) + "." });
+        text: "When " + W.you + " and " + r.nickname + " disagree, " + W.are + " " + fmtRec(r.rec) + "." });
     });
-    if (lockSkid >= 3) insights.push({ kind: "locks", weight: lockSkid * 10, good: false, text: "Your last " + lockSkid + " locks all missed. 🔒💀" });
-    if (avgClv !== null && clvs.length >= MIN_SAMPLE)
+    if (lockSkid >= 3) insights.push({ kind: "locks", weight: lockSkid * 10, good: false, text: W.Your + " last " + lockSkid + " locks all missed. 🔒💀" });
+    if (avgClv !== null && clvs.length >= MIN_SAMPLE && Math.abs(avgClv) >= 1)
       insights.push({ kind: "clv", weight: Math.abs(avgClv) * 3, good: avgClv >= 0,
-        text: "The market moved " + (avgClv >= 0 ? "toward" : "away from") + " your picks by " + Math.abs(avgClv) + " points on average after you made them (" + clvs.length + " picks)." });
+        text: "The odds moved " + (avgClv >= 0 ? "toward" : "away from") + " " + W.your + " picks by " + Math.abs(avgClv) + " points of win chance on average (" + clvs.length + " picks)." });
     insights.sort(function (a, b) { return b.weight - a.weight; });
 
     var shares = {
@@ -670,17 +685,21 @@ export function analyticsInto(globalThis) {
       archetype: archetype(all, shares, rec(locks), meth.length, pct(methHit, meth.length))
     };
   }
-  function describe(s, gap) {
-    var r = s.rec, tail = " (" + fmtRec(r) + ", " + r.pct + "%)";
-    var dir = gap >= 0 ? "better" : "worse";
+  function voice(who) {
+    return who ? { you: who, your: "their", Your: "Their", are: "they're", usual: "their usual", You: "They" }
+      : { you: "you", your: "your", Your: "Your", are: "you're", usual: "your usual", You: "You" };
+  }
+  function wholeWins(x) { return x < 10 ? round1(x) : Math.round(x); }
+  function describe(s, gap, W) {
+    var r = s.rec, rec = fmtRec(r), tail = " (" + rec + ")";
     switch (s.kind) {
-      case "division": return "You're " + Math.abs(Math.round(gap)) + " points " + dir + " than usual picking " + s.key + tail + ".";
-      case "market": return s.key === "Favorites" ? "Backing the favorite: " + r.pct + "%" + tail.replace(/, [\d.]+%/, "") + "."
-        : "Picking " + s.key.toLowerCase() + ": you hit " + r.pct + "% of them" + tail.replace(/, [\d.]+%/, "") + ".";
-      case "style": return s.key + ": " + r.pct + "%" + tail.replace(/, [\d.]+%/, "") + " — " + (gap >= 0 ? "a real edge." : "a blind spot.");
-      case "form": return gap >= 0 ? "Riding hot streaks works for you" + tail + "." : "You overrate fighters on winning streaks" + tail + ".";
-      case "crowd": return gap >= 0 ? "Going against the group pays off" + tail + "." : "When you fade the group, the group is usually right" + tail + ".";
-      case "locks": return "Your locks: " + fmtRec(r) + " (" + r.pct + "%).";
+      case "division": return s.key + ": " + r.pct + "% right, " + Math.abs(Math.round(gap)) + " points " + (gap >= 0 ? "above" : "below") + " " + W.usual + tail + ".";
+      case "market": return (s.key === "Favorites" ? "Favorites" : s.key === "Underdogs" ? "Underdogs" : "Fighters at +200 or longer") + ": " + r.w + " of " + r.n + " right" +
+        (s.exp ? ". The odds expected about " + wholeWins(s.exp.wins) + "." : ".");
+      case "style": return s.key + ": " + r.pct + "% right" + tail + ", " + (gap >= 0 ? "a real edge." : "a blind spot.");
+      case "form": return (gap >= 0 ? "Riding hot streaks works: " : "Fighters on winning streaks let " + (W.you === "you" ? "you" : "them") + " down: ") + r.pct + "% right" + tail + ".";
+      case "crowd": return (gap >= 0 ? "Going against the group pays off: " : "Going against the group costs " + (W.you === "you" ? "you" : "them") + ": ") + r.pct + "% right" + tail + ".";
+      case "locks": return W.Your + " locks: " + rec + " (" + r.pct + "%).";
       default: return s.key + tail;
     }
   }
@@ -693,7 +712,7 @@ export function analyticsInto(globalThis) {
     contrarian: { emoji: "🙃", name: "Contrarian", blurb: "If the group likes it, you don't." },
     grappling: { emoji: "🤼", name: "Grappling Nerd", blurb: "Trusts the wrestler, every time." },
     chaos: { emoji: "💥", name: "Chaos Merchant", blurb: "Expects every fight to end early." },
-    solid: { emoji: "🥋", name: "Student of the Game", blurb: "Balanced picker — no single tell." },
+    solid: { emoji: "🥋", name: "Student of the Game", blurb: "A balanced picker with no single tell." },
     method: { emoji: "🎯", name: "Method Sniper", blurb: "Calls how it ends, not just who wins." }
   };
   function archetype(all, s, locks, methodsCalled, methodPct) {
@@ -752,13 +771,13 @@ export function analyticsInto(globalThis) {
     { key: "first-blood", emoji: "🩸", name: "First Blood", desc: "Your first correct pick", need: function (t) { return t.wins >= 1; } },
     { key: "perfect", emoji: "💯", name: "Perfect Night", desc: "Every pick right on a card of 3+", need: function (t) { return t.perfect >= 1; } },
     { key: "odds", emoji: "🎲", name: "Never Tell Me The Odds", desc: "Won a pick at +400 or longer", need: function (t) { return t.longest >= 400; } },
-    { key: "dogs", emoji: "💥", name: "Upset Artist", desc: "10 wins at +150 or longer", need: function (t) { return t.bigDogs >= 10; } },
-    { key: "sniper", emoji: "🎯", name: "Sniper", desc: "10 methods called right", need: function (t) { return t.methods >= 10; } },
-    { key: "locks", emoji: "🔒", name: "Lock Master", desc: "10 locks landed", need: function (t) { return t.locks >= 10; } },
-    { key: "streak", emoji: "🔥", name: "On Fire", desc: "10 correct picks in a row", need: function (t) { return t.streak >= 10; } },
-    { key: "ironman", emoji: "🗓️", name: "Ironman", desc: "Picked 20 cards", need: function (t) { return t.cards >= 20; } },
+    { key: "dogs", emoji: "💥", name: "Upset Artist", desc: "10 wins at +150 or longer", at: function (t) { return [t.bigDogs, 10]; }, need: function (t) { return t.bigDogs >= 10; } },
+    { key: "sniper", emoji: "🎯", name: "Sniper", desc: "10 methods called right", at: function (t) { return [t.methods, 10]; }, need: function (t) { return t.methods >= 10; } },
+    { key: "locks", emoji: "🔒", name: "Lock Master", desc: "10 locks landed", at: function (t) { return [t.locks, 10]; }, need: function (t) { return t.locks >= 10; } },
+    { key: "streak", emoji: "🔥", name: "On Fire", desc: "10 correct picks in a row", at: function (t) { return [t.streak, 10]; }, need: function (t) { return t.streak >= 10; } },
+    { key: "ironman", emoji: "🗓️", name: "Ironman", desc: "Pick 20 cards", at: function (t) { return [t.cards, 20]; }, need: function (t) { return t.cards >= 20; } },
     { key: "champ", emoji: "🏆", name: "Title Holder", desc: "Held the belt", need: function (t) { return t.reigns >= 1; } },
-    { key: "defender", emoji: "🛡️", name: "Defender", desc: "3 title defenses", need: function (t) { return t.defenses >= 3; } }
+    { key: "defender", emoji: "🛡️", name: "Defender", desc: "3 title defenses", at: function (t) { return [t.defenses, 3]; }, need: function (t) { return t.defenses >= 3; } }
   ];
   // `all` is every pick the player has (decided or not), so a card still
   // being fought can't award Perfect Night off its first few wins and then
@@ -804,7 +823,40 @@ export function analyticsInto(globalThis) {
       total: total, level: level, into: total - from, need: to - total, pct: Math.floor(100 * (total - from) / (to - from)),
       frame: { key: frame[1], name: frame[2] }, parts: parts, tallies: t,
       badges: BADGES.filter(function (b) { return b.need(t); }).map(function (b) { return { key: b.key, emoji: b.emoji, name: b.name, desc: b.desc }; }),
-      locked: BADGES.filter(function (b) { return !b.need(t); }).map(function (b) { return { key: b.key, emoji: b.emoji, name: b.name, desc: b.desc }; })
+      locked: BADGES.filter(function (b) { return !b.need(t); }).map(function (b) {
+        var at = b.at ? b.at(t) : null;
+        return { key: b.key, emoji: b.emoji, name: b.name, desc: b.desc, have: at ? at[0] : null, need: at ? at[1] : null };
+      })
+    };
+  }
+  // The badges closest to being earned, nearest first. One with nothing to
+  // count toward (a perfect night) comes after the ones already under way.
+  function nextBadges(xp, n) {
+    return xp.locked.slice().sort(function (a, b) { return (b.need ? b.have / b.need : 0.01) - (a.need ? a.have / a.need : 0.01); }).slice(0, n || 3);
+  }
+  // What the latest card did to a player: the same card, computed with and
+  // without it. `belt` / `beltPrev` are the lineages with and without it too.
+  function sinceLast(mine, group, ctx) {
+    ctx = ctx || {};
+    var dates = {};
+    mine.forEach(function (p) { if (p.decided && p.side !== null) dates[p.date] = true; });
+    var ds = Object.keys(dates).sort(), last = ds[ds.length - 1];
+    if (ds.length < 2) return null;
+    var cut = function (l) { return l.filter(function (p) { return p.date < last; }); };
+    var run = function (m, g, belt) {
+      return fightCard(m, fightIQ(m, { odds: ctx.odds, stats: ctx.stats, group: g }), { odds: ctx.odds, group: g, belt: belt, baseName: ctx.baseName, now: ctx.now });
+    };
+    var now = run(mine, group, ctx.belt), was = run(cut(mine), cut(group), ctx.beltPrev);
+    var on = mine.filter(function (p) { return p.date === last && p.decided && p.side !== null; }), had = {};
+    was.xp.badges.forEach(function (b) { had[b.key] = true; });
+    return {
+      date: last, event: on[0] && on[0].event ? on[0].event.name : "", rec: rec(on),
+      points: round1(on.reduce(function (s, p) { return s + (p.points || 0); }, 0) + cardBonuses(mine.filter(function (p) { return p.date === last; }))),
+      xp: Math.max(0, now.xp.total - was.xp.total), level: { from: was.xp.level, to: now.xp.level },
+      badges: now.xp.badges.filter(function (b) { return !had[b.key]; }),
+      traits: now.traits.map(function (t, i) { return { key: t.key, emoji: t.emoji, label: t.label, from: was.traits[i].rating, to: t.rating }; })
+        .filter(function (t) { return t.from !== null && t.to !== null && t.from !== t.to; })
+        .sort(function (a, b) { return Math.abs(b.to - b.from) - Math.abs(a.to - a.from); })
     };
   }
   function impliedProb(o) { return typeof o !== "number" || !o ? null : o > 0 ? 100 / (o + 100) : -o / (-o + 100); }
@@ -854,20 +906,24 @@ export function analyticsInto(globalThis) {
     // Group baselines: every decided pick in the Lab, all players.
     var gDec = group.filter(function (g) { return g.decided && g.side !== null && g.bout; });
     var gMeth = gDec.filter(function (g) { return g.method; });
-    var gMethPct = gMeth.length ? gMeth.filter(function (g) { return g.correct && PE.methodGroup(g.bout.result.method) === g.method; }).length / gMeth.length : null;
+    // With nobody else's picks in it, "the group" is the player against themself:
+    // always exactly 50, which says nothing.
+    var alone = !gDec.some(function (g) { return mine[0] && g.player !== mine[0].player; });
+    var gMethPct = !alone && gMeth.length ? gMeth.filter(function (g) { return g.correct && PE.methodGroup(g.bout.result.method) === g.method; }).length / gMeth.length : null;
     var m = iq.methods;
     traits.push({ key: "method", emoji: "🎯", label: "Method Calling",
       rating: m.called >= MIN_SAMPLE && gMethPct ? clamp99(50 * (m.hit / m.called) / gMethPct) : null,
       detail: m.called ? m.hit + " of " + m.called + " methods right" : "no methods called",
       vs: m.called >= MIN_SAMPLE && gMethPct ? Math.round(100 * m.hit / m.called) + "% vs the group's " + Math.round(100 * gMethPct) + "%" : null });
-    var gLocks = rec(gDec.filter(function (g) { return g.locked; }));
+    var gLocks = rec(alone ? [] : gDec.filter(function (g) { return g.locked; }));
     traits.push({ key: "lock", emoji: "🔒", label: "Lock Accuracy",
       rating: iq.locks.n >= MIN_SAMPLE && gLocks.pct ? clamp99(50 * iq.locks.pct / gLocks.pct) : null,
       detail: iq.locks.n ? iq.locks.w + "W–" + iq.locks.l + "L on locks" : "no locks yet",
       vs: iq.locks.n >= MIN_SAMPLE && gLocks.pct ? Math.round(iq.locks.pct) + "% vs the group's " + Math.round(gLocks.pct) + "%" : null });
     traits.push({ key: "market", emoji: "📈", label: "Market Timing",
       rating: iq.clv.n >= MIN_SAMPLE ? clamp99(50 + 5 * iq.clv.avg) : null,
-      detail: iq.clv.n ? "lines moved " + (iq.clv.avg > 0 ? "+" : "") + iq.clv.avg + " pts your way after " + iq.clv.n + " picks" : "can't measure yet: needs picks saved before the lines close",
+      detail: !iq.clv.n ? "needs picks made before the odds settle" : iq.clv.avg === 0 ? "the odds held steady after " + iq.clv.n + " picks"
+        : "the odds moved " + Math.abs(iq.clv.avg) + " points " + (iq.clv.avg > 0 ? "your way" : "against you") + " after " + iq.clv.n + " picks",
       vs: null });
     // Consistency: spread of per-card hit rate over cards with 3+ decided picks.
     var byCard = {};
@@ -886,11 +942,13 @@ export function analyticsInto(globalThis) {
     // baseline, on enough picks. Segment splits are too broad to be a tell.
     var base = iq.record.pct || 0;
     var scored = iq.splits.filter(function (s) { return s.rec.n >= MIN_SAMPLE && s.kind !== "segment"; })
-      .map(function (s) { return { s: s, w: (s.rec.pct - base) * Math.sqrt(s.rec.n) }; });
+      .map(function (s) { return { s: s, w: (s.gap === undefined ? s.rec.pct - base : s.gap) * Math.sqrt(s.rec.n) }; });
     var best = scored.slice().sort(function (a, b) { return b.w - a.w; })[0];
     var worst = scored.slice().sort(function (a, b) { return a.w - b.w; })[0];
-    var signature = best && best.w > 0 ? { text: fmtRec(best.s.rec) + " — " + best.s.key, pct: best.s.rec.pct } : null;
-    var weakness = worst && worst.w < 0 && (!best || worst.s !== best.s) ? { text: fmtRec(worst.s.rec) + " — " + worst.s.key, pct: worst.s.rec.pct } : null;
+    var tell = function (s) { return { text: s.key, pct: s.rec.pct,
+      detail: fmtRec(s.rec) + " · " + (s.exp ? "odds expected " + wholeWins(s.exp.wins) : s.rec.pct + "% right") }; };
+    var signature = best && best.w > 0 ? tell(best.s) : null;
+    var weakness = worst && worst.w < 0 && (!best || worst.s !== best.s) ? tell(worst.s) : null;
 
     // Nemesis: the fighter who has cost the most picks, backed or faded.
     var burned = {};
@@ -969,12 +1027,14 @@ export function analyticsInto(globalThis) {
     mine.forEach(function (p) {
       if (!p.decided || p.side === null) return;
       var h = idx && idx.lookup(p.date, p.bout.competitors[0].name, p.bout.competitors[1].name);
-      var close = h && (h.close || h.current);
-      var line = close || (typeof p.bout.competitors[0].odds === "number" ? { a: p.bout.competitors[0].odds, b: p.bout.competitors[1].odds } : null);
+      // The card's own line first, then the history: what Fight IQ and the board
+      // read. The other way round, one tab counted 42 underdog picks, the other 45.
+      var cs = p.bout.competitors, priced = typeof cs[0].odds === "number" && typeof cs[1].odds === "number";
+      var line = priced ? { a: cs[0].odds, b: cs[1].odds } : h && (h.close || h.current);
       var prob = probOf(line, p.side);
       if (prob === null) return;
       var moveAgainst = h && h.open ? probOf(h.open, p.side) - prob > 0.02 : false;
-      rows.push({ p: p, prob: prob, fav: prob > 0.5, against: moveAgainst, clv: pickCLV(p, idx) });
+      rows.push({ p: p, prob: prob, fav: !((p.side === 0 ? line.a : line.b) > 0), against: moveAgainst, clv: pickCLV(p, idx) });
     });
     var hits = rows.filter(function (r) { return r.p.correct; }).length;
     var exp = rows.reduce(function (s, r) { return s + r.prob; }, 0);
@@ -983,7 +1043,7 @@ export function analyticsInto(globalThis) {
     var against = rows.filter(function (r) { return r.against; });
     var clvs = rows.map(function (r) { return r.clv; }).filter(Boolean);
     return {
-      n: rows.length, accuracy: pct(hits, rows.length), expected: pct(exp, rows.length),
+      n: rows.length, wins: hits, expWins: exp, accuracy: pct(hits, rows.length), expected: pct(exp, rows.length),
       edge: rows.length ? round1((hits - exp) / rows.length * 100) : null,
       favRate: pct(rows.filter(function (r) { return r.fav; }).length, rows.length),
       dogs: { n: dogs.length, hit: pct(dogs.filter(function (r) { return r.p.correct; }).length, dogs.length),
@@ -1027,13 +1087,13 @@ export function analyticsInto(globalThis) {
       var m = movers[0];
       var side = m.move >= 0 ? "a" : "b";
       items.push({ icon: "📉", text: "Biggest line move: " + m.toward + " " + fmtOdds(m.open[side]) + " → " + fmtOdds(m.current[side]) +
-        " (" + Math.abs(m.move) + " pts" + (m.steam ? ", steam" : "") + ")" });
+        " (" + Math.abs(m.move) + " points of win chance" + (m.steam ? ", and fast" : "") + ")" });
     }
     var steam = movers.filter(function (m) { return m.steam; }).length;
-    if (steam > 1) items.push({ icon: "♨️", text: steam + " bouts have seen a 24-hour steam move." });
-    if (unpriced) items.push({ icon: "⏳", text: unpriced + " of " + ev.bouts.length + " bouts have no line yet." });
+    if (steam > 1) items.push({ icon: "♨️", text: steam + " fights have had a big odds move inside a day." });
+    if (unpriced) items.push({ icon: "⏳", text: (unpriced === ev.bouts.length ? "No odds yet for this card." : "No odds yet for " + unpriced + " of " + ev.bouts.length + " fights.") });
     var intel = ctx.intel || [];
-    if (intel.length) items.push({ icon: "📰", text: intel.length + " fight-week piece" + (intel.length === 1 ? "" : "s") + " curated for this card." });
+    if (intel.length) items.push({ icon: "📰", text: intel.length + " fight-week " + (intel.length === 1 ? "story" : "stories") + " for this card." });
 
     // The most disputed fight among the group.
     var disputed = null;
@@ -1062,9 +1122,9 @@ export function analyticsInto(globalThis) {
     var picked = {};
     mine.forEach(function (p) { if (p.bout) picked[p.bout.id] = true; });
     var pickedN = Object.keys(picked).length;
-    items.push({ icon: "🎯", text: "You've picked " + pickedN + " of " + ev.bouts.length + " bouts" +
-      (open && pickedN < ev.bouts.length ? " — " + (ev.bouts.length - pickedN) + " to go." : ".") });
-    return { event: ev, days: days, items: items, study: study.slice(0, 3), movers: movers.slice(0, 5), intel: intel.slice(0, 6) };
+    items.push({ icon: "🎯", text: "You've picked " + (pickedN === ev.bouts.length ? "all " + pickedN : pickedN + " of " + ev.bouts.length) + " fights" +
+      (open && pickedN < ev.bouts.length ? ", " + (ev.bouts.length - pickedN) + " to go." : ".") });
+    return { event: ev, days: days, picked: pickedN, items: items, study: study.slice(0, 3), movers: movers.slice(0, 5), intel: intel.slice(0, 6) };
   }
   function fmtOdds(n) { return typeof n !== "number" ? "—" : n > 0 ? "+" + n : String(n); }
 
@@ -1075,6 +1135,9 @@ export function analyticsInto(globalThis) {
     var S = ctx.stats || {}, sa = S[a], sb = S[b];
     if (!sa || !sb) return { a: a, b: b, missing: [!sa ? a : null, !sb ? b : null].filter(Boolean) };
     var now = ctx.now || new Date();
+    // No UFC fights yet reads as 0 strikes, 0% accuracy: that's no number, and
+    // showing it handed the other fighter a green edge on every row.
+    var ra = rated(sa), rb = rated(sb);
     var rows = [
       ["Record", sa.rec || "—", sb.rec || "—", null],
       ["Rank", ctx.rankings && ctx.rankings[a] ? "#" + ctx.rankings[a] : "—", ctx.rankings && ctx.rankings[b] ? "#" + ctx.rankings[b] : "—", null],
@@ -1082,17 +1145,18 @@ export function analyticsInto(globalThis) {
       ["Height", sa.ht || "—", sb.ht || "—", null, parseInches(sa.ht), parseInches(sb.ht)],
       ["Reach", sa.rch || "—", sb.rch || "—", "higher", parseInches(sa.rch), parseInches(sb.rch)],
       ["Stance", sa.stn || "—", sb.stn || "—", null],
-      ["Strikes landed / min", sa.slpm, sb.slpm, "higher"],
-      ["Striking accuracy %", sa.acc, sb.acc, "higher"],
-      ["Takedowns / 15 min", sa.td, sb.td, "higher"],
-      ["Takedown defense %", sa.tdd, sb.tdd, "higher"],
-      ["KO wins", sa.ko, sb.ko, "higher"],
-      ["Submission wins", sa.sub, sb.sub, "higher"]
+      ["Strikes landed a minute", ra ? sa.slpm : null, rb ? sb.slpm : null, "higher", null, null, true],
+      ["Striking accuracy %", ra ? sa.acc : null, rb ? sb.acc : null, "higher", null, null, true],
+      ["Takedowns per 15 min", ra ? sa.td : null, rb ? sb.td : null, "higher", null, null, true],
+      ["Takedown defense %", ra ? sa.tdd : null, rb ? sb.tdd : null, "higher", null, null, true],
+      ["UFC knockouts", sa.ko, sb.ko, "higher", null, null, true],
+      ["UFC submissions", sa.sub, sb.sub, "higher", null, null, true]
     ].map(function (r) {
-      var va = r.length > 4 ? r[4] : r[1], vb = r.length > 4 ? r[5] : r[2], edge = 0;
+      var inches = r.length === 6;
+      var va = inches ? r[4] : r[1], vb = inches ? r[5] : r[2], edge = 0;
       if (r[3] && typeof va === "number" && typeof vb === "number" && va !== vb)
         edge = (r[3] === "higher" ? va > vb : va < vb) ? 1 : 2;
-      return { label: r[0], a: r[1] == null ? "—" : r[1], b: r[2] == null ? "—" : r[2], edge: edge };
+      return { label: r[0], a: r[1] == null ? "—" : r[1], b: r[2] == null ? "—" : r[2], edge: edge, bar: !!r[6] };
     });
     var form = function (st) { return (st.form || []).slice(0, 5).map(function (f) { return f.r; }).join(""); };
     var model = ctx.kernel ? ctx.kernel.modelProb(a, b, S, ctx.rankings || {}, ctx.archive || {}) : null;
@@ -1103,12 +1167,55 @@ export function analyticsInto(globalThis) {
     if (Math.abs(tdEdge) >= 1.5) notes.push((tdEdge > 0 ? a : b) + " has the cleaner path to takedowns.");
     var reach = [parseInches(sa.rch), parseInches(sb.rch)];
     if (reach[0] && reach[1] && Math.abs(reach[0] - reach[1]) >= 3) notes.push((reach[0] > reach[1] ? a : b) + " has a " + Math.abs(reach[0] - reach[1]) + "\" reach advantage.");
-    var fin = function (st) { var r = /^(\d+)-(\d+)/.exec(st.rec || ""); var w = r ? +r[1] : 0; return w ? Math.round(((st.ko || 0) + (st.sub || 0)) / w * 100) : null; };
+    // ko and sub count UFC wins only, so the wins under them do too. Over career
+    // wins, a 21-6 veteran with 5 UFC finishes read as finishing 24% of the time.
+    var fin = function (st) { var w = ufcWins(st), f = (st.ko || 0) + (st.sub || 0); return w >= 3 ? Math.round(Math.min(f, w) / w * 100) : null; };
     var fa = fin(sa), fb = fin(sb);
-    if (fa !== null && fb !== null && Math.abs(fa - fb) >= 25) notes.push((fa > fb ? a : b) + " finishes far more often (" + Math.max(fa, fb) + "% of wins vs " + Math.min(fa, fb) + "%).");
-    if (model && model.factors) model.factors.slice(0, 3).forEach(function (f) { if (f && f.label) notes.push("Model factor: " + f.label + "."); });
+    if (fa !== null && fb !== null && Math.abs(fa - fb) >= 25) notes.push((fa > fb ? a : b) + " finishes far more often (" + Math.max(fa, fb) + "% of UFC wins vs " + Math.min(fa, fb) + "%).");
+    [[ra, a], [rb, b]].forEach(function (x) { if (!x[0]) notes.push("No UFC striking or grappling numbers yet for " + x[1] + "."); });
+    modelLeans(model, a, b).forEach(function (t) { notes.push(t); });
     return { a: a, b: b, rows: rows, formA: form(sa), formB: form(sb), model: model, notes: notes,
       history: { a: (ctx.fighterOdds && ctx.fighterOdds[a]) || [], b: (ctx.fighterOdds && ctx.fighterOdds[b]) || [] } };
+  }
+  function rated(s) { return s.slpm > 0 || s.td > 0 || s.tdd > 0; }
+  // The model's reasons, one sentence a fighter: "The model likes X for reach,
+  // striking volume and age." Points above 0 favor the first fighter.
+  function modelLeans(model, a, b) {
+    var by = { a: [], b: [] };
+    ((model && model.factors) || []).forEach(function (f) {
+      if (!f || !f.label || !f.pts) return;
+      var t = /reach$/.test(f.label) ? "reach" : /yr (older|younger)$/.test(f.label) ? "age" : /southpaw/.test(f.label) ? "stance" : f.label;
+      (f.pts > 0 ? by.a : by.b).push(t);
+    });
+    return [[a, by.a], [b, by.b]].filter(function (x) { return x[1].length; })
+      .map(function (x) { return "The model likes " + x[0] + " for " + listNames(x[1]) + "."; });
+  }
+  // Fight Week without odds: what the fighters' own numbers say about a card.
+  // The model's closest call, its clearest favorite, and the sharpest clash of
+  // styles, each a different bout.
+  function onPaper(ev, ctx) {
+    var S = ctx.stats || {}, k = ctx.kernel, rows = [];
+    if (!ev || !k) return [];
+    ev.bouts.forEach(function (b) {
+      var c = b.competitors, sa = S[c[0].name], sb = S[c[1].name];
+      if (b.result || !sa || !sb || !rated(sa) || !rated(sb)) return;
+      var m = k.modelProb(c[0].name, c[1].name, S, ctx.rankings || {}, ctx.archive || {});
+      if (m) rows.push({ bout: b, p1: m.p1, gap: Math.abs(m.p1 - 0.5), sa: sa, sb: sb });
+    });
+    if (rows.length < 3) return [];
+    var used = [], out = [], take = function (list, make) {
+      var r = list.filter(function (x) { return used.indexOf(x) < 0; })[0];
+      if (r) { used.push(r); out.push(Object.assign({ bout: r.bout }, make(r))); }
+    };
+    var byGap = rows.slice().sort(function (x, y) { return x.gap - y.gap; });
+    take(byGap, function (r) { var p = Math.round(r.p1 * 100); return { icon: "⚖️", label: "Closest call", text: "The app's model has it " + Math.max(p, 100 - p) + "–" + Math.min(p, 100 - p) + "." }; });
+    take(byGap.slice().reverse(), function (r) {
+      var a = r.p1 >= 0.5; return { icon: "🧱", label: "Clearest favorite", text: "The model gives " + r.bout.competitors[a ? 0 : 1].name + " " + Math.round((a ? r.p1 : 1 - r.p1) * 100) + "%." }; });
+    take(rows.filter(function (r) { var x = styleOf(r.sa), y = styleOf(r.sb); return x && y && x !== y; })
+      .sort(function (x, y) { return Math.abs(y.sa.td - y.sb.td) - Math.abs(x.sa.td - x.sb.td); }), function (r) {
+      var g = styleOf(r.sa) === "grappler" ? 0 : 1, c = r.bout.competitors;
+      return { icon: "🤼", label: "Style clash", text: c[g].name + " wants the mat, " + c[1 - g].name + " wants to stand." }; });
+    return out;
   }
   // ---------------------------------------------------------- Dream match --
   // Any two fighters in the stats cache, played out round by round. The
@@ -1155,11 +1262,14 @@ export function analyticsInto(globalThis) {
   // (the full UFC history), else in form when it's short enough to be all of it.
   // With no UFC history at all, career wins stand in, and with no wins either,
   // an even-ish 0.45.
-  function dreamFinishRate(s, fins) {
+  function ufcWins(s) {
     var w = function (list, get) { return list.filter(function (x) { return /^W/.test(String(get(x) || "")); }).length; };
-    var ufc = null;
-    if (Array.isArray(s.res) && s.res.length) ufc = w(s.res, function (x) { return x; });
-    else if (Array.isArray(s.form) && s.form.length && s.form.length < 5) ufc = w(s.form, function (x) { return x && x.r; });
+    if (Array.isArray(s.res) && s.res.length) return w(s.res, function (x) { return x; });
+    if (Array.isArray(s.form) && s.form.length && s.form.length < 5) return w(s.form, function (x) { return x && x.r; });
+    return null;
+  }
+  function dreamFinishRate(s, fins) {
+    var ufc = ufcWins(s);
     var wins = ufc !== null ? ufc : (/^(\d+)-/.exec(s.rec || "") || [0, 0])[1] * 1;
     return wins ? Math.min(0.85, Math.max(0.15, Math.min(fins, wins) / wins)) : 0.45;
   }
@@ -1268,7 +1378,6 @@ export function analyticsInto(globalThis) {
       if (g.nickname) pl.nickname = g.nickname;
     });
     var ids = Object.keys(players);
-    if (!ids.length) return [];
     function order() {
       return ids.slice().sort(function (a, b) { return players[b].pts - players[a].pts || (players[a].nickname < players[b].nickname ? -1 : 1); });
     }
@@ -1278,12 +1387,13 @@ export function analyticsInto(globalThis) {
       var onBout = group.filter(function (g) { return g.bout === b; });
       var t = [0, 0]; onBout.forEach(function (g) { if (g.side !== null) t[g.side]++; });
       var win = PE.simpleEq(b.competitors[0].name, b.result.winner) ? 0 : 1;
-      feed.push({ icon: "🥊", bout: b, text: b.result.winner + " def. " + b.competitors[1 - win].name + (b.result.method ? " — " + b.result.method : "") +
-        (t[0] + t[1] ? " · " + t[win] + "/" + (t[0] + t[1]) + " called it" : "") });
+      var head = b.result.winner + " def. " + b.competitors[1 - win].name;
+      var sub = [b.result.method, t[0] + t[1] ? t[win] + " of " + (t[0] + t[1]) + " called it" : ""].filter(Boolean).join(" · ");
+      feed.push({ icon: "🥊", bout: b, head: head, sub: sub, text: head + (sub ? ", " + sub : "") });
       var upset = [], odds = b.competitors[win].odds;
       onBout.forEach(function (g) {
         players[g.player].pts += g.points || 0;
-        if (g.locked) feed.push({ icon: g.correct ? "🎯" : "💥", bout: b, text: g.nickname + "'s lock " + (g.correct ? "hit" : "missed") + "." });
+        if (g.locked) feed.push({ icon: g.correct ? "🎯" : "💥", bout: b, lock: g.correct ? "hit" : "miss", who: g.nickname, text: g.nickname + "'s lock " + (g.correct ? "hit" : "missed") + "." });
         if (g.correct && typeof odds === "number" && odds >= 150) upset.push(g.nickname);
       });
       if (upset.length) feed.push({ icon: "🐶", bout: b, text: listNames(upset) + " called the +" + odds + " upset." });
@@ -1293,7 +1403,7 @@ export function analyticsInto(globalThis) {
       }
       var after = order();
       var top = after[0];
-      if (players[top].pts > 0 && top !== leader && (after.length < 2 || players[top].pts > players[after[1]].pts)) {
+      if (top && players[top].pts > 0 && top !== leader && (after.length < 2 || players[top].pts > players[after[1]].pts)) {
         feed.push({ icon: "🏆", bout: b, text: players[top].nickname + (leader ? " has taken the lead." : " leads the card.") });
         leader = top;
       }
@@ -1315,7 +1425,7 @@ export function analyticsInto(globalThis) {
   root.FightLab = {
     MIN_SAMPLE: MIN_SAMPLE, oddsIndex: oddsIndex, pickCLV: pickCLV, lineAt: lineAt, probOf: probOf,
     styleOf: styleOf, streakBefore: streakBefore, fmtOdds: fmtOdds, fightIQ: fightIQ, archetype: archetype, ARCHETYPES: ARCHETYPES,
-    fightCard: fightCard, CARD_QUIPS: CARD_QUIPS, fightXP: fightXP, levelFor: levelFor, xpForLevel: xpForLevel, XP: XP, BADGES: BADGES,
+    fightCard: fightCard, sinceLast: sinceLast, nextBadges: nextBadges, onPaper: onPaper, CARD_QUIPS: CARD_QUIPS, fightXP: fightXP, levelFor: levelFor, xpForLevel: xpForLevel, XP: XP, BADGES: BADGES,
     marketMovers: marketMovers, versusMarket: versusMarket, crowdVsMarket: crowdVsMarket,
     fightWeekBrief: fightWeekBrief, matchup: matchup, backtest: backtest, activityTicker: activityTicker,
     dreamMatch: dreamMatch,
