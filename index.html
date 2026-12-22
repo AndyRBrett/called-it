@@ -294,7 +294,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
    blur is gone: nothing to leak, nothing to composite, and no visual change to
    the header itself. Don't re-add backdrop-filter here without making the
    background genuinely translucent AND re-checking the banner on an iPhone. */
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 16px;height:62px;border-bottom:1px solid var(--border);background:var(--hdr-bg);position:sticky;top:env(safe-area-inset-top,0px);z-index:99}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 var(--gut);height:62px;border-bottom:1px solid var(--border);background:var(--hdr-bg);position:sticky;top:env(safe-area-inset-top,0px);z-index:99}
 #installBtn{display:none}
 #installBtn.visible{display:flex}
 #install-overlay{display:none;position:fixed;inset:0;z-index:380;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
@@ -360,22 +360,28 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 #howto-acts{flex-shrink:0;padding-top:12px}
 #howto-acts .wn-btn{margin-top:0;min-height:48px}
 .ht-alt{width:100%;min-height:44px;margin-top:4px;background:none;border:none;color:var(--muted2);font:600 14px var(--font-body);cursor:pointer}
-.start-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:6px 14px 8px;margin:0 0 14px}
+/* One side margin and one gap for every section on the home screen (--gut,
+   --sec), the same margin League uses. check:roomhome measures them. */
+:root{--gut:12px;--sec:12px}
+.start-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:6px 14px 8px;margin:0 var(--gut) var(--sec)}
 .start-card[hidden]{display:none}
-.room-strip{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:10px 14px 12px;margin:0 16px 14px}
+.room-strip{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:2px 14px 14px;margin:0 var(--gut) var(--sec)}
 .room-strip[hidden]{display:none}
 .rst-top{display:flex;align-items:center;gap:8px}
 .rst-nm{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rst-go{background:none;border:none;color:var(--text);font-size:13px;font-weight:600;min-height:44px;padding:0 0 0 12px;cursor:pointer;flex-shrink:0}
 .rst-say{font-size:13px;color:var(--muted);line-height:1.4;margin:-4px 0 10px}
-.rst-who{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;list-style:none;margin:0 -14px;padding:2px 14px}
+/* The first ring starts where the heading does, and six across fill the row, so
+   a five-player room and its Invite never scroll. More than that runs to the
+   card's edge and always comes to rest on a whole ring. */
+.rst-who{display:flex;gap:clamp(7px,calc((100% - 276px)/5),24px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:14px;overscroll-behavior-x:contain;scrollbar-width:none;list-style:none;margin:0 -14px;padding:2px 14px}
 .rst-who::-webkit-scrollbar{display:none}
-.rst-p{width:56px;flex-shrink:0;text-align:center}
+.rst-p{width:46px;flex-shrink:0;text-align:center;scroll-snap-align:start}
 .rst-av{position:relative;width:46px;height:46px;margin:0 auto 5px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--text);background:conic-gradient(var(--rst-c,var(--green)) var(--rst-f,0%),var(--border2) 0)}
 .rst-av::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card2)}
 .rst-av span{position:relative}
 .rst-in .rst-av::after{content:"✓";position:absolute;right:-3px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#06240f;font:700 11px/18px var(--font-body)}
-.rst-n{display:block;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rst-n{display:block;margin:0 -3px;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rst-c{display:block;font-size:11px;color:var(--muted)}
 .rst-add{background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer}
 .rst-add .rst-av{background:none;border:2px dashed var(--border2)}
@@ -552,7 +558,7 @@ button.mc-row{cursor:pointer}
    instead (_tapFront). */
 .lb-panel.tap-front{z-index:460}
 .lb-panel.open{display:flex}
-.lb-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;border-bottom:1px solid var(--border);background:var(--hdr-bg);flex-shrink:0;gap:10px}
+.lb-hdr{display:flex;align-items:center;justify-content:space-between;padding:0 var(--gut);height:56px;border-bottom:1px solid var(--border);background:var(--hdr-bg);flex-shrink:0;gap:10px}
 .lb-title{font-family:var(--font-display);text-transform:uppercase;font-size:27px;letter-spacing:.06em;flex:1}
 .lb-body{flex:1;overflow-y:auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lb-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--border)}
@@ -613,7 +619,7 @@ button.mc-row{cursor:pointer}
 .chal-status.w{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
 .chal-status.l{background:var(--loss-dim);color:var(--loss);border:1px solid var(--loss-border)}
 .chal-status.n{background:var(--pending-bg);color:var(--muted);border:1px solid var(--border)}
-.feed-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.feed-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:0 var(--gut) var(--sec);overflow:hidden}
 .feed-hdr{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .feed-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .feed-new{background:var(--red);color:var(--on-accent);font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px}
@@ -772,7 +778,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .acct-agree input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
 .acct-agree a{color:inherit;text-decoration:underline}
 /* Header: avatar (menu) on the left, search on the right. */
-.hdr-avatar{position:relative;width:44px;height:44px;border:none;background:none;padding:0;margin-left:-6px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text)}
+.hdr-avatar{position:relative;width:44px;height:44px;border:none;background:none;padding:0;margin-left:-4px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text)}
 .hdr-avatar::before{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--card2);border:1px solid var(--border2)}
 .hdr-av-txt,.hdr-av-icon{position:relative}
 .hdr-av-txt{font-size:13px;font-weight:700;display:none}
@@ -811,7 +817,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .fn-banner-text{font-family:var(--font-display);text-transform:uppercase;font-size:15px;letter-spacing:.12em;color:var(--on-accent)}
 .fn-banner-dot{width:7px;height:7px;border-radius:50%;background:var(--on-accent);animation:blink 1s infinite;flex-shrink:0}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.hero{padding:12px 16px 8px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,transparent) 0%,transparent 100%)}
+.hero{padding:var(--sec) var(--gut);background:linear-gradient(180deg,color-mix(in srgb,var(--red) 5%,transparent) 0%,transparent 100%)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero-sub{font-size:11px;color:var(--muted);text-align:right;margin-top:6px;letter-spacing:.01em}
 .cd-wrap{background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:stretch;gap:12px;box-shadow:var(--shadow-card)}
@@ -839,7 +845,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .stat:last-child{border-right:none}
 .sv{font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.05em;line-height:1;color:var(--text)}
 .sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:3px;font-weight:500}
-.filter-wrap{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card)}
+.filter-wrap{padding:10px var(--gut);border-bottom:1px solid var(--border);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card)}
 .filter-wrap::-webkit-scrollbar{display:none}
 .ftab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--border);background:none;cursor:pointer;white-space:nowrap;transition:all .15s;font-family:var(--font-body)}
 .ftab:hover{color:var(--muted2);border-color:var(--border2)}
@@ -854,7 +860,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
    page rather than as one more filter row. */
 .sport-bar{display:flex;gap:3px;padding:3px;background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-card)}
 .sport-bar[hidden]{display:none}
-#sportBar{margin:10px 16px 0}
+#sportBar{margin:var(--sec) var(--gut) 0}
 .sport-tab{flex:1;min-width:0;background:none;border:none;border-radius:9px;color:var(--muted);padding:7px 10px 6px;font-family:var(--font-display);text-transform:uppercase;font-size:18px;letter-spacing:.1em;line-height:1.1;cursor:pointer;transition:background .15s,color .15s}
 .sport-tab:hover{color:var(--muted2)}
 .sport-tab.active{background:var(--red);color:var(--on-accent);box-shadow:0 2px 10px var(--accent-glow)}
@@ -864,7 +870,7 @@ body.sport-other .ps-all{display:none}
 #sportApp[hidden]{display:none}
 /* The other sport's page mirrors UFC's: countdown hero, stat strip, then one
    band per card with its bouts in corners. */
-.sport-hero{padding:12px 16px 4px}
+.sport-hero{padding:var(--sec) var(--gut)}
 .sport-hero .cd-wrap{display:flex}
 .sport-stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:10px}
 /* Ranks: sport + room on one row, the UFC-only period tabs beneath it. */
@@ -881,10 +887,12 @@ body.sport-other .ps-all{display:none}
 .lb-seg .ftab{flex:1;border:none;border-radius:9px;padding:7px 6px}
 .sport-board-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 4px 10px;font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.06em;color:var(--text)}
 .sport-board-hdr small{font:500 11.5px var(--font-body);letter-spacing:0;color:var(--muted)}
-.sport-board-item{margin-bottom:8px}
-.sport-board-item>.lb-row{margin-bottom:0}
+/* A player on the board: the row, its next-card picks and its history are one
+   card, closed at the bottom by whichever is last. */
+.lb-item,.sport-board-item{margin-bottom:8px}
+.lb-item>.lb-row,.sport-board-item>.lb-row{margin-bottom:0}
 .sport-board-arr{font-size:11px;color:var(--muted);flex-shrink:0;display:inline-block;transition:transform .2s}
-.sport-board-chips{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px}
+.lb-item>.lb-next-picks,.sport-board-chips{background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px}
 .sport-board-hist{background:var(--card2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;padding:4px 0 8px}
 .sport-hist-ev{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;color:var(--muted);padding:8px 14px 4px;text-transform:uppercase;letter-spacing:.05em}
 .sport-hist-evname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1064,7 +1072,7 @@ body.sport-other .ps-all{display:none}
   background:currentColor;opacity:.3;margin-right:6px;vertical-align:middle}
 .lb-scope-btn.active{background:none;color:var(--red);border-color:var(--red);box-shadow:none}
 .lb-scope-btn.active::before{opacity:1}
-.picks-widget{background:var(--card);border-top:1px solid var(--border);margin:12px 12px;border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card)}
+.picks-widget{background:var(--card);border-top:1px solid var(--border);margin:var(--sec) var(--gut);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card)}
 .picks-toggle{width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:var(--font-body);transition:background .15s}
 .picks-toggle:hover{background:rgba(255,255,255,.02)}
 .picks-toggle-left{display:flex;align-items:center;gap:10px}
@@ -1095,7 +1103,7 @@ body.sport-other .ps-all{display:none}
 .share-icon-btn:hover{color:var(--text)}
 .ev-divider{display:flex;align-items:center;gap:10px;padding:18px 16px 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font-weight:500}
 .ev-divider::after{content:"";flex:1;height:1px;background:var(--border)}
-.ev-band{border-top:3px solid var(--red);padding:16px 16px 14px;margin:6px 12px 0;border-radius:14px 14px 0 0;border-left:1px solid var(--border);border-right:1px solid var(--border);cursor:pointer;user-select:none;position:relative}
+.ev-band{border-top:3px solid var(--red);padding:16px 16px 14px;margin:0 var(--gut);border-radius:14px 14px 0 0;border-left:1px solid var(--border);border-right:1px solid var(--border);cursor:pointer;user-select:none;position:relative}
 .ev-band.ev-future{border-top-color:var(--future-border);background:var(--future-bg)}
 .ev-num{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;margin-bottom:5px;font-weight:600}
 .ev-name{font-family:var(--font-display);text-transform:uppercase;font-size:23px;letter-spacing:.05em;line-height:1;margin-bottom:10px;color:var(--text)}
@@ -1105,7 +1113,7 @@ body.sport-other .ps-all{display:none}
 .ev-badges{display:flex;gap:6px;flex-wrap:wrap}.ev-collapse-btn{position:absolute;top:16px;right:14px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;opacity:.45;transition:transform .2s,opacity .15s;pointer-events:none}.ev-band:hover .ev-collapse-btn{opacity:.75}
 /* A closed card is a whole box of its own, and its arrow points at what a tap
    does: down to open, up to close. */
-.ev-band.ev-collapsed{border-bottom:1px solid var(--border);border-radius:14px;margin-bottom:14px}
+.ev-band.ev-collapsed{border-bottom:1px solid var(--border);border-radius:14px;margin-bottom:var(--sec)}
 .ev-band .ev-collapse-btn{transform:rotate(180deg)}
 .ev-band.ev-collapsed .ev-collapse-btn{transform:none}
 .badge{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
@@ -1114,7 +1122,7 @@ body.sport-other .ps-all{display:none}
 .b-ppv{background:var(--pill-bg);color:var(--muted2);border:1px solid var(--border)}
 .b-picks{background:var(--pill-bg);color:var(--muted2);border:1px solid var(--border)}
 .b-locks{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
-.fights-wrap{background:var(--card);margin:0 12px 20px;border-radius:0 0 14px 14px;border:1px solid var(--border);border-top:1px solid var(--stripe-border);box-shadow:var(--shadow-card);overflow:hidden}
+.fights-wrap{background:var(--card);margin:0 var(--gut) var(--sec);border-radius:0 0 14px 14px;border:1px solid var(--border);border-top:1px solid var(--stripe-border);box-shadow:var(--shadow-card);overflow:hidden}
 .fight-row{padding:14px 16px;border-bottom:1px solid var(--border);transition:background .15s}
 .fight-row:last-child{border-bottom:none}
 .fight-row:hover{background:rgba(255,255,255,.015)}
@@ -1163,7 +1171,7 @@ body.sport-other .ps-all{display:none}
 .ft.ftr .stats-hint{text-align:right}
 .ft-click{cursor:pointer}
 .ft-click:hover .fn{opacity:.75}
-.cd-other{display:block;width:100%;min-height:44px;margin:10px 0;padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius,12px);background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
+.cd-other{display:block;width:100%;min-height:44px;margin:var(--sec) 0 0;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
 .cd-other[hidden]{display:none}
 .odds-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 .odds-side{display:flex;flex-direction:column;gap:2px}
@@ -1706,7 +1714,7 @@ path.lb-race-l{fill:none}
 .fnl-chip.correct{background:rgba(40,180,99,.22);color:#cfeed8}
 .fnl-chip.wrong{background:rgba(220,53,69,.18);color:#f3c3c8;opacity:.7}
 .fnl-chip-more{color:rgba(255,255,255,.4);font-size:11px;align-self:center}
-.fnl-result{text-align:center;padding:2px 16px 6px;color:rgba(255,255,255,.6);font-size:12px;min-height:16px}
+.fnl-result{text-align:center;padding:2px 16px 10px;color:rgba(255,255,255,.6);font-size:12px;min-height:16px;flex-shrink:0}
 .fnl-result b{color:#fff}
 .fnl-ptbadge{position:fixed;left:50%;top:42%;transform:translateX(-50%);font:800 22px Bebas Neue,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(40,180,99,.92);padding:8px 18px;border-radius:30px;z-index:6;pointer-events:none;animation:fnPt 2.2s ease-out forwards}
 .fnl-ptbadge.miss{background:rgba(220,53,69,.92)}
@@ -2419,7 +2427,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 .hero #cd-wrap{
   position:relative;isolation:isolate;overflow:hidden;
   padding:22px clamp(16px,4.8vw,28px) 17px;
-  border:1px solid var(--border2);border-radius:10px;
+  border:1px solid var(--border2);border-radius:14px;
   border-inline-start:4px solid var(--red);background:var(--card)
 }
 .hero #cd-wrap::after{
@@ -20665,7 +20673,7 @@ function loadLeaderboard(isLive){
       // A draw / no contest is over, not pending (it has no result to score).
       var pending=u.picks.filter(function(p){return p.result===null&&!p.outcome;}).length;
       var hasNextPicks=nextMainFights.length>0;
-      var wrap=document.createElement("div");wrap.style.cssText="margin-bottom:8px";
+      var wrap=document.createElement("div");wrap.className="lb-item";
       // Header row
       var row=document.createElement("div");
       row.className="lb-row"+(u.isMe?" lb-me":"");
@@ -20783,7 +20791,7 @@ function loadLeaderboard(isLive){
       }
       // Detail panel (expandable pick history)
       var detail=document.createElement("div");
-      detail.style.cssText="display:none;background:var(--card2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;margin-top:-6px;padding-top:4px";
+      detail.style.cssText="display:none;background:var(--card2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;padding-top:4px";
       // Group by event, and remember each card's date. The rows arrive ordered by
       // updated_at, so without this the card groups appeared in whatever order
       // they were last touched — no date shown and no way to tell which card came
@@ -20847,10 +20855,11 @@ function loadLeaderboard(isLive){
         detail.style.display=expanded?"block":"none";
         arr.style.transform=expanded?"rotate(180deg)":"";
         if(!hasNextPicks)row.style.borderRadius=expanded?"12px 12px 0 0":"12px";
+        if(nextPicksDiv)nextPicksDiv.style.borderRadius=expanded?"0":"0 0 12px 12px";
       };
       wrap.appendChild(row);
       if(nextPicksDiv){
-        nextPicksDiv.style.borderRadius=expanded?"0":"0 0 12px 12px";
+        if(u.isMe)nextPicksDiv.style.borderColor="var(--gold)";
         wrap.appendChild(nextPicksDiv);
       }
       if(!u.isMe&&u.user_id)detail.appendChild(safetyActions({kind:"nickname",name:u.nickname,uids:[u.user_id],content:u.nickname}));
