@@ -336,6 +336,8 @@ check("lock skid orders same-card locks by when the result landed", skid.lockSki
     const sl = FL.sinceLast(nightly, nightly, { stats: {} });
     check("since the last card: its record, its XP (3 upsets x30, the card 25, a perfect night 50) and the ratings it moved",
       sl.date === "2026-08-10" && sl.rec.w === 3 && sl.rec.n === 3 && sl.xp === 165 && sl.badges.some((b) => b.key === "perfect") && sl.traits.every((x) => x.from !== x.to), JSON.stringify(sl));
+    const bonus = nightly.map((p) => p.date === sl.date ? Object.assign({}, p, { event: Object.assign({}, p.event, { fotn: "X" }), raw: Object.assign({}, p.raw, { bonus_pick: "X" }) }) : p);
+    check("...and a right bonus pick counts once in that card's points, as on the board", FL.sinceLast(bonus, bonus, { stats: {} }).points === sl.points + 1 && FL.fightIQ(bonus, { stats: {} }).points === FL.fightIQ(nightly, { stats: {} }).points + 1);
     check("...and nothing to say after a first card", FL.sinceLast(nightly.slice(-3), nightly, { stats: {} }) === null);
     const nb = FL.nextBadges(qc.xp, 3);
     check("next badges are the nearest first, with how far along each is", nb.length === 3 && nb[0].have / nb[0].need >= nb[1].have / nb[1].need && nb[0].need > 0);

@@ -122,6 +122,16 @@
     return null;
   }
 
+  // Card bonus (Fight of the Night), once per card, the way _lbScoreUsers
+  // adds it: the player's bonus_pick for that date against the event's fotn.
+  // Rows come in the board's order and the last one seen for a date wins,
+  // exactly as the board's bonusPicks[date] assignment does.
+  function cardBonuses(mine) {
+    var by = {}, evBy = {};
+    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) { by[p.date] = p.raw.bonus_pick; if (p.event) evBy[p.date] = p.event; } });
+    return Object.keys(by).filter(function (d) { var ev = evBy[d]; return ev && ev.fotn && by[d] === ev.fotn; }).length;
+  }
+
   // --------------------------------------------------------------- Fight IQ --
   // ctx: { odds: oddsIndex, stats: FIGHTER_STATS, group: all resolved picks }
   function fightIQ(mine, ctx) {
@@ -130,14 +140,7 @@
     var decided = mine.filter(function (p) { return p.decided && p.side !== null; });
     var all = rec(decided);
     var pts = 0; mine.forEach(function (p) { pts += p.points || 0; });
-    // Card bonus (Fight of the Night), once per card, the way _lbScoreUsers
-    // adds it: the player's bonus_pick for that date against the event's fotn.
-    // Rows come in the board's order and the last one seen for a date wins,
-    // exactly as the board's bonusPicks[date] assignment does.
-    var bonusBy = {}, evBy = {};
-    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) { bonusBy[p.date] = p.raw.bonus_pick; if (p.event) evBy[p.date] = p.event; } });
-    var fotn = 0;
-    Object.keys(bonusBy).forEach(function (d) { var ev = evBy[d]; if (ev && ev.fotn && bonusBy[d] === ev.fotn) fotn++; });
+    var fotn = cardBonuses(mine);
     pts += fotn;
     var splits = [];
     function split(kind, key, list) { var r = rec(list); if (r.n) splits.push({ kind: kind, key: key, rec: r }); }
@@ -425,7 +428,7 @@
     was.xp.badges.forEach(function (b) { had[b.key] = true; });
     return {
       date: last, event: on[0] && on[0].event ? on[0].event.name : "", rec: rec(on),
-      points: round1(on.reduce(function (s, p) { return s + (p.points || 0); }, 0)),
+      points: round1(on.reduce(function (s, p) { return s + (p.points || 0); }, 0) + cardBonuses(mine.filter(function (p) { return p.date === last; }))),
       xp: Math.max(0, now.xp.total - was.xp.total), level: { from: was.xp.level, to: now.xp.level },
       badges: now.xp.badges.filter(function (b) { return !had[b.key]; }),
       traits: now.traits.map(function (t, i) { return { key: t.key, emoji: t.emoji, label: t.label, from: was.traits[i].rating, to: t.rating }; })
