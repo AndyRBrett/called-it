@@ -13980,7 +13980,9 @@ function roomStripSync(){
 // never disagree with the standings. More points on the card wins, level is a
 // draw. Someone who made no picks loses to someone who did; if neither did, it
 // doesn't count. With an odd number one player faces the room: the average of
-// everyone else in the draw who picked. Room bingo points don't count here.
+// everyone else in the draw who picked, to one decimal: the number on screen is
+// the one to beat, so a result never disagrees with the score beside it. Room
+// bingo points don't count here.
 // Names go in with textContent.
 var MM_POLL_MS=300000;
 var _mm={room:"",key:"",at:0,rows:null,busy:"",off:false};
@@ -13997,7 +13999,7 @@ function mmLoad(room,ev){
     if(_mm.key!==key)return;
     var was=JSON.stringify(_mm.rows);
     _mm.busy="";_mm.at=Date.now();_mm.rows=Array.isArray(a)?a:[];
-    if(JSON.stringify(_mm.rows)!==was){roomStripSync();if(_lbPanelOpen())loadLeaderboard(true);}
+    if(JSON.stringify(_mm.rows)!==was){roomStripSync();if(_lbPanelOpen())loadLeaderboard(true);mmRenderLive();}
   }).catch(function(e){
     if(_mm.key!==key)return;
     _mm.busy="";_mm.at=Date.now();
@@ -14178,7 +14180,9 @@ function mmBoardEl(room,picks,names,ev,season,past){
 // The live view's one line, under the belt: your matchup as it stands.
 function mmRenderLive(){
   var el=document.getElementById("fnl-mm");if(!el)return;
-  var r=_curRoom()||roomStripRoom(),b=r&&fnEv?mmBrief(r,fnEv,_lbRows||[],mmNames(_lbRows)):null;
+  var r=_curRoom()||roomStripRoom();
+  if(r&&fnEv&&fnLive)mmLoad(r,fnEv);   // an app first opened mid-card has nothing loaded yet
+  var b=r&&fnEv?mmBrief(r,fnEv,_lbRows||[],mmNames(_lbRows)):null;
   if(!b||b.state==="pre"){el.hidden=true;return;}
   el.hidden=false;el.textContent="";
   var sc=function(n){return n===null?"–":_mmPts(n);};

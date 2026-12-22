@@ -39,7 +39,7 @@ const ctx = vm.createContext({
   localStorage: { getItem: () => null, setItem() {} }, USER_ID: "me", userName: "🥊 Andy", lbScope: "all", MAIN_CARD_BOUTS: 5, DAY_MS: 864e5, FIGHTER_ALIASES: {},
   document: { createElement: mk, getElementById: (i) => (i === "fnl-mm" ? live : null) }, _fzTodayET: () => "2027-01-30",
   _sessEmail: () => "a@b.c", roomStripSync() { ctx.__sync = (ctx.__sync || 0) + 1; }, loadLeaderboard() {}, _lbPanelOpen: () => false, _roomRpc: (f, a) => { asked.push([f, a]); return answer(); },
-  picksLocked: (ev) => !!ev.started, _curRoom: () => ctx.room, roomStripRoom: () => null, fnEv: null, _lbRows: []
+  picksLocked: (ev) => !!ev.started, _curRoom: () => ctx.room, roomStripRoom: () => null, fnEv: null, fnLive: false, _lbRows: []
 });
 vm.runInContext(readFileSync(join(ROOT, "scoring.js"), "utf8"), ctx);
 vm.runInContext(block("seasons") + `;function _htEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}\n` + mm, ctx);
@@ -68,6 +68,12 @@ check("a matchup's score is the board's own for that card, underdog bonus and al
 check("more points wins, level is a draw", card("2027-01-16").games[0].res === "a" && card("2027-01-23").games[0].res === "d");
 check("someone who made no picks loses to someone who did", card("2027-01-16").games[1].res === "a" && card("2027-01-16").games[1].pb === null);
 check("facing the room: everyone else's average, never an outsider's", card("2027-01-23").games[1].pb === 1 && card("2027-01-23").games[1].res === "b", JSON.stringify(card("2027-01-23").games[1]));
+check("...to one decimal, and that is the number to beat: level on screen is a draw", (() => {
+  const crowd = Array.from({ length: 12 }, (_, i) => "p" + i), g = (d, u, p, m = "") => ({ ...pick(u, d, "Eve Gray", "Fay Hill", p, m), nickname: u });
+  const rr = [g("2027-01-23", "me", "Eve Gray"), ...crowd.map((u, i) => g("2027-01-23", u, "Eve Gray", i ? "" : "KO/TKO"))];
+  const m = ctx.mmCards([M("2027-01-23", "me", null), ...[0, 2, 4, 6, 8, 10].map((i) => M("2027-01-23", crowd[i], crowd[i + 1]))], rr, ["me", ...crowd])[0].games[0];
+  return m.pa === 1 && m.pb === 1 && m.res === "d";
+})());
 check("a card still going has scores and no result, a card to come neither", card("2027-01-30").state === "live" && card("2027-01-30").games.every((g) => g.res === null) && card("2027-01-30").games[0].pb === 1 && card("2027-02-06").state === "pre" && card("2027-02-06").games[0].pa === null);
 check("two no-shows don't count", ctx.mmCards([M("2027-01-16", "q", "z9")], rows, members)[0].games[0].res === null);
 const S1 = ctx.seasonOf("2027-02-06", ctx.seasonPlan(null)), rec = ctx.mmRecords(cards, S1);
@@ -93,6 +99,14 @@ check("one request per room and card, then a wait", asked.length === 1 && asked[
 ctx.mmLoad({ id: "R2", members: ["me", "r", "c"] }, next);
 check("someone joining asks again", asked.length === 2);
 shift = 301000;
+// Opened for the first time mid-card, with no room selected: Live asks by itself.
+{
+  const before = asked.length; answer = () => Promise.resolve([M("2027-01-30", "me", "r")]);
+  ctx.room = null; ctx.roomStripRoom = () => ({ id: "R3", members: ["me", "r"] }); ctx.fnEv = ctx.EVENTS[1]; live.hidden = true; ctx.fnLive = true;
+  ctx.mmRenderLive(); await new Promise((r) => setTimeout(r, 5));
+  check("Live loads the matchup itself when nothing else has", asked.length === before + 1 && asked[before][1].p_room === "R3" && !live.hidden && /You 1 · Riley 0/.test(live.textContent), live.textContent);
+  ctx.room = { id: "R", name: "Crew", members, season_months: 2 }; ctx.roomStripRoom = () => null; ctx.fnLive = false; asked.length = before;
+}
 answer = () => Promise.reject(new Error("Could not find the function public.room_matchups in the schema cache"));
 await new Promise((r) => setTimeout(r, 5)); ctx.mmLoad(ctx.room, next); await new Promise((r) => setTimeout(r, 5)); ctx.mmLoad(r2, next);
 check("a database without 0041: no matchups, and no more asking", asked.length === 3 && ctx.mmBoardEl(ctx.room, rows, names, next, S1, false) === null);
