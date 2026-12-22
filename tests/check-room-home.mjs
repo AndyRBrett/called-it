@@ -4,6 +4,10 @@
 // a pick (the server only ever sends counts), showing someone from outside the
 // room or another account's room, staying up once the card has started, or
 // counting a pick that never reached the account.
+//
+// It also measures the home screen (2026-12-22: three different side margins,
+// a card touching the line above it, and rings that rested half scrolled):
+// every section sits on one margin with one gap, on small and large iPhones.
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -81,6 +85,26 @@ try {
   });
   check("switching rooms drops the old strip and its late answer, and asks for the new one at once", swap.asked === 3 && swap.late === "" && swap.shown === "👥 Room B" && swap.gone === "", JSON.stringify(swap));
   check("the roster is re-read from the home screen, once a minute at most", swap.reads === 1, JSON.stringify(swap));
+  await setup({ members: ["me", "r1", "c1", "q1", "r2"] });
+  await page.evaluate(() => {
+    render(); updatePicksWidget();
+    for (const id of ["activityFeed", "picksWidget", "cd-wrap"]) document.getElementById(id).style.display = "";
+    for (const id of ["cdOther", "startCard", "sportBar"]) { const e = document.getElementById(id); e.hidden = false; if (!e.textContent) e.textContent = "x"; }
+  });
+  for (const width of [320, 375, 402, 440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const g = await page.evaluate(() => {
+      const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, r: innerWidth - r.right, t: r.top, b: r.bottom }; };
+      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#activityFeed", "#picksWidget", "#app .ev-band"].map(box);
+      const gap = (a, b) => Math.round(box(b).t - box(a).b), ring = box(".rst-av").l, who = document.querySelector(".rst-who");
+      return { sides: cards.filter((c) => Math.abs(c.l - 12) > .6 || Math.abs(c.r - 12) > .6).map((c) => c.s + " " + c.l + "/" + c.r),
+        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#activityFeed"), gap("#activityFeed", ".filter-wrap"), gap(".filter-wrap", "#picksWidget"), gap("#picksWidget", "#app .ev-band")],
+        ring: Math.abs(ring - box(".rst-nm").l), spill: who.scrollWidth - who.clientWidth, snap: getComputedStyle(who).scrollSnapType };
+    });
+    check(width + "px wide: every section has the same side margin", g.sides.length === 0, g.sides.join("\n      "));
+    check("…and the same gap above it", g.gaps.every((x) => x === 12), g.gaps.join(" "));
+    check("…the first ring starts where the room's name does" + (width >= 375 ? ", and five players plus Invite fit without scrolling" : ", and the row rests on a whole ring"), g.ring < .6 && (width >= 375 ? g.spill <= 0 : /mandatory/.test(g.snap)), JSON.stringify(g));
+  }
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } catch (e) { check("the browser run finished", false, e.message); }
 finally { await browser.close(); server.close(); }
