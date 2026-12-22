@@ -91,6 +91,51 @@ check("our own functions still read everything", (await as("service_role", null,
 await db.exec(`delete from auth.users where id = '${B}'`);
 check("deleting an account takes its old-phone mapping with it", (await db.query(`select 1 from legacy_pick_ids`)).rows.length === 0);
 
+// Test the fresh migration chain, then re-apply 0014 as an existing project would.
+{
+  const SHARED = id(7), OLD_SHARED = id(8), SOLO = id(9), OLD_SOLO = id(0);
+  await db.exec(`
+    create table public.dnd_delete_fixture (
+      host_id uuid primary key references auth.users(id) on delete cascade,
+      title text not null
+    );
+    create table public.picks_backup_delete_fixture as select * from public.picks with no data;
+    insert into auth.users (id, email) values ('${SHARED}','shared@x.test'), ('${SOLO}','solo@x.test');
+    insert into public.dnd_delete_fixture values ('${SHARED}','D&D campaign');
+    insert into public.legacy_pick_ids (old_id, user_id) values
+      ('${OLD_SHARED}','${SHARED}'), ('${OLD_SOLO}','${SOLO}');
+    alter table picks disable trigger user;
+    insert into picks (user_id, nickname, event_date, event_name, f1, f2, pick)
+      select u, 'Same nickname', '2020-01-04', 'Old card', 'P Q', 'R S', 'P Q'
+      from unnest(array['${SHARED}','${OLD_SHARED}','${SOLO}','${OLD_SOLO}']) as ids(u);
+    alter table picks enable trigger user;
+    insert into public.picks_backup_delete_fixture select * from picks;
+  `);
+  const rowsFor = async (table, ids) =>
+    (await db.query(`select count(*)::int as n from ${table} where user_id = any($1::text[])`, [ids])).rows[0].n;
+  const deleteAs = async uid => (await as("authenticated", uid, "select public.delete_my_account() as result"))[0].result;
+  const shared = await deleteAs(SHARED);
+  check("a D&D player deletes both Called It! pick IDs, keeping the shared login",
+    shared.picks === 2 && shared.login === 0
+    && await rowsFor("picks", [SHARED, OLD_SHARED]) === 0
+    && await rowsFor("picks_backup_delete_fixture", [SHARED, OLD_SHARED]) === 0
+    && await rowsFor("legacy_pick_ids", [SHARED]) === 0);
+  check("the retained login and D&D campaign are untouched",
+    (await db.query("select 1 from auth.users where id = $1", [SHARED])).rows.length === 1
+    && (await db.query("select title from public.dnd_delete_fixture where host_id = $1", [SHARED])).rows[0]?.title === "D&D campaign");
+  check("another account and its same-nickname old phone stay intact",
+    await rowsFor("picks", [SOLO, OLD_SOLO]) === 2
+    && await rowsFor("picks_backup_delete_fixture", [SOLO, OLD_SOLO]) === 2
+    && await rowsFor("legacy_pick_ids", [SOLO]) === 1);
+  await db.exec(readFileSync(join(DIR, "0014_delete_account.sql"), "utf8"));
+  const solo = await deleteAs(SOLO);
+  check("re-applying 0014 preserves old-phone cleanup and the Called It!-only login delete",
+    solo.picks === 2 && solo.login === 1
+    && await rowsFor("picks", [SOLO, OLD_SOLO]) === 0
+    && await rowsFor("picks_backup_delete_fixture", [SOLO, OLD_SOLO]) === 0
+    && await rowsFor("legacy_pick_ids", [SOLO]) === 0);
+}
+
 // The app's half.
 const html = readFileSync(join(ROOT, "index.html"), "utf8");
 const fn = (n) => { const i = html.indexOf("function " + n + "("); return html.slice(i, html.indexOf("\n}", i) + 2); };

@@ -75,6 +75,7 @@ create or replace function public.delete_my_account()
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   me text := auth.uid()::text;
+  pick_ids text[] := array[me];
   out jsonb := '{}'::jsonb;
   n integer;
   t text;
@@ -86,7 +87,18 @@ begin
   -- sign-in has added since, nor move the deletion time past it.
   if public.account_session_stale() then raise exception 'account deleted'; end if;
 
-  delete from picks where user_id = me;              get diagnostics n = row_count; out := out || jsonb_build_object('picks', n);
+  -- 0014 also runs before 0040 on fresh databases. Once its mapping table
+  -- exists, take only this caller's old IDs and consume those links together
+  -- with the picks and rollback copies, even if the D&D login stays.
+  if to_regclass('public.legacy_pick_ids') is not null then
+    with released as (
+      delete from public.legacy_pick_ids where user_id = me returning old_id
+    )
+    select pick_ids || array(select old_id from released) into pick_ids;
+  end if;
+  delete from picks where user_id = any(pick_ids);
+  get diagnostics n = row_count;
+  out := out || jsonb_build_object('picks', n);
   delete from push_subs where user_id = me;          get diagnostics n = row_count; out := out || jsonb_build_object('push_subs', n);
   delete from challenges where challenger_id = me or target_id = me;
                                                      get diagnostics n = row_count; out := out || jsonb_build_object('challenges', n);
@@ -112,7 +124,7 @@ begin
   -- data; a deleted account must not survive in one.
   for t in select c.relname from pg_class c join pg_namespace s on s.oid = c.relnamespace
            where s.nspname = 'public' and c.relkind = 'r' and c.relname like 'picks\_backup\_%' loop
-    execute format('delete from public.%I where user_id = $1', t) using me;
+    execute format('delete from public.%I where user_id = any($1)', t) using pick_ids;
   end loop;
 
   -- The login itself. Only a real auth uid has one. Kept, with the deletion

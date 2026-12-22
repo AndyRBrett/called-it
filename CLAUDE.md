@@ -1900,6 +1900,12 @@ used to go to every subscriber there is). Rules that follow:
 `check:circle` runs it in PGlite. Applied by hand, after the app that waits for
 the token is live.
 
+On an existing project, re-apply the current `0014_delete_account.sql` after
+0040. Delete My Account removes the caller's linked old-phone picks, rollback
+copies and links in the same transaction. D&D logins and campaigns stay intact.
+Re-applying 0014 alone does not delete player data. Fresh installs already have
+the updated function; it works before and after the 0040 table exists.
+
 ## The database rebuilds from the repo, and the repo is checked against production
 
 `picks`, `push_subs` and `notif_log` were created in the dashboard before this
