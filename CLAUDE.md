@@ -71,6 +71,12 @@ other.
 | `npm run check:firstcard` | The first card guide offering a locked or finished bout, giving a lock time the lock rules don't, letting a pick through after the bout locked during sign-in, writing a pick any way but `pick()`, calling a pick saved before the account has it, or shipping switched on |
 | `npm run check:howto` | a phone's first ever open greeting a new player with the changelog, the welcome showing twice or to someone who already had the app, or How to play stating a point value scoring.js doesn't |
 | `npm run check:menu` | a menu row landing outside the five groups, the themes unfolding by default, or FightBot's guide describing an older order |
+| `npm run check:pickflow` | the pick screen ignoring a tap on the other fighter (a mistap that can't be fixed), lighting Live instead of Picks, a progress bar out of step with the picks, the last fight stopping dead, or the finished-card summary stating a total `pickPts` doesn't |
+| `npm run check:clock` | a card's start time printed in Eastern time to a player somewhere else, without its zone, on the wrong side of a clock change, or without the day when it falls on another date there |
+| `npm run check:home` | the home screen hiding the next card or a card a search matched, closing a card again on a redraw, fighters starting on different lines, or a button in the browser's own font |
+| `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
+| `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
+| `npm run check:matchups` | a matchup that disagrees with the standings, a pair re-drawn after people saw it, the same two meeting every card, someone left out, a card drawn after it started, or anyone outside the room reading one |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
 | `npm run check:wifi` | The weak-signal resync re-sending a pick on a locked or finished bout, uploading any way but `syncPick`, firing more than once a minute, the picks-database preconnect going missing, or shipping switched on |
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
@@ -1691,6 +1697,30 @@ is champion, and if everyone left goes out on the same card they share it.
 `survivor_picks` is in 0014's lists and `privacy.html` (re-apply 0014 with
 0033). No spend.
 
+## Room matchups (0041)
+
+`// matchups:start … :end` in index.html. Every card pairs a room's players one
+against one; more points on the card wins, and records build over the season.
+**The database stores only who faces whom** (`room_matchups`, no names, no
+picks, no scores). `room_matchups(room, date)` is the only way in: members only,
+it draws that card if nobody has yet (up to 35 days out, never after
+`card_first_bell`) and returns the room's matchups between people still in it.
+In the draw: members with a UFC pick in the last 70 days, plus whoever is
+asking. The best of 40 shuffles gives the fewest repeat meetings. With an odd
+number one player has `user_b` null and faces the room, the average of everyone
+else in the draw who picked; the next person to turn up takes that spot. A drawn
+pair never changes unless one of them leaves before the card starts.
+
+Results are worked out on the phone by `boardStandings` for that card and the
+room's members (`mmCards`), so a matchup can't disagree with the standings:
+never add a second scorer. Someone with no picks loses to someone with some; two
+with none doesn't count. Room bingo points aren't in it. It shows in three
+places: a line in the home strip (`mmBrief`), a panel on League with a room
+selected (`mmBoardEl`: above the standings from three days out, under them
+before that) and a line in the live view (`mmRenderLive`, not on TV). Matchups
+with someone who has left the room stop counting, as their picks do. In 0014's
+lists and `privacy.html` (re-apply 0014 with 0041). No spend. `check:matchups`.
+
 ## Ring-announcer intros (0031)
 
 `// announcer:start … :end` in index.html; 🎤 (`#fnl-anbtn`) in the live
@@ -1953,6 +1983,7 @@ select m, ok from (values
   ('0036 room season length',      exists(select 1 from pg_proc where proname='set_room_season_months')),
   ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
   ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable')),
+  ('0041 room matchups',           exists(select 1 from pg_proc where proname='room_matchups')),
   ('0040 friends-only board',      exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual='false') and exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select_auth' and qual like '%my_circle%'))
 ) t(m, ok);
 ```

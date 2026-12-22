@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-21T03:59:30Z",
+  "generated_at": "2026-12-22T16:51:34Z",
   "events_tracked": 8,
-  "stale_events": 1,
+  "stale_events": 3,
   "parse_failure_events": 0,
   "awaiting_card_events": 1,
   "odds_unavailable_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 11,
+    "resets_in_days": 10,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -90,7 +90,7 @@
       "event_id": "2027-01-23:ufc-fight-night-brady-vs-bonfim",
       "status": "ok",
       "last_changed_at": "2026-12-19T14:50:52Z",
-      "is_stale": false,
+      "is_stale": true,
       "has_data": true,
       "bout_count": 11,
       "line_movement": -2,
@@ -99,27 +99,27 @@
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2026-12-20T15:11:53Z",
+      "last_changed_at": "2026-12-22T16:51:34Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
-      "line_movement": -10,
+      "line_movement": -19,
       "odds_market_priced": true
     },
     {
-      "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
+      "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
       "status": "ok",
-      "last_changed_at": "2026-12-20T15:11:53Z",
+      "last_changed_at": "2026-12-22T16:51:34Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 8,
-      "line_movement": -62,
-      "odds_market_priced": false
+      "line_movement": 0,
+      "odds_market_priced": true
     },
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-21T03:59:30Z",
+      "last_changed_at": "2026-12-22T16:51:34Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 8,
@@ -130,7 +130,7 @@
       "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
       "status": "ok",
       "last_changed_at": "2026-12-19T14:50:52Z",
-      "is_stale": false,
+      "is_stale": true,
       "has_data": true,
       "bout_count": 11,
       "line_movement": 12,
@@ -158,17 +158,17 @@
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "f1": "Joshua Van",
       "f2": "Manel Kape",
-      "f1_movement": -10,
-      "f2_movement": 211,
-      "magnitude": 211,
+      "f1_movement": -19,
+      "f2_movement": 218,
+      "magnitude": 218,
       "main_event": true,
       "tier": "main-event",
       "threshold": 20,
       "low_confidence": false,
       "wc": "Flyweight",
-      "f1_prob_shift": 1.9,
-      "f2_prob_shift": -2.7,
-      "priority": 527.5
+      "f1_prob_shift": 3.5,
+      "f2_prob_shift": -4.2,
+      "priority": 545.0
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
@@ -201,22 +201,6 @@
       "f1_prob_shift": 1.8,
       "f2_prob_shift": -2.2,
       "priority": 215.0
-    },
-    {
-      "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
-      "f1": "Quillan Salkilld",
-      "f2": "Benoit Saint Denis",
-      "f1_movement": -62,
-      "f2_movement": 29,
-      "magnitude": 62,
-      "main_event": true,
-      "tier": "main-event",
-      "threshold": 20,
-      "low_confidence": false,
-      "wc": "Lightweight",
-      "f1_prob_shift": 4.1,
-      "f2_prob_shift": -2.7,
-      "priority": 155.0
     },
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",

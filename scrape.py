@@ -609,6 +609,10 @@ _TIME_OVERRIDES = {
     # by three hours in the same direction. Published Paramount+ times confirmed
     # by four independent previews.
     "UFC Fight Night: Nurmagomedov vs. Song": ("06:00", "03:00"),
+    # Sydney (UTC+11): prelims 17:00 ET Saturday = 09:00 Sunday local; main 20:00
+    # ET = 12:00 local. Two published schedules agree, and the odds feed has the
+    # card starting 22:00 UTC (17:00 ET). The oceania slot would be two hours late.
+    "UFC Fight Night: Salkilld vs. Saint Denis": ("20:00", "17:00"),
     # Paris (UTC+2, CEST): main 15:00 ET = 19:00 UTC = 21:00 local; prelims
     # 12:00 ET = 16:00 UTC = 18:00 local. Same ESPN failure as the three above
     # — the scoreboard 'date' was the PRELIM start (12:00 ET), which got stored
@@ -763,6 +767,24 @@ def _regional_default_times(loc):
         if rx.search(loc or ""):
             return label, main, prelim
     return "", "TBD", "TBD"
+
+
+def us_card_date(ev_date, loc):
+    """The US (ET) date a card airs on, from the venue-local date Wikipedia lists.
+
+    A Sunday-morning card in Australia or New Zealand airs Saturday night in the
+    US, and every clock in data.js is ET. Keeping the local Sunday next to an ET
+    time put the 2027 Sydney card a day late, so its picks would have stayed
+    open until the day after the fights. Only a Sunday moves: a card already
+    listed under its Saturday is left alone, so running this twice is safe.
+    """
+    if classify_region(loc) != "oceania":
+        return ev_date
+    try:
+        day = datetime.strptime(ev_date, "%Y-%m-%d")
+    except ValueError:
+        return ev_date
+    return (day - timedelta(days=1)).strftime("%Y-%m-%d") if day.weekday() == 6 else ev_date
 
 
 def _event_times(ev_name, loc):
@@ -3002,9 +3024,13 @@ def update_results_archive(doc, now):
         # a prelim, which is what the leaderboard's main-card scope needs.
         # Older entries predate this and fall back to bout order (see
         # _pickInScope). A draw / no contest has no winner and is not archived.
+        # `odds` is the closing line, for the same reason: the underdog bonus is
+        # priced off it, and without it every bonus on a card left the season
+        # standings the day the card aged out. Entries from before have none.
         fights = [
             {"f1": f["f1"]["name"], "f2": f["f2"]["name"], "winner": f["winner"],
-             "method": f.get("method", ""), "lbl": f.get("label", "")}
+             "method": f.get("method", ""), "lbl": f.get("label", ""),
+             **({"odds": {"f1": f["odds"]["f1"], "f2": f["odds"]["f2"]}} if isinstance(f.get("odds"), dict) else {})}
             for f in ev.get("fights", [])
             if f.get("state") == "post" and f.get("winner")
         ]
@@ -4865,7 +4891,7 @@ def step_build_events(doc, now):
     past = extract_recent_past_events(doc, now, seen_slugs)
 
     merged = [
-        (ev_date, slug, ev_name, venue, loc) + _event_times(ev_name, loc)
+        (us_card_date(ev_date, loc), slug, ev_name, venue, loc) + _event_times(ev_name, loc)
         for ev_date, slug, ev_name, venue, loc in (discovered + past)
     ]
     merged.sort(key=lambda x: x[0])

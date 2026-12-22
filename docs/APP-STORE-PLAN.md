@@ -116,7 +116,7 @@ merges**, and the listing gets it before each submission:
   (Andy's pick, 2026-12-18, of three versions; Dot's first pack used an
   octagon with a cage-fence fill). Dot draws the final pack on
   `dot/called-it-brand`; it gets the marks check above before it is wired
-  into `native/` and the web manifest.
+  into `native/` and the web manifest (both done; the web in Dec 2026).
 
 ## Age checks: 18+ under the state app store laws
 

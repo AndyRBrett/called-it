@@ -52,6 +52,12 @@
 #   check:brief     — the Friday Fight Week Brief push goes out once, Friday 7pm ET, linking to the Lab
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
 #   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
+#   check:pickflow  — a mistapped pick can be changed, Picks is lit while picking, and the last fight ends on a true summary
+#   check:clock     — start times on the card, countdown and Picks sheet are in the player's own time zone, named
+#   check:home      — the next card starts open and later ones closed, a search still opens its card, and a tap sticks
+#   check:league    — League opens on the standings, what isn't urgent sits below, and a failed load can be tried again
+#   check:roomhome  — who in your room is in for the next card: counts only, members only, gone at the first bell
+#   check:matchups  — a room's matchups score by the board, never move once finished, pair everyone who plays, and only members can draw or read them
 #   check:swap      — a bout pulled from a card alerts exactly the people who picked it, once, before it locks
 #   check:iq        — the AI Fight IQ write-up never states a number it wasn't given, stays on Claude, is capped
 #   check:guide     — FightBot's app guide matches scoring.js and the app's real buttons, stays on Claude, is bounded
@@ -264,6 +270,24 @@ jobs:
       - name: No stuck zoom test
         if: inputs.scope != 'data'
         run: npm run check:zoom
+      - name: Pick flow test
+        if: inputs.scope != 'data'
+        run: npm run check:pickflow
+      - name: Local start times test
+        if: inputs.scope != 'data'
+        run: npm run check:clock
+      - name: Home screen test
+        if: inputs.scope != 'data'
+        run: npm run check:home
+      - name: League opens on the standings
+        if: inputs.scope != 'data'
+        run: npm run check:league
+      - name: Your room on the home screen
+        if: inputs.scope != 'data'
+        run: npm run check:roomhome
+      - name: Room matchups
+        if: inputs.scope != 'data'
+        run: npm run check:matchups
       - name: AI historical fight questions
         if: inputs.scope != 'data'
         run: npm run check:history

@@ -371,10 +371,10 @@ function _findFightResult(date,f1,f2){
   if(!h)return null;
   var f=h.fight;
   // odds/f1n/f2n ride along so callers can price the underdog bonus without
-  // re-finding the bout. Archived bouts have no line on record, so those simply
-  // score no bonus.
+  // re-finding the bout. An archived bout keeps its closing line from December
+  // 2026 on; an older one has none on record and scores no bonus.
   if(h.live)return f.winner?{winner:f.winner,method:f.method||"",odds:f.odds||null,f1n:f.f1.n,f2n:f.f2.n}:null;
-  return f.winner?{winner:f.winner,method:f.method||""}:null;
+  return f.winner?{winner:f.winner,method:f.method||"",odds:f.odds||null,f1n:f.f1,f2n:f.f2}:null;
 }
 
 // An event is "finished" when every fight is final, or the card is >2 days old
@@ -422,8 +422,8 @@ function _lbScoreUsers(rows,keep){
     // (All-Time means every card captured, not just the ones still in EVENTS —
     // scoring EVENTS alone once left ten cards of picks counted in `total` but
     // never scored). Same lookup _findFightResult uses, so the board and the
-    // Belt can't disagree about a bout. Archived cards carry no line, so they
-    // earn no underdog bonus — exactly as the belt scores them.
+    // Belt can't disagree about a bout. A card archived before December 2026
+    // carries no line, so it earns no underdog bonus, as the belt scores it.
     var fight=null,_h=_boutLookup(p.event_date,p.f1,p.f2);
     if(_h&&_h.live)fight=_h.fight;
     else if(_h){

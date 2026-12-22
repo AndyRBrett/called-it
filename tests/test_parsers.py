@@ -1841,6 +1841,10 @@ def test_results_archive_keeps_a_bingo_copy_of_the_whole_card():
     assert bingo[2]["state"] == "pre" and bingo[2]["round"] is None and bingo[2]["odds"] is None
     # `fights` is unchanged: winners only.
     assert [f["f1"] for f in arch["2026-12-12"]["fights"]] == ["A"]
+    # ...with the closing line the underdog bonus is priced from, on every card,
+    # so nobody loses a bonus when the card leaves EVENTS. No line, no key.
+    assert arch["2026-12-12"]["fights"][0]["odds"] == {"f1": 150, "f2": -180}
+    assert arch["2026-12-05"]["fights"][0]["odds"] == {"f1": 150, "f2": -180}
     # A card from before room bingo points existed carries no copy.
     assert "bingo" not in arch["2026-12-05"]
 
@@ -2466,3 +2470,17 @@ def test_belt_round_trips_through_data_js_only_when_set():
              "f2": {"name": "Diego Lopes", "record": "", "ranking": ""}}
     assert 'title:true,belt:"BMF",rematch:false' in datafile.fight_js(fight)
     assert "belt" not in datafile.fight_js({**fight, "belt": ""})
+
+
+def test_us_card_date_moves_an_australian_sunday_to_the_us_saturday():
+    """Sydney 2027: Wikipedia lists Sunday Feb 7, the card airs Saturday Feb 6 ET."""
+    assert scrape.us_card_date("2027-02-07", "Sydney") == "2027-02-06"
+    # Already the US date, a US Sunday, Asia (same ET day), or junk: untouched.
+    assert scrape.us_card_date("2027-02-06", "Sydney") == "2027-02-06"
+    assert scrape.us_card_date("2027-02-07", "Las Vegas") == "2027-02-07"
+    assert scrape.us_card_date("2027-02-07", "Tokyo") == "2027-02-07"
+    assert scrape.us_card_date("TBD", "Sydney") == "TBD"
+
+
+def test_sydney_card_is_pinned_to_its_published_clock():
+    assert scrape._event_times("UFC Fight Night: Salkilld vs. Saint Denis", "Sydney") == ("20:00", "17:00")

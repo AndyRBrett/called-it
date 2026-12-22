@@ -32,6 +32,22 @@ vm.runInContext(blk, ctx);
 const S = (d, m) => ctx.seasonOf(d, m);
 const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label, short: s.short };
 
+// A card leaves EVENTS after a month and scores from the archive from then on.
+// The same picks have to be worth the same, or a finished season's totals (and
+// its champion) would move.
+{
+  const D = "2027-01-16", row = (user_id, pick, method = "", confidence = 0) => ({ user_id, nickname: user_id, promotion: "ufc", event_date: D, event_name: "Card", f1: "Ana Ruiz", f2: "Bea Cole", pick, method, confidence });
+  const rows = [row("dog", "Ana Ruiz", "KO/TKO", 1), row("fav", "Bea Cole")], odds = { f1: 260, f2: -320 };
+  const total = () => ctx.boardStandings(rows, {}).map((u) => u.user_id + " " + ctx.userPts(u)).sort().join("|");
+  const belt = () => { const x = ctx.computeBeltLineage(rows); return x && x.reigns && x.reigns.map((r) => r.name).join(); };
+  vm.runInContext(`var RESULTS_ARCHIVE = {}, EVENTS = [], lbScope = "all", MAIN_CARD_BOUTS = 5, DAY_MS = 864e5, FIGHTER_ALIASES = {};`, ctx);
+  ctx.EVENTS = [{ id: "x", date: D, name: "Card", fights: [{ f1: { n: "Ana Ruiz" }, f2: { n: "Bea Cole" }, odds, winner: "Ana Ruiz", method: "KO/TKO", state: "post", lbl: "Main Event" }] }];
+  const live = total(), liveBelt = belt();
+  ctx.EVENTS = []; ctx.RESULTS_ARCHIVE = { [D]: { name: "Card", fights: [{ f1: "Ana Ruiz", f2: "Bea Cole", winner: "Ana Ruiz", method: "KO/TKO", lbl: "Main Event", odds }] } };
+  check("a card is worth the same once it moves to the archive, underdog bonus included", total() === live && /^dog [3-9]/.test(live), live + " / " + total());
+  check("...on the belt's scorer too", belt() === liveBelt && ctx.pickPts(rows[0], ctx._findFightResult(D, "Bea Cole", "Ana Ruiz")) === Number(live.split("|")[0].split(" ")[1]));
+}
+
 // Which season a card date is in.
 {
   check("Dec 2026 is the 2026 season", JSON.stringify(pick(S("2026-12-12", 2))) === JSON.stringify({ id: "2026", start: "2026-01-01", end: "2026-12-31", label: "2026 season", short: "2026" }));
@@ -540,7 +556,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("once seen, never again (not on reload or reconnect)", !ctx.seasonIntroDue(ctx.seasonOf("2027-01-10", 2)));
   delete store.ufc_szn_intro;
   const intro = blk.slice(blk.indexOf("function seasonIntro("), blk.indexOf("function seasonHallEl("));
-  check("the intro marks itself seen before it plays, mutes, honours reduced motion and always closes", /localStorage\.setItem\(SEASON_INTRO_KEY,s\.id\)[\s\S]*v\.play\(\)/.test(intro) && /v\.muted=true/.test(intro) && /prefers-reduced-motion: reduce/.test(intro) && /timer=setTimeout\(close,9000\)/.test(intro) && /box\.onclick=close/.test(intro));
+  check("the intro marks itself seen before it shows, wears the season's own badge, and always closes", /localStorage\.setItem\(SEASON_INTRO_KEY,s\.id\)[\s\S]*i\.src=seasonBadge\(s\)/.test(intro) && /timer=setTimeout\(close,5000\)/.test(intro) && /box\.onclick=close/.test(intro) && !/video/.test(intro));
   check("the intro plays inside the fullscreen TV element, mounted before it is marked seen", /getElementById\("fnMode"\);if\(host&&box\.parentNode!==host\)host\.appendChild\(box\)[\s\S]*localStorage\.setItem\(SEASON_INTRO_KEY/.test(intro));
   const tvb2 = html.slice(html.indexOf("function tvRenderSeason()"), html.indexOf("// seasons:start"));
   check("the bar, the Hall and TV mode wear the badge; the Hall wears the trophy", /className="lb-szn-n";seasonNameInto\(n,season,"🏁"\)/.test(blk) && /className="lb-hall-s";seasonNameInto\(a,x\.season,""\)/.test(blk) && /seasonArtInto\(h,"season-art\/hall-trophy\.svg","szn-trophy","🏆","Hall of Champions · "\+boardName\)/.test(blk) && /seasonNameInto\(hd,t\.season,"🏁"\)/.test(tvb2) && /seasonIntro\(t\.season\)/.test(tvb2));

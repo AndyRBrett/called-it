@@ -266,7 +266,7 @@
       score: function (pick, bout) {
         if (!bout || !bout.result || !bout.result.winner) return 0;
         // The line rides on the source bout exactly as the board reads it
-        // (EVENTS' frozen closing line; archived cards carry none, so no bonus).
+        // (the closing line; a card archived before December 2026 carries none, so no bonus).
         var odds = (bout.raw && bout.raw.odds) || null;
         return kernel.pickPts(pick.raw || pick, {
           winner: bout.result.winner, method: bout.result.method || "", odds: odds,
