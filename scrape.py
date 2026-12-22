@@ -3024,9 +3024,13 @@ def update_results_archive(doc, now):
         # a prelim, which is what the leaderboard's main-card scope needs.
         # Older entries predate this and fall back to bout order (see
         # _pickInScope). A draw / no contest has no winner and is not archived.
+        # `odds` is the closing line, for the same reason: the underdog bonus is
+        # priced off it, and without it every bonus on a card left the season
+        # standings the day the card aged out. Entries from before have none.
         fights = [
             {"f1": f["f1"]["name"], "f2": f["f2"]["name"], "winner": f["winner"],
-             "method": f.get("method", ""), "lbl": f.get("label", "")}
+             "method": f.get("method", ""), "lbl": f.get("label", ""),
+             **({"odds": {"f1": f["odds"]["f1"], "f2": f["odds"]["f2"]}} if isinstance(f.get("odds"), dict) else {})}
             for f in ev.get("fights", [])
             if f.get("state") == "post" and f.get("winner")
         ]

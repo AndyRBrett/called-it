@@ -32,6 +32,22 @@ vm.runInContext(blk, ctx);
 const S = (d, m) => ctx.seasonOf(d, m);
 const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label, short: s.short };
 
+// A card leaves EVENTS after a month and scores from the archive from then on.
+// The same picks have to be worth the same, or a finished season's totals (and
+// its champion) would move.
+{
+  const D = "2027-01-16", row = (user_id, pick, method = "", confidence = 0) => ({ user_id, nickname: user_id, promotion: "ufc", event_date: D, event_name: "Card", f1: "Ana Ruiz", f2: "Bea Cole", pick, method, confidence });
+  const rows = [row("dog", "Ana Ruiz", "KO/TKO", 1), row("fav", "Bea Cole")], odds = { f1: 260, f2: -320 };
+  const total = () => ctx.boardStandings(rows, {}).map((u) => u.user_id + " " + ctx.userPts(u)).sort().join("|");
+  const belt = () => { const x = ctx.computeBeltLineage(rows); return x && x.reigns && x.reigns.map((r) => r.name).join(); };
+  vm.runInContext(`var RESULTS_ARCHIVE = {}, EVENTS = [], lbScope = "all", MAIN_CARD_BOUTS = 5, DAY_MS = 864e5, FIGHTER_ALIASES = {};`, ctx);
+  ctx.EVENTS = [{ id: "x", date: D, name: "Card", fights: [{ f1: { n: "Ana Ruiz" }, f2: { n: "Bea Cole" }, odds, winner: "Ana Ruiz", method: "KO/TKO", state: "post", lbl: "Main Event" }] }];
+  const live = total(), liveBelt = belt();
+  ctx.EVENTS = []; ctx.RESULTS_ARCHIVE = { [D]: { name: "Card", fights: [{ f1: "Ana Ruiz", f2: "Bea Cole", winner: "Ana Ruiz", method: "KO/TKO", lbl: "Main Event", odds }] } };
+  check("a card is worth the same once it moves to the archive, underdog bonus included", total() === live && /^dog [3-9]/.test(live), live + " / " + total());
+  check("...on the belt's scorer too", belt() === liveBelt && ctx.pickPts(rows[0], ctx._findFightResult(D, "Bea Cole", "Ana Ruiz")) === Number(live.split("|")[0].split(" ")[1]));
+}
+
 // Which season a card date is in.
 {
   check("Dec 2026 is the 2026 season", JSON.stringify(pick(S("2026-12-12", 2))) === JSON.stringify({ id: "2026", start: "2026-01-01", end: "2026-12-31", label: "2026 season", short: "2026" }));
