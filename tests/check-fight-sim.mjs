@@ -167,7 +167,7 @@ check("the art ships to Pages", /"sim-art"/.test(readFileSync(join(ROOT, "script
   check("0037: writes only through guess_sim_end, refused after a bell, members-only reads", /revoke all on public\.sim_guesses from anon, authenticated;/.test(mig) && /raise exception 'bout started'/.test(mig) && /public\.is_room_member\(p_room\)/.test(mig));
   check("0037: the server closes calls at the bout's pick lock too", /if now\(\) >= public\.pick_lock_at\(p_date, a, b\)/.test(mig));
   const del = readFileSync(join(ROOT, "supabase/migrations/0014_delete_account.sql"), "utf8");
-  check("0014: deleting an account removes its Sim Showdown calls", /'sim_guesses:user_id'/.test(del) && /'hedges', 'sim_guesses'\]/.test(del));
+  check("0014: deleting an account removes its Sim Showdown calls", /'sim_guesses:user_id'/.test(del) && /'hedges', 'sim_guesses'[,\]]/.test(del));
   check("privacy.html names the calls", /Sim Showdown calls/.test(readFileSync(join(ROOT, "privacy.html"), "utf8")));
 }
 
