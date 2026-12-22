@@ -42,7 +42,14 @@ else {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
+    // The database stores what it's sent and answers every read with nothing.
+    await page.route((u) => !u.href.startsWith(base), (r) => {
+      const q = r.request(), headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+      if (!/\.supabase\.co\/rest\//.test(q.url())) return r.abort();
+      if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
+      const sent = q.method() === "POST" ? JSON.parse(q.postData() || "[]") : [];
+      return r.fulfill({ status: q.method() === "POST" ? 201 : 200, headers, contentType: "application/json", body: JSON.stringify([].concat(sent)) });
+    });
     await page.addInitScript((terms) => {
       const enc = (o) => btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_"), uid = "11111111-1111-4111-8111-111111111111";
       const exp = Math.floor(Date.now() / 1000) + 3600;
@@ -90,6 +97,24 @@ else {
     check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish my picks", JSON.stringify(part));
     await page.click("#fnDoneBody .cd-cta"); s = await st();
     check("…at the fight without a pick", s.i === 1 && s.pick === null);
+    // The last thing to do is sharing: it must show with nothing else left.
+    const lone = await page.evaluate(() => {
+      const keep = [_rooms, _pushOn, locksOn]; _rooms = [{ id: "r" }]; _pushOn = () => true; locksOn = () => false;
+      fnFights.forEach((f, i) => { if (i !== 1) preds_method[pk(fnEv, f)] = "Dec"; }); fnDone(true);
+      const t = [...document.querySelectorAll("#fnDoneBody .fnd-row")].map((b) => b.textContent);
+      [_rooms, _pushOn, locksOn] = keep; delete preds_method[pk(fnEv, fnFights[0])]; fnDone(false); return t;
+    });
+    check("a part-picked card with nothing else left still offers to share", lone.length === 1 && /Share what I have/.test(lone[0]), JSON.stringify(lone));
+    // Picks the account hasn't got aren't called.
+    const sent = await page.evaluate(() => {
+      const keep = pickSendState, k = fnFights.map((f) => pk(fnEv, f)), s = {}; pickSendState = (x) => s[x] || "";
+      preds[k[1]] = "Ana Cruz"; s[k[0]] = "draft"; fnDone(true); const draft = [fnCardSum(fnEv), document.getElementById("fnDoneBody").innerText];
+      s[k[0]] = "missed"; fnDone(true); const missed = [fnCardSum(fnEv), document.getElementById("fnDoneBody").innerText];
+      pickSendState = keep; delete preds[k[1]]; fnDone(false); return { draft, missed };
+    });
+    check("a pick still waiting for a signal isn't counted in, and the summary says so", sent.draft[0].picked === 2 && sent.draft[0].best === null && /2 of 3 called/i.test(sent.draft[1]) && /1 pick isn't submitted yet/.test(sent.draft[1]), JSON.stringify(sent.draft));
+    check("a pick that missed its lock isn't either", sent.missed[0].picked === 2 && sent.missed[0].missed === 1 && /1 pick missed the lock/.test(sent.missed[1]), JSON.stringify(sent.missed));
+    await page.evaluate(() => { fnIdx = 1; updateFN(); });
     const over = await page.evaluate(() => { fnFights[0].winner = "Joy Reed"; fnFights[0].state = "post"; const o = fnCardSum(fnEv); fnFights[0].winner = ""; fnFights[0].state = ""; return o.best; });
     check("once a fight is decided it stops saying \"if they all hit\"", over === null);
     await page.evaluate(() => goTab("live")); s = await st();
