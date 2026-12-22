@@ -105,6 +105,23 @@ try {
     check("…and the same gap above it", g.gaps.every((x) => x === 12), g.gaps.join(" "));
     check("…the first ring starts where the room's name does" + (width >= 375 ? ", and five players plus Invite fit without scrolling" : ", and the row rests on a whole ring"), g.ring < .6 && (width >= 375 ? g.spill <= 0 : /mandatory/.test(g.snap)), JSON.stringify(g));
   }
+  // Sections come and go: a new or signed-out player has no room, no activity
+  // and no My Picks, and the gaps have to hold without them.
+  const bare = await page.evaluate(() => {
+    for (const id of ["activityFeed", "picksWidget"]) document.getElementById(id).style.display = "none";
+    for (const id of ["startCard", "roomStrip"]) document.getElementById(id).hidden = true;
+    const box = (s) => document.querySelector(s).getBoundingClientRect(), gap = (a, b) => Math.round(box(b).top - box(a).bottom);
+    return [gap(".hero-sub", ".filter-wrap"), gap(".filter-wrap", "#app .ev-band")];
+  });
+  check("the gaps hold for a player with no room, activity or picks", bare.join() === "12,12", bare.join());
+  await page.reload({ waitUntil: "load" });
+  const other = await page.evaluate(async () => {
+    const tab = document.querySelectorAll("#sportBar button")[1]; if (!tab) return "no other sport on";
+    tab.click(); await new Promise((r) => setTimeout(r, 300));
+    const box = (s) => document.querySelector(s).getBoundingClientRect(), all = [".sport-hero .cd-wrap", ".sport-stats", "#sportApp .ev-band"];
+    return all.map((s) => Math.round(box(s).left) + "/" + Math.round(innerWidth - box(s).right)).concat(all.slice(1).map((s, i) => Math.round(box(s).top - box(all[i]).bottom))).join(" ");
+  });
+  check("the other sport's page keeps the same margins and gaps", other === "12/12 12/12 12/12 12 12" || other === "no other sport on", other);
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } catch (e) { check("the browser run finished", false, e.message); }
 finally { await browser.close(); server.close(); }
