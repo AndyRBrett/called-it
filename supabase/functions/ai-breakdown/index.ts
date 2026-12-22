@@ -1181,7 +1181,7 @@ MENU (tap your avatar, top left)
 - Sign Out: at the bottom of the Menu, under Settings, once you're signed in (or tap your email at the top of the Menu, then Sign out). It signs this phone out and stops this phone's notifications for that account; your picks, rooms and name stay on the account and come back when you sign in again with the same email. To switch accounts, sign out and then sign in with the other email.
 - How to play: the rules in five steps, what the words mean and where everything is. A new player sees it on their first open; it's under Help any time.
 - Theme: tap it to see the looks: Called It! (the default), Apex Neon, Stars & Stripes, Noche, Ice Cold, Seasonal.
-- My Cards (your record, card by card), Fight Lab, Year Wrapped (listed in December only), and Add to Home Screen.
+- My Cards (your record card by card, your pick rate on each, and where your points came from: winners, methods, underdogs and locks), Fight Lab, Year Wrapped (listed in December only), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
 FIGHT LAB (Menu → Fight Lab; it only reads, never changes picks)

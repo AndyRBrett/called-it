@@ -256,7 +256,8 @@ const res = (date, a, b) => ctx._findFightResult(date, a, b);
       u.decided === 1 && u.total === 3 && u.correct === 0 && ctx.userPts(u) === 0 && u.accuracy === 0);
   } finally { ctx.EVENTS = saved; }
   check("Ranks shows correct out of decided picks, and a draw as over (not ⏳, not pending)",
-    /det\.textContent=anyResolved\?\(u\.correct\+"\/"\+\(u\.decided\|\|0\)\+" correct"/.test(html) &&
+    /\(anyResolved\?lbPointParts\(u\):\[pending\+" pending"\]\)/.test(html) &&
+    /var out=\[u\.correct\+" of "\+\(u\.decided\|\|0\)\+" right"\]/.test(html) &&
     /if\(p\.result===null&&p\.outcome\)\{bdg\.textContent=p\.outcome\+" · 0"/.test(html) &&
     /var pending=u\.picks\.filter\(function\(p\)\{return p\.result===null&&!p\.outcome;\}\)/.test(html) &&
     /else if\(voidOutcome\(f\)\)\{[^]*?chip\.classList\.add\("lbc-void"\)/.test(html));
