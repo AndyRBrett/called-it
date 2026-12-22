@@ -532,6 +532,7 @@ button.mc-row{cursor:pointer}
 .lb-detail{font-size:11px;color:var(--muted)}
 .lb-titles{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
 .lb-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
+.lb-retry .nm-btn{width:auto;min-width:150px;min-height:44px;margin-top:14px}
 .lb-loading{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-info-btn{background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .lb-info-modal{display:none;position:absolute;top:56px;right:12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;width:260px;max-height:70vh;overflow-y:auto;z-index:400;box-shadow:var(--shadow-el)}
@@ -10444,6 +10445,8 @@ var WHATS_NEW=[
    desc:"Main card and prelim times now show in your own time zone, so there's no more adding or subtracting from Eastern."}
   ,{id:"2026-12-22-zztidy-cards",emoji:"🗂️",title:"A shorter home screen",
    desc:"The next card starts open and later ones start closed: tap one to open it. Fighters line up side by side, and the Bonus Pick says what it's worth."}
+  ,{id:"2026-12-22-zzzleague-first",emoji:"🥇",title:"Standings first",
+   desc:"League opens on the standings now. The race, your rival and the nudges sit right under them, and move back up top when the card is three days away. If the board can't load, there's a Try again button."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -19080,7 +19083,7 @@ function renderSportBoard(gen){
       body.appendChild(wrap);
     });
     return users;
-  }).catch(function(){if(gen===_lbGen)body.innerHTML='<div class="lb-empty">Couldn\'t load the board — try again.</div>';});
+  }).catch(function(){if(gen===_lbGen){body.innerHTML="";body.appendChild(retryEl("The standings didn't load.",function(){loadLeaderboard();}));}});
 }
 // The feed is untrusted input: validated by the Pick Engine or not used at
 // all. No engine, no feed, a bad feed, or nothing to pick = UFC only.
@@ -19949,6 +19952,18 @@ function boardPrivateEl(){
   c.appendChild(t);c.appendChild(d);c.appendChild(b);
   return c;
 }
+// A card is close from three days out until it's done. Then who hasn't picked
+// and the room's tape go above the standings; the rest of the time, below.
+var LB_NEAR_DAYS=3;
+function lbCardNear(ev){return !!ev&&daysOut(ev.date)<=LB_NEAR_DAYS;}
+// Something didn't load: say so, with the one tap that tries it again.
+function retryEl(msg,again){
+  var d=document.createElement("div");d.className="lb-empty lb-retry";d.setAttribute("role","status");
+  var t=document.createElement("div");t.textContent=msg+(navigator.onLine===false?" You're offline.":"");d.appendChild(t);
+  var b=document.createElement("button");b.type="button";b.className="nm-btn";b.textContent="Try again";
+  b.onclick=function(){b.disabled=true;b.textContent="Trying…";again();};
+  d.appendChild(b);return d;
+}
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
   // Another sport selected: its own board (sports block), never the UFC one.
@@ -20089,6 +20104,10 @@ function loadLeaderboard(isLive){
     body.innerHTML="";
     if(_sBar)body.appendChild(_sBar);
     var _pv2=boardPrivateEl();if(_pv2)body.appendChild(_pv2);
+    // Standings first: people open League to see where they stand. What goes with
+    // them (the race, the rival, and until the card is close the tape and the
+    // nudges) waits in _below and lands under the last player.
+    var _below=[],_near=lbCardNear(nextEv);
     // 📈 The race: how the season's leaders got here, card by card, scored
     // the way this board is (room, Main Card filter, room bingo).
     if(_season){
@@ -20098,12 +20117,12 @@ function loadLeaderboard(isLive){
           if(_bgRuleLb&&typeof roomBingoApply==="function")st=roomBingoApply(st,_boardRows,_room,_bgRuleLb,{start:_season.start,end:end});
           return st;
         },_today,5,typeof USER_ID!=="undefined"?USER_ID:"");
-        var _raceEl=seasonRaceEl(_race);if(_raceEl)body.appendChild(_raceEl);
+        var _raceEl=seasonRaceEl(_race);if(_raceEl)_below.push(_raceEl);
       }catch(e){console.warn("[season race]",e);}
       // 🎯 Your rival: who's just above you (or right behind), and your split calls.
       try{
         var _rvT=seasonRivalText(seasonRival(sorted,typeof USER_ID!=="undefined"?USER_ID:""));
-        if(_rvT){var _rvE=document.createElement("div");_rvE.className="lb-szn-rival";_rvE.textContent="🎯 "+_rvT;body.appendChild(_rvE);}
+        if(_rvT){var _rvE=document.createElement("div");_rvE.className="lb-szn-rival";_rvE.textContent="🎯 "+_rvT;_below.push(_rvE);}
       }catch(e){console.warn("[season rival]",e);}
     }
     if(!anyResolved){
@@ -20126,7 +20145,7 @@ function loadLeaderboard(isLive){
       evHdr.textContent=_hdrLbl+": "+nextEv.name.replace("UFC Fight Night: ","").replace("UFC ","UFC ");
       body.appendChild(evHdr);
       // A room's Tale of the Tape: its top two, head to head, before and during the card.
-      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl)body.appendChild(_tapeEl);
+      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(_tapeEl);}
       // Slacker nudges — call out anyone who hasn't picked before lock-in.
       // Gated ONLY on the main-card clock. _slackersFor counts main-card bouts
       // and nothing else, so the window that matters is "can these picks still
@@ -20160,7 +20179,7 @@ function loadLeaderboard(isLive){
             if(!maxed)(function(ss,el){chipEl.onclick=function(){sendNudge(nextEv,ss,el);};})(s,chipEl);
             nr.appendChild(chipEl);
           });
-          body.appendChild(nr);
+          if(_near)body.appendChild(nr);else _below.push(nr);
         }
       }
     }
@@ -20291,6 +20310,8 @@ function loadLeaderboard(isLive){
           else if(u.isMe){chip.classList.add("lbc-me");}
           nextPicksDiv.appendChild(chip);
         });
+        // Weeks out, a row of nothing but 🙈 or ? says nothing: the board is shorter without it.
+        if(!_near&&!nextPicksDiv.querySelector(".lb-pick-chip:not(.lbc-none)")){nextPicksDiv=null;hasNextPicks=false;row.style.borderRadius="12px";}
       }
       // Detail panel (expandable pick history)
       var detail=document.createElement("div");
@@ -20368,6 +20389,7 @@ function loadLeaderboard(isLive){
       wrap.appendChild(detail);
       body.appendChild(wrap);
     });
+    _below.forEach(function(el){body.appendChild(el);});
     _lbSorted=_liveSorted;
     if(typeof _markFounders==="function")_markFounders(body);
     // Card recap — reopen the latest finished card's recap from the board.
@@ -20441,7 +20463,7 @@ function loadLeaderboard(isLive){
     if(isLive){var t=document.querySelector(".lb-title");if(t){t.classList.add("lb-live");setTimeout(function(){t.classList.remove("lb-live");},1200);}}
   }).catch(function(err){
     console.error("loadLeaderboard failed:",err);
-    if(!isLive)body.innerHTML='<div class="lb-empty">Could not load leaderboard.<br>Check your connection.</div>';
+    if(!isLive){body.innerHTML="";body.appendChild(retryEl("The standings didn't load.",function(){loadLeaderboard();}));}
   });
 }
 

@@ -55,6 +55,7 @@
 #   check:pickflow  — a mistapped pick can be changed, Picks is lit while picking, and the last fight ends on a true summary
 #   check:clock     — start times on the card, countdown and Picks sheet are in the player's own time zone, named
 #   check:home      — the next card starts open and later ones closed, a search still opens its card, and a tap sticks
+#   check:league    — League opens on the standings, what isn't urgent sits below, and a failed load can be tried again
 #   check:swap      — a bout pulled from a card alerts exactly the people who picked it, once, before it locks
 #   check:iq        — the AI Fight IQ write-up never states a number it wasn't given, stays on Claude, is capped
 #   check:guide     — FightBot's app guide matches scoring.js and the app's real buttons, stays on Claude, is bounded
@@ -276,6 +277,9 @@ jobs:
       - name: Home screen test
         if: inputs.scope != 'data'
         run: npm run check:home
+      - name: League opens on the standings
+        if: inputs.scope != 'data'
+        run: npm run check:league
       - name: AI historical fight questions
         if: inputs.scope != 'data'
         run: npm run check:history
