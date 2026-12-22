@@ -13892,7 +13892,7 @@ function roomStripSay(people,total){
 }
 function roomStripSync(){
   var box=document.getElementById("roomStrip");if(!box)return;
-  var room=roomStripRoom(),ev=_lbNextEvent(Date.now());
+  var room=roomStripRoom(),ev=room&&typeof _lbNextEvent==="function"?_lbNextEvent(Date.now()):null;
   var on=room&&ev&&ev.fights&&ev.fights.length&&curSport()==="ufc"&&!picksLocked(ev)&&!evConcluded(ev);
   if(!on){box.hidden=true;box._sig="";return;}
   var key=room.id+"|"+ev.date;
