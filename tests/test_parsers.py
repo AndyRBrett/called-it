@@ -1841,6 +1841,10 @@ def test_results_archive_keeps_a_bingo_copy_of_the_whole_card():
     assert bingo[2]["state"] == "pre" and bingo[2]["round"] is None and bingo[2]["odds"] is None
     # `fights` is unchanged: winners only.
     assert [f["f1"] for f in arch["2026-12-12"]["fights"]] == ["A"]
+    # ...with the closing line the underdog bonus is priced from, on every card,
+    # so nobody loses a bonus when the card leaves EVENTS. No line, no key.
+    assert arch["2026-12-12"]["fights"][0]["odds"] == {"f1": 150, "f2": -180}
+    assert arch["2026-12-05"]["fights"][0]["odds"] == {"f1": 150, "f2": -180}
     # A card from before room bingo points existed carries no copy.
     assert "bingo" not in arch["2026-12-05"]
 
