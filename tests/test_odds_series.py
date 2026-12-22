@@ -125,3 +125,32 @@ def test_a_bout_from_before_labels_existed_carries_an_empty_one():
     # Pre-label history keeps the positional fallback in alert_calibration.
     history = [("t1", [_fight(-110, -110)])]
     assert osr.build_bout_series(history)[0]["lbl"] == ""
+
+
+# --- a price read mid-fight is not the close ---------------------------------
+
+def test_a_price_read_during_the_fight_is_not_the_close():
+    s = [{"at": "2026-12-12T17:05:00Z", "f1_odds": 238, "f2_odds": -301},
+         {"at": "2026-12-12T23:15:00Z", "f1_odds": -3478, "f2_odds": 1067}]
+    assert osr.drop_in_fight(s, date(2026, 12, 12)) == s[:1]
+
+
+def test_real_late_moves_and_slow_moves_stay():
+    late = [{"at": "2026-12-12T17:05:00Z", "f1_odds": 146, "f2_odds": -177},
+            {"at": "2026-12-12T23:15:00Z", "f1_odds": 105, "f2_odds": -125}]
+    assert osr.drop_in_fight(late, date(2026, 12, 12)) == late
+    before = [{"at": "2026-12-10T17:05:00Z", "f1_odds": 238, "f2_odds": -301},
+              {"at": "2026-12-10T20:15:00Z", "f1_odds": -180, "f2_odds": 150}]
+    assert osr.drop_in_fight(before, date(2026, 12, 12)) == before   # a news move in fight week
+    slow = [{"at": "2026-12-11T17:05:00Z", "f1_odds": 238, "f2_odds": -301},
+            {"at": "2026-12-12T17:05:00Z", "f1_odds": -180, "f2_odds": 150}]
+    assert osr.drop_in_fight(slow, date(2026, 12, 12)) == slow
+
+
+def test_the_series_and_close_leave_the_mid_fight_price_out():
+    fight = lambda a, b: [_fight(a, b, f1="Angela Hill", f2="Shanelle Dyer")]
+    out = osr.build_series({"2026-12-12:x": [("2026-12-12T17:05:00Z", fight(238, -301)),
+                                             ("2026-12-12T23:15:00Z", fight(-3478, 1067))]}, date(2026, 12, 13))
+    b = out["events"][0]["bouts"][0]
+    assert b["close"]["f1_odds"] == 238 and b["points"] == 1 and len(b["series"]) == 1
+    assert out["fighters"]["Angela Hill"][0]["close"] == 238

@@ -334,6 +334,14 @@ Budgets to respect when changing cadence:
 
   `tests/test_rematch_cache.py` holds it.
 
+**A bout's stored odds stop at its segment's first bell** (`hold_started_lines`).
+Bookmakers price a bout while it is being fought, and that line is what the
+underdog bonus, bingo and Fight IQ read as the close: on 2026-12-12 a mid-card
+pull turned Angela Hill's +238 into -3478. `odds_series.drop_in_fight` leaves
+the few older ones out of the history. Two fighters with one surname are told
+apart by full name (`_match_odds`): Yana and Luana Santos traded prices for two
+days. `tests/test_started_lines.py` holds all of it.
+
 **"No odds" has two causes, and only one of them is a bug.**
 `write_status.py` files an unpriced card as either `parse-failure` (which
 fails the run) or `awaiting-card`. It decides from a recorded fact, not a day
