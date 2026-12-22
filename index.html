@@ -362,6 +362,24 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .ht-alt{width:100%;min-height:44px;margin-top:4px;background:none;border:none;color:var(--muted2);font:600 14px var(--font-body);cursor:pointer}
 .start-card{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:6px 14px 8px;margin:0 0 14px}
 .start-card[hidden]{display:none}
+.room-strip{background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:10px 14px 12px;margin:0 16px 14px}
+.room-strip[hidden]{display:none}
+.rst-top{display:flex;align-items:center;gap:8px}
+.rst-nm{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rst-go{background:none;border:none;color:var(--text);font-size:13px;font-weight:600;min-height:44px;padding:0 0 0 12px;cursor:pointer;flex-shrink:0}
+.rst-say{font-size:13px;color:var(--muted);line-height:1.4;margin:-4px 0 10px}
+.rst-who{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;list-style:none;margin:0 -14px;padding:2px 14px}
+.rst-who::-webkit-scrollbar{display:none}
+.rst-p{width:56px;flex-shrink:0;text-align:center}
+.rst-av{position:relative;width:46px;height:46px;margin:0 auto 5px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--text);background:conic-gradient(var(--rst-c,var(--green)) var(--rst-f,0%),var(--border2) 0)}
+.rst-av::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--card2)}
+.rst-av span{position:relative}
+.rst-in .rst-av::after{content:"✓";position:absolute;right:-3px;bottom:-2px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#06240f;font:700 11px/18px var(--font-body)}
+.rst-n{display:block;font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rst-c{display:block;font-size:11px;color:var(--muted)}
+.rst-add{background:none;border:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+.rst-add .rst-av{background:none;border:2px dashed var(--border2)}
+.rst-add .rst-av::before{display:none}
 .sc-hd{display:flex;align-items:center;justify-content:space-between}
 .sc-t{font:700 15px var(--font-body);color:var(--text);margin:0}
 .sc-x{width:44px;height:44px;margin-right:-14px;background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer}
@@ -3211,6 +3229,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <p class="hero-sub">Updated <span id="updateDate">Loading...</span></p>
 </section>
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
+<section class="room-strip" id="roomStrip" aria-label="Your room" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
   <div class="stat"><div class="sv" id="sti">-</div><div class="sl">Titles</div></div>
@@ -5037,6 +5056,7 @@ function fetchCommunityPicks(){
     // column pickPts reads (method, confidence = 🔒 lock, bonus_pick = FOTN).
     // Without `confidence` the recap dropped every lock the board counted.
     _commRows=rows;
+    roomStripSync();
     try{checkCardRecap(rows);}catch(e){console.warn("[recap]",e);}
     try{checkWrappedPopup(rows);}catch(e){console.warn("[wrapped]",e);}
     // One name = one vote per fight. Stale duplicate identities (a user whose
@@ -5238,7 +5258,7 @@ function _heroPicks(ev,live){
   var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts;
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
-  startCardSync();
+  startCardSync();roomStripSync();
   document.getElementById("cd-picks-n").textContent=picked+" of "+total+(drafts?" ("+drafts+(drafts===1?" draft)":" drafts)"):"");
   document.getElementById("cd-bar-fill").style.width=Math.round(picked/total*100)+"%";
   // Method and 🔒 beside the picks, so a finished card reads finished at a glance.
@@ -10447,6 +10467,8 @@ var WHATS_NEW=[
    desc:"The next card starts open and later ones start closed: tap one to open it. Fighters line up side by side, and the Bonus Pick says what it's worth."}
   ,{id:"2026-12-22-zzzleague-first",emoji:"🥇",title:"Standings first",
    desc:"League opens on the standings now. The race, your rival and the nudges sit right under them, and move back up top when the card is three days away. If the board can't load, there's a Try again button."}
+  ,{id:"2026-12-22-zzzzroom-home",emoji:"👥",title:"Your room, on the home screen",
+   desc:"See who in your room is in for the next card: a ring fills around each friend as they pick, with a tick when they've called every fight. Who they picked stays hidden until each fight locks."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -13808,8 +13830,8 @@ function roomsLoad(){
   // Account A's rooms must never be shown to account B: drop the cache the
   // moment the identity changes, before the request, and keep it empty if
   // the request fails.
-  if(_roomsFor!==USER_ID){_rooms=[];_roomsFor=USER_ID;}
-  if(!_sessEmail()){_rooms=[];_circleSig=null;_syncRoomBtn();return Promise.resolve(_rooms);}
+  if(_roomsFor!==USER_ID){_rooms=[];_roomsFor=USER_ID;_rst.key="";}
+  if(!_sessEmail()){_rooms=[];_circleSig=null;_syncRoomBtn();roomStripSync();return Promise.resolve(_rooms);}
   var had=!!_curRoom(),sig=_roomSig(_curRoom()),who=USER_ID;
   _roomsAt=Date.now();
   var q="&order=created_at.asc";
@@ -13844,7 +13866,7 @@ function roomsLoad(){
     _syncRoomBtn();
     // Who you share a room with is whose picks the server shows you (0040):
     // someone joining or leaving means the picks already read are out of date.
-    startCardSync();
+    startCardSync();roomStripSync();
     var circle=_circleSigOf(_rooms),moved=_circleSig!==null&&_circleSig!==circle;
     _circleSig=circle;
     if(moved){
@@ -13859,6 +13881,82 @@ function roomsLoad(){
     return _rooms;
   }).catch(function(){if(_roomsFor!==USER_ID)_rooms=[];_syncRoomBtn();return _rooms;});
 }
+// room-strip:start
+// Your room on the home screen: who's in for the next card, before any bout
+// locks. Counts only, never a pick (0021's card_picked_bouts), so nothing here
+// says who anybody took. Gone once the card is under way, when Live has it.
+var _rst={key:"",at:0,rows:null,busy:false};
+function roomStripRoom(){
+  var r=_curRoom();if(r)return r;
+  if(_roomsFor!==USER_ID||!_rooms.length)return null;
+  return _rooms.slice().sort(function(a,b){return b.members.length-a.members.length;})[0];
+}
+// One line per member: how many of the card's bouts they've picked. `rows` is
+// card_picked_bouts', `mine` your own count from this phone, `names` user_id →
+// nickname for members with nothing on this card yet. Most picked first, you
+// before anyone level with you.
+function roomStripPeople(room,ev,rows,me,mine,names){
+  var by=Object.create(null),n=ev.fights.length;
+  room.members.forEach(function(u){by[u]={id:u,nick:(names&&names[u])||"",seen:Object.create(null),n:0};});
+  (rows||[]).forEach(function(h){
+    var p=by[h&&h.user_id];if(!p)return;
+    if(h.nickname&&String(h.nickname).trim())p.nick=h.nickname;
+    for(var i=0;i<n;i++)if(nmBout(ev.fights[i],h.f1,h.f2)){p.seen[i]=true;break;}
+  });
+  return room.members.map(function(u){
+    var p=by[u];p.me=u===me;p.n=p.me?mine:Object.keys(p.seen).length;p.all=p.n>=n;return p;
+  }).sort(function(a,b){return b.n-a.n||(b.me?1:0)-(a.me?1:0);});
+}
+function roomStripSay(people,total){
+  var others=people.filter(function(p){return !p.me;}),me=people.filter(function(p){return p.me;})[0];
+  if(!others.length)return "It's just you so far. Send the invite and it's game on.";
+  var inn=people.filter(function(p){return p.n>0;}).length,all=people.filter(function(p){return p.all;}).length;
+  if(all===people.length)return "Everybody's in. Picks show as each fight locks.";
+  if(!inn)return "Nobody has picked yet. Be the first one in.";
+  var t=inn+" of "+people.length+" have started their picks";
+  if(all)t=all+" of "+people.length+(all===1?" has":" have")+" called the whole card";
+  return t+(me&&!me.n?". You're not in yet.":".");
+}
+function roomStripSync(){
+  var box=document.getElementById("roomStrip");if(!box)return;
+  var room=roomStripRoom(),ev=_lbNextEvent(Date.now());
+  var on=room&&ev&&ev.fights&&ev.fights.length&&curSport()==="ufc"&&!picksLocked(ev)&&!evConcluded(ev);
+  if(!on){box.hidden=true;box._sig="";return;}
+  var key=room.id+"|"+ev.date;
+  if(_rst.key!==key){_rst.key=key;_rst.rows=null;_rst.at=0;}
+  if(!_rst.busy&&Date.now()-_rst.at>60000){
+    _rst.busy=true;
+    _cardPickedBouts(ev.date).then(function(a){_rst.busy=false;_rst.at=Date.now();if(_rst.key===key)_rst.rows=a||[];roomStripSync();});
+  }
+  if(!_rst.rows)return;            // never a guess: it shows once the counts are in
+  var names=Object.create(null);
+  (_commRows||[]).forEach(function(p){if(p.user_id&&p.nickname)names[p.user_id]=p.nickname;});
+  var mine=ev.fights.filter(function(f){var k=_myPickKey(ev,f);return k&&!pickSendState(k);}).length;
+  if(typeof userName==="string"&&userName)names[USER_ID]=userName;
+  var ppl=roomStripPeople(room,ev,_rst.rows,USER_ID,mine,names),total=ev.fights.length;
+  var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];})]);
+  if(box._sig===sig&&!box.hidden)return;
+  box._sig=sig;box.textContent="";box.hidden=false;
+  var top=_htEl("div","rst-top");top.appendChild(_htEl("h2","rst-nm","👥 "+room.name));
+  var go=_htEl("button","rst-go","Standings ›");go.type="button";go.setAttribute("aria-label",room.name+" standings");
+  go.onclick=function(){selectRoom(room.id);goTab("league");};
+  top.appendChild(go);box.appendChild(top);
+  box.appendChild(_htEl("p","rst-say",roomStripSay(ppl,total)));
+  var ul=_htEl("ul","rst-who");
+  ppl.forEach(function(p){
+    var nm=splitNick(p.nick),label=p.me?"You":(nm.name||"New here"),li=_htEl("li","rst-p"+(p.all?" rst-in":""));
+    var av=_htEl("div","rst-av");av.style.setProperty("--rst-f",Math.round(p.n/total*100)+"%");av.setAttribute("aria-hidden","true");
+    av.appendChild(_htEl("span",null,nm.emoji||(nm.name||"?").charAt(0).toUpperCase()));li.appendChild(av);
+    li.appendChild(_htEl("span","rst-n",label));li.appendChild(_htEl("span","rst-c",p.n+"/"+total));
+    li.setAttribute("aria-label",label+": "+p.n+" of "+total+" picked");
+    ul.appendChild(li);
+  });
+  var add=_htEl("li","rst-p"),ab=_htEl("button","rst-add");ab.type="button";ab.setAttribute("aria-label","Invite someone to "+room.name);
+  var pl=_htEl("div","rst-av");pl.appendChild(_htEl("span",null,"+"));ab.appendChild(pl);ab.appendChild(_htEl("span","rst-n","Invite"));
+  ab.onclick=function(){shareRoom(room.id);};add.appendChild(ab);ul.appendChild(add);
+  box.appendChild(ul);
+}
+// room-strip:end
 // Board refreshes (manual, live, the 2-minute timer) re-read the roster of the
 // room on screen, at most once a minute, so a member who joins or leaves shows
 // up without reopening the sheet. roomsLoad re-renders only if it changed.
@@ -13877,7 +13975,7 @@ function _syncRoomBtn(){
 function selectRoom(id){
   lbRoom=id||null;
   try{if(lbRoom)localStorage.setItem("ufc_lb_room",lbRoom);else localStorage.removeItem("ufc_lb_room");}catch(e){}
-  _syncRoomBtn();
+  _syncRoomBtn();roomStripSync();
   if(_lbPanelOpen())loadLeaderboard();
 }
 // The sign-in sheet, saying what the tap was for.
@@ -18573,6 +18671,7 @@ function setSport(id){
   try{localStorage.setItem("ufc_sport",SPORT);}catch(e){}
   renderSportBar();
   renderSportView();
+  roomStripSync();
   if(typeof _lbPanelOpen==="function"&&_lbPanelOpen())loadLeaderboard();
 }
 // Card names and fighters are feed data: textContent only.
