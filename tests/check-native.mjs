@@ -9,7 +9,7 @@
 //     with send-push as platform "ios", a tapped notification routes like
 //     sw.js's notificationclick, and switching push off forgets the device.
 // The server half (send-push's APNs path) is check:pushauth's.
-/* global _nativeRoomSent:writable, _nativeApp, espnLiveRefresh, _espnPhotoUrl, enablePush, _prefsGranted, _syncLivePref, togglePush -- page globals, used inside page.evaluate */
+/* global EVENTS, buildReg, render, SPORT:writable, userName:writable, USER_ID:writable, _rooms:writable, _roomsFor:writable, _mm, preds:writable, pk, roomStripSync, roomsLoad, _nativeRoomSent:writable, _nativeApp, espnLiveRefresh, _espnPhotoUrl, enablePush, _prefsGranted, _syncLivePref, togglePush -- page globals, used inside page.evaluate */
 import http from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
