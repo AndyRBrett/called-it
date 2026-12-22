@@ -37,6 +37,7 @@
 #   check:announcer — ring-announcer intros read the same words in the browser and the pro voice, built from the card only; the pro voice is hosts-only, capped and kept
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:mycards   — My Cards reports each card's record, points and finish the way the card-scoped board scored it
+#   check:fighterpage — a fighter's UFC wins and losses by method come from the fights, not the career record
 #   check:clash     — Quick Pick's style clash ranks each fighter against the roster, keeps only shared axes, names the real edges and draws with DOM calls only
 #   check:walkclock — the walkout clock skips bouts that are over, runs forward on five-minute marks, follows a live card and costs a five-rounder longer
 #   check:sim       — the Fight Sim follows the model's win chance, adds up, keeps finishes inside the bout's rounds, is the same on every open and writes text only
@@ -226,6 +227,9 @@ jobs:
       - name: My Cards test
         if: inputs.scope != 'data'
         run: npm run check:mycards
+      - name: Fighter page numbers
+        if: inputs.scope != 'data'
+        run: npm run check:fighterpage
       - name: Style clash test
         if: inputs.scope != 'data'
         run: npm run check:clash

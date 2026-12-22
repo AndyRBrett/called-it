@@ -439,7 +439,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .tape-v{font-size:12px;color:var(--text);margin-top:8px;line-height:1.4;font-style:italic}
 .tape-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .bot-call{margin-top:8px}
-.bot-call-btn,.tape-poster-btn{background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:5px 11px;font:600 12px var(--font-body);cursor:pointer}
+.bot-call-btn,.tape-poster-btn{background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:8px 14px;min-height:40px;font:600 13px var(--font-body);cursor:pointer}
 .bot-call-btn:disabled{opacity:.6;cursor:default}
 .bot-call-line{font-size:13px;line-height:1.45;color:var(--text);background:var(--card2);border-left:3px solid var(--gold);border-radius:8px;padding:7px 10px}
 .tape-acts .bot-call{margin-top:0}
@@ -479,6 +479,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .mc-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:9px 2px;min-height:52px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
 button.mc-row{cursor:pointer}
 .mc-row.win .mc-row-rank{color:var(--gold)}
+.mc-row[hidden]{display:none}
+.mc-more{width:100%;min-height:44px;margin-top:4px;background:none;border:1px solid var(--border2);border-radius:10px;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
 .mc-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-row-sub{font-size:11px;color:var(--muted);margin-top:1px}
 .mc-row-l{min-width:0}
@@ -590,6 +592,7 @@ button.mc-row{cursor:pointer}
 .lb-detail{font-size:11px;color:var(--muted)}
 .lb-parts{flex:1 0 100%;padding-left:38px;margin-top:-4px;display:flex;flex-wrap:wrap;gap:2px 12px;line-height:1.5}
 .lb-parts>span{white-space:nowrap}
+.lb-parts-in{padding:8px 14px;margin:0;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted2)}
 .lb-titles{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
 .lb-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-retry .nm-btn{width:auto;min-width:150px;min-height:44px;margin-top:14px}
@@ -604,9 +607,9 @@ button.mc-row{cursor:pointer}
 .lb-streak.lb-streak-0{background:var(--pill-bg);color:var(--muted);border-color:var(--border)}
 .lb-belt-chip{font-size:11px;font-weight:700;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);border-radius:10px;padding:1px 6px;white-space:nowrap;flex-shrink:0;letter-spacing:.02em}
 .lb-actions{display:flex;gap:8px;padding:10px 12px 0;flex-shrink:0}
-.lb-action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:10px 4px 8px;min-height:54px;cursor:pointer;color:var(--text);font-family:inherit;position:relative;transition:background .15s}
+.lb-action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:5px 4px;min-height:46px;cursor:pointer;color:var(--text);font-family:inherit;position:relative;transition:background .15s}
 .lb-action:active{background:var(--card2)}
-.lb-action-ico{font-size:19px;line-height:1}
+.lb-action-ico{font-size:17px;line-height:1}
 .lb-action-lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);white-space:nowrap}
 .lb-action .chal-badge{top:6px;right:calc(50% - 22px)}
 .lb-chal-btn{background:none;border:1px solid var(--border2);border-radius:8px;width:28px;height:28px;font-size:13px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;opacity:.75;transition:opacity .15s}
@@ -883,7 +886,6 @@ body.sport-other .ps-all{display:none}
    band per card with its bouts in corners. */
 .sport-hero{padding:var(--sec) var(--gut)}
 .sport-hero .cd-wrap{display:flex}
-.sport-stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:0 var(--gut) var(--sec)}
 /* Ranks: sport + room on one row, the UFC-only period tabs beneath it. */
 .lb-ctl{padding:10px 12px 2px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .lb-ctl-row{display:flex;align-items:center;gap:8px}
@@ -898,8 +900,9 @@ body.sport-other .ps-all{display:none}
 .lb-ctl-row .sport-bar[hidden]+.lb-room-btn{margin:0 auto}
 .lb-seg{display:flex;flex:1;gap:3px;padding:3px;background:var(--card);border:1px solid var(--border);border-radius:12px}
 .lb-seg .ftab{flex:1;border:none;border-radius:9px;padding:7px 6px}
-.sport-board-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 4px 10px;font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.06em;color:var(--text)}
-.sport-board-hdr small{font:500 11.5px var(--font-body);letter-spacing:0;color:var(--muted)}
+.lb-empty-go{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;flex:none;width:auto}
+.sport-board-hdr{display:flex;flex-direction:column;gap:4px;margin:2px 4px 10px;font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.06em;color:var(--text)}
+.sport-board-hdr small{font:500 12px/1.4 var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
 /* A player on the board: the row, its next-card picks and its history are one
    card, closed at the bottom by whichever is last. */
 .lb-item,.sport-board-item{margin-bottom:8px}
@@ -1085,6 +1088,10 @@ body.sport-other .ps-all{display:none}
   background:currentColor;opacity:.3;margin-right:6px;vertical-align:middle}
 .lb-scope-btn.active{background:none;color:var(--red);border-color:var(--red);box-shadow:none}
 .lb-scope-btn.active::before{opacity:1}
+/* The whole history, opened from the Picks tab. It used to sit on the home
+   screen all the time, saying what the Picks tab says, with "reset all picks"
+   one stray tap away. */
+.picks-widget:not(.pw-on){display:none!important}
 .picks-widget{background:var(--card);border-top:1px solid var(--border);margin:0 var(--gut) var(--sec);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card)}
 .picks-toggle{width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:var(--font-body);transition:background .15s}
 .picks-toggle:hover{background:rgba(255,255,255,.02)}
@@ -1129,6 +1136,18 @@ body.sport-other .ps-all{display:none}
 .ev-band.ev-collapsed{border-bottom:1px solid var(--border);border-radius:14px;margin-bottom:var(--sec)}
 .ev-band .ev-collapse-btn{transform:rotate(180deg)}
 .ev-band.ev-collapsed .ev-collapse-btn{transform:none}
+/* Closed, a card is two short lines: when it is, who's fighting and how much of
+   it you've picked, with Quick Pick beside them. Where and on what channel are
+   inside. Five of these used to be two and a half phones of scrolling. */
+.ev-band.ev-collapsed{padding:11px 42px 11px 14px;border-top-width:1px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.ev-collapsed>.ev-num{grid-column:1;margin-bottom:4px;letter-spacing:.05em}
+.ev-collapsed>.ev-name{grid-column:1;font-size:19px;margin:0;line-height:1.1}
+.ev-collapsed>.ev-row,.ev-collapsed .ev-pre,.ev-collapsed .b-ppv{display:none}
+.ev-collapsed>.ev-badges{display:contents}
+.ev-collapsed .badge{grid-column:1;justify-self:start;background:none;border:0;padding:0;margin-top:4px;letter-spacing:.02em;text-transform:none;font-size:12px;font-weight:500;color:var(--muted)}
+.ev-collapsed .b-title{display:none}
+.ev-collapsed .ev-qp{grid-column:2;grid-row:1/span 3;margin:0}
+.ev-collapsed>.ev-collapse-btn{top:50%;margin-top:-10px}
 .badge{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
 .b-next{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
 .b-title{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
@@ -1183,8 +1202,7 @@ body.sport-other .ps-all{display:none}
 @media(max-width:430px){.mu{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:6px}.vc{width:28px}}
 .vs{font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--red);opacity:.55;text-align:center;display:block;letter-spacing:.06em}
 .wcsm{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;line-height:1.3;letter-spacing:.04em;width:60px}
-.stats-hint{font-size:11px;color:var(--muted);margin-top:2px}
-.ft.ftr .stats-hint{text-align:right}
+.stats-hint{font-size:11px;color:var(--muted2);align-self:center;margin:0 3px}
 .ft-click{cursor:pointer}
 .ft-click:hover .fn{opacity:.75}
 .cd-other{display:block;width:100%;min-height:44px;margin:var(--sec) 0 0;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
@@ -1243,15 +1261,15 @@ body.sport-other .ps-all{display:none}
 .trash-err-detail{font-size:11px;color:var(--muted);margin-top:8px;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .ai-err{font-size:12px;color:var(--loss)}
 /* AI event toolbar */
-.ai-event-toolbar{display:flex;gap:8px;padding:10px 16px 6px;border-bottom:1px solid var(--border)}
+.ai-event-toolbar{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border)}
 .ai-event-btn{flex:1;background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);font:600 11px var(--font-body);letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;border-radius:8px;cursor:pointer;transition:color .15s,background .15s,border-color .15s;display:flex;align-items:center;justify-content:center;gap:5px}
 .ai-event-btn:hover{color:var(--text);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
 .ai-event-btn.btn-gold{border-color:var(--gold-border);color:var(--gold)}
-.ev-watch-plan{margin:9px 16px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--btn-bg);color:var(--text)}
-.ev-watch-summary{cursor:pointer;min-height:44px;padding:11px 12px;line-height:22px}
+.ev-watch-plan{margin:0;border-bottom:1px solid var(--border);color:var(--text);font-size:14px}
+.ev-watch-summary{cursor:pointer;min-height:44px;padding:11px 16px;line-height:22px}
 .ev-watch-summary strong{margin-left:4px}
 .ev-watch-summary span{float:right;color:var(--muted2);font-size:12px}
-.ev-watch-body{padding:0 12px 10px}
+.ev-watch-body{padding:0 16px 10px}
 .ev-watch-note{margin:6px 0;color:var(--muted2);font-size:12px}
 .ev-watch-note:empty{display:none}
 .ev-watch-times{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
@@ -1308,7 +1326,7 @@ body.sport-other .ps-all{display:none}
 .chat-bubble.claude{align-self:flex-start;background:var(--card2);color:var(--muted2);border-radius:12px 12px 12px 3px;border:1px solid var(--border)}
 .chat-bubble.loading{opacity:.6;font-style:italic;color:var(--muted)}
 .quick-qs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.quick-q{background:var(--pill-bg);border:1px solid var(--border);color:var(--muted2);font-size:11px;padding:5px 10px;border-radius:20px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
+.quick-q{background:var(--pill-bg);border:1px solid var(--border);color:var(--text);font-size:13px;min-height:36px;padding:6px 12px;border-radius:20px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
 .quick-q:hover{background:var(--btn-bg);color:var(--text)}
 .chat-input-row{display:flex;gap:8px;align-items:center}
 .chat-input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--border2);color:var(--text);font:16px var(--font-body);padding:9px 12px;border-radius:10px;outline:none}
@@ -1363,7 +1381,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .ps-st.win{color:var(--green)}
 .ps-st.loss{color:var(--loss)}
 .ps-cta[hidden]{display:none}
-.ps-all{background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
+.ps-foot{display:flex;justify-content:center;gap:18px}
+.ps-all{min-height:44px;background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
 /* Keep the 30px visual circle but extend the touch target to ~44px (WCAG/Apple min) */
 .install-close,.modal-xbtn,.cmp-xbtn,.nm-xbtn,.share-modal-xbtn,.wn-close,.lb-info-btn,.lb-chal-btn,.lock-btn{position:relative}
 .install-close::before,.modal-xbtn::before,.cmp-xbtn::before,.nm-xbtn::before,.share-modal-xbtn::before,.wn-close::before,.lb-trash-close::before{content:"";position:absolute;inset:-7px}
@@ -1371,12 +1390,26 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-chal-btn::before{content:"";position:absolute;inset:-8px -6px}
 .lock-btn::before{content:"";position:absolute;inset:-8px -4px}
 .modal-name{font-family:var(--font-display);text-transform:uppercase;font-size:28px;letter-spacing:.05em;line-height:1}
-.modal-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.m-top{gap:14px;margin-bottom:16px;align-items:center}.m-top .modal-xbtn{align-self:flex-start;flex-shrink:0}
+.m-id{flex:1;min-width:0}.m-id .modal-name{font-size:26px;overflow-wrap:anywhere}.m-id .modal-sub{margin:5px 0 0}
+.ft-photo.m-photo{width:64px;height:64px;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);font:700 20px var(--font-display)}
 .modal-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
 .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .ms{background:var(--card2);border-radius:10px;padding:12px 14px;border:1px solid var(--border)}
 .ms-val{font-family:var(--font-display);text-transform:uppercase;font-size:24px}
 .ms-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;margin-top:3px;letter-spacing:.08em;font-weight:500}
+#mGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mGrid .ms{padding:10px}#mGrid .ms-val{font-size:20px}#mGrid .ms-lbl{letter-spacing:.03em;line-height:1.3}
+.modal-next{font:600 13px/1.4 var(--font-body);color:var(--text);margin-top:3px}.modal-next[hidden]{display:none}
+.m-sec{margin-top:16px}
+.m-sec h3{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+.m-how{display:grid;grid-template-columns:82px 1fr 22px;gap:10px;align-items:center;font-size:13px;color:var(--text);padding:3px 0}
+.m-how-t{height:8px;border-radius:4px;background:var(--border);overflow:hidden}.m-how-t i{display:block;height:100%;border-radius:4px;background:var(--green)}.m-how.loss .m-how-t i{background:var(--loss)}
+.m-how b{text-align:right;font-variant-numeric:tabular-nums}
+.m-lf{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}.m-lf:last-child{border-bottom:0}
+.m-lf .form-pill{min-width:22px;text-align:center}
+.m-lf-t{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--text)}.m-lf-t small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+.m-lf-w{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .mbar-wrap{margin-top:10px}
 .mbar-lbl{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
 .mbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
@@ -1646,9 +1679,14 @@ button.ps-row:hover{background:var(--btn-bg)}
 .lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:40px;min-height:40px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
 .lb-szn-r{display:flex;gap:8px;font-size:12px;line-height:1.45;color:var(--text);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.lb-szn-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;margin-top:6px;border-top:1px solid var(--border);font-size:12px;color:var(--muted2)}
+.lb-szn-more>summary::-webkit-details-marker{display:none}
+.lb-szn-more>summary::after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.lb-szn-more[open]>summary::after{transform:rotate(225deg)}
 .lb-szn-r+.lb-szn-r{margin-top:6px;padding-top:0;border-top:0}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .lb-szn-race{margin:-4px 0 10px;padding:6px 10px 8px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-szn-race>.tape-in{margin:4px 0 0;border:0;padding:4px 0 0;background:none}
 .lb-szn-race>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--text);min-height:28px;display:flex;align-items:center;gap:6px}
 .lb-race-svg{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}
 .lb-race-grid{stroke:var(--border);stroke-width:1}
@@ -2029,6 +2067,28 @@ body.tv-on .tabbar{display:none}
 .toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%) translateY(calc(-100% - 40px))}
 .toast.top.show{transform:translateX(-50%) translateY(0)}
 @media(min-width:420px){.fn{font-size:27px}.fn.fsm{font-size:22px}}
+/* Searching takes the row: the field used to open half off the screen, behind
+   eleven weight classes. */
+.search-x{display:none;background:none;border:0;color:var(--text);font:600 14px var(--font-body);min-height:44px;padding:0 4px 0 8px;cursor:pointer;flex-shrink:0}
+/* Weight classes and the name box open from the magnifier; the row stays while a
+   weight class is on, so there's always a way back to All. */
+.filter-wrap:not(.searching):not(.filtering){display:none}
+.filter-wrap:not(.searching)>.search-input{display:none}
+.filter-wrap.searching{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;overflow:visible}
+.filter-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-wrap.searching>.filter-tabs{grid-column:1/-1;grid-row:2}
+.filter-tabs .ftab{flex-shrink:0}
+.filter-wrap.filtering:not(.searching) .ftab[data-f="all"]{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:8px 0 8px -4px var(--card)}
+.filter-wrap.searching>.search-input{flex:1;width:auto;min-width:0;min-height:44px}
+.filter-wrap.searching>.search-x{display:block}
+.search-more{margin:0 var(--gut) var(--sec);background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px 4px}
+.search-more[hidden]{display:none}
+.search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
+.search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
+h2+.search-hit{border-top:0}
+.search-hit span{flex:1;min-width:0}.search-hit small{font-weight:400;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.search-none{font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.45}
 .search-input{background:var(--btn-bg);border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:20px;font:500 12px var(--font-body);outline:none;width:130px;flex-shrink:0;transition:border-color .15s}
 .search-input:focus{border-color:var(--border2)}
 .search-input::placeholder{color:var(--muted)}
@@ -2744,9 +2804,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="noche-flor" aria-hidden="true"></div>
 <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
-    <div class="modal-top"><div class="modal-name" id="mName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
-    <div class="modal-photo-row" id="mPhotoRow" style="display:none"><img id="mPhoto" src="" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--border2);flex-shrink:0"></div>
-    <div class="modal-sub" id="mSub"></div>
+    <div class="modal-top m-top"><div id="mPhoto"></div><div class="m-id"><div class="modal-name" id="mName"></div>
+    <div class="modal-sub" id="mSub"></div><div class="modal-next" id="mNext" hidden></div></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
     <div class="modal-grid" id="mGrid"></div>
     <div id="mBars"></div>
   </div>
@@ -3067,7 +3126,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button type="button" class="modal-xbtn" onclick="closeBot()" aria-label="Close">✕</button></div>
     <div class="quick-qs" id="botQuickQs"></div>
     <div class="chat-history" id="botHistory"></div>
-    <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask anything about MMA or this app…" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
+    <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask about MMA or the app" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
   </div>
 </div>
 <!-- The Picks tab: this week's card at a glance (one row per bout), not the
@@ -3078,7 +3137,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="ps-sum" id="psSum"></div>
     <button class="cd-cta ps-cta" id="psCta" hidden></button>
     <div class="ps-list" id="psList"></div>
-    <button class="ps-all" onclick="closePicksSheet();_openPicksHistory()">See all past picks</button>
+    <div class="ps-foot"><button class="ps-all" onclick="closePicksSheet();_openPicksHistory()">See all past picks</button><button class="ps-all" id="psShare" onclick="closePicksSheet();openShare()">Share picks</button></div>
   </div>
 </div>
 <div class="modal-bg" id="parlayModal" onclick="if(event.target===this)closeParlay()">
@@ -3098,7 +3157,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
   <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="15" y="27.5" width="10" height="10" rx="2" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
-    <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters" title="Search fighters">
+    <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters and weight classes" title="Search fighters and weight classes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
     </button>
   </div>
@@ -3266,17 +3325,17 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="cd-wrap" id="cd-wrap" style="display:none">
     <svg class="noche-agave" aria-hidden="true" viewBox="0 0 240 132"><use href="#noche-agave"/></svg>
     <div class="cd-info">
-      <div class="cd-label">Next Event</div>
+      <div class="cd-label" id="cd-label">Next event</div>
       <h2 class="cd-event" id="cd-event"></h2>
       <div class="cd-when" id="cd-when"></div>
     </div>
     <div class="cd-timer" id="cd-timer"></div>
     <div class="cd-picks" id="cd-picks" hidden>
-      <div class="cd-picks-row"><span>Your picks</span><span id="cd-picks-n"></span></div>
+      <div class="cd-picks-row"><span id="cd-picks-l">Your picks</span><span id="cd-picks-n"></span></div>
       <div class="cd-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-bar-fill"></div></div>
-      <div class="cd-picks-row"><span>Methods</span><span id="cd-methods-n"></span></div>
+      <div class="cd-picks-row"><span id="cd-methods-l">Methods</span><span id="cd-methods-n"></span></div>
       <div class="cd-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-methods-fill"></div></div>
-      <div class="cd-picks-row" id="cd-locks-row"><span>Locks 🔒</span><span id="cd-locks-n"></span></div>
+      <div class="cd-picks-row" id="cd-locks-row"><span id="cd-locks-l">Locks 🔒</span><span id="cd-locks-n"></span></div>
       <div class="cd-bar" id="cd-locks-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-locks-fill"></div></div>
       <button class="cd-cta" id="cd-cta" onclick="heroCta()" hidden></button>
     </div>
@@ -3301,6 +3360,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="feed-body" id="feedBody"></div>
 </div>
 <div class="filter-wrap">
+  <div class="filter-tabs" role="group" aria-label="Weight class">
   <button class="ftab active" data-f="all" onclick="setFilter(this)">All</button>
   <button class="ftab" data-f="Heavyweight" onclick="setFilter(this)">Heavyweight</button>
   <button class="ftab" data-f="Light Heavyweight" onclick="setFilter(this)">Lt. Heavyweight</button>
@@ -3313,8 +3373,11 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="ftab" data-f="Women's Strawweight" onclick="setFilter(this)">W. Strawweight</button>
   <button class="ftab" data-f="Women's Bantamweight" onclick="setFilter(this)">W. Bantamweight</button>
   <button class="ftab" data-f="Women's Flyweight" onclick="setFilter(this)">W. Flyweight</button>
-  <input type="search" class="search-input" id="fighterSearch" placeholder="Search fighter..." aria-label="Search for a fighter" oninput="setSearch(this.value)">
+  </div>
+  <input type="search" class="search-input" id="fighterSearch" placeholder="Search any fighter" aria-label="Search for a fighter" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" onfocus="searchOpen(true)" oninput="setSearch(this.value)">
+  <button type="button" class="search-x" id="searchX" onclick="closeSearch()">Cancel</button>
 </div>
+<div class="search-more" id="searchMore" role="region" aria-label="Fighter pages" hidden></div>
 <div class="picks-widget" id="picksWidget" style="display:none">
   <div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">
     <button class="picks-toggle" id="picksToggle" onclick="togglePicks()" style="border-bottom:none;flex:1">
@@ -3794,7 +3857,7 @@ function openPickChat(ev,ei){openBot("Card",ev);}
 // fightbot-guide:start
 var _botHist=[],_botBusy=false,_botScreen="",_botLocked=false,_botFocusTimer=null,_botCard=null,_botController=null,_botRequestId=0;
 var BOT_TURNS=6,BOT_TURN_MAX=600;
-var BOT_QUICK=["Explain a rear-naked choke","Who has the edge in the main event?","Best underdog on the next card?","How does scoring work?","How do locks work?","How do I join a room?","How do I turn on notifications?"];
+var BOT_QUICK=["Who has the edge in the main event?","Best underdog on the next card?","How does scoring work?","How do I join a room?","Explain a rear-naked choke"];
 function _botBubble(role,text){
   var hEl=document.getElementById("botHistory");
   var b=document.createElement("div");b.className="chat-bubble "+(role==="user"?"user":"claude");b.textContent=text;
@@ -3819,7 +3882,7 @@ function openBot(screen,card){
     _botHist.forEach(function(h){_aiSourceLinks(_botBubble(h.role,h.text),h.sources);});
   }
   var qq=document.getElementById("botQuickQs");qq.innerHTML="";
-  (_botCard?["Who should I pick in the main event?","Recommend my main-card picks","Best underdog value?","Parlay suggestions?","How do locks work?"].concat(BOT_QUICK.slice(0,1)):BOT_QUICK).forEach(function(q){
+  (_botCard?["Who should I pick in the main event?","Recommend my main-card picks","Best underdog value?","Parlay suggestions?","How do locks work?"]:BOT_QUICK).forEach(function(q){
     var b=document.createElement("button");b.className="quick-q";b.textContent=q;
     b.onclick=function(){document.getElementById("botInput").value=q;sendBot();};
     qq.appendChild(b);
@@ -3878,7 +3941,7 @@ function _botStatsLine(p){
   if(s.slpm!=null)b.push(s.slpm+" strikes landed/min"+(s.acc!=null?" ("+s.acc+"% acc)":""));
   if(s.td!=null)b.push(s.td+" TD/15min");
   if(s.tdd!=null)b.push(s.tdd+"% TD def");
-  if(s.ko!=null||s.sub!=null)b.push((s.ko||0)+" KO, "+(s.sub||0)+" sub wins");
+  if(s.ko!=null||s.sub!=null)b.push("UFC "+(s.ko||0)+" KO, "+(s.sub||0)+" sub wins");
   if(s.stn)b.push(s.stn);
   if(s.rch)b.push("reach "+s.rch);
   // Newest first; opponents named for the last two only.
@@ -5268,10 +5331,29 @@ function focusSearch(){
   // promotion's view: go back to UFC first so the box is there to type in.
   if(document.body.classList.contains("sport-other")&&typeof setSport==="function")setSport("ufc");
   var i=document.getElementById("fighterSearch");if(!i)return;
-  i.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  setTimeout(function(){i.focus({preventScroll:true});},250);
+  // Focus inside the tap itself: iOS only brings the keyboard up then.
+  searchOpen(true);i.focus({preventScroll:true});
+  var top=i.closest(".filter-wrap").getBoundingClientRect().top+window.scrollY,hd=document.querySelector("header");
+  window.scrollTo({top:Math.max(0,top-(hd?hd.getBoundingClientRect().height:60)-4),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
 // The hero's "Your picks" row and its button, for the card the countdown shows.
+// Your night so far, once a card is under way: how many you've got right, the
+// points they earned (the board's own pickPts, missed locks included) and how
+// many of your picks are still to come. null before a result, or with no picks.
+function heroNight(ev){
+  var o={right:0,done:0,left:0,pts:0};
+  if(!ev||!ev.fights||evConcluded(ev))return null;
+  ev.fights.forEach(function(f){
+    var k=_myPickKey(ev,f);if(!k||pickSendState(k)==="missed")return;
+    if(!boutDecided(f)){o.left++;return;}
+    if(!f.winner)return;
+    o.done++;if(nmEq(f.winner,preds[k]))o.right++;
+    o.pts+=pickPts({pick:preds[k],method:preds_method[k]||"",confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date},
+      {winner:f.winner,method:f.method||"",odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
+  });
+  o.pts=Math.round(o.pts*10)/10;
+  return o.done?o:null;
+}
 function _heroPicks(ev,live){
   var box=document.getElementById("cd-picks");if(!box)return;
   if(!ev||!ev.fights||!ev.fights.length){box.hidden=true;return;}
@@ -5293,7 +5375,8 @@ function _heroPicks(ev,live){
   else if(mOpen)cta="Finish your methods",act="method";
   else if(live)cta="Follow it live",act="live";
   else if(picked&&!evConcluded(ev))cta="Share your picks",act="share";
-  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts;
+  var night=heroNight(ev);
+  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
   startCardSync();roomStripSync();
@@ -5305,6 +5388,15 @@ function _heroPicks(ev,live){
   document.getElementById("cd-locks-row").hidden=document.getElementById("cd-locks-bar").hidden=!lockOn;
   document.getElementById("cd-locks-n").textContent=locks+" of "+LOCKS_PER_CARD;
   document.getElementById("cd-locks-fill").style.width=Math.round(locks/LOCKS_PER_CARD*100)+"%";
+  // Under way, how it's going matters and how full the card is doesn't.
+  var put=function(id,l,n,w){document.getElementById("cd-"+id+"-l").textContent=l;if(n==null)return;
+    document.getElementById("cd-"+id+"-n").textContent=n;document.getElementById(id==="picks"?"cd-bar-fill":"cd-"+id+"-fill").style.width=Math.max(0,Math.min(100,Math.round(w*100)))+"%";};
+  if(night){
+    document.getElementById("cd-locks-row").hidden=document.getElementById("cd-locks-bar").hidden=false;
+    put("picks","Right",night.right+" of "+night.done,night.right/night.done);
+    put("methods","Points",String(night.pts).replace("-","\u2212"),night.pts/(night.done*1.5));
+    put("locks","To come",night.left+" of "+picked,picked?night.left/picked:0);
+  }else{put("picks","Your picks");put("methods","Methods");put("locks","Locks 🔒");}
   var b=document.getElementById("cd-cta");
   b.hidden=!act;b.textContent=cta;b.dataset.act=act;
 }
@@ -5412,6 +5504,7 @@ function renderPicksSheet(){
 function _openPicksHistory(){
   var w=document.getElementById("picksWidget");
   if(!w||w.style.display==="none"){toast("No past picks yet.");return;}
+  w.classList.add("pw-on");
   if(!_isOpen("picksBody"))togglePicks();
   w.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
@@ -6262,6 +6355,8 @@ function updateCountdown(){
     if(when.textContent!==wt)when.textContent=wt;
   }
   _heroPicks(ev,diff<=0&&!evConcluded(ev));
+  var lb=document.getElementById("cd-label"),lt=evConcluded(ev)?"Last event":!isNaN(h)&&(diff<=0||ev.fights.some(boutDecided))?"Live now":"Next event";
+  if(lb&&lb.textContent!==lt)lb.textContent=lt;
   var timer=document.getElementById("cd-timer");
   if(isNaN(h)){
     // No start time set yet (e.g. "TBD") — show the date instead of a NaN timer
@@ -6312,8 +6407,10 @@ setInterval(updateCountdown,1000);
 var _animRender=true;
 function setFilter(btn){
   curFilter=btn.getAttribute("data-f")||"all";
-  document.querySelectorAll(".ftab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".filter-tabs .ftab").forEach(function(t){t.classList.remove("active");});
   btn.classList.add("active");
+  document.querySelector(".filter-wrap").classList.toggle("filtering",curFilter!=="all");
+  var tabs=btn.parentNode;if(curFilter!=="all")tabs.scrollLeft=btn.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-btn.offsetWidth)/2;
   _animRender=true;
   render();
 }
@@ -6347,32 +6444,102 @@ function syncLbModeBar(){
 function matchFilter(f){
   if(curFilter!=="all"&&f.wc!==curFilter)return false;
   if(!curSearch)return true;
-  return f.f1.n.toLowerCase().indexOf(curSearch)>-1||f.f2.n.toLowerCase().indexOf(curSearch)>-1;
+  return _nmFold(f.f1.n).indexOf(curSearch)>-1||_nmFold(f.f2.n).indexOf(curSearch)>-1;
 }
-function setSearch(v){curSearch=v.trim().toLowerCase();_animRender=true;render();}
+function setSearch(v){curSearch=_nmFold(v.trim());_animRender=true;render();searchMore();}
+function searchOpen(on){var w=document.querySelector(".filter-wrap");if(w)w.classList.toggle("searching",!!on);}
+function closeSearch(){
+  var i=document.getElementById("fighterSearch");if(!i)return;
+  i.value="";i.blur();searchOpen(false);if(curSearch)setSearch("");else searchMore();
+}
+// Fighters whose name matches, best first: a name that starts with what was
+// typed (first name or last) before one that only contains it, then by rank.
+function searchFighters(q,stats,max){
+  if(!q||q.length<2)return [];
+  return Object.keys(stats||{}).map(function(n){
+    var k=_nmFold(n),at=k.indexOf(q);if(at<0)return null;
+    return {n:n,s:stats[n],front:at===0||k.charAt(at-1)===" "?0:1,rk:(typeof RANKINGS!=="undefined"&&RANKINGS[n])||99};
+  }).filter(Boolean).sort(function(a,b){return a.front-b.front||a.rk-b.rk||(a.n<b.n?-1:1);}).slice(0,max||6);
+}
+// Under the search box: anyone we have numbers for, on a card or not.
+function searchMore(){
+  var box=document.getElementById("searchMore");if(!box)return;
+  box.textContent="";box.hidden=curSearch.length<2;if(box.hidden)return;
+  var hits=searchFighters(curSearch,typeof FIGHTER_STATS!=="undefined"?FIGHTER_STATS:{},6);
+  var on=EVENTS.some(function(ev){return !evConcluded(ev)&&ev.fights.some(matchFilter);});
+  if(hits.length){
+    var h=document.createElement("h2");h.textContent="Fighter pages";box.appendChild(h);
+    hits.forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.className="search-hit";
+      var t=document.createElement("span");t.textContent=x.n;b.appendChild(t);
+      var m=document.createElement("small");m.textContent=[x.rk<99?"#"+x.rk:"",x.s.rec||""].filter(Boolean).join(" · ");b.appendChild(m);
+      b.onclick=function(){openFighter({n:x.n,r:x.s.rec||"",s:x.s});};box.appendChild(b);
+    });
+  }
+  if(!on){var p=document.createElement("p");p.className="search-none";p.style.marginTop=hits.length?"10px":"0";
+    p.textContent=hits.length?"No fight on the upcoming cards for that name.":"Nobody by that name yet. Check the spelling, or try the last name.";box.appendChild(p);}
+}
 
+// fighter-record:start
+// A fighter's UFC results by method. The KO and submission counts in
+// FIGHTER_STATS are UFC wins only, while `rec` is the whole career, so taking
+// one from the other called every win outside the UFC a decision (Yair
+// Rodriguez: 16 of 21, when six of his eleven UFC wins went to the judges).
+// `res` lists every UFC fight; a short `form` (under five) is every fight too.
+// null when neither says how many UFC wins there are.
+function ufcRecord(st){
+  if(!st)return null;
+  var list=Array.isArray(st.res)&&st.res.length?st.res
+    :Array.isArray(st.form)&&st.form.length&&st.form.length<5?st.form.map(function(x){return x?x.r+" "+x.m:"";}):null;
+  if(!list)return null;
+  var out={n:0,w:{n:0,ko:0,sub:0,dec:0,other:0},l:{n:0,ko:0,sub:0,dec:0,other:0}};
+  list.forEach(function(x){
+    var m=/^([WLD])\S*\s+(\S+)/.exec(String(x||""));if(!m)return;
+    out.n++;var side=m[1]==="W"?out.w:m[1]==="L"?out.l:null;if(!side)return;
+    side.n++;side[/ko/i.test(m[2])?"ko":/sub/i.test(m[2])?"sub":/dec/i.test(m[2])?"dec":"other"]++;
+  });
+  return out.n?out:null;
+}
+// The last few UFC fights, newest first: result, opponent, how and when.
+function ufcLastFights(st,max){
+  if(!st||!Array.isArray(st.opp))return [];
+  var full=Array.isArray(st.res)&&st.res.length,src=full?st.res:(st.form||[]);
+  return src.slice(0,max||5).map(function(x,i){
+    if(!st.opp[i])return null;
+    if(!full)return x&&x.r?{r:x.r==="W"||x.r==="L"?x.r:"D",opp:st.opp[i],how:x.m||"",when:""}:null;
+    var m=/^([WLD])\S*\s+(.+?)(?:\s+R(\d))?(?:\s+(\d{4}))?$/.exec(String(x||""));if(!m)return null;
+    var how=({"U-Dec":"Decision","S-Dec":"Split decision","M-Dec":"Majority decision","Sub":"Submission"})[m[2]]||m[2];
+    return {r:m[1],opp:st.opp[i],how:how+(m[3]&&!/Dec/.test(m[2])?", round "+m[3]:""),when:m[4]||""};
+  }).filter(Boolean);
+}
+// fighter-record:end
 function openStats(idx,side){
-  var item=FIGHTS[idx];if(!item)return;
-  var f=side===0?item.fight.f1:item.fight.f2;
+  var item=FIGHTS[idx];if(item)openFighter(side===0?item.fight.f1:item.fight.f2);
+}
+function openFighter(f){
   var s=stOf(f);
   if(!s){toast("Stats not available");return;}
   document.getElementById("mName").textContent=f.n;
-  var subEl=document.getElementById("mSub");subEl.textContent=f.r+(f.rk?" - "+f.rk:"");
-  var photoRow=document.getElementById("mPhotoRow");
-  var photoEl=document.getElementById("mPhoto");
-  photoRow.style.display="none";photoEl.src="";photoEl.alt=f.n+" photo";
-  var wikiName=f.n.replace(/ /g,"_");
-  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(wikiName))
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-    .then(function(data){
-      var img=data&&data.thumbnail&&data.thumbnail.source;
-      if(img){img=img.replace(/\/\d+px-/,"/400px-");photoEl.onload=function(){photoRow.style.display="flex";subEl.style.display="none";};photoEl.src=img;}
-    }).catch(function(){});
+  var subEl=document.getElementById("mSub"),_rl=_fnRankLbl(f);
+  subEl.textContent=[f.r||s.rec||"",_rl==="CHAMP"?"Champion":_rl==="INT"?"Interim champion":_rl?"Ranked "+_rl:""].filter(Boolean).join(" · ");
+  var nxEl=document.getElementById("mNext"),nx=null;
+  EVENTS.forEach(function(ev){if(!nx&&!evConcluded(ev))ev.fights.forEach(function(b){if(!nx&&!boutDecided(b)&&(nmEq(b.f1.n,f.n)||nmEq(b.f2.n,f.n)))nx={ev:ev,opp:nmEq(b.f1.n,f.n)?b.f2.n:b.f1.n};});});
+  nxEl.hidden=!nx;nxEl.textContent=nx?"Next: "+nx.opp+", "+new Date(nx.ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
+  // The photo every other screen uses (_photoInto): only free Commons files, only
+  // a page about a fighter, and listed under Photo credits. This page used to take
+  // whatever picture Wikipedia had under the plain name, which could be somebody
+  // else ("Michael Johnson") or a file we have no licence to show.
+  var ph=document.getElementById("mPhoto"),slot=document.createElement("div"),_iw=f.n.split(/\s+/).filter(Boolean);
+  slot.id="mPhoto";slot.className="ft-photo m-photo";slot.dataset.fn=f.n;slot.setAttribute("aria-hidden","true");
+  slot.textContent=((_iw[0]||"").charAt(0)+(_iw.length>1?_iw[_iw.length-1].charAt(0):"")).toUpperCase();
+  ph.parentNode.replaceChild(slot,ph);_photoInto(slot,f.n,false);
   var grid=document.getElementById("mGrid");grid.innerHTML="";
   function ms(val,lbl){var d=document.createElement("div");d.className="ms";var v=document.createElement("div");v.className="ms-val";v.textContent=val!=null?val:"—";var l=document.createElement("div");l.className="ms-lbl";l.textContent=lbl;d.appendChild(v);d.appendChild(l);return d;}
   var _nd=noFightData(s);
-  grid.appendChild(ms(_nd?"—":s.ko,"KO/TKO Wins"));grid.appendChild(ms(_nd?"—":s.sub,"Sub Wins"));
-  grid.appendChild(ms(_nd?"—":s.slpm,"Sig Str/Min"));grid.appendChild(ms(_nd?"—":s.td,"TD Avg/15"));
+  var _ur=ufcRecord(s);
+  // With every UFC fight on record the wins get a section of their own below.
+  if(!_ur){grid.appendChild(ms(_nd?"—":s.ko,"UFC knockouts"));grid.appendChild(ms(_nd?"—":s.sub,"UFC submissions"));}
+  grid.appendChild(ms(_nd?"—":s.slpm,"Strikes a minute"));grid.appendChild(ms(_nd?"—":s.td,"Takedowns per 15 min"));
   if(s.ht){grid.appendChild(ms(s.ht,"Height"));}
   if(s.rch){grid.appendChild(ms(s.rch,"Reach"));}
   if(s.stn){grid.appendChild(ms(s.stn,"Stance"));}
@@ -6397,19 +6564,33 @@ function openStats(idx,side){
     nb.textContent=_nd?"No UFC fight data yet — striking and grappling numbers appear after their first bout.":"Striking and grappling numbers aren't available for this fighter yet.";
     bars.appendChild(nb);
   }else{
-    bars.appendChild(mbar("Striking Accuracy",s.acc));
-    bars.appendChild(mbar("Takedown Defense",s.tdd));
+    bars.appendChild(mbar("Strikes that land",s.acc));
+    bars.appendChild(mbar("Takedowns stopped",s.tdd));
   }
-  var _mwins=parseInt((s.rec||"0-0-0").split("-")[0])||0;
-  if(_mwins>0&&(s.ko||s.sub)){
-    var finsec=document.createElement("div");finsec.style.cssText="margin-top:10px;background:var(--card2);border-radius:8px;padding:10px 12px;border:1px solid var(--border)";
-    var finlbl=document.createElement("div");finlbl.style.cssText="font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;letter-spacing:.08em";finlbl.textContent="Finishing Profile";finsec.appendChild(finlbl);
-    function finRow(lb,ct,pc){var r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;font-size:12px;padding:2px 0";var l=document.createElement("span");l.style.color="var(--muted)";l.textContent=lb;var v=document.createElement("span");v.style.fontWeight="600";v.textContent=ct+" ("+pc+"%)";r.appendChild(l);r.appendChild(v);return r;}
-    var _dec=_mwins-(s.ko||0)-(s.sub||0);
-    finsec.appendChild(finRow("KO / TKO",s.ko||0,Math.round((s.ko||0)/_mwins*100)));
-    finsec.appendChild(finRow("Submission",s.sub||0,Math.round((s.sub||0)/_mwins*100)));
-    if(_dec>=0)finsec.appendChild(finRow("Decision",_dec,Math.round(_dec/_mwins*100)));
-    bars.appendChild(finsec);
+  var sect=function(title){var d=document.createElement("div");d.className="m-sec";var h=document.createElement("h3");h.textContent=title;d.appendChild(h);bars.appendChild(d);return d;};
+  if(_ur&&_ur.w.n+_ur.l.n){
+    [["w","UFC wins","win"],["l","UFC losses","loss"]].forEach(function(x){
+      var t=_ur[x[0]];if(!t.n)return;
+      var d=sect(x[1]+": "+t.n);
+      [["KO/TKO",t.ko],["Submission",t.sub],["Decision",t.dec],["Other",t.other]].forEach(function(m){
+        if(m[0]==="Other"&&!m[1])return;
+        var row=document.createElement("div");row.className="m-how "+x[2];
+        var l=document.createElement("span");l.textContent=m[0];row.appendChild(l);
+        var tr=document.createElement("span");tr.className="m-how-t";tr.setAttribute("aria-hidden","true");var f=document.createElement("i");f.style.width=Math.round(m[1]/t.n*100)+"%";tr.appendChild(f);row.appendChild(tr);
+        var v=document.createElement("b");v.textContent=String(m[1]);row.appendChild(v);d.appendChild(row);
+      });
+    });
+  }
+  var _lf=ufcLastFights(s,5);
+  if(_lf.length){
+    var ld=sect(_lf.length===1?"Last UFC fight":"Last "+_lf.length+" UFC fights");
+    _lf.forEach(function(x){
+      var row=document.createElement("div");row.className="m-lf";
+      var c=document.createElement("span");c.className="form-pill form-"+x.r.toLowerCase();c.textContent=x.r;row.appendChild(c);
+      var t=document.createElement("span");t.className="m-lf-t";t.textContent=x.opp;
+      var h=document.createElement("small");h.textContent=x.how;t.appendChild(h);row.appendChild(t);
+      var w=document.createElement("span");w.className="m-lf-w";w.textContent=x.when;row.appendChild(w);ld.appendChild(row);
+    });
   }
   var _asOf=statsAsOf(s);
   if(_asOf){
@@ -8297,7 +8478,7 @@ function _tapeRows(f,opts){
   if(num(s1.acc)||num(s2.acc))rows.push(["Str Acc",statVal(s1,s1.acc,"%"),statVal(s2,s2.acc,"%")]);
   if(num(s1.td)||num(s2.td))rows.push(["TD / 15",statVal(s1,s1.td),statVal(s2,s2.td)]);
   if(num(s1.tdd)||num(s2.tdd))rows.push(["TD Def",statVal(s1,s1.tdd,"%"),statVal(s2,s2.tdd,"%")]);
-  if(num(s1.ko)||num(s2.ko))rows.push(["KO Wins",statVal(s1,s1.ko),statVal(s2,s2.ko)]);
+  if(num(s1.ko)||num(s2.ko))rows.push(["UFC KO wins",statVal(s1,s1.ko),statVal(s2,s2.ko)]);
   if(num(s1.sub)||num(s2.sub))rows.push(["Sub Wins",statVal(s1,s1.sub),statVal(s2,s2.sub)]);
   return rows;
 }
@@ -8763,12 +8944,12 @@ function openCmp(f1,f2){
       bw.appendChild(bl);bw.appendChild(br);row.appendChild(bw);
       return row;
     }
-    el.appendChild(cmpRow("Sig Str / Min",s1.slpm,s2.slpm,true,true));
-    el.appendChild(cmpRow("Striking Acc %",(s1.acc||0)+"%",(s2.acc||0)+"%",true,true));
-    el.appendChild(cmpRow("TD Defense %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true,true));
-    el.appendChild(cmpRow("TD Avg / 15",s1.td,s2.td,true,true));
-    el.appendChild(cmpRow("KO/TKO Wins",s1.ko,s2.ko,true));
-    el.appendChild(cmpRow("Sub Wins",s1.sub,s2.sub,true));
+    el.appendChild(cmpRow("Strikes a minute",s1.slpm,s2.slpm,true,true));
+    el.appendChild(cmpRow("Strikes that land %",(s1.acc||0)+"%",(s2.acc||0)+"%",true,true));
+    el.appendChild(cmpRow("Takedowns stopped %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true,true));
+    el.appendChild(cmpRow("Takedowns per 15 min",s1.td,s2.td,true,true));
+    el.appendChild(cmpRow("UFC knockouts",s1.ko,s2.ko,true));
+    el.appendChild(cmpRow("UFC submissions",s1.sub,s2.sub,true));
     if(nd1||nd2){
       var cn=document.createElement("div");
       cn.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:8px 0 2px";
@@ -9453,13 +9634,8 @@ function makeFighter(fighter,right,size,regIdx,side,isWinner){
     wrap.classList.add("ft-click");
     (function(ri,si){wrap.onclick=function(){openStats(ri,si);};})(regIdx,side);
     if(size!=="xs"){
-      var hint=document.createElement("div");hint.className="stats-hint";
-      var _wins=parseInt((_fst.rec||"0").split("-")[0])||0;
-      var _hp=[];
-      if(_fst.ko)_hp.push("KO "+_fst.ko);
-      if(_fst.sub)_hp.push("Sub "+_fst.sub);
-      hint.textContent=_hp.length?_hp.join(" · "):"Tap for stats";
-      wrap.appendChild(hint);
+      var hint=document.createElement("span");hint.className="stats-hint";hint.textContent="Stats ›";
+      (wrap.querySelector(".fpills")||wrap).appendChild(hint);
     }
   }
   return wrap;
@@ -10493,6 +10669,10 @@ var WHATS_NEW=[
    desc:"My Cards now splits your points into winners, methods, underdogs and locks, and shows your pick rate on every card. On League, each player's extras are in points, so they add up to the score beside them, and opening a player shows their record card by card."}
   ,{id:"2026-12-22-zzzzzzzzxlab-short",emoji:"⚡",title:"A shorter Fight Lab",
    desc:"Five tabs that all fit on screen, and pages a fraction of the length. Each section on Fight IQ says its headline while closed, and opens on a tap. Dream match now sits beside the upcoming fights in Matchup, where one tap plays a fight out, and the schedule is under Fight Week."}
+  ,{id:"2026-12-22-zzzzzzzzzfighter",emoji:"🥋",title:"Better fighter pages",
+   desc:"Tap a fighter, or search for any of more than 600, to see how their UFC wins and losses came and their last five fights. And once a card is live, the top of the home screen shows how your night is going."}
+  ,{id:"2026-12-22-zzzzzzzzzzshort",emoji:"📱",title:"Less scrolling",
+   desc:"Later cards are one short row each, League fits five players on the first screen, and My Cards opens on your cards. Tap a player on League to see where their points came from. Weight classes now open from the magnifier, and your full pick history from the Picks tab."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11085,6 +11265,20 @@ function _evShut(own,isNext,days,filtered){
   if(own!==undefined)return !!own;
   return !isNext&&!filtered&&days>CARD_OPEN_DAYS;
 }
+// "Sat, Jan 23", with the year only once it isn't the coming one.
+function _evWhen(d){
+  var t=new Date(d+"T12:00:00"),o={weekday:"short",month:"short",day:"numeric"};
+  if(t-Date.now()>300*DAY_MS||Date.now()-t>300*DAY_MS)o.year="numeric";
+  return t.toLocaleDateString(undefined,o);
+}
+// The series name is its own piece, so a closed card can be one line of who's
+// fighting ("Brady vs. Bonfim") and an open one still says what it is.
+function _evNameInto(el,name){
+  var m=/^(UFC Fight Night: )(.+)$/.exec(name);
+  if(!m){el.textContent=name;return;}
+  var a=document.createElement("span");a.className="ev-pre";a.textContent=m[1];
+  el.appendChild(a);el.appendChild(document.createTextNode(m[2]));
+}
 function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var frag=document.createDocumentFragment();
   var du=daysOut(ev.date);
@@ -11093,8 +11287,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var isPPV=/ufc \d/i.test(ev.name);
   var band=document.createElement("div");band.className="ev-band"+(isFeat?" ev-editorial":" ev-future");
   if(_animRender){band.classList.add("ev-reveal");band.style.animationDelay=Math.min(evNum,6)*70+"ms";}
-  var evnum=document.createElement("div");evnum.className="ev-num";evnum.textContent="Event "+(evNum+1)+" of "+visTotal+" - "+fmtDate(ev.date)+" - "+duLabel;band.appendChild(evnum);
-  var evname=document.createElement("div");evname.className="ev-name";evname.textContent=ev.name;band.appendChild(evname);
+  var evnum=document.createElement("div");evnum.className="ev-num";evnum.textContent=_evWhen(ev.date)+" · "+duLabel;band.appendChild(evnum);
+  var evname=document.createElement("div");evname.className="ev-name";_evNameInto(evname,ev.name);band.appendChild(evname);
   var evrow=document.createElement("div");evrow.className="ev-row";
   function det(icon,txt){var d=document.createElement("span");d.className="ev-detail";d.textContent=txt;evrow.appendChild(d);}
   if(ev.venue||ev.loc){det("pin",[ev.venue,ev.loc].filter(Boolean).join(", "));}det("tv",ev.tv);det("clk","Main card "+localClock(ev,ev.time));
@@ -11421,6 +11615,7 @@ function togglePicks(){
   var body=document.getElementById("picksBody");var toggle=document.getElementById("picksToggle");
   body.classList.toggle("open");toggle.classList.toggle("open");
   if(body.classList.contains("open"))renderPicksWidget();
+  else document.getElementById("picksWidget").classList.remove("pw-on");
 }
 
 function buildPastPicksData(){
@@ -11502,7 +11697,7 @@ function render(){
   app.querySelectorAll(".ai-panel.open").forEach(function(el){if(el.dataset.ck)_openAI[el.dataset.ck]=true;});
   app.innerHTML="";
   if(!vis.length){
-    var msg=document.createElement("div");msg.style.cssText="padding:32px 16px;text-align:center;color:var(--muted);font-size:13px";msg.textContent="No fights in this weight class.";app.appendChild(msg);
+    var msg=document.createElement("div");msg.style.cssText="padding:32px 16px;text-align:center;color:var(--muted);font-size:13px";msg.textContent="No fights in this weight class.";if(!curSearch)app.appendChild(msg);
   } else {
     var now2=Date.now();
     var featIdx=-1;
@@ -12616,8 +12811,8 @@ function recapStories(card,ev,ordered,date,standings){
     if(h>=2&&!m)sweep.push({u:u,n:h});
     if(m>=2&&!h)wiped.push({u:u,n:m});
   });
-  if(sweep.length)out.push({em:"🔒",text:_rcNames(sweep.map(function(x){return x.u;}))+" went "+sweep[0].n+"–0 on locks"+(sweep.length>1&&sweep.some(function(x){return x.n!==sweep[0].n;})?" (or better)":"")});
-  if(wiped.length)out.push({em:"🤡",text:_rcNames(wiped.map(function(x){return x.u;}))+" went 0–"+wiped[0].n+" on locks"+(wiped.length>1&&wiped.some(function(x){return x.n!==wiped[0].n;})?" (or worse)":"")});
+  if(sweep.length)out.push({em:"🔒",text:(sweep.length===card.length&&card.length>2?"Everyone":_rcNames(sweep.map(function(x){return x.u;})))+" went "+sweep[0].n+"–0 on locks"+(sweep.length>1&&sweep.some(function(x){return x.n!==sweep[0].n;})?" (or better)":"")});
+  if(wiped.length)out.push({em:"🤡",text:(wiped.length===card.length&&card.length>2?"Everyone":_rcNames(wiped.map(function(x){return x.u;})))+" went 0–"+wiped[0].n+" on locks"+(wiped.length>1&&wiped.some(function(x){return x.n!==wiped[0].n;})?" (or worse)":"")});
   // 🎯 Method sniper: most methods nailed, two or more.
   var mBest=0,mWho=[];
   card.forEach(function(u){
@@ -13566,7 +13761,7 @@ function myFighterLedger(h){
 // a backdrop tap. Every string goes in via textContent: event names come from
 // pick rows and the scraper. A card row opens that card's recap when the app
 // still has the card (openCardRecap reads EVENTS).
-var _mcPrevFocus=null,_mcLocked=false;
+var _mcPrevFocus=null,_mcLocked=false,MC_ROWS=5;
 function _mcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function _mcOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 function _mcPts(p){return (Math.round(p*10)/10)+" pt"+(p===1?"":"s");}
@@ -13608,6 +13803,36 @@ function renderMyCards(h){
       "Your overall pick rate went "+(last>first?"up":"down")+" from "+first+"% to "+last+"% over these cards."));
     if(scored.some(function(c){return c.rank===1;}))body.appendChild(_mcEl("div","rc-sub","Gold bars are cards you won."));
   }
+  // Your cards, latest first: five, then the rest on a tap.
+  body.appendChild(_mcEl("div","rc-sec","Every card"));
+  var list=_mcEl("div","mc-list");
+  h.cards.slice().reverse().forEach(function(c){
+    var canOpen=c.final&&!!_recapEvent(c.date);
+    var r=_mcEl(canOpen?"button":"div","mc-row"+(c.rank===1&&c.final?" win":""));
+    if(canOpen){r.type="button";r.onclick=function(){closeMyCards();openCardRecap(c.date);};}
+    var l=_mcEl("div","mc-row-l");
+    l.appendChild(_mcEl("div","mc-row-name",_wrShort(c.evName)));
+    var bits=[_shortEvDate(c.date)];
+    if(c.perfect)bits.push("perfect card");
+    if(c.dogs)bits.push(c.dogs+(c.dogs===1?" underdog":" underdogs"));
+    if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
+    l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
+    r.appendChild(l);
+    var rt=_mcEl("div","mc-row-r");
+    rt.appendChild(_mcEl("div","mc-row-rank",c.final?(c.rank?"#"+c.rank+" of "+c.of:"–"):_mcWhen(c.date,today)));
+    rt.appendChild(_mcEl("div","mc-row-n",c.final||c.total?c.correct+"/"+c.total+(c.final?"":" so far")+" · "+_mcPts(c.pts):c.picks+" picked"));
+    r.appendChild(rt);
+    if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
+    list.appendChild(r);
+  });
+  var extra=[].slice.call(list.children,MC_ROWS);
+  if(extra.length>1){
+    var mb=_mcEl("button","mc-more","Show "+extra.length+" more cards");mb.type="button";
+    extra.forEach(function(e){e.hidden=true;});
+    mb.onclick=function(){mb.remove();extra.forEach(function(e){e.hidden=false;});if(extra[0].tagName==="BUTTON")extra[0].focus({preventScroll:true});};
+    list.appendChild(mb);
+  }
+  body.appendChild(list);
   // Where your points come from: every finished card's points, split the way
   // the board adds them up. Missed locks can take the locks line below zero.
   if(h.played&&h.pts>0){
@@ -13630,8 +13855,10 @@ function renderMyCards(h){
     bt.appendChild(_mcEl("div","rc-sub",_mcPts(h.best.pts)+" · "+h.best.correct+"/"+h.best.total+" right"+(h.best.rank?" · finished "+_mcOrd(h.best.rank)+" of "+h.best.of:"")));
     bs.appendChild(bt);body.appendChild(bs);
   }
+  // Five fighters backed once each is a list of 1-0s: it waits for a repeat.
   var fl=myFighterLedger(h);
-  if(fl){
+  if(fl)fl.top=fl.top.filter(function(m){return m.picks>1;});
+  if(fl&&(fl.top.length||fl.lucky||fl.bane)){
     body.appendChild(_mcEl("div","rc-sec","Your fighters"));
     var fx=_mcEl("div","mcf");
     if(fl.lucky)fx.appendChild(_mcEl("div","mcf-hl lucky","🍀 Lucky charm: "+fl.lucky.name+", "+fl.lucky.wins+"-0 when you picked them"));
@@ -13648,28 +13875,6 @@ function renderMyCards(h){
     fx.appendChild(fls);
     body.appendChild(fx);
   }
-  body.appendChild(_mcEl("div","rc-sec","Every card"));
-  var list=_mcEl("div","mc-list");
-  h.cards.slice().reverse().forEach(function(c){
-    var canOpen=c.final&&!!_recapEvent(c.date);
-    var r=_mcEl(canOpen?"button":"div","mc-row"+(c.rank===1&&c.final?" win":""));
-    if(canOpen){r.type="button";r.onclick=function(){closeMyCards();openCardRecap(c.date);};}
-    var l=_mcEl("div","mc-row-l");
-    l.appendChild(_mcEl("div","mc-row-name",_wrShort(c.evName)));
-    var bits=[_shortEvDate(c.date)];
-    if(c.perfect)bits.push("perfect card");
-    if(c.dogs)bits.push(c.dogs+(c.dogs===1?" underdog":" underdogs"));
-    if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
-    l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
-    r.appendChild(l);
-    var rt=_mcEl("div","mc-row-r");
-    rt.appendChild(_mcEl("div","mc-row-rank",c.final?(c.rank?"#"+c.rank+" of "+c.of:"–"):_mcWhen(c.date,today)));
-    rt.appendChild(_mcEl("div","mc-row-n",c.final||c.total?c.correct+"/"+c.total+(c.final?"":" so far")+" · "+_mcPts(c.pts):c.picks+" picked"));
-    r.appendChild(rt);
-    if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
-    list.appendChild(r);
-  });
-  body.appendChild(list);
   return true;
 }
 function openMyCards(){
@@ -14894,12 +15099,12 @@ function _rmDetailView(box,r){
   var pickHint=r.show_picks?"👀 Members' picks show here before they lock":"🙈 Picks stay hidden until each fight locks";
   sc.appendChild(_rmSetRow("Picks before lock",pickHint,own?_rmSwitch(!!r.show_picks,"Show picks before lock",function(){setRoomShowPicks(r.id,!r.show_picks);}):null));
   // Seasons (0036).
-  var _sm=seasonMonths(r),smTxt=function(m){return m===12?"the whole year":"every "+(m===1?"month":m+" months");};
+  var _sm=seasonMonths(r),smTxt=function(m){return m===12?"Full year":m===1?"1 month":m+" months";};
   if(own){
     var sms=document.createElement("select");sms.setAttribute("aria-label","Season length");
     SEASON_LENGTHS.forEach(function(m){var o=document.createElement("option");o.value=String(m);o.textContent=smTxt(m);if(m===_sm)o.selected=true;sms.appendChild(o);});
     sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
-    sc.appendChild(_rmSetRow("🏁 Season length","From 2027. A change starts with the season that's running, or the next one. Finished seasons stay as they were.",sms));
+    sc.appendChild(_rmSetRow("🏁 Season length","From 2027. A change starts with this season or the next. Finished ones stay as they were.",sms));
   }else sc.appendChild(_rmSetRow("🏁 Season length","From 2027.",_rmEl("span","rm-val",smTxt(_sm))));
   // Bingo points (0035).
   var _br=bingoRule(r);
@@ -15264,6 +15469,12 @@ function drawRecapPoster(canvas,rc,myBase,call){
 // watching. Its numbers are the room's board, so they move as results land.
 // Both board paths call it: the normal one and the "nobody has picked this
 // card yet" one, which is exactly when a pre-card tape matters most.
+// Weeks out from the card the tape waits behind its own headline.
+function tapeFold(el){
+  var n=el.querySelectorAll(".tape-names>span"),d=_rmEl("details","lb-szn-race");
+  d.appendChild(_rmEl("summary","","🥊 Top two: "+n[0].textContent+" vs "+n[2].textContent));
+  el.classList.add("tape-in");d.appendChild(el);return d;
+}
 function roomTapeEl(rows,room,belt,ev){
   if(!room||!ev||!ev.fights||!ev.fights.length)return null;
   var phase=ev.fights.every(function(f){return f.state==="pre";})?"pre":ev.fights.every(function(f){return f.state==="post";})?"post":"live";
@@ -19073,7 +19284,7 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   var du=daysOut(ev.date),duLabel=du===0?"Tonight":du===1?"Tomorrow":du>0?"In "+du+" days":"Completed";
   var locked=Date.now()>=sportLockMs(ev),feat=isNext&&!locked;
   var band=_spEl("div","ev-band"+(isNext?"":" ev-future"));
-  band.appendChild(_spEl("div","ev-num","Event "+(ei+1)+" of "+total+" - "+fmtDate(ev.date)+" - "+duLabel));
+  band.appendChild(_spEl("div","ev-num",_evWhen(ev.date)+" · "+duLabel));
   band.appendChild(_spEl("div","ev-name",ev.name));
   var evrow=_spEl("div","ev-row");
   var where=[ev.venue,ev.location].filter(Boolean).join(", ");
@@ -19131,13 +19342,6 @@ function renderSportView(){
     cd.appendChild(_sportHeroPicks(promo,next));
     hero.appendChild(cd);app.appendChild(hero);
   }
-  var nB=0,nT=0,nMine=0;
-  evs.forEach(function(ev){ev.bouts.forEach(function(b){nB++;if(b.title)nT++;if(_sportPicks[sportKey(promo,ev.date,b.a,b.b)])nMine++;});});
-  var st=_spEl("div","sport-stats");
-  [[evs.length,"Cards"],[nT,"Titles"],[nB,"Bouts"],[nMine,"My Picks"]].forEach(function(x){
-    var c=_spEl("div","stat");c.appendChild(_spEl("div","sv",String(x[0])));c.appendChild(_spEl("div","sl",x[1]));st.appendChild(c);
-  });
-  app.appendChild(st);
   evs.forEach(function(ev,ei){app.appendChild(sportEventBlock(promo,ev,ei,evs.length,ev===next));});
   _sportTick();          // last: it may re-render the whole view
 }
@@ -19414,10 +19618,14 @@ function renderSportBoard(gen){
     var users=sportStandings(rows,_sportFeed.events,promo);
     body.innerHTML="";
     var hdr=_spEl("div","sport-board-hdr",_sportName(promo)+" standings");
-    hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"UFC scoring: winner 1 · method +½ · underdog bonus · 🔒 ±1"));
+    hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"winner 1 point, right method +0.5, underdog bonus, lock ±1"));
     body.appendChild(hdr);
     _sportBoardCache={promo:promo,users:[],picksOf:Object.create(null)};
-    if(!users.length){body.appendChild(_spEl("div","lb-empty","No "+_sportName(promo)+" picks yet. Pick a card to get on the board."));return users;}
+    if(!users.length){
+      var em=_spEl("div","lb-empty","No "+_sportName(promo)+" picks "+(room?"in this room ":"")+"yet. Make yours and you're first on the board.");
+      var eb=_spEl("button","share-done-btn lb-empty-go","Make "+_sportName(promo)+" picks");eb.type="button";eb.onclick=function(){goTab("cards");};em.appendChild(eb);
+      body.appendChild(em);return users;
+    }
     // Same row as the UFC board (lb-row), so switching sport changes the
     // numbers, not the look. Ties share a rank, like the UFC board.
     var medals=["🥇","🥈","🥉"],rank=0,anyResolved=users.some(function(u){return u.resolved>0;});
@@ -20059,7 +20267,13 @@ function seasonBarEl(season,sNow,months,rows,sorted,today,history){
   var hall=mkB("🏆","Hall of Champions",true,function(){lbSeasonHall=!lbSeasonHall;loadLeaderboard();});
   hall.classList.add("lb-szn-hall");hall.setAttribute("aria-pressed",lbSeasonHall?"true":"false");bar.appendChild(hall);
   bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonHall=false;lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
-  box.appendChild(bar);notes.forEach(function(e){box.appendChild(e);});
+  box.appendChild(bar);
+  // Two notes are three lines above the standings: the first one's opening words
+  // stand for both until they're tapped.
+  if(notes.length>1){
+    var d=document.createElement("details"),sm=document.createElement("summary");d.className="lb-szn-more";
+    sm.textContent=notes[0].lastChild.textContent.split(". ")[0].replace(/ · [^,]*,/,",");d.appendChild(sm);notes.forEach(function(e){d.appendChild(e);});box.appendChild(d);
+  }else notes.forEach(function(e){box.appendChild(e);});
   return box;
 }
 // After a season ends (or within 30 days of it), its champion gets the
@@ -20553,7 +20767,7 @@ function loadLeaderboard(isLive){
       body.appendChild(evHdr);
       if(_mmEl&&_near){body.appendChild(_mmEl);_mmEl=null;}
       // A room's Tale of the Tape: its top two, head to head, before and during the card.
-      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(_tapeEl);}
+      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(tapeFold(_tapeEl));}
       // Slacker nudges — call out anyone who hasn't picked before lock-in.
       // Gated ONLY on the main-card clock. _slackersFor counts main-card bouts
       // and nothing else, so the window that matters is "can these picks still
@@ -20637,7 +20851,7 @@ function loadLeaderboard(isLive){
       main.appendChild(nameLine);
       // Meta line: accuracy · streak · correct/method breakdown
       var metaLine=document.createElement("div");metaLine.className="lb-metaline";
-      if(anyResolved&&u.accuracy!==null){var accDiv=document.createElement("div");accDiv.className="lb-acc";accDiv.textContent=u.accuracy+"%";metaLine.appendChild(accDiv);}
+      if(anyResolved&&u.accuracy!==null){var accDiv=document.createElement("div");accDiv.className="lb-acc";accDiv.textContent=u.accuracy+"% right";metaLine.appendChild(accDiv);}
       var streakDiv=document.createElement("div");streakDiv.className="lb-streak"+(u.currentStreak===0?" lb-streak-0":"");
       streakDiv.title="Best streak: "+u.bestStreak;
       streakDiv.textContent=u.currentStreak>0?"🔥 "+u.currentStreak:"–";
@@ -20669,7 +20883,10 @@ function loadLeaderboard(isLive){
         row.appendChild(cbtn);
       }
       var arr=document.createElement("span");arr.style.cssText="font-size:11px;color:var(--muted);flex-shrink:0;display:inline-block;transition:transform .2s";arr.textContent="▼";arr.setAttribute("aria-hidden","true");row.appendChild(arr);
-      det.classList.add("lb-parts");row.appendChild(det);
+      // Where the points came from opens with the player; what only the closed
+      // row can say (hidden or waiting picks) stays on it.
+      det.classList.add("lb-parts");
+      if(u.hiddenCount||!anyResolved)row.appendChild(det);
       // Next-event pick chips (always visible)
       var nextPicksDiv=null;
       if(hasNextPicks){
@@ -20730,6 +20947,7 @@ function loadLeaderboard(isLive){
       // Detail panel (expandable pick history)
       var detail=document.createElement("div");
       detail.style.cssText="display:none;background:var(--card2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;padding-top:4px";
+      if(!u.hiddenCount&&anyResolved){det.classList.add("lb-parts-in");detail.appendChild(det);}
       // Group by event, and remember each card's date. The rows arrive ordered by
       // updated_at, so without this the card groups appeared in whatever order
       // they were last touched — no date shown and no way to tell which card came
@@ -20793,6 +21011,9 @@ function loadLeaderboard(isLive){
           evPicksWrap.appendChild(pr);
         });
         evLbl.onclick=function(e){e.stopPropagation();var open=evPicksWrap.style.display!=="none";evPicksWrap.style.display=open?"none":"";evArrow.style.transform=open?"rotate(-90deg)":"";};
+        // The latest card is open; the ones before it say their score and wait
+        // for a tap, or two cards of picks run past two phones.
+        if(evIdx>0){evPicksWrap.style.display="none";evArrow.style.transform="rotate(-90deg)";}
         detail.appendChild(evPicksWrap);
       });
       var expanded=false;
