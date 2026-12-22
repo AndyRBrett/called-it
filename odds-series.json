@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T03:59:30Z",
+  "generated_at": "2026-12-22T16:51:34Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27920,7 +27920,7 @@
           "f1": "Joshua Van",
           "f2": "Manel Kape",
           "lbl": "Main Event",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -27951,6 +27951,11 @@
               "at": "2026-12-20T15:11:53Z",
               "f1_odds": -133,
               "f2_odds": 108
+            },
+            {
+              "at": "2026-12-22T16:51:34Z",
+              "f1_odds": -142,
+              "f2_odds": 115
             }
           ],
           "open": {
@@ -28027,6 +28032,52 @@
             "at": "2026-11-01T05:20:38Z",
             "f1_odds": -173,
             "f2_odds": 138
+          },
+          "close": null,
+          "clv": null
+        }
+      ]
+    },
+    {
+      "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
+      "concluded": false,
+      "bouts": [
+        {
+          "f1": "Quillan Salkilld",
+          "f2": "Benoit Saint Denis",
+          "lbl": "Main Event",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-22T16:51:34Z",
+              "f1_odds": -322,
+              "f2_odds": 245
+            }
+          ],
+          "open": {
+            "at": "2026-12-22T16:51:34Z",
+            "f1_odds": -322,
+            "f2_odds": 245
+          },
+          "close": null,
+          "clv": null
+        },
+        {
+          "f1": "Bogdan Guskov",
+          "f2": "Robert Whittaker",
+          "lbl": "Co-Main",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-22T16:51:34Z",
+              "f1_odds": 119,
+              "f2_odds": -147
+            }
+          ],
+          "open": {
+            "at": "2026-12-22T16:51:34Z",
+            "f1_odds": 119,
+            "f2_odds": -147
           },
           "close": null,
           "clv": null
@@ -29237,7 +29288,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Joshua Van",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -103,
         "close": null,
         "clv": null
@@ -30137,6 +30188,15 @@
         "clv": 22
       },
       {
+        "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
+        "opponent": "Quillan Salkilld",
+        "side": "f2",
+        "points": 1,
+        "open": 245,
+        "close": null,
+        "clv": null
+      },
+      {
         "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
         "opponent": "Quillan Salkilld",
         "side": "f2",
@@ -30299,6 +30359,15 @@
         "open": -208,
         "close": -128,
         "clv": 80
+      },
+      {
+        "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
+        "opponent": "Bogdan Guskov",
+        "side": "f2",
+        "points": 1,
+        "open": -147,
+        "close": null,
+        "clv": null
       },
       {
         "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
@@ -31187,6 +31256,15 @@
         "open": -132,
         "close": -132,
         "clv": 0
+      },
+      {
+        "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
+        "opponent": "Benoit Saint Denis",
+        "side": "f1",
+        "points": 1,
+        "open": -322,
+        "close": null,
+        "clv": null
       },
       {
         "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
@@ -32897,7 +32975,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Manel Kape",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": -123,
         "close": null,
         "clv": null
@@ -36059,6 +36137,15 @@
       }
     ],
     "Bogdan Guskov": [
+      {
+        "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
+        "opponent": "Robert Whittaker",
+        "side": "f1",
+        "points": 1,
+        "open": 119,
+        "close": null,
+        "clv": null
+      },
       {
         "event_id": "2027-02-07:ufc-fight-night-salkilld-vs-saint-denis",
         "opponent": "Robert Whittaker",
