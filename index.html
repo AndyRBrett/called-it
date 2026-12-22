@@ -4898,24 +4898,6 @@ function _restoreMyPicks(){
   });
 }
 // picks-restore:end
-function reconcileMyPicks(){
-  if(!Object.keys(preds).length&&!Object.keys(preds_method).length)return;
-  // Only clear local picks when the ENTIRE table is empty (admin wipe signal).
-  // Checking only this user's rows would false-positive on a sync failure.
-  fetch(SUPABASE_URL+"/rest/v1/picks?select=user_id&limit=1",{
-    headers:{apikey:SUPABASE_ANON,Authorization:_authBearer()}
-  }).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(rows){
-    if(!Array.isArray(rows)||rows.length>0)return;
-    preds={};preds_method={};preds_conf={};preds_fotn={};resolvedPicks={};
-    try{localStorage.removeItem("ufc_preds");}catch(e){}
-    try{localStorage.removeItem("ufc_method");}catch(e){}
-    try{localStorage.removeItem("ufc_conf");}catch(e){}
-    try{localStorage.removeItem("ufc_fotn");}catch(e){}
-    try{localStorage.removeItem("ufc_resolved");}catch(e){}
-    render();
-    toast("Picks were reset — make new picks!");
-  }).catch(function(){});
-}
 // Supabase REST caps responses at 1000 rows — page with Range headers so no
 // picks are silently dropped as the table grows. Callers must pass a stable
 // ORDER (ideally ending in a unique column combo) or rows can shift between pages.
@@ -21740,7 +21722,6 @@ document.addEventListener("DOMContentLoaded",function(){
     }
   }
   setTimeout(checkWhatsNew, 1200);
-  setTimeout(reconcileMyPicks, 1500);
   setTimeout(syncAllPicks, 2000);
   setTimeout(fetchCommunityPicks, 3000);
   // Skip the full-table poll while the app is backgrounded (returning to the
