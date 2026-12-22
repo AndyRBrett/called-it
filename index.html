@@ -1428,6 +1428,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnd-tile span{font:500 12px var(--font-body);color:rgba(255,255,255,.72)}
 .fnd-line{font:500 14px/1.5 var(--font-body);color:rgba(255,255,255,.86);margin:0 0 6px}
 .fnd-line b{color:#fff}
+.fnd-warn{color:#fff;font-weight:600}
 .fnd-rows{margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
 .fnd-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:600 14px var(--font-body);text-align:left;cursor:pointer}
 .fnd-row span{flex:1}
@@ -7927,14 +7928,18 @@ function clashInto(box,f){
 // from the same pickPts the board scores with; null once a bout is decided,
 // when "if they all hit" has stopped being true.
 function fnCardSum(ev){
-  var o={total:0,picked:0,methods:0,open:0,noMethod:0,locks:0,lockNames:[],dog:null,best:0},decided=false;
+  var o={total:0,picked:0,methods:0,open:0,noMethod:0,locks:0,lockNames:[],dog:null,best:0,drafts:0,missed:0},decided=false;
   if(!ev||!ev.fights)return o;
   ev.fights.forEach(function(f){
     var k=pk(ev,f),p=preds[k],shut=!!f.winner||fightLocked(ev,f);
     o.total++;
     if(boutDecided(f))decided=true;
     if(!p){if(!shut)o.open++;return;}
-    o.picked++;
+    // As _heroPicks counts them: a pick the account hasn't got yet isn't in,
+    // and one that missed its lock never will be.
+    var st=pickSendState(k);
+    if(st==="missed"){o.missed++;return;}
+    if(st)o.drafts++;else o.picked++;
     var m=preds_method[k]||"",lk=locksOn(ev.date)&&(preds_conf[k]||0)>0;
     if(m)o.methods++;else if(!shut)o.noMethod++;
     if(lk){o.locks++;o.lockNames.push(shortNm(p));}
@@ -7942,7 +7947,7 @@ function fnCardSum(ev){
     if(dogPtsFor(odds)&&(!o.dog||odds>o.dog.odds))o.dog={n:shortNm(p),odds:odds,pts:dogPtsFor(odds)};
     o.best+=pickPts({pick:p,method:m,confidence:lk?1:0,event_date:ev.date},{winner:p,method:m,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
   });
-  if(decided)o.best=null;
+  if(decided||o.drafts)o.best=null;
   return o;
 }
 var _fnDoneOn=false;
@@ -8005,7 +8010,7 @@ function _fnGo(want){
 function _fnDoneDraw(focus){
   var box=document.getElementById("fnDoneBody");if(!box)return;
   var s=fnCardSum(fnEv),mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  var all=s.picked>=s.total,lockOn=locksOn(fnEv.date);
+  var all=s.picked>=s.total,n=s.picked+s.drafts,lockOn=locksOn(fnEv.date);
   box.textContent="";
   var h=mk("h2","fnd-stamp"+(all?"":" part"),all?"Card called":s.picked+" of "+s.total+" called");h.tabIndex=-1;box.appendChild(h);
   box.appendChild(mk("p","fnd-ev",fnEv.name));
@@ -8014,21 +8019,23 @@ function _fnDoneDraw(focus){
     var d=mk("div","fnd-tile");d.appendChild(mk("b",null,x[0]));d.appendChild(mk("span",null,x[1]));t.appendChild(d);
   });
   box.appendChild(t);
+  if(s.drafts)box.appendChild(mk("p","fnd-line fnd-warn","📶 "+(s.drafts===1?"1 pick isn't":s.drafts+" picks aren't")+" submitted yet. "+(s.drafts===1?"It goes":"They go")+" up when you're back online."));
+  if(s.missed)box.appendChild(mk("p","fnd-line fnd-warn","⚠️ "+(s.missed===1?"1 pick":s.missed+" picks")+" missed the lock and won't count."));
   if(s.best){var p=mk("p","fnd-line");p.appendChild(document.createTextNode("If they all hit: "));p.appendChild(mk("b",null,s.best+(s.best===1?" point":" points")));box.appendChild(p);}
   if(s.lockNames.length)box.appendChild(mk("p","fnd-line","🔒 Riding on "+s.lockNames.join(" and ")));
   if(s.dog)box.appendChild(mk("p","fnd-line","🐺 Boldest call: "+s.dog.n+", "+fmtOdds(s.dog.odds)+" underdog"));
   var rows=mk("div","fnd-rows");
   var row=function(em,txt,side,go){var b=mk("button","fnd-row");b.type="button";var i=mk("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(mk("span",null,txt));if(side)b.appendChild(mk("em",null,side));b.onclick=go;rows.appendChild(b);};
   if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
-  if(lockOn&&s.locks<LOCKS_PER_CARD&&s.picked&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
+  if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
     row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
   if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
   if(!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
-  if(rows.children.length)box.appendChild(rows);
   // One main button: the picks still to make while there are any, then sharing.
   var share=function(){openShare(fnEv);},cta=mk("button","cd-cta",s.open?"Finish my picks":"Share my card");cta.type="button";
   cta.onclick=s.open?function(){_fnGo("pick");}:share;
-  if(s.open)row("📤","Share what I have so far","",share);
+  if(s.open&&n)row("📤","Share what I have so far","",share);
+  if(rows.children.length)box.appendChild(rows);
   box.appendChild(cta);
   var x=mk("button","fnd-close",s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){closeFN();};box.appendChild(x);
   var fm=document.getElementById("fnMode");if(focus&&fm){fm.scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
@@ -22239,7 +22246,7 @@ function _pickSentMap(){
 function _pickSentSave(){try{localStorage.setItem(PICK_SENT_KEY,JSON.stringify(_pickSentMap()));}catch(e){}}
 function _pickSentRedraw(){
   if(_pickRedraw||typeof render!=="function")return;
-  _pickRedraw=setTimeout(function(){_pickRedraw=null;render();if(typeof updatePicksWidget==="function")updatePicksWidget();},50);
+  _pickRedraw=setTimeout(function(){_pickRedraw=null;render();if(typeof _fnDoneOn!=="undefined"&&_fnDoneOn)_fnDoneDraw(false);if(typeof updatePicksWidget==="function")updatePicksWidget();},50);
 }
 // syncPick calls this for pick `v`: ok null as it sends (fresh: a selection
 // just made here), then true (stored), "refused" (ok, nothing stored), false
