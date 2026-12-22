@@ -235,7 +235,13 @@ screen's row, its What's New entries, FightBot's guide). The database
 the draft code, `scoring.js`'s fantasy scoring and `check:fantasy` all stay, so
 bringing it back is: set `FANTASY_ON = true`, put the guide's Fantasy line and
 labels back in `supabase/functions/ai-breakdown/index.ts`, and add the listing
-bullet and keyword back. No room had drafted when it was parked, so nobody's
+bullet and keyword back. The guide line to put back (after the Rooms line), as it was:
+
+```
+- 🏟️ Fantasy league: every room has one. With a room selected on League, tap 🏟️ Fantasy (or Manage beside the room in 👥 Rooms, then 🏟️ Fantasy league). It has five tabs: League (your rank, the standings with who moved since the last card, this week's card and the league's activity), Scores (each card's points by manager), Draft, Team (any manager's roster) and Players (every fighter, with Free agents, On the next cards and Rostered filters; tap one for a fighter card with stats and recent results). The room's owner is the commissioner: on the Draft tab they pick a pick clock and tap Start the draft. The order is drawn at random and snakes back each round; each member drafts up to 5 UFC fighters for the season (the calendar year), one at a time when they're on the clock, and a fighter can be on only one roster in the room. Tap ☆ to queue fighters: if your clock runs out, the first free one in your queue is drafted for you, otherwise your pick is passed. The commissioner can Skip this pick. After the last round it's free agency: add any free fighter from Players while your roster has room. A drafted fighter's win is 3 points, and a KO/TKO or submission win is 5. Only cards after the day you drafted count. A pick can be undone (Undo) for 24 hours, but not during the live draft; then the fighter stays on your roster for the season. It is separate from the picks board and the belt.
+```
+
+and the labels `"🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents"` in `GUIDE_UI_LABELS`. No room had drafted when it was parked, so nobody's
 points, belt or season standing changed.
 
 ## Later: paid sources for photos, stats and live rounds (on hold)
