@@ -10646,6 +10646,8 @@ function checkWhatsNew(){
   // first: the room they were sent, then their first pick (firstCardGuideAfterJoin).
   if(fresh){
     // Capped: someone who closes the invite's sign-in still gets the welcome.
+    // Trying a friend's room: they know what they came for. It waits in the menu.
+    if(typeof _guestOn==="function"&&_guestOn())return;
     if(joining&&_wnJoinWaits++<8){_wnRetry=setTimeout(checkWhatsNew,1500);return;}
     openHowTo(true);return;
   }
@@ -13946,7 +13948,7 @@ function guestOffer(code){
       c.appendChild(_htEl("span",null,fmtDate(ev.date)+" · "+ev.fights.length+" fights"));
       box.appendChild(c);
     }
-    var go=_htEl("button","cd-cta",ev?"Make my picks":"Sign in to join");go.type="button";
+    var go=_htEl("button","nm-btn",ev?"Make my picks":"Sign in to join");go.type="button";
     go.onclick=function(){
       if(!ev){closeGuest();guestSignIn(code);return;}
       guestStart(code,r&&r.name);openFN(ev);
@@ -14707,6 +14709,7 @@ function _startMethod(){
 function startCardSync(){
   var box=document.getElementById("startCard");if(!box)return;
   var on=false;try{on=localStorage.getItem(HOWTO_START_KEY)==="1";}catch(e){}
+  if(typeof _guestOn==="function"&&_guestOn())on=false;   // the room they're trying says what's next
   var items=on?startCardItems():[],left=items.filter(function(i){return !i.done;}).length;
   if(on&&!left)startCardClose();
   if(!left){box.hidden=true;box._sig="";return;}

@@ -58,6 +58,7 @@
 #   check:league    — League opens on the standings, what isn't urgent sits below, and a failed load can be tried again
 #   check:roomhome  — who in your room is in for the next card: counts only, members only, gone at the first bell
 #   check:matchups  — a room's matchups score by the board, never move once finished, pair everyone who plays, and only members can draw or read them
+#   check:guest     — an invited guest's picks stay on their phone until they sign in, the link gives away only the room's name and size, and everyone else still needs an email to pick
 #   check:swap      — a bout pulled from a card alerts exactly the people who picked it, once, before it locks
 #   check:iq        — the AI Fight IQ write-up never states a number it wasn't given, stays on Claude, is capped
 #   check:guide     — FightBot's app guide matches scoring.js and the app's real buttons, stays on Claude, is bounded
@@ -288,6 +289,9 @@ jobs:
       - name: Room matchups
         if: inputs.scope != 'data'
         run: npm run check:matchups
+      - name: Trying a room before signing in
+        if: inputs.scope != 'data'
+        run: npm run check:guest
       - name: AI historical fight questions
         if: inputs.scope != 'data'
         run: npm run check:history
