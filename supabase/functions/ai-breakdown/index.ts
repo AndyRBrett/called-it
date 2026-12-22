@@ -1178,7 +1178,7 @@ MENU (tap your avatar, top left)
 - Sign In / Link Email: sign in with an email (one-time code). It is required to make picks, and it means your picks and stats survive a new phone or a cleared browser. Linking keeps the same account and picks. To move to a new phone, sign in there with the same email. If the menu says "Signed out · Tap to sign back in", the sign-in on that phone expired: sign in again with the same email and your picks, rooms and name are all still there (nothing is lost).
 - Sign Out: at the bottom of the Menu, under Settings, once you're signed in (or tap your email at the top of the Menu, then Sign out). It signs this phone out and stops this phone's notifications for that account; your picks, rooms and name stay on the account and come back when you sign in again with the same email. To switch accounts, sign out and then sign in with the other email.
 - How to play: the rules in five steps, what the words mean and where everything is. A new player sees it on their first open; it's under Help any time.
-- Theme: tap it to see the looks: Called It! (the default), Apex Neon, Stars & Stripes, Noche, Silver Bullet, Seasonal.
+- Theme: tap it to see the looks: Called It! (the default), Apex Neon, Stars & Stripes, Noche, Ice Cold, Seasonal.
 - My Cards (your record, card by card), Fight Lab, Year Wrapped (listed in December only), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
