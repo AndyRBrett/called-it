@@ -37,6 +37,8 @@ const guide = read("supabase/functions/ai-breakdown/index.ts"), top = guide.spli
 let i = 0;
 const flat = Object.entries(ORDER).flatMap(([g, rows]) => [g, ...rows]).filter((x) => x && x !== "Room Playback").map((x) => x.replace("&amp;", "&"));
 check("FightBot's guide lists the menu in the same order", flat.every((x) => (i = top.indexOf(x, i)) >= 0 && (i += x.length)), top);
-check("no real brand or announcer in the themes or the wheel", !/silver bullet|rockies|coors|label:"bruce buffer/i.test(html) && !/silver bullet/i.test(guide));
+// Andy asked for Silver Bullet back (2026-12-21); the wheel keeps no real announcer.
+check("no real announcer on the wheel", !/label:"bruce buffer/i.test(html));
+check("the silver theme is Silver Bullet again, in the menu and FightBot's guide", /<span>Silver Bullet<\/span><span class="theme-check">/.test(html) && /Noche, Silver Bullet, Seasonal/.test(guide));
 if (failures) { console.error(`\ncheck:menu: ${failures} failure(s).`); process.exit(1); }
 console.log("\ncheck:menu: every row is where a person would look for it.");

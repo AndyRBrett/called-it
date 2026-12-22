@@ -29,7 +29,7 @@
      the only fix that is not a guess.
      Cost: env(safe-area-inset-top) is now 0 in standalone, so .safe-top
      collapses and the status bar is system black rather than theme-tinted.
-     Every theme but Ice Cold is near-black there already, and Silver
+     Every theme but Silver Bullet is near-black there already, and Silver
      Bullet deliberately painted that strip dark (#0d1418) too, so the visible
      change is close to nil. If this is ever reverted, the banner blur comes
      back with it.
@@ -80,7 +80,7 @@ body[data-theme="usa"]{--bg:#070a13;--card:#0e1322;--card2:#161d33;--surface:#16
 /* USA flourishes: Old Glory ribbon under the header (blue union + repeating red/white
    stripes, NOT three solid bands which reads French), tiled faded white stars in the
    page + hero backgrounds, and an eagle beside the wordmark. */
-/* Design bar under the header, the Stars & Stripes answer to Ice Cold's
+/* Design bar under the header, the Stars & Stripes answer to Silver Bullet's
    ridge + tagline and Noche's papel picado: a waving Old Glory band (navy
    union with a staggered star field, seven red/white stripes) over a navy
    tagline strip. It replaced the 4px ribbon that used to hang off .hdr::after
@@ -2044,7 +2044,7 @@ body[data-season="oct"]{--se-bg:#08050e;--se-card:#160b1f;--se-card2:#25102f;--s
 body[data-season="nov"]{--se-bg:#140d06;--se-card:#241608;--se-card2:#35200d;--se-ink:#fdf1e0;--se-mut:#b3946f;--se-mut2:#e2cbac;--se-accent:#8c3b1b;--se-accent2:#e8a33d;--se-glow:rgba(232,163,61,.42)}
 body[data-season="dec"]{--se-bg:#05110b;--se-card:#0b2014;--se-card2:#11301d;--se-ink:#f2fbf5;--se-mut:#8bae9a;--se-mut2:#c4dfd0;--se-accent:#c1272d;--se-accent2:#f2d06b;--se-glow:rgba(242,208,107,.42)}
 /* chrome: a design bar under the header — the seasonal answer to Stars &
-   Stripes' flag and Ice Cold's ridge. A 28px band drawn in the month's
+   Stripes' flag and Silver Bullet's ridge. A 28px band drawn in the month's
    own motif (fireworks, hearts, shamrocks, rain, fiesta bunting, surf, the
    flag, flames, a football field, jack-o'-lantern teeth and bats, flannel,
    candy cane) over a tagline strip that carries the month's line. It replaced
@@ -2158,7 +2158,7 @@ body[data-theme="silver"]{
   --stripe-border:rgba(13,20,24,.1);--btn-bg:rgba(255,255,255,.3);--pill-bg:rgba(255,255,255,.26);
   --bar-bg:rgba(13,20,24,.16);--pending-bg:rgba(13,20,24,.05);--hdr-bg:#c4cdd5;
   --red:#a30d24;--red-dim:rgba(163,13,36,.12);--red-border:rgba(163,13,36,.55);
-  /* Accent text is a deeper blue than the can's #0071ce, which was
+  /* Accent text is a deeper Rockies blue than the can's #0071ce, which was
      2.4:1 on the silver page; the tints keep the can's blue. */
   --gold:#00467f;--gold-dim:rgba(0,113,206,.1);--gold-border:rgba(0,113,206,.5);
   --green:#0b4526;--green-dim:rgba(11,69,38,.14);--green-border:rgba(11,69,38,.55);
@@ -2215,7 +2215,7 @@ body[data-theme="silver"].cold-on .sv-ridge{filter:saturate(1.3) brightness(1.12
    again the moment a translucent status bar is reinstated. */
 .safe-top{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);
   z-index:600;background:var(--hdr-bg);pointer-events:none}
-/* Ice Cold is the only light theme and the status-bar style is
+/* Silver Bullet is the only light theme and the status-bar style is
    black-translucent, which forces white system text — so its strip stays dark,
    matching the tagline band. */
 body[data-theme="silver"] .safe-top{background:#0d1418}
@@ -2261,7 +2261,7 @@ body[data-theme="silver"] .logo-text{font-family:'Great Vibes',cursive;text-tran
   -webkit-text-stroke:.9px #0b4a8f;paint-order:stroke fill}
 @media (max-width:400px){body[data-theme="silver"] .logo-text{font-size:26px;-webkit-text-stroke-width:.8px}}
 @media (max-width:350px){body[data-theme="silver"] .logo-text{font-size:22px;-webkit-text-stroke-width:.7px}}
-body[data-theme="silver"] .logo-text span{color:#0b4a8f}
+body[data-theme="silver"] .logo-text span{color:#a30d24}
 /* tagline strip, hidden on every other theme */
 .silver-tag{display:none}
 body[data-theme="silver"] .silver-tag{display:block;position:relative;padding-top:22px;background:#0d1418}
@@ -2946,7 +2946,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <header class="hdr">
   <!-- The avatar opens the menu drawer (#moreMenu, below), as on iOS. -->
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
-  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M20 26.5v12M14.8 29.5l10.4 6M25.2 29.5l-10.4 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
+  <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
     <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters" title="Search fighters">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
@@ -3063,7 +3063,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         </button>
         <button class="btn-more-item theme-item" data-theme="silver" onclick="setTheme('silver')">
           <span class="theme-swatch" style="background:linear-gradient(135deg,#e9eef2 0 34%,#0071ce 34% 64%,#c8102e 64% 84%,#0d1418 84%)"></span>
-          <span>Ice Cold</span><span class="theme-check">&#10003;</span>
+          <span>Silver Bullet</span><span class="theme-check">&#10003;</span>
         </button>
         <button class="btn-more-item theme-item" data-theme="seasonal" onclick="setTheme('seasonal')">
           <span class="theme-swatch" style="background:linear-gradient(135deg,#ff7518 0 25%,#c1272d 25% 50%,#2f9e44 50% 75%,#6a3fd6 75%)"></span>
@@ -3107,7 +3107,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="tab-btn" id="tabLeague" data-tab="league" onclick="goTab('league')" aria-label="League"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg><span>League</span></button>
   <button class="tab-btn" id="tabBot" data-tab="bot" onclick="goTab('bot')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M12 8v5M9.5 10.5h5"/></svg><span>FightBot</span></button>
 </nav>
-<div class="silver-tag" aria-hidden="true"><div class="sv-ridge"></div><span class="silver-tag-row"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/></svg><span>Ice cold <b>picks</b></span><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/></svg></span></div>
+<div class="silver-tag" aria-hidden="true"><div class="sv-ridge"></div><span class="silver-tag-row"><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/></svg><span>As cold as the <b>Rockies</b></span><svg viewBox="0 0 40 64" aria-hidden="true"><rect x="5" y="7" width="30" height="51" rx="5" fill="#d5dee5"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/></svg></span></div>
 <div class="season-tag" aria-hidden="true"><div class="se-band"></div><span class="season-tag-row"></span></div>
 <div class="usa-tag" aria-hidden="true"><div class="us-flag"></div><span class="usa-tag-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3L2 9.2h7.6z"/></svg><span>Land of the free &middot; Home of the <b>brave</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3L2 9.2h7.6z"/></svg></span></div>
 <div class="sport-bar" id="sportBar" role="tablist" aria-label="Sport" hidden></div>
@@ -5652,7 +5652,7 @@ setInterval(function(){
    pipeline had to change. */
 function applySilver(){
   var t=document.querySelector(".logo-text");
-  if(t)t.innerHTML='Ice <span>Cold</span>';
+  if(t)t.innerHTML='The Silver <span>Bullet</span>';
   // the leaderboard host has no width until its panel is laid out, so rebuild
   // on the next frame as well as now
   svBuildRidges();
@@ -5688,7 +5688,7 @@ function silverCrack(el){
     fz.frequency.setValueAtTime(5200,t+.07);
     fz.frequency.exponentialRampToValueAtTime(2600,t+2.0);
   }catch(e){}
-  try{toast(["ICE COLD","NICE AND COLD","STAY FROSTY","AS COLD AS IT GETS"][Math.floor(Math.random()*4)]);}catch(e){}
+  try{toast(["THE SILVER BULLET","ICE COLD, ICE COLD","STAY FROSTY","AS COLD AS IT GETS"][Math.floor(Math.random()*4)]);}catch(e){}
 }
 
 
@@ -5770,12 +5770,12 @@ function fallingCanSvg(){
     '<ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/>'+
     '<ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/>'+
     '<rect x="5" y="25" width="30" height="15" fill="#0071ce"/>'+
-    '<path d="M20 26.5v12M14.8 29.5l10.4 6M25.2 29.5l-10.4 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/>'+
-    '<rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/>'+
+    '<path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/>'+
+    '<rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/>'+
     '<ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/>'+
     '<rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg>';
 }
-// Snowfall while Ice Cold is on. Spawn-and-forget with a cap, cleaned up
+// Snowfall while Silver Bullet is on. Spawn-and-forget with a cap, cleaned up
 // on animationend — the same shape as the USA shooting stars.
 var _svLast=0,_svLastCan=0,_svCanGap=7000;
 setInterval(function(){
@@ -10220,7 +10220,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-21-zzzhow-to-play",emoji:"👋",title:"How to play",
    desc:"Menu → How to play explains the whole game on one screen: points, locks, underdogs, when fights lock and the words you'll hear on fight night. New friends get it as a welcome, then a walk through their first pick."}
   ,{id:"2026-12-21-zzzzmenu",emoji:"🧭",title:"A tidier menu",
-   desc:"Tap your picture: rooms, invites and challenges come first, then your own stats, help and settings. Themes fold into one line, and the silver theme is now called Ice Cold."}
+   desc:"Tap your picture: rooms, invites and challenges come first, then your own stats, help and settings. Themes fold into one line."}
   ,{id:"2026-12-21-zzzzztidy",emoji:"✨",title:"Easier to read, all over",
    desc:"Compare, Sim it and ⚡ AI now sit under More about this fight, so your pick stands out. Live says what's next between cards. Small text is bigger, and two fighters with the same surname show their initials."}
 ];
@@ -21443,7 +21443,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="sv-ridge"></div>
     <div class="us-flag" aria-hidden="true"></div>
     <div class="se-band" aria-hidden="true"></div>
-    <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M20 26.5v12M14.8 29.5l10.4 6M25.2 29.5l-10.4 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/><rect x="5" y="43" width="30" height="4.2" fill="#8fd3ff"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
+    <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><path d="M5 39 12 29l4.5 5 5.5-7.5 5 6.5 3.5-3 6 8z" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
     <svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg>
     <button class="lb-info-btn" onclick="document.getElementById('lbInfoModal').classList.toggle('open')" title="How scoring works">ℹ</button>
     <button class="lb-info-btn" onclick="loadLeaderboard()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
