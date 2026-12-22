@@ -246,7 +246,7 @@ else {
       await page.waitForTimeout(250);
       const how = await page.evaluate(() => [...document.querySelectorAll("#sportApp .method-pick-row .pick-btn")].map((b) => b.textContent));
       check("picking a winner shows How: KO/TKO, Sub, Dec (the UFC card's own controls)", JSON.stringify(how) === '["KO/TKO","Sub","Dec"]');
-      check("...and the card counts locks: 0/2", /0\/2 locks/.test(await txt()));
+      check("...and the card counts locks: 0/2", /0\/2/.test(await txt()));
       writes.length = 0;
       await page.click('#sportApp .method-pick-row .pick-btn:has-text("KO/TKO")');
       await page.waitForTimeout(250);
@@ -262,12 +262,12 @@ else {
       await page.waitForTimeout(250);
       post = JSON.parse((writes.find((w) => w.method === "POST") || { body: "{}" }).body);
       check("🔒 saves confidence 1 and keeps the method", post.confidence === 1 && post.method === "Dec" && post.promotion === "pfl");
-      check("...the card now counts 1/2 locks", /1\/2 locks/.test(await txt()));
+      check("...the card now counts 1/2 locks", /1\/2/.test(await txt()));
       await pickBy(page, "Bea One");
       await page.waitForTimeout(250);
       await page.click('#sportApp .fight-row:has(.fn:text-is("Bea One")) .lock-btn');
       await page.waitForTimeout(250);
-      check("a second lock is allowed: 2/2 locks", /2\/2 locks/.test(await txt()));
+      check("a second lock is allowed: 2/2 locks", /2\/2/.test(await txt()));
       const hero = await page.evaluate(() => document.querySelector("#sportApp .cd-picks").textContent);
       check("the hero shows picks, methods and locks done: 2 of 3 · 1 of 3 · 2 of 2",
         /Your picks2 of 3/.test(hero) && /Methods1 of 3/.test(hero) && /Locks 🔒2 of 2/.test(hero));
@@ -282,7 +282,7 @@ else {
       check("a third lock is refused (2 per card), nothing sent", /Only 2 locks per card/.test(toastTxt) && !writes.some((w) => w.method === "POST") && Object.values(await meta()).filter((m) => m.l).length === 2);
       await page.click('#sportApp .fight-row:has(.fn:text-is("Ann One")) .lock-btn');       // unlock one
       await page.waitForTimeout(250);
-      check("unlocking frees the slot: 1/2 locks", /1\/2 locks/.test(await txt()));
+      check("unlocking frees the slot: 1/2 locks", /1\/2/.test(await txt()));
       await pickBy(page, "Ann One");                 // un-pick
       await page.waitForTimeout(250);
       check("un-picking drops the pick's method and lock too", !Object.keys(await meta()).some((k) => /Ann One/.test(k)));

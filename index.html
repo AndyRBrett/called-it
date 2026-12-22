@@ -261,6 +261,10 @@ body[data-theme="noche"] .cd-info,body[data-theme="noche"] .cd-timer{position:re
 body[data-theme="noche"] .filter-wrap{border-bottom:0;background-image:var(--noche-greca);background-repeat:repeat-x;background-position:bottom center;background-size:22px 16px;padding-bottom:22px}
 body[data-theme="noche"]{--noche-greca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16'%3E%3Cpath d='M0,13.6 H22' stroke='rgba(31,182,172,.55)' stroke-width='1.6'/%3E%3Cpath d='M0,11 H2 V4 H8 V8 H13 V4 H19 V11 H22' fill='none' stroke='rgba(223,169,58,.5)' stroke-width='1.7' stroke-linejoin='miter'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;margin:0;padding:0}
+/* Buttons and fields don't inherit the page's font by themselves: anything
+   without its own fell back to Arial beside Barlow. No specificity, so any
+   rule that names a font still wins. */
+:where(button,input,select,textarea){font-family:inherit}
 /* Keep iOS text sizing stable when a modal fixes/unfixes the page. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* No stuck zoom (Andy, 2026-12-21): a stray double tap zoomed the page, and
@@ -1054,7 +1058,12 @@ body.sport-other .ps-all{display:none}
 .ev-row{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:8px}
 .ev-detail{font-size:12px;color:var(--muted2);display:flex;align-items:center;gap:4px}
 .ev-detail svg{width:11px;height:11px;opacity:.6;flex-shrink:0}
-.ev-badges{display:flex;gap:6px;flex-wrap:wrap}.ev-collapse-btn{position:absolute;top:16px;right:14px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;opacity:.45;transition:transform .2s,opacity .15s;pointer-events:none}.ev-band:hover .ev-collapse-btn{opacity:.75}.ev-band.ev-collapsed .ev-collapse-btn{transform:rotate(180deg)}
+.ev-badges{display:flex;gap:6px;flex-wrap:wrap}.ev-collapse-btn{position:absolute;top:16px;right:14px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;opacity:.45;transition:transform .2s,opacity .15s;pointer-events:none}.ev-band:hover .ev-collapse-btn{opacity:.75}
+/* A closed card is a whole box of its own, and its arrow points at what a tap
+   does: down to open, up to close. */
+.ev-band.ev-collapsed{border-bottom:1px solid var(--border);border-radius:14px;margin-bottom:14px}
+.ev-band .ev-collapse-btn{transform:rotate(180deg)}
+.ev-band.ev-collapsed .ev-collapse-btn{transform:none}
 .badge{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
 .b-next{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
 .b-title{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
@@ -1074,7 +1083,9 @@ body.sport-other .ps-all{display:none}
 @keyframes livepulse{0%,100%{background:var(--pending-bg)}50%{background:var(--red-dim)}}
 .flbl{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin-bottom:10px}
 .flbl.lmain{color:var(--red)}.flbl.lco{color:var(--gold)}.flbl.lpre{color:var(--muted)}
-.mu{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;gap:8px;position:relative;will-change:transform}
+.mu>.vc,.mu>.vs{align-self:center}
+/* Both fighters start on the same line, however many lines a name takes. */
+.mu{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:start;gap:8px;position:relative;will-change:transform}
 .ft{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ft.ftr{align-items:flex-end;text-align:right}
 /* The right-hand fighter's column is align-items:flex-end, which sizes children
@@ -1846,7 +1857,8 @@ body.tv-on .tabbar{display:none}
 .fnl-react button{flex:1;max-width:56px;height:40px;font-size:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:transform .1s,background .15s}
 .fnl-react button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
 .rematch-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);vertical-align:middle;margin-left:8px}
-.ev-qp{background:none;border:1px solid var(--border2);color:var(--muted);font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:4px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.ev-badges{align-items:center}
+.ev-qp{background:none;border:1px solid var(--border2);color:var(--text);font:600 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:0 12px;min-height:44px;margin-inline-start:auto;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
 .ev-qp:hover{background:var(--btn-bg);color:var(--text)}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -1966,7 +1978,8 @@ body.tv-on .tabbar{display:none}
 .lock-tag.hit{color:var(--green)}.lock-tag.miss{color:var(--loss)}
 .fotn-row{background:var(--card2);border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px}
 .fotn-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;flex-shrink:0;font-weight:500}
-.fotn-sel{background:var(--card);border:1px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:6px;font:500 12px var(--font-body);flex:1;max-width:180px}
+.fotn-sel{background:var(--card);border:1px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:8px;min-height:44px;font:500 12px var(--font-body);flex:1;min-width:0;max-width:320px}
+.fotn-pt{font-size:12px;color:var(--muted2);white-space:nowrap}
 .streak-badge{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
 .arch-hdr{display:flex;align-items:center;gap:10px;padding:18px 16px 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;cursor:pointer;user-select:none;font-weight:500}
 .arch-hdr::after{content:"";flex:1;height:1px;background:var(--border)}
@@ -2395,8 +2408,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 .ev-editorial .ev-num{padding-inline-end:26px;color:var(--muted2)}
 .ev-editorial .ev-name{font-size:clamp(25px,6.6vw,34px);letter-spacing:.018em;line-height:1.02;overflow-wrap:anywhere}
 .ev-editorial .ev-row{gap:5px 11px}
-.ev-editorial .ev-badges{align-items:center}
-.ev-editorial .ev-qp{font-size:11px;min-height:44px;padding-inline:12px;color:var(--text);margin-inline-start:auto}
 @media(prefers-reduced-motion:reduce){
   .hero #cd-wrap .cd-cta,.ev-editorial .ev-qp,.ev-editorial .ev-collapse-btn{transition:none}
   .hero #cd-wrap .cd-bar-fill{transition:none}
@@ -2659,7 +2670,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="noche-flor" aria-hidden="true"></div>
 <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
-    <div class="modal-top"><div class="modal-name" id="mName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">x</button></div>
+    <div class="modal-top"><div class="modal-name" id="mName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
     <div class="modal-photo-row" id="mPhotoRow" style="display:none"><img id="mPhoto" src="" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--border2);flex-shrink:0"></div>
     <div class="modal-sub" id="mSub"></div>
     <div class="modal-grid" id="mGrid"></div>
@@ -2668,7 +2679,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="cmp-bg" id="cmpBg" onclick="if(event.target===this)closeCmp()">
   <div class="cmp-box">
-    <div class="cmp-top"><div class="cmp-title">Fighter Comparison</div><button type="button" aria-label="Close" class="cmp-xbtn" onclick="closeCmp()">x</button></div>
+    <div class="cmp-top"><div class="cmp-title">Fighter Comparison</div><button type="button" aria-label="Close" class="cmp-xbtn" onclick="closeCmp()">✕</button></div>
     <div id="cmpContent"></div>
   </div>
 </div>
@@ -2782,7 +2793,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="nmBg">
   <div class="nm-box">
-    <div class="nm-top"><h3>What should we call you?</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeNameModal()">x</button></div>
+    <div class="nm-top"><h3>What should we call you?</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeNameModal()">✕</button></div>
     <p>Pick an emoji and a name. It's what your friends see on the board.</p>
     <div class="nm-emoji-row" id="nmEmojiRow" role="group" aria-label="Pick your emoji">
       <button type="button" class="nm-emoji-btn selected" data-e="🥊" aria-label="boxing glove" aria-pressed="true" onclick="selectEmoji(this)">🥊</button>
@@ -2840,7 +2851,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="acctBg" onclick="if(event.target===this)closeAcct()">
   <div class="nm-box">
-    <div class="nm-top"><h3 id="acctTitle">Sign In</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeAcct()">x</button></div>
+    <div class="nm-top"><h3 id="acctTitle">Sign In</h3><button type="button" aria-label="Close" class="nm-xbtn" onclick="closeAcct()">✕</button></div>
     <p id="acctDesc">Make picks, join rooms and keep your stats on any phone.</p>
     <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b>
       <button type="button" class="acct-out" id="acctOutBtn" onclick="acctSignOut()">Sign out</button></div>
@@ -2861,13 +2872,13 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="notifBg" onclick="if(event.target===this)closeNotifSheet()">
   <div class="nm-box notif-box" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
-    <div class="nm-top"><h3 id="notifTitle">🔔 Notifications</h3><button type="button" class="nm-xbtn" onclick="closeNotifSheet()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="notifTitle">🔔 Notifications</h3><button type="button" class="nm-xbtn" onclick="closeNotifSheet()" aria-label="Close">✕</button></div>
     <div id="notifList"></div>
   </div>
 </div>
 <div class="nm-bg" id="termsBg" onclick="if(event.target===this)closeTermsSheet()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
-    <div class="nm-top"><h3 id="termsTitle">Before your next pick</h3><button type="button" class="nm-xbtn" onclick="closeTermsSheet()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="termsTitle">Before your next pick</h3><button type="button" class="nm-xbtn" onclick="closeTermsSheet()" aria-label="Close">✕</button></div>
     <p>Called It! now asks every account to confirm this once.</p>
     <label class="acct-agree"><input type="checkbox" id="termsAgree" onchange="document.getElementById('termsErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
     <div class="nm-err" id="termsErr"></div>
@@ -2876,7 +2887,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="inviteBg" onclick="if(event.target===this)closeInvite()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
-    <div class="nm-top"><h3 id="inviteTitle">🎟️ Invite friends</h3><button type="button" class="nm-xbtn" onclick="closeInvite()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="inviteTitle">🎟️ Invite friends</h3><button type="button" class="nm-xbtn" onclick="closeInvite()" aria-label="Close">✕</button></div>
     <p>Called It! is better with your group. Send your link: anyone new who joins through it counts as yours.</p>
     <input class="nm-input" id="inviteLink" type="text" readonly aria-label="Your invite link" onclick="this.select()">
     <button class="nm-btn" id="inviteShareBtn" onclick="shareInvite()" disabled>Share my link</button>
@@ -2886,7 +2897,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="roomBg" onclick="if(event.target===this)closeRoomSheet()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
-    <div class="nm-top"><h3 id="roomTitle">👥 Rooms</h3><button type="button" class="nm-xbtn" onclick="closeRoomSheet()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="roomTitle">👥 Rooms</h3><button type="button" class="nm-xbtn" onclick="closeRoomSheet()" aria-label="Close">✕</button></div>
     <p id="roomIntro">A private board for your group: same picks, same scoring, just the people in the room, with its own 🏆 belt.</p>
     <div id="roomList" class="room-list"></div>
     <div id="roomNoAcct" style="display:none">
@@ -2903,7 +2914,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="fantasyBg" onclick="if(event.target===this)closeFantasy()">
   <div class="nm-box fz-box" role="dialog" aria-modal="true" aria-labelledby="fantasyTitle">
-    <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button type="button" class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="fantasyTitle">🏟️ Fantasy league</h3><button type="button" class="nm-xbtn" onclick="closeFantasy()" aria-label="Close">✕</button></div>
     <div class="fz-sub" id="fantasySub"></div>
     <div id="fantasyBody"></div>
   </div>
@@ -2936,7 +2947,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="safetyBg" style="z-index:600" onclick="if(event.target===this)closeSafety()" role="dialog" aria-modal="true" aria-labelledby="safetyTitle">
   <div class="nm-box" style="max-width:340px">
-    <div class="nm-top"><h3 id="safetyTitle">Privacy &amp; Safety</h3><button type="button" class="share-modal-xbtn" onclick="closeSafety()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="safetyTitle">Privacy &amp; Safety</h3><button type="button" class="share-modal-xbtn" onclick="closeSafety()" aria-label="Close">✕</button></div>
     <p>Anything another player sends you (a roast, a challenge, their name on the League board) has a 🚩 Report button. Reports go to the app's admin, and content that breaks the rules comes down.</p>
     <p>🚫 Block someone and you stop getting their roasts, challenges and nudges, they can't challenge you, and they aren't told.</p>
     <button class="nm-btn nm-btn-ghost safety-ai" id="safetyAiBtn" onclick="_aiConsentToggle()"></button>
@@ -2948,7 +2959,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="nm-bg" id="creditsBg" style="z-index:610" onclick="if(event.target===this)closePhotoCredits()" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
   <div class="nm-box credits-box">
-    <div class="nm-top"><h3 id="creditsTitle">📸 Photo credits</h3><button type="button" class="share-modal-xbtn" onclick="closePhotoCredits()" aria-label="Close">x</button></div>
+    <div class="nm-top"><h3 id="creditsTitle">📸 Photo credits</h3><button type="button" class="share-modal-xbtn" onclick="closePhotoCredits()" aria-label="Close">✕</button></div>
     <p class="credits-sub">Fighter photos come from Wikimedia Commons, each under its own free license. Here's who took each one you've seen.</p>
     <div id="creditsList" class="credits-list"></div>
   </div>
@@ -2969,7 +2980,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="share-modal-bg" id="shareBg" onclick="if(event.target===this)closeShare()">
   <div class="share-modal-box">
-    <div class="share-modal-top"><div class="share-modal-title">Share My Picks</div><button type="button" aria-label="Close" class="share-modal-xbtn" onclick="closeShare()">x</button></div>
+    <div class="share-modal-top"><div class="share-modal-title">Share My Picks</div><button type="button" aria-label="Close" class="share-modal-xbtn" onclick="closeShare()">✕</button></div>
     <div class="share-card" id="shareCard"></div>
     <div class="share-btns"><button class="share-copy-btn" onclick="copyPicks()">Copy</button><button class="share-done-btn" onclick="closeShare()">Done</button></div>
   </div>
@@ -2978,7 +2989,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
      Ranks → ℹ opens it too. -->
 <div class="modal-bg" id="botModal" style="z-index:500" onclick="if(event.target===this)closeBot()">
   <div class="modal" style="padding:18px 16px 20px;display:flex;flex-direction:column;gap:0" role="dialog" aria-label="Ask FightBot">
-    <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button type="button" class="modal-xbtn" onclick="closeBot()" aria-label="Close">x</button></div>
+    <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button type="button" class="modal-xbtn" onclick="closeBot()" aria-label="Close">✕</button></div>
     <div class="quick-qs" id="botQuickQs"></div>
     <div class="chat-history" id="botHistory"></div>
     <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask anything about MMA or this app…" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
@@ -2988,7 +2999,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
      whole history. "See all past picks" opens the full My Picks panel. -->
 <div class="modal-bg" id="picksSheet" onclick="if(event.target===this)closePicksSheet()">
   <div class="modal ps-box" role="dialog" aria-modal="true" aria-labelledby="psTitle">
-    <div class="chat-modal-header"><div><div class="chat-ev-name" id="psTitle">Your Picks</div><div class="ps-when" id="psWhen"></div></div><button type="button" class="modal-xbtn" onclick="closePicksSheet()" aria-label="Close">x</button></div>
+    <div class="chat-modal-header"><div><div class="chat-ev-name" id="psTitle">Your Picks</div><div class="ps-when" id="psWhen"></div></div><button type="button" class="modal-xbtn" onclick="closePicksSheet()" aria-label="Close">✕</button></div>
     <div class="ps-sum" id="psSum"></div>
     <button class="cd-cta ps-cta" id="psCta" hidden></button>
     <div class="ps-list" id="psList"></div>
@@ -2997,7 +3008,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="modal-bg" id="parlayModal" onclick="if(event.target===this)closeParlay()">
   <div class="modal" style="padding:18px 16px 20px">
-    <div class="chat-modal-header"><div class="chat-ev-name" id="parlayEvName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeParlay()">x</button></div>
+    <div class="chat-modal-header"><div class="chat-ev-name" id="parlayEvName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeParlay()">✕</button></div>
     <div id="parlayBuilder"></div>
     <div id="parlayContent"></div>
   </div>
@@ -8114,7 +8125,7 @@ function _fnOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s
 // Rank = 1 + (how many sit on strictly more points), so ties share a rank.
 function _fnRankIn(list,pts,id){var mine=pts[id]||0,b=0;list.forEach(function(u){if((pts[_fnUid(u)]||0)>mine)b++;});return b+1;}
 function _fnRankLbl(ftr){var rk=ftr.rk;if(rk==="C")return"CHAMP";if(rk==="IC")return"INT";if(rk)return"#"+rk;var r=RANKINGS[ftr.n];return r?"#"+r:"";}
-// Pick-split bar: what % of the group backed each fighter, plus the Vegas line.
+// Pick-split bar: what % of the group backed each fighter, plus the betting line.
 function fnRenderSplit(f){
   var el=document.getElementById("fnl-split");if(!el)return;el.innerHTML="";
   var b=_fnPicksByFight[pk(fnEv,f)]||{f1:[],f2:[]};
@@ -8123,10 +8134,10 @@ function fnRenderSplit(f){
   var top=document.createElement("div");top.className="fnl-split-top";
   var p1=document.createElement("span");p1.className="fnl-split-p1";p1.textContent=tot?pct1+"%":"";
   var mid=document.createElement("span");mid.className="fnl-split-lbl";mid.textContent=tot?("WHO YA GOT · "+tot+" in"):"NO PICKS IN YET";
-  // The Vegas line rides in the same label, so the crowd and the market are one row.
+  // The line rides in the same label, so the crowd and the market are one row.
   if(f.odds&&(f.odds.f1!=null||f.odds.f2!=null)){
     var od=document.createElement("span");od.className="fnl-split-odds";
-    od.textContent=" · Vegas "+(f.odds.f1!=null?fmtOdds(f.odds.f1):"—")+" / "+(f.odds.f2!=null?fmtOdds(f.odds.f2):"—");
+    od.textContent=" · Odds "+(f.odds.f1!=null?fmtOdds(f.odds.f1):"—")+" / "+(f.odds.f2!=null?fmtOdds(f.odds.f2):"—");
     mid.appendChild(od);
   }
   var p2=document.createElement("span");p2.className="fnl-split-p2";p2.textContent=tot?pct2+"%":"";
@@ -8190,7 +8201,7 @@ function _formPills(el,st,withMethod){
   var last=((st&&st.form)||[]).slice(0,3);
   if(!last.length)return;
   // Newest first, like Compare and the fighter's page.
-  el.title="Last "+last.length+" fights, newest first";
+  el.title=last.length===1?"Last fight":"Last "+last.length+" fights, newest first";
   last.forEach(function(fr){
     var r=fr.r==="W"||fr.r==="L"?fr.r:"D";
     var pill=document.createElement("span");
@@ -10431,6 +10442,8 @@ var WHATS_NEW=[
    desc:"Make your picks now shows the whole card as bars on top, lets you change a pick by tapping the other fighter, and ends on a Card called screen: your locks, your boldest underdog and what it's worth if they all hit."}
   ,{id:"2026-12-22-zlocal-times",emoji:"🕗",title:"Fight times in your time zone",
    desc:"Main card and prelim times now show in your own time zone, so there's no more adding or subtracting from Eastern."}
+  ,{id:"2026-12-22-zztidy-cards",emoji:"🗂️",title:"A shorter home screen",
+   desc:"The next card starts open and later ones start closed: tap one to open it. Fighters line up side by side, and the Bonus Pick says what it's worth."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -11014,13 +11027,21 @@ function makeWatchPlan(ev){
 }
 // watch-plan:end
 
+// Only the card that's next, and any other inside a week, starts open. Six open
+// cards made the home screen ten phones tall, with fights two months away
+// between a player and the bottom of it. A player's own tap wins (`own`), and a
+// weight class or a search opens every card, since its matches live inside.
+var CARD_OPEN_DAYS=7;
+function _evShut(own,isNext,days,filtered){
+  if(own!==undefined)return !!own;
+  return !isNext&&!filtered&&days>CARD_OPEN_DAYS;
+}
 function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var frag=document.createDocumentFragment();
   var du=daysOut(ev.date);
   var duLabel=du===0?"Tonight":du===1?"Tomorrow":du>0?"In "+du+" days":"Completed";
   var titleCount=ev.fights.filter(function(f){return f.title;}).length;
   var isPPV=/ufc \d/i.test(ev.name);
-  if(evNum>0){var div=document.createElement("div");div.className="ev-divider";div.textContent="Event "+(evNum+1)+" of "+visTotal;frag.appendChild(div);}
   var band=document.createElement("div");band.className="ev-band"+(isFeat?" ev-editorial":" ev-future");
   if(_animRender){band.classList.add("ev-reveal");band.style.animationDelay=Math.min(evNum,6)*70+"ms";}
   var evnum=document.createElement("div");evnum.className="ev-num";evnum.textContent="Event "+(evNum+1)+" of "+visTotal+" - "+fmtDate(ev.date)+" - "+duLabel;band.appendChild(evnum);
@@ -11040,7 +11061,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   // only exist on cards from LOCKS_START, so an old card shows just the picks.
   var pickedN=ev.fights.filter(function(f){return preds[pk(ev,f)];}).length;
   var bpk=document.createElement("span");bpk.className="badge b-picks";bpk.textContent=pickedN+"/"+ev.fights.length+" picked";badges.appendChild(bpk);
-  if(locksOn(ev.date)){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD+" locks";badges.appendChild(blk);}
+  // The next card shows its locks from the start; a later one once it has any.
+  if(locksOn(ev.date)&&(isFeat||cardLocksUsed(ev))){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD;blk.title="Locks used";blk.setAttribute("aria-label",cardLocksUsed(ev)+" of "+LOCKS_PER_CARD+" locks used");blk.setAttribute("role","img");badges.appendChild(blk);}
   var qpBtn=document.createElement("button");qpBtn.className="ev-qp";qpBtn.textContent="Quick Pick";
   (function(evRef){qpBtn.onclick=function(e){e.stopPropagation();openFN(evRef);};})(ev);
   badges.appendChild(qpBtn);
@@ -11127,16 +11149,20 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   }
   var fotKey="fotn_"+ev.date;var fotPick=preds_fotn[fotKey]||"";
   var fotRow=document.createElement("div");fotRow.className="fotn-row";
-  var fotLbl=document.createElement("span");fotLbl.className="fotn-lbl";fotLbl.textContent="Bonus Pick:";fotRow.appendChild(fotLbl);
+  var fotLbl=document.createElement("span");fotLbl.className="fotn-lbl";fotLbl.textContent="Bonus Pick";fotRow.appendChild(fotLbl);
   var fotSel=document.createElement("select");fotSel.className="fotn-sel";
-  var dOpt=document.createElement("option");dOpt.value="";dOpt.textContent="Performance/Fight Night...";fotSel.appendChild(dOpt);
+  var dOpt=document.createElement("option");dOpt.value="";dOpt.textContent="Who wins a bonus?";fotSel.appendChild(dOpt);
   var evFs=[];ev.fights.forEach(function(f){evFs.push(f.f1.n,f.f2.n);});
   evFs.forEach(function(fn){var o=document.createElement("option");o.value=fn;o.textContent=shortNm(fn);if(fn===fotPick)o.selected=true;fotSel.appendChild(o);});
   (function(fk,fevt){fotSel.onchange=function(){if(_pickNeedsAccount(null)){fotSel.value=preds_fotn[fk]||"";return;}preds_fotn[fk]=fotSel.value;saveFOTN();if(userName)fevt.fights.forEach(function(fight){if(preds[pk(fevt,fight)])syncPick(fevt,fight);});if(fotSel.value)toast("Bonus: "+shortNm(fotSel.value));};})(fotKey,ev);
+  fotSel.setAttribute("aria-label","Bonus Pick: who wins a post-fight bonus on this card, worth 1 point");
   fotRow.appendChild(fotSel);
+  var fotPt=document.createElement("span");fotPt.className="fotn-pt";fotPt.textContent="+1 point";fotRow.appendChild(fotPt);
   fw.appendChild(fotRow);
-  if(_collapsed[ei]){fw.style.display="none";band.classList.add("ev-collapsed");}
-  band.onclick=function(){var c=!_collapsed[ei];_collapsed[ei]=c;fw.style.display=c?"none":"";band.classList.toggle("ev-collapsed",c);};
+  var shut=_evShut(_collapsed[ei],isFeat,du,curFilter!=="all"||!!curSearch);
+  if(shut){fw.style.display="none";band.classList.add("ev-collapsed");}
+  band.setAttribute("aria-expanded",shut?"false":"true");
+  band.onclick=function(){var c=!shut;shut=_collapsed[ei]=c;band.setAttribute("aria-expanded",c?"false":"true");fw.style.display=c?"none":"";band.classList.toggle("ev-collapsed",c);};
   frag.appendChild(fw);
   return frag;
 }
@@ -11465,7 +11491,7 @@ function render(){
     var archTotal=pastPicksData.reduce(function(s,i){return s+i.correct;},0);
     var archResolved=pastPicksData.reduce(function(s,i){return s+i.resolved;},0);
     var archSuffix=archResolved>0?" · "+archTotal+"/"+archResolved+" correct":"";
-    archHdr.appendChild(archArrow);archHdr.appendChild(document.createTextNode("Past Picks ("+pastPicksData.length+" events"+archSuffix+")"));
+    archHdr.appendChild(archArrow);archHdr.appendChild(document.createTextNode("Past Picks ("+pastPicksData.length+(pastPicksData.length===1?" event":" events")+archSuffix+")"));
     var archBody=document.createElement("div");archBody.style.cssText="padding-top:8px";archBody.style.display="none";
     archHdr.onclick=function(){var open=archBody.style.display!=="none";archBody.style.display=open?"none":"block";archArrow.style.transform=open?"":"rotate(90deg)";};
     app.appendChild(archHdr);app.appendChild(archBody);
@@ -18647,7 +18673,6 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   var frag=document.createDocumentFragment(),ck=promo+"|"+ev.date;
   var du=daysOut(ev.date),duLabel=du===0?"Tonight":du===1?"Tomorrow":du>0?"In "+du+" days":"Completed";
   var locked=Date.now()>=sportLockMs(ev),feat=isNext&&!locked;
-  if(ei>0)frag.appendChild(_spEl("div","ev-divider","Event "+(ei+1)+" of "+total));
   var band=_spEl("div","ev-band"+(isNext?"":" ev-future"));
   band.appendChild(_spEl("div","ev-num","Event "+(ei+1)+" of "+total+" - "+fmtDate(ev.date)+" - "+duLabel));
   band.appendChild(_spEl("div","ev-name",ev.name));
@@ -18661,7 +18686,7 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   if(titleN)badges.appendChild(_spEl("span","badge b-title",titleN>1?titleN+" Title Fights":"Title Fight"));
   var mine=ev.bouts.filter(function(b){return _sportPicks[sportKey(promo,ev.date,b.a,b.b)];}).length;
   badges.appendChild(_spEl("span","badge b-picks",mine+"/"+ev.bouts.length+" picked"));
-  if(locksOn(ev.date))badges.appendChild(_spEl("span","badge b-locks","\u{1F512} "+_sportCardLocks(promo,ev)+"/"+LOCKS_PER_CARD+" locks"));
+  if(locksOn(ev.date)){var slk=_spEl("span","badge b-locks","\u{1F512} "+_sportCardLocks(promo,ev)+"/"+LOCKS_PER_CARD);slk.setAttribute("role","img");slk.setAttribute("aria-label",_sportCardLocks(promo,ev)+" of "+LOCKS_PER_CARD+" locks used");badges.appendChild(slk);}
   band.appendChild(badges);
   var colBtn=_spEl("div","ev-collapse-btn"),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2.5");svg.style.cssText="width:18px;height:18px";
@@ -18682,8 +18707,10 @@ function sportEventBlock(promo,ev,ei,total,isNext){
     rest.forEach(function(b,i){body.appendChild(sportFightRow(promo,ev,b,i+2));});
     fw.appendChild(body);
   }
-  if(_sportCollapsed[ck]){fw.style.display="none";band.classList.add("ev-collapsed");}
-  band.onclick=function(){var c=!_sportCollapsed[ck];_sportCollapsed[ck]=c;fw.style.display=c?"none":"";band.classList.toggle("ev-collapsed",c);};
+  var shut=_evShut(_sportCollapsed[ck],isNext,daysOut(ev.date),false);
+  if(shut){fw.style.display="none";band.classList.add("ev-collapsed");}
+  band.setAttribute("aria-expanded",shut?"false":"true");
+  band.onclick=function(){var c=!shut;shut=_sportCollapsed[ck]=c;band.setAttribute("aria-expanded",c?"false":"true");fw.style.display=c?"none":"";band.classList.toggle("ev-collapsed",c);};
   frag.appendChild(fw);
   return frag;
 }

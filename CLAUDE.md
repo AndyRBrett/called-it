@@ -73,6 +73,7 @@ other.
 | `npm run check:menu` | a menu row landing outside the five groups, the themes unfolding by default, or FightBot's guide describing an older order |
 | `npm run check:pickflow` | the pick screen ignoring a tap on the other fighter (a mistap that can't be fixed), lighting Live instead of Picks, a progress bar out of step with the picks, the last fight stopping dead, or the finished-card summary stating a total `pickPts` doesn't |
 | `npm run check:clock` | a card's start time printed in Eastern time to a player somewhere else, without its zone, on the wrong side of a clock change, or without the day when it falls on another date there |
+| `npm run check:home` | the home screen hiding the next card or a card a search matched, closing a card again on a redraw, fighters starting on different lines, or a button in the browser's own font |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
 | `npm run check:wifi` | The weak-signal resync re-sending a pick on a locked or finished bout, uploading any way but `syncPick`, firing more than once a minute, the picks-database preconnect going missing, or shipping switched on |
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
