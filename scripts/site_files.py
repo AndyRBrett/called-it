@@ -27,8 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Published. A directory ships whole: sounds/ names its files at runtime
 # (sounds/season-<month>.mp3), lab/ holds the Lab's modules and card art,
-# season-art/ the 2027 season badges, Hall trophy and Season 1 TV intro,
-# sim-art/ the Fight Sim badge, its once-per-phone sting and the still.
+# season-art/ the 2027 season badges, Hall trophy,
+# sim-art/ the Fight Sim badge.
 SITE = {
     # pages
     "index.html", "lab.html", "privacy.html", "terms.html", "support.html",
@@ -38,7 +38,7 @@ SITE = {
     "data.js", "fighter-stats.js", "intel.json", "odds-series.json",
     "events-extra.json", "overseer-status.json",
     # install / icons
-    "manifest.json", "icon-192-v4.png", "icon-512-v4.png", "apple-touch-icon-180.png",
+    "manifest.json", "icon-192-v5.png", "icon-512-v5.png", "apple-touch-icon-180-v2.png",
     # assets
     "fonts", "sounds", "lab", "season-art", "sim-art",
 }
@@ -60,7 +60,7 @@ NOT_SITE = {
     "native", "fightbot", "supabase",
     # the scraper and its own state (read from the repo, not the site)
     "scrape.py", "datafile.py", "health.py", "write_status.py", "odds_series.py",
-    "intel.py", "extra.py", "official_times.py", "alert_calibration.py", "make_icons.py",
+    "intel.py", "extra.py", "official_times.py", "alert_calibration.py",
     "odds-snapshots.jsonl", "odds-state.json", "odds-alert-state.json", "odds-lines.json", "stats-state.json",
     "intel-state.json", "extra-state.json", "events-extra.candidate.json",
     "official-times.json", "rematch-cache.json", "pending-pushes.json", "health-report.json",

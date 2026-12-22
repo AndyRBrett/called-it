@@ -146,7 +146,7 @@ Three deliberate properties hold this together:
 | `write_status.py` | Per-event freshness and odds-movement status (`overseer-status.json`). |
 | `odds_series.py` | Rebuilds the odds snapshot log into per-bout time series and closing-line value. |
 | `intel.py` | Fight Week Intel curator — matches free RSS/Atom feeds to the upcoming card and writes `intel.json`. No metered API. |
-| `make_icons.py` | Regenerates the app icons. |
+| `art/called-it-brand/` | The app icon pack and `render.py`, which draws it. |
 | `supabase/functions/` | Deno edge functions: `send-push`, `send-reminders`, `check-results`, `ai-breakdown`, `kick-scraper`. |
 | `supabase/migrations/` | Row-Level Security policies, kept in version control. |
 | `tests/` | Node validation gates (`check-web`, `check-functions`, `smoke`, `notification-tap`) and Python unit tests. |

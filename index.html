@@ -42,8 +42,8 @@
      concluding anything about the tag itself. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Called It!">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
-<link rel="icon" type="image/png" href="icon-192-v4.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180-v2.png">
+<link rel="icon" type="image/png" href="icon-192-v5.png">
 <link rel="preload" href="fonts/bebas-neue-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Open the connection to the picks database while the page is still
@@ -691,7 +691,7 @@ button.mc-row{cursor:pointer}
 .lb-wheel-hint{text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px;display:none}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 .logo{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0}
-.logo-oct{width:36px;height:36px;background:var(--red);clip-path:polygon(29.3% 0%,70.7% 0%,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0% 70.7%,0% 29.3%);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--on-accent);box-shadow:0 0 14px var(--accent-glow)}
+.logo-oct{width:36px;height:36px;background:var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--on-accent);box-shadow:0 0 14px var(--accent-glow)}
 .logo-eagle{background:none;border:none;font-size:32px;line-height:1;cursor:pointer;padding:0;display:none}
 body[data-theme="usa"] .logo-oct{display:none}
 body[data-theme="usa"] .logo-eagle{display:block}
@@ -1615,13 +1615,13 @@ path.lb-race-l{fill:none}
 @media (prefers-reduced-motion:reduce){.lb-race-l{animation:none;stroke-dashoffset:0}}
 .lb-hall{display:flex;flex-direction:column;gap:8px}
 .lb-hall-h{font-weight:800;font-size:15px;text-align:center;margin:2px 0}
-/* 2027 season art (season-art/): the season's badge beside its name, the Hall's trophy, and Season 1's once-per-phone TV intro. */
+/* 2027 season art (season-art/): the season's badge beside its name, the Hall's trophy, and the once-per-phone TV card that opens Season 1. */
 .szn-badge{width:1.6em;height:1.6em;vertical-align:middle;margin-right:.35em;flex:none}
 .lb-hall-h .szn-trophy{width:1.7em;height:1.7em;vertical-align:middle;margin-right:.3em}
 .fn-tv .fnl-szn-hd .szn-badge{width:2em;height:2em}
 .szn-intro{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b0809;cursor:pointer}
 .szn-intro[hidden]{display:none}
-.szn-intro video,.szn-intro img{width:100%;height:100%;object-fit:contain}
+.szn-intro{flex-direction:column;gap:3vh}.szn-intro img{width:min(52vh,70vw);height:auto}.szn-intro b{font-family:var(--font-display);font-size:min(9vh,11vw);line-height:1;color:#fff0d0;letter-spacing:.02em}
 @media (prefers-reduced-motion:no-preference){.szn-intro{animation:sznIn .4s ease-out}}
 @keyframes sznIn{from{opacity:0}to{opacity:1}}
 .lb-hall-titles{font-size:12px;color:var(--muted);text-align:center}
@@ -2051,10 +2051,8 @@ body.tv-on .tabbar{display:none}
 .sg-btn.on{background:#c9a84c;border-color:#c9a84c;color:#111}
 .sg-note{font-size:11px;color:var(--muted);margin-top:6px}
 .sg-line{font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)}.sg-line.me{font-weight:700}
-/* Fight Sim art (sim-art/, drawn by Dot): the badge atop the sheet, and the sting that plays once per phone the first time a sim opens. */
+/* Fight Sim art (sim-art/): the badge atop the sheet. */
 .sim-badge{display:block;height:44px;width:auto;margin:0 auto 8px}
-.sim-sting{position:relative;aspect-ratio:16/9;margin:0 0 10px;border-radius:12px;overflow:hidden;background:#131b19;cursor:pointer}
-.sim-sting video,.sim-sting img{display:block;width:100%;height:100%;object-fit:cover}
 .model-ctr{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;text-align:center;padding:0 8px}
 .model-mkt{font-weight:500;color:var(--muted)}
 .model-gap{font-size:11px;font-weight:700;margin-left:4px;padding:1px 4px;border-radius:4px;vertical-align:middle;color:var(--gold);border:1px solid var(--gold);opacity:.85}
@@ -9625,45 +9623,18 @@ function _simBar(label,v,cls){
   r.appendChild(_simEl("span","sim-bar-v",v+"%"));
   return r;
 }
-// Dot's art. The badge is decorative (the sheet's heading names it) and a
-// missing file just drops it. The sting plays once on this phone, the first
-// time someone opens a sim, never on a reload or in the picks flow; reduced
-// motion gets the still. A tap skips it.
-var SIM_STING_KEY="ufc_sim_sting";
+// The badge is decorative (the sheet's heading names it) and a missing file
+// just drops it.
 function simBadgeEl(){
   var i=_simEl("img","sim-badge");i.alt="";i.setAttribute("aria-hidden","true");i.decoding="async";
   i.onerror=function(){if(i.parentNode)i.parentNode.removeChild(i);};
   i.src="sim-art/badge.svg";return i;
 }
-function simStingDue(){try{return localStorage.getItem(SIM_STING_KEY)!=="1";}catch(e){return false;}}
-function simStingEl(){
-  if(!simStingDue())return null;
-  try{localStorage.setItem(SIM_STING_KEY,"1");}catch(e){return null;}
-  var box=_simEl("div","sim-sting");box.setAttribute("role","img");box.setAttribute("aria-label","Fight Sim: simulation, not a pick");
-  var done=false,timer=0;
-  var close=function(){if(done)return;done=true;clearTimeout(timer);if(box.parentNode)box.parentNode.removeChild(box);};
-  var still=function(ms){
-    box.textContent="";
-    var i=document.createElement("img");i.alt="";i.src="sim-art/fight-sim-poster.png";i.onerror=close;box.appendChild(i);
-    clearTimeout(timer);timer=setTimeout(close,ms);
-  };
-  box.onclick=close;
-  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(calm){still(2500);return box;}
-  var v=document.createElement("video");
-  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="sim-art/fight-sim-poster.png";
-  v.onended=function(){still(1200);};
-  v.onerror=function(){still(2500);};
-  v.src="sim-art/fight-sim-sting.mp4";box.appendChild(v);
-  var p=v.play();if(p&&p.catch)p.catch(function(){still(2500);});
-  timer=setTimeout(close,7000);
-  return box;
-}
 function renderSim(fight,sim,ev){
   var n=[fight.f1.n,fight.f2.n],last=[_simLast(n[0]),_simLast(n[1])];
   document.getElementById("sim-sub").textContent=n[0]+" vs "+n[1]+" · "+sim.runs.toLocaleString()+" sims · "+sim.rounds+" rounds";
   var body=document.getElementById("sim-body");body.textContent="";
-  var sting=simStingEl();body.appendChild(sting||simBadgeEl());
+  body.appendChild(simBadgeEl());
   var odds=_simEl("div","sim-odds");
   [0,1].forEach(function(i){
     var c=_simEl("div","sim-side"+(sim.win[i]>=sim.win[1-i]?" lead":""));
@@ -10432,7 +10403,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-17-zsim",emoji:"🎲",title:"Fight Sim",
    desc:"Tap 🎲 Sim it under the model's numbers on any bout. It plays the fight 5,000 times from the model's win chance and each fighter's record: how each one wins, which round it ends in, the most common ending and one run told round by round. For fun, not a pick."}
   ,{id:"2026-12-17-zsim-art",emoji:"🎲",title:"Fight Sim art",
-   desc:"Fight Sim wears its own badge now, and the first sim you open on this phone plays a short dice-to-octagon sting (a still if you've turned on reduced motion). Art by Dot."}
+   desc:"Fight Sim wears its own badge now, and the first sim you open on this phone shows it off. Art by Dot."}
   ,{id:"2026-12-17-zwalk-quiet",emoji:"🕰️",title:"Walkout clock holds steady",
    desc:"If the live feed drops out mid-card, the walkout clock holds its last live estimate, or the plan from the main card's start, instead of sliding later every minute."}
   ,{id:"2026-12-18-clash-durability",emoji:"🛡️",title:"Durability in the style clash",
@@ -10469,6 +10440,8 @@ var WHATS_NEW=[
    desc:"League opens on the standings now. The race, your rival and the nudges sit right under them, and move back up top when the card is three days away. If the board can't load, there's a Try again button."}
   ,{id:"2026-12-22-zzzzroom-home",emoji:"👥",title:"Your room, on the home screen",
    desc:"See who in your room is in for the next card: a ring fills around each friend as they pick, with a tick when they've called every fight. Who they picked stays hidden until each fight locks."}
+  ,{id:"2026-12-22-zzzzzone-badge",emoji:"🟩",title:"One badge everywhere",
+   desc:"The rounded C!T badge from the iPhone app is now the web app's icon and header too, and the 2027 season badges match it. To get the new icon on your Home Screen, add the app again from the Share menu."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -19432,8 +19405,9 @@ function seasonTitles(hist){
   });});
   return out.sort(function(a,b){return b.titles-a.titles||a.latest-b.latest;});
 }
-// 2027's art (season-art/, drawn by Dot): an octagon badge for each of the
-// six 2-month seasons, the Hall's trophy and Season 1's 5-second TV intro.
+// 2027's art (season-art/, drawn by Dot): a badge for each of the six
+// 2-month seasons and the Hall's trophy. Rounded squares, like the app icon: an
+// eight-sided ring is a UFC trademark (docs/APP-STORE-PLAN.md).
 // A room on another length keeps the 🏁: the badges name Jan–Feb, Mar–Apr…
 function seasonBadge(s){
   if(!s||s.months!==2||s.year!==2027)return null;
@@ -19452,8 +19426,8 @@ function seasonArtInto(el,src,cls,mark,label){
   return el;
 }
 function seasonNameInto(el,s,mark){return seasonArtInto(el,seasonBadge(s),"szn-badge",mark,s.label);}
-// Season 1's intro plays once on this phone, the first time TV mode shows
-// Season 1 (not on a reload or a reconnect). Reduced motion gets the still.
+// Season 1 opens with a full-screen card, once on this phone, the first time TV
+// mode shows it (not on a reload or a reconnect). A tap skips it.
 var SEASON_INTRO_KEY="ufc_szn_intro";
 function seasonIntroDue(s){
   if(!s||s.id!=="2027-01-01_2m")return false;
@@ -19466,23 +19440,12 @@ function seasonIntro(s){
   // or a fullscreen TV would hide it behind and the once-only intro is lost.
   var host=document.getElementById("fnMode");if(host&&box.parentNode!==host)host.appendChild(box);
   try{localStorage.setItem(SEASON_INTRO_KEY,s.id);}catch(e){return false;}
-  var done=false,timer=0;
-  var close=function(){if(done)return;done=true;clearTimeout(timer);box.hidden=true;box.textContent="";};
-  var still=function(ms){
-    box.textContent="";
-    var i=document.createElement("img");i.alt="";i.src="season-art/season-1-poster.png";i.onerror=close;box.appendChild(i);
-    clearTimeout(timer);timer=setTimeout(close,ms);
-  };
-  box.textContent="";box.onclick=close;box.hidden=false;
-  var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(calm){still(4000);return true;}
-  var v=document.createElement("video");
-  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.poster="season-art/season-1-poster.png";
-  v.onended=function(){still(1500);};
-  v.onerror=function(){still(4000);};
-  v.src="season-art/season-1-intro.mp4";box.appendChild(v);
-  var p=v.play();if(p&&p.catch)p.catch(function(){still(4000);});
-  timer=setTimeout(close,9000);
+  var timer=0,close=function(){clearTimeout(timer);box.hidden=true;box.textContent="";};
+  box.textContent="";
+  var i=document.createElement("img");i.alt="";i.src=seasonBadge(s);i.onerror=function(){if(i.parentNode)i.parentNode.removeChild(i);};box.appendChild(i);
+  var b=document.createElement("b");b.textContent=s.label.split(" · ")[0];box.appendChild(b);
+  box.onclick=close;box.hidden=false;
+  timer=setTimeout(close,5000);
   return true;
 }
 function seasonHallEl(hist,boardName,me){
