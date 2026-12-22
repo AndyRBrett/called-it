@@ -1165,7 +1165,7 @@ function viewMarket(root){
   drawMe();
 }
 
-function toMatchup(b){L.pair=b.competitors[0].name+"\n"+b.competitors[1].name;setTab("matchup");}
+function toMatchup(b){L.mode="";L.pair=b.competitors[0].name+"\n"+b.competitors[1].name;setTab("matchup");}
 function studyRow(ico,b,lines){
   return h("button",{class:"study",type:"button",onclick:function(){toMatchup(b);},"aria-label":"Compare "+vsName(b.competitors)+". "+lines},h("span",{class:"ico",text:ico,"aria-hidden":"true"}),
     h("span",{style:"flex:1;min-width:0"},h("strong",{text:vsName(b.competitors)}),h("div",{class:"muted small",text:lines})),h("span",{class:"go",text:"›","aria-hidden":"true"}));

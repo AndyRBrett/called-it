@@ -576,7 +576,11 @@ else {
     check("old links still land: #dream on the dream match, #hub on the schedule, opened", await page.evaluate(() => {
       setTab("dream"); const d = L.tab === "matchup" && !!document.querySelector("#main .dm-pick");
       setTab("hub"); const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent));
-      const ok = d && L.tab === "week" && !!s && s.open && s.querySelectorAll(".sch").length > 0; L.mode = ""; return ok; }));
+      const ok = d && L.tab === "week" && !!s && s.open && s.querySelectorAll(".sch").length > 0; return ok; }));
+    check("a fight to study opens that fight in Matchup, even after a dream match", await page.evaluate(() => {
+      setTab("dream"); setTab("week"); const row = document.querySelector("#main button.study"); if (!row) return false;
+      const want = row.querySelector("strong").textContent; row.click();
+      const m = document.querySelector("#main select.mu-bout"); return !!m && m.value.split("\n").join(" vs ") === want; }));
     await page.click('#tabs button[data-tab="iq"]');
     const iqTxt = await page.evaluate(() => document.getElementById("main").textContent);
     check("Fight IQ opens on the viewer's own picks and shows an archetype", /\(you\)/.test(await page.evaluate(() => document.querySelector("select").selectedOptions[0].textContent)) && /Record/.test(iqTxt));
