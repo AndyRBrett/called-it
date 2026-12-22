@@ -420,7 +420,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .sc-help{min-height:44px;padding:0;background:none;border:none;border-top:1px solid var(--border);width:100%;text-align:left;color:var(--muted2);font:600 14px var(--font-body);cursor:pointer}
 #recap-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
 .rc-body{overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-.rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 2px}
+/* The body scrolls, so nothing in it may be squeezed: the pick-rate chart had
+   shrunk to nothing on any phone too short for the whole sheet. */
+.rc-body>*{flex-shrink:0}
+.rc-body>.rc-sec{margin-bottom:-6px}
+.rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 12px}
 .rc-title{background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .rc-title-em{font-size:26px;line-height:1}
 .rc-title-main{font:700 15px var(--font-body);color:var(--text)}
@@ -461,19 +465,27 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .mc-tile{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
 .mc-tile-v{font:700 18px var(--font-body);color:var(--text)}
 .mc-tile-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
-.mc-bars{display:flex;align-items:flex-end;gap:4px;height:72px;padding:4px 2px;border-bottom:1px solid var(--border)}
-.mc-bar{flex:1;min-width:6px;background:var(--green);border-radius:4px 4px 0 0;opacity:.85}
+.mc-bars{display:flex;align-items:flex-end;gap:4px;height:80px;padding:4px 2px 0;border-bottom:1px solid var(--border)}
+.mc-col{flex:1;min-width:0;max-width:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.mc-bar-n{font-size:11px;line-height:1;color:var(--muted2);font-variant-numeric:tabular-nums}
+.mc-src-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.mc-src-bar i{display:block;min-width:3px;flex:0 1 0}
+.mc-src-lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--text)}
+.mc-src-it{display:flex;align-items:center;gap:8px}.mc-src-it i{width:10px;height:10px;border-radius:3px;flex-shrink:0}.mc-src-it b{margin-left:auto;font-variant-numeric:tabular-nums}
+.mc-src-win{background:var(--green)}.mc-src-met{background:var(--blue)}.mc-src-dog{background:#a371f7}.mc-src-lock{background:var(--gold)}.mc-src-fotn{background:var(--muted2)}
+.mc-bar{width:100%;background:var(--green);border-radius:4px 4px 0 0;opacity:.85}
 .mc-bar.win{background:var(--gold);opacity:1}
 .mc-list{display:flex;flex-direction:column}
-.mc-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
+.mc-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:9px 2px;min-height:52px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
 button.mc-row{cursor:pointer}
 .mc-row.win .mc-row-rank{color:var(--gold)}
 .mc-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-row-sub{font-size:11px;color:var(--muted);margin-top:1px}
 .mc-row-l{min-width:0}
-.mc-row-n,.mc-row-pts{font-size:12px;color:var(--muted2);white-space:nowrap}
-.mc-row-rank{font-size:12px;font-weight:700;white-space:nowrap;min-width:52px;text-align:right}
-.mcf{display:grid;gap:8px;margin:4px 0 14px}
+.mc-row-r{text-align:right;font-variant-numeric:tabular-nums}
+.mc-row-n{font-size:12px;color:var(--muted2);white-space:nowrap;margin-top:1px}
+.mc-row-rank{font-size:13px;font-weight:700;white-space:nowrap}
+.mcf{display:grid;gap:8px}
 .mcf-hl{padding:10px 12px;border-radius:10px;font-weight:600;line-height:1.35}
 .mcf-hl.lucky{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.35)}
 .mcf-hl.bane{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.35)}
@@ -563,19 +575,21 @@ button.mc-row{cursor:pointer}
 .lb-medal{font-size:20px;width:28px;text-align:center;flex-shrink:0}
 .lb-rank{font-family:var(--font-display);text-transform:uppercase;font-size:18px;color:var(--muted);width:28px;text-align:center;flex-shrink:0}
 .lb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.lb-nameline{display:flex;align-items:center;gap:6px;min-width:0}
+.lb-nameline{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;min-width:0}
 .lb-metaline{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0}
 .lb-metaline:empty{display:none}
 .lb-founder{font-size:13px;line-height:1;flex:0 0 auto}
 .invite-stats{font-size:13px;color:var(--muted);margin:12px 0 0}
 .invite-founder{font-size:13px;margin:6px 0 0}
-.lb-name-txt{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.lb-name-txt{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;flex:0 1 auto}
 .lb-you{font-size:10px;font-weight:700;background:var(--gold);color:var(--on-gold);border-radius:3px;padding:1px 4px;vertical-align:middle;letter-spacing:.04em;flex-shrink:0}
 .lb-edit-btn{background:none;border:none;cursor:pointer;padding:0 2px;font-size:13px;flex-shrink:0;color:var(--muted);line-height:1;border-radius:4px;transition:background .15s}
 .lb-edit-btn:hover{background:var(--btn-bg)}
 .lb-right{text-align:right;flex-shrink:0}
 .lb-pts{font-family:var(--font-display);text-transform:uppercase;font-size:20px;color:var(--gold);line-height:1}
 .lb-detail{font-size:11px;color:var(--muted)}
+.lb-parts{flex:1 0 100%;padding-left:38px;margin-top:-4px;display:flex;flex-wrap:wrap;gap:2px 12px;line-height:1.5}
+.lb-parts>span{white-space:nowrap}
 .lb-titles{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
 .lb-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-retry .nm-btn{width:auto;min-width:150px;min-height:44px;margin-top:14px}
@@ -874,6 +888,8 @@ body.sport-other .ps-all{display:none}
 .lb-ctl{padding:10px 12px 2px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .lb-ctl-row{display:flex;align-items:center;gap:8px}
 .lb-ctl-row .sport-bar{flex:1;min-width:0}
+/* On the smallest phones the switch keeps its words and the row takes two lines. */
+@media(max-width:359px){.lb-ctl-row{flex-wrap:wrap}.lb-ctl-row .sport-bar{flex:1 0 136px}}
 .lb-room-btn{flex:0 1 auto;max-width:48%;margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:0 12px;height:40px;font:600 13px var(--font-body);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-room-btn::after{content:" ▾";color:var(--muted);font-size:11px}
 #lbFantasyBtn{flex:0 0 auto;margin-left:6px}.fz-tabs{display:flex;gap:6px;margin:0 0 8px}.fz-tab{flex:0 0 auto;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.15));background:transparent;color:inherit;font:inherit;font-size:13px}.fz-tab.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}
@@ -1162,6 +1178,9 @@ body.sport-other .ps-all{display:none}
 .prank{font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;background:var(--pill-bg);color:var(--muted2)}
 .prank-nr{opacity:.35}
 .vc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;width:60px}
+/* On a phone the two fighters get the room the VS was holding, so a last-three
+   strip stays on one line. */
+@media(max-width:430px){.mu{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:6px}.vc{width:28px}}
 .vs{font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--red);opacity:.55;text-align:center;display:block;letter-spacing:.06em}
 .wcsm{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;line-height:1.3;letter-spacing:.04em;width:60px}
 .stats-hint{font-size:11px;color:var(--muted);margin-top:2px}
@@ -1346,8 +1365,11 @@ button.ps-row:hover{background:var(--btn-bg)}
 .ps-cta[hidden]{display:none}
 .ps-all{background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
 /* Keep the 30px visual circle but extend the touch target to ~44px (WCAG/Apple min) */
-.install-close,.modal-xbtn,.cmp-xbtn,.nm-xbtn{position:relative}
-.install-close::before,.modal-xbtn::before,.cmp-xbtn::before,.nm-xbtn::before{content:"";position:absolute;inset:-7px}
+.install-close,.modal-xbtn,.cmp-xbtn,.nm-xbtn,.share-modal-xbtn,.wn-close,.lb-info-btn,.lb-chal-btn,.lock-btn{position:relative}
+.install-close::before,.modal-xbtn::before,.cmp-xbtn::before,.nm-xbtn::before,.share-modal-xbtn::before,.wn-close::before,.lb-trash-close::before{content:"";position:absolute;inset:-7px}
+.lb-info-btn::before{content:"";position:absolute;inset:-5px}
+.lb-chal-btn::before{content:"";position:absolute;inset:-8px -6px}
+.lock-btn::before{content:"";position:absolute;inset:-8px -4px}
 .modal-name{font-family:var(--font-display);text-transform:uppercase;font-size:28px;letter-spacing:.05em;line-height:1}
 .modal-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
 .modal-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
@@ -1616,15 +1638,15 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv.rv-season .rv-stamp{color:var(--gold)}
 .room-season-note{font-size:11px;color:var(--muted);margin-top:-2px}
 .room-season select{margin-left:4px;font:inherit;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 4px}
-.lb-szn{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-szn-hd{display:flex;align-items:center;gap:8px}
+.lb-szn{margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .lb-szn-t{flex:1;min-width:0;text-align:center}
 .lb-szn-n{font-weight:700;font-size:13px}
 .lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px}
-.lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
+.lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:40px;min-height:40px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
-.lb-szn-r{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
-.lb-szn-me{color:var(--text);font-weight:600}
-.lb-szn-ko{color:var(--green)}
+.lb-szn-r{display:flex;gap:8px;font-size:12px;line-height:1.45;color:var(--text);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.lb-szn-r+.lb-szn-r{margin-top:6px;padding-top:0;border-top:0}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .lb-szn-race{margin:-4px 0 10px;padding:6px 10px 8px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .lb-szn-race>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--text);min-height:28px;display:flex;align-items:center;gap:6px}
@@ -1910,7 +1932,7 @@ body.tv-on .tabbar{display:none}
 .fnl-react button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
 .rematch-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);vertical-align:middle;margin-left:8px}
 .ev-badges{align-items:center}
-.ev-qp{background:none;border:1px solid var(--border2);color:var(--text);font:600 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:0 12px;min-height:44px;margin-inline-start:auto;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.ev-qp{background:none;border:1px solid var(--border2);color:var(--text);font:600 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:0 10px;min-height:44px;margin-inline-start:auto;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
 .ev-qp:hover{background:var(--btn-bg);color:var(--text)}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -2016,6 +2038,8 @@ body.tv-on .tabbar{display:none}
 .parlay-lbl{font-size:12px;color:var(--muted);font-weight:500}
 .parlay-val{font-family:var(--font-display);text-transform:uppercase;font-size:18px;color:var(--gold)}
 .form-strip{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+/* A fighter's last three on one line: the third used to drop to a row of its own. */
+.ft .form-pill{padding:2px 4px;letter-spacing:0;white-space:nowrap}
 .form-pill{font-size:11px;font-weight:700;padding:2px 5px;border-radius:3px;letter-spacing:.04em}
 .form-w{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
 .form-l{background:var(--loss-dim);color:var(--loss);border:1px solid var(--loss-border)}
@@ -6400,7 +6424,7 @@ function closeModal(){document.getElementById("statsModal").classList.remove("op
 
 function closeNameModal(){
   document.getElementById("nmBg").classList.remove("open");
-  document.getElementById("nmDelBtn").style.display="none";
+  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
   window._pp=null;
   document.getElementById("nmInput").value="";
   document.getElementById("nmErr").style.display="none";
@@ -6433,7 +6457,7 @@ function _pickNeedsAccount(cb){
   return true;
 }
 function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName){cb();return;}
-  document.getElementById("nmDelBtn").style.display="none";
+  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
   // Pre-select current emoji if set
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
   document.getElementById("nmBg").classList.add("open");document.getElementById("nmInput").focus();window._pp=cb;}
@@ -6447,8 +6471,10 @@ function openEditName(){
   document.getElementById("nmBtn").textContent="Save Changes";
   window._nmEditMode=true;
   document.getElementById("nmDelBtn").style.display="block";
+  document.getElementById("nmSigninLink").style.display=_sessEmail()?"none":"";
   document.getElementById("nmBg").classList.add("open");
-  document.getElementById("nmInput").focus();
+  // On a phone, focusing the name would bring the keyboard up over the avatars.
+  if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))document.getElementById("nmInput").focus();
 }
 function confirmDeleteAccount(){document.getElementById("delBg").classList.add("open");}
 function closeDeleteConfirm(){document.getElementById("delBg").classList.remove("open");}
@@ -6583,7 +6609,7 @@ function _commitName(emoji,v){
 /* ===== Account: magic-link email (one-time code, PWA-safe) ===== */
 var _acctPending=null,_acctMode=null;
 function _sessEmail(){try{var s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");return s&&s.email||null;}catch(e){return null;}}
-function _syncAcctBtn(){var el=document.getElementById("acctBtnLbl");if(el)el.textContent=_sessEmail()||(_lostEmail()?"Sign back in":"Sign In / Link Email");_syncProfile();}
+function _syncAcctBtn(){var el=document.getElementById("acctBtnLbl");if(el)el.textContent=_sessEmail()?"Account":(_lostEmail()?"Sign back in":"Sign In / Link Email");_syncProfile();}
 // The login this device held expired and the server wouldn't renew it
 // (_sessionLost): show it as signed out everywhere, at once, not on next boot.
 function _onSessionLost(){
@@ -10463,6 +10489,8 @@ var WHATS_NEW=[
    desc:"Every card now pairs your room up, one against one. More points on the card wins, and your record builds all season. See who you face on the home screen, and everyone's matchups on League with your room selected."}
   ,{id:"2026-12-22-zzzzzzzlab",emoji:"🧪",title:"Fight Lab, rebuilt",
    desc:"Every tab is easier to read. Fight IQ now shows what your last card changed, the badges you're closest to, and any friend's ratings side by side with yours, and it judges underdog picks against what the odds expected. Fight Week picks out the closest call and the best style clash. Dream match has 🎲 Surprise me. It all works before you sign in, from the picks on your phone."}
+  ,{id:"2026-12-22-zzzzzzzzpoints",emoji:"🧮",title:"See where your points come from",
+   desc:"My Cards now splits your points into winners, methods, underdogs and locks, and shows your pick rate on every card. On League, each player's extras are in points, so they add up to the score beside them, and opening a player shows their record card by card."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;
@@ -13471,7 +13499,9 @@ function myCardHistory(rows,myBase){
       methods:me.methods,locksHit:locks.filter(function(p){return p.result===true;}).length,locks:locks.length,
       dogs:me.picks.filter(function(p){return p.result===true&&p.dogPts>0;}).length,
       rank:_recapRanks(board)[myBase]||null,of:board.length,final:_eventFinished(date),
-      perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;})};
+      perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;}),
+      // Where the card's points came from. They add up to pts (check-my-cards).
+      parts:{winners:me.correct,method:userPts({correct:0,methods:me.methods,fotn:0}),dogs:me.dogPts||0,locks:me.lockPts||0,bonus:me.fotn||0}};
     c.resolved=c.final?resolved:[];
     if(c.final&&c.total){sumC+=c.correct;sumR+=c.total;}
     c.runAcc=sumR?Math.round(sumC/sumR*100):null;
@@ -13483,7 +13513,9 @@ function myCardHistory(rows,myBase){
   var best=null;
   done.forEach(function(c){if(!best||c.pts>best.pts||(c.pts===best.pts&&c.date>best.date))best=c;});
   var ranked=done.filter(function(c){return c.rank;});
-  return {cards:cards,played:done.length,correct:sumC,total:sumR,
+  var parts={winners:0,method:0,dogs:0,locks:0,bonus:0},pts=0;
+  done.forEach(function(c){pts+=c.pts;Object.keys(parts).forEach(function(k){parts[k]+=c.parts[k];});});
+  return {cards:cards,parts:parts,pts:pts,played:done.length,correct:sumC,total:sumR,
     acc:sumR?Math.round(sumC/sumR*100):null,best:best,
     wins:ranked.filter(function(c){return c.rank===1;}).length,
     podiums:ranked.filter(function(c){return c.rank<=3;}).length,
@@ -13536,11 +13568,19 @@ var _mcPrevFocus=null,_mcLocked=false;
 function _mcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function _mcOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 function _mcPts(p){return (Math.round(p*10)/10)+" pt"+(p===1?"":"s");}
+// A card that hasn't happened isn't "live": it says how long until it is.
+function _mcWhen(date,today){
+  var d=Math.round((Date.parse(date+"T12:00:00Z")-Date.parse(today+"T12:00:00Z"))/864e5);
+  return d>1?"in "+d+" days":d===1?"tomorrow":"live";
+}
+function _mcNum(n){return String(Math.round(n*10)/10);}
 function renderMyCards(h){
+  var today=_fzTodayET();
   var body=document.getElementById("mc-body"),sub=document.getElementById("mc-sub");
   if(!body)return false;
   body.textContent="";
-  sub.textContent=h.played?h.played+(h.played===1?" card":" cards")+" scored · "+h.correct+" of "+h.total+" right":"Your first card is still going";
+  sub.textContent=h.played?h.played+(h.played===1?" card":" cards")+" scored · "+h.correct+" of "+h.total+" right"
+    :h.cards.some(function(c){return !c.final&&_mcWhen(c.date,today)==="live";})?"Your first card is still going":"Your first card is "+_mcWhen(h.cards[0].date,today);
   var tiles=_mcEl("div","mc-tiles");
   [[h.acc==null?"–":h.acc+"%","pick rate"],[String(h.wins),h.wins===1?"card win":"card wins"],
    [String(h.podiums),"top 3s"],[h.avgFinish==null?"–":"#"+h.avgFinish,"avg finish"]].forEach(function(t){
@@ -13555,13 +13595,32 @@ function renderMyCards(h){
     var bars=_mcEl("div","mc-bars");bars.setAttribute("role","img");
     bars.setAttribute("aria-label","Pick rate on your last "+scored.length+" cards: "+scored.map(function(c){return c.acc+"%";}).join(", "));
     scored.forEach(function(c){
-      var b=_mcEl("div","mc-bar"+(c.rank===1?" win":""));b.style.height=Math.max(6,c.acc)+"%";
-      b.title=_wrShort(c.evName)+": "+c.correct+"/"+c.total;bars.appendChild(b);
+      var col=_mcEl("div","mc-col");col.title=_wrShort(c.evName)+": "+c.correct+"/"+c.total;
+      col.appendChild(_mcEl("span","mc-bar-n",String(c.acc)));
+      var b=_mcEl("div","mc-bar"+(c.rank===1?" win":""));b.style.height=Math.max(4,Math.round(c.acc*.56))+"px";
+      col.appendChild(b);bars.appendChild(col);
     });
     body.appendChild(bars);
     var first=scored[0].runAcc,last=scored[scored.length-1].runAcc;
     if(first!=null&&last!=null&&first!==last)body.appendChild(_mcEl("div","rc-sub",
       "Your overall pick rate went "+(last>first?"up":"down")+" from "+first+"% to "+last+"% over these cards."));
+    if(scored.some(function(c){return c.rank===1;}))body.appendChild(_mcEl("div","rc-sub","Gold bars are cards you won."));
+  }
+  // Where your points come from: every finished card's points, split the way
+  // the board adds them up. Missed locks can take the locks line below zero.
+  if(h.played&&h.pts>0){
+    body.appendChild(_mcEl("div","rc-sec","Where your "+_mcNum(h.pts)+" points came from"));
+    var P=h.parts,src=[["win","Winners",P.winners],["met","Right method",P.method],["dog","Underdogs",P.dogs],["lock","Locks",P.locks],["fotn","Bonus picks",P.bonus]]
+      .filter(function(x){return x[2]!==0||x[0]==="met"||x[0]==="dog"||x[0]==="lock";});
+    var sb=_mcEl("div","mc-src"),bar=_mcEl("div","mc-src-bar");bar.setAttribute("aria-hidden","true");
+    src.forEach(function(x){if(x[2]>0){var g=_mcEl("i","mc-src-"+x[0]);g.style.flexGrow=String(x[2]);bar.appendChild(g);}});
+    sb.appendChild(bar);
+    var lg=_mcEl("div","mc-src-lg");
+    src.forEach(function(x){
+      var it=_mcEl("div","mc-src-it");var dot=_mcEl("i","mc-src-"+x[0]);dot.setAttribute("aria-hidden","true");it.appendChild(dot);
+      it.appendChild(_mcEl("span","",x[1]));it.appendChild(_mcEl("b","",(x[2]<0?"\u2212":x[0]==="win"?"":"+")+_mcNum(Math.abs(x[2]))));lg.appendChild(it);
+    });
+    sb.appendChild(lg);body.appendChild(sb);
   }
   if(h.best){
     var bs=_mcEl("div","rc-title");bs.appendChild(_mcEl("div","rc-title-em","🏅"));
@@ -13601,9 +13660,10 @@ function renderMyCards(h){
     if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
     l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
     r.appendChild(l);
-    r.appendChild(_mcEl("div","mc-row-n",c.final?c.correct+"/"+c.total:(c.total?c.correct+"/"+c.total+" so far":c.picks+" picked")));
-    r.appendChild(_mcEl("div","mc-row-pts",c.final||c.total?_mcPts(c.pts):"live"));
-    r.appendChild(_mcEl("div","mc-row-rank",c.final&&c.rank?"#"+c.rank+" of "+c.of:"live"));
+    var rt=_mcEl("div","mc-row-r");
+    rt.appendChild(_mcEl("div","mc-row-rank",c.final?(c.rank?"#"+c.rank+" of "+c.of:"–"):_mcWhen(c.date,today)));
+    rt.appendChild(_mcEl("div","mc-row-n",c.final||c.total?c.correct+"/"+c.total+(c.final?"":" so far")+" · "+_mcPts(c.pts):c.picks+" picked"));
+    r.appendChild(rt);
     if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
     list.appendChild(r);
   });
@@ -14786,7 +14846,7 @@ function renderRoomSheet(){
     b.onclick=function(){selectRoom(id);closeRoomSheet();};
     return b;
   };
-  box.appendChild(row(null,"👥 All friends","everyone you share a room with"));
+  box.appendChild(row(null,"👥 All friends","Everyone you share a room with"));
   _rooms.forEach(function(r){
     var item=_rmEl("div","rm-item");
     item.appendChild(row(r.id,"👥 "+r.name,_rmMembersLine(r)+" · code "+r.code+(r.owner_id===USER_ID?" · you run it":"")));
@@ -19954,10 +20014,20 @@ function seasonKickoffText(season,plan,today,events){
   if(first)t+=" First card: "+(seasonCardName({name:first.name,date:first.date})||"")+" · "+_seasonDayTxt(first.date)+".";
   return t;
 }
+// What a board row's points are made of, in points: "22 of 26 right", then
+// each thing that added to them.
+function lbPointParts(u){
+  var f=function(n){return (n>0?"+":"\u2212")+String(Math.round(Math.abs(n)*10)/10);};
+  var out=[u.correct+" of "+(u.decided||0)+" right"];
+  [[userPts({correct:0,methods:u.methods||0,fotn:0}),"method"],[u.dogPts,"underdog"],[u.lockPts,"lock"],[u.fotn,"bonus"],[u.bingoPts,"🎱"]].forEach(function(x){if(x[0])out.push(f(x[0])+" "+x[1]);});
+  return out;
+}
 // The bar over a Season board: which season, how it stands, and arrows to
 // page back through finished ones (each with its champion).
 function seasonBarEl(season,sNow,months,rows,sorted,today,history){
-  var bar=document.createElement("div");bar.className="lb-szn";
+  var box=document.createElement("div");box.className="lb-szn";
+  var bar=document.createElement("div");bar.className="lb-szn-hd";
+  var notes=[],note=function(cls,ic,txt){var e=document.createElement("div");e.className="lb-szn-r"+(cls?" "+cls:"");var i=document.createElement("span");i.setAttribute("aria-hidden","true");i.textContent=ic;var x=document.createElement("span");x.textContent=txt;e.appendChild(i);e.appendChild(x);notes.push(e);};
   var rng=seasonRange(rows,months,today);
   var mkB=function(txt,lab,on,go){var b=document.createElement("button");b.className="lb-szn-b";b.type="button";b.textContent=txt;b.setAttribute("aria-label",lab);b.disabled=!on;if(on)b.onclick=go;return b;};
   var prev=seasonBefore(season,months),next=seasonAfter(season,months);
@@ -19973,21 +20043,22 @@ function seasonBarEl(season,sNow,months,rows,sorted,today,history){
   t.appendChild(n);if(sub.textContent)t.appendChild(sub);
   if(fin&&season.id===sNow.id){
     var ko=seasonKickoffText(season,months,today,typeof EVENTS!=="undefined"?EVENTS:[]);
-    if(ko){var kk=document.createElement("div");kk.className="lb-szn-r lb-szn-ko";kk.textContent="🚀 "+ko;t.appendChild(kk);}
+    if(ko)note("lb-szn-ko","🚀",ko);
   }
   if(fin){
     var mt=seasonMineText(seasonMine(sorted,typeof USER_ID!=="undefined"?USER_ID:""));
-    if(mt){var my=document.createElement("div");my.className="lb-szn-r lb-szn-me";my.textContent="📋 "+mt;t.appendChild(my);}
+    if(mt)note("lb-szn-me","📋",mt);
   }
   if(!fin&&season.id===sNow.id){
     var race=seasonRaceText(season,sorted,today,evs,rows);
-    if(race){var rc=document.createElement("div");rc.className="lb-szn-r";rc.textContent="🏁 "+race;t.appendChild(rc);}
+    if(race)note("","🏁",race);
   }
   bar.appendChild(t);
   var hall=mkB("🏆","Hall of Champions",true,function(){lbSeasonHall=!lbSeasonHall;loadLeaderboard();});
   hall.classList.add("lb-szn-hall");hall.setAttribute("aria-pressed",lbSeasonHall?"true":"false");bar.appendChild(hall);
   bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonHall=false;lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
-  return bar;
+  box.appendChild(bar);notes.forEach(function(e){box.appendChild(e);});
+  return box;
 }
 // After a season ends (or within 30 days of it), its champion gets the
 // season-end card once on this phone, for this board.
@@ -20574,9 +20645,13 @@ function loadLeaderboard(isLive){
         tc.title=_tN+(_tN===1?" season title":" season titles")+" on this board";tc.setAttribute("aria-label",tc.title);metaLine.appendChild(tc);}
       var det=document.createElement("div");det.className="lb-detail";
       if(u.hiddenCount)det.textContent="🙈 "+u.hiddenCount+" picked, hidden until each fight locks";
-      else det.textContent=anyResolved?(u.correct+"/"+(u.decided||0)+" correct"+(u.methods?" · +"+u.methods+" method":"")+(u.dogPts?" · +"+u.dogPts+" dog":"")+(u.lockPts?" · "+(u.lockPts>0?"+":"")+u.lockPts+" lock":"")+(u.fotn?" · +"+u.fotn+" bonus":"")+(u.bingoPts?" · +"+u.bingoPts+" 🎱":"")):pending+" pending";
+      else det.textContent="";
+      if(!u.hiddenCount){
+        // Each part in points, so the line adds up to the score beside it (five
+        // right methods read "+5" next to a total that counts them as 2.5).
+        (anyResolved?lbPointParts(u):[pending+" pending"]).forEach(function(t){var sp=document.createElement("span");sp.textContent=t;det.appendChild(sp);});
+      }
       if(u.bingoCards&&u.bingoCards.length)det.title=u.bingoCards.map(function(c){return c.callout+" · "+String(c.name||c.date).replace("UFC Fight Night: ","").replace("UFC ","UFC ")+" · +"+c.pts;}).join("\n");
-      metaLine.appendChild(det);
       main.appendChild(metaLine);
       row.appendChild(main);
       var right=document.createElement("div");right.className="lb-right";
@@ -20591,7 +20666,8 @@ function loadLeaderboard(isLive){
         (function(uu){cbtn.onclick=function(e){e.stopPropagation();openChallengeCompose(uu);};})(u);
         row.appendChild(cbtn);
       }
-      var arr=document.createElement("span");arr.style.cssText="font-size:11px;color:var(--muted);flex-shrink:0;display:inline-block;transition:transform .2s";arr.textContent="▼";row.appendChild(arr);
+      var arr=document.createElement("span");arr.style.cssText="font-size:11px;color:var(--muted);flex-shrink:0;display:inline-block;transition:transform .2s";arr.textContent="▼";arr.setAttribute("aria-hidden","true");row.appendChild(arr);
+      det.classList.add("lb-parts");row.appendChild(det);
       // Next-event pick chips (always visible)
       var nextPicksDiv=null;
       if(hasNextPicks){
@@ -20675,6 +20751,12 @@ function loadLeaderboard(isLive){
         // out the whole board with "Could not load leaderboard".
         evLblText.textContent=String(evName||"Other picks").replace("UFC Fight Night: ","").replace("UFC ","");
         evLbl.appendChild(evLblText);
+        var _done=byEv[evName].filter(function(p){return p.result!==null;});
+        if(_done.length){
+          var evRec=document.createElement("span");evRec.style.cssText="font-weight:700;color:var(--muted2);padding-right:8px;text-transform:none;letter-spacing:0;flex-shrink:0";
+          evRec.textContent=_done.filter(function(p){return p.result===true;}).length+"/"+_done.length;
+          evRec.title="Right picks on this card";evLbl.appendChild(evRec);
+        }
         if(evDates[evName]){
           var evLblDate=document.createElement("span");
           evLblDate.style.cssText="font-weight:500;color:var(--muted);opacity:.7;padding-right:8px;text-transform:none;letter-spacing:0;flex-shrink:0";
@@ -20695,7 +20777,9 @@ function loadLeaderboard(isLive){
           var pickDiv=document.createElement("div");pickDiv.style.cssText="font-size:13px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
           pickDiv.style.color=p.result===true?"var(--green)":p.result===false?"var(--loss)":p.outcome?"var(--muted)":"var(--text)";
           pickDiv.textContent=shortNm(p.pick);pr.appendChild(pickDiv);
-          if(p.method){var mspan=document.createElement("span");mspan.style.cssText="font-size:11px;flex-shrink:0";mspan.style.color=p.result===true?(p.methodCorrect?"var(--green)":"var(--loss)"):p.result===false?"var(--loss)":"var(--muted)";mspan.textContent="via "+p.method;pr.appendChild(mspan);}
+          if(p.method){var mspan=document.createElement("span");mspan.style.cssText="font-size:11px;flex-shrink:0";mspan.style.color=p.result===true&&p.methodCorrect?"var(--green)":"var(--muted)";mspan.textContent="via "+p.method;
+            // A right winner with the wrong method: struck out, not red, which read as a loss.
+            if(p.result===true&&!p.methodCorrect){mspan.style.textDecoration="line-through";mspan.title="Right winner, wrong method";}pr.appendChild(mspan);}
           var bdg=document.createElement("div");bdg.style.cssText="font-size:11px;font-weight:600;flex-shrink:0;min-width:36px;text-align:right";
           if(p.result===null&&p.outcome){bdg.textContent=p.outcome+" · 0";bdg.style.color="var(--muted)";bdg.title=p.outcome+": no winner, so the pick (and any lock) scores 0";}
           else if(p.result===null){bdg.textContent="⏳";bdg.style.color="var(--muted)";}
@@ -20710,8 +20794,11 @@ function loadLeaderboard(isLive){
         detail.appendChild(evPicksWrap);
       });
       var expanded=false;
+      row.setAttribute("role","button");row.tabIndex=0;row.setAttribute("aria-expanded","false");
+      row.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===row){e.preventDefault();row.onclick();}};
       row.onclick=function(){
         expanded=!expanded;
+        row.setAttribute("aria-expanded",String(expanded));
         detail.style.display=expanded?"block":"none";
         arr.style.transform=expanded?"rotate(180deg)":"";
         if(!hasNextPicks)row.style.borderRadius=expanded?"12px 12px 0 0":"12px";
