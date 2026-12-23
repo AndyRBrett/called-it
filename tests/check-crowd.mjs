@@ -27,7 +27,8 @@ check("live view calls cmRender", /cmRender\(f\)/.test(live));
 check("live view has the crowd panel", /id="fnl-crowd"/.test(html));
 check("the realtime channel hands cheers to cmOnCheer", /payload\.event==="cheer"[\s\S]{0,120}cmOnCheer\(m\.payload\.payload\)/.test(html));
 check("never writes a pick or calls the database", !/preds\[[^\]]+\]\s*=|savePick|_pickPush|_roomRpc|fetch\(/.test(cm));
-check("TV hides the buttons", /\.fn-tv \.cm-row\{display:none\}/.test(html));
+check("the 📣 buttons sit at each end of the reactions", /class="fnl-react"[\s\S]{0,140}id="cm-b1"[\s\S]*?id="cm-b2" hidden><\/button>\s*<\/div>/.test(html));
+check("the big meter is the big screen's, the slim bar the phone's", /\.fn-mode:not\(\.fn-tv\) \.fnl-crowd,\.fn-tv \.cm-strip\{display:none\}/.test(html));
 check("What's New entry", /id:"2026-12-10-v2-crowd-meter"/.test(html));
 
 const els = {};
@@ -41,13 +42,13 @@ const sent = [];
 const timers = [];
 const ws = { readyState: 1, send: m => sent.push(JSON.parse(m)) };
 const ctx = vm.createContext({
-  document: { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t) },
+  document: { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t), createTextNode: t => Object.assign(mkEl("#text"), { textContent: t }) },
   navigator: {}, Date, Math, Number, String, Object, JSON,
   USER_ID: "me", userName: "🥊 Andy",
   _rtWs: ws, _rtOpen: true, _rtRef: 0, _rtJoinRef: "1",
   boutDecided: f => !!(f && (f.winner || f.state === "post")),
   fightLocked: (ev, f) => !!f.started,
-  _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
+  _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""), shortNm: n => String(n || "").replace(/^\S+\s/, ""),
   _rsPair: (a, b) => { const x = String(a || "").trim(), y = String(b || "").trim(); return x.toLowerCase() <= y.toLowerCase() ? [x, y] : [y, x]; },
   _rsBoutKey: (a, b) => { const x = String(a).toLowerCase(), y = String(b).toLowerCase(); return x <= y ? x + "|" + y : y + "|" + x; },
   _curRoom: () => null, fnLive: true, fnModeOpen: () => true,
@@ -124,8 +125,14 @@ check("panel shown while the bout is on", panel.hidden === false);
 check("bar runs in the card's corner order (Zed left at 25%)", /Vale 25%/.test(txt) && /75% Ruiz/.test(txt));
 check("says which corner the room is louder for", /louder for Ruiz/.test(txt));
 check("names the loudest", /Loudest: Sam Lee\./.test(txt));
-const btns = panel.children.find(c => /cm-row/.test(c.className));
-check("two cheer buttons", btns && btns.children.length === 2 && /📣 Vale/.test(btns.children[0].textContent));
+const b1 = els["cm-b1"], b2 = els["cm-b2"], strip = els["cm-strip"];
+check("a 📣 for each corner, in the card's order", !b1.hidden && !b2.hidden && /📣 Vale/.test(b1.textContent) && /📣 Ruiz/.test(b2.textContent));
+check("the slim bar has both shares and the loudest", !strip.hidden && /25%/.test(strip.textContent) && /75%/.test(strip.textContent) && /Loudest: Sam Lee/.test(strip.textContent));
+const kept = b1.children[0]; run("cmRender")(bout());
+check("a redraw leaves the buttons alone, so it can't eat a tap", b1.children[0] === kept);
+run("cmRender")(bout({ winner: "Ana Ruiz" }));
+check("the buttons and the bar leave when the bout is over", b1.hidden && b2.hidden && strip.hidden);
+run("cmRender")(bout());
 
 // No realtime: tapping still works locally and sends nothing.
 run("_rtOpen=false;_cm.pend=null;_cm.timer=null;_cm.lastTap=0");

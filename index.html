@@ -366,6 +366,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .start-card[hidden]{display:none}
 .room-strip{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:2px 14px 14px;margin:0 var(--gut) var(--sec)}
 .room-strip[hidden]{display:none}
+.daily{padding:12px 14px 14px}
+.dq-hd{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.dq-q{font-size:15px;font-weight:600;line-height:1.3;margin:5px 0 10px}
+.dq-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dq-b{min-height:46px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font:600 14px/1.2 var(--font-body);overflow-wrap:anywhere;cursor:pointer}
+.dq-b small{display:block;font-size:12px;font-weight:500;color:var(--muted2);margin-top:2px}
+.dq-b:disabled{opacity:1;cursor:default}
+.dq-b.right{border-color:var(--green-border);background:var(--green-dim)}.dq-b.wrong{border-color:var(--loss-border);background:var(--loss-dim)}
+.dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .rst-top{display:flex;align-items:center;gap:8px}
 .rst-nm{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rst-go{background:none;border:none;color:var(--text);font-size:13px;font-weight:600;min-height:44px;padding:0 0 0 12px;cursor:pointer;flex-shrink:0}
@@ -1399,7 +1408,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .ps-st.todo{color:var(--red);width:auto}
 .ps-st.win{color:var(--green)}
 .ps-st.loss{color:var(--loss)}
-.ps-cta[hidden]{display:none}
+.ps-cta[hidden],.ps-rest[hidden]{display:none}.ps-rest{margin-top:-6px}
 .ps-foot{display:flex;justify-content:center;gap:18px}
 .ps-all{min-height:44px;background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
 /* Keep the 30px visual circle but extend the touch target to ~44px (WCAG/Apple min) */
@@ -1439,20 +1448,10 @@ button.ps-row:hover{background:var(--btn-bg)}
 .cmp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .cmp-title{font-family:var(--font-display);text-transform:uppercase;font-size:22px;letter-spacing:.06em}
 .cmp-xbtn{background:var(--btn-bg);border:none;color:var(--muted2);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
-.cmp-names{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-bottom:18px}
-.cmp-name{font-family:var(--font-display);text-transform:uppercase;font-size:18px;letter-spacing:.04em;text-align:center}
-.cmp-rec{font-size:12px;color:var(--muted2);margin-top:3px;text-align:center}
-.cmp-vs{font-family:var(--font-display);text-transform:uppercase;font-size:14px;color:var(--muted);align-self:center;text-align:center}
-.cmp-row{display:flex;flex-direction:column;gap:5px;padding:11px 0;border-bottom:1px solid var(--border)}
-.cmp-row:last-child{border-bottom:none}
-.cmp-vals{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
-.cmp-val{font-size:14px;font-weight:600;color:var(--text)}
-.cmp-val.win{color:var(--green)}
-.cmp-val.cvr{text-align:right}
-.cmp-stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;text-align:center;font-weight:500}
-.cmp-bar-wrap{position:relative;height:8px;background:var(--bar-bg);border-radius:4px;overflow:hidden;width:100%}
-.cmp-bar-l{position:absolute;left:0;top:0;height:100%;background:var(--red);border-radius:4px}
-.cmp-bar-r{position:absolute;right:0;top:0;height:100%;background:var(--gold);border-radius:4px}
+/* Compare Fighters: Fight Lab's own Matchup, in a sheet over the card. */
+.cmp-box{height:86vh;max-height:86vh;padding:14px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.cmp-top{padding:0 16px;margin-bottom:10px}
+.cmp-frame{flex:1;min-height:0;width:100%;border:0;background:var(--bg)}
 .fn-mode{display:none;position:fixed;inset:0;background:radial-gradient(ellipse 85% 50% at 50% 0%,var(--fn-tint),transparent 60%),linear-gradient(180deg,#0a000a 0%,#000 100%);z-index:300;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .fn-mode.open{display:flex}
 /* FN mode is position:fixed inset:0, so it spans the notch/status-bar area that
@@ -1901,13 +1900,18 @@ path.lb-race-l{fill:none}
 .fnl-more[open]>summary::after{content:" ▴"}
 .fnl-more[hidden]{display:none}
 .fnl-score{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-score[hidden]{display:none}.rs-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.rs-title{font-weight:700;color:rgba(255,255,255,.8)}.rs-total{color:rgba(255,255,255,.55)}.rs-row{display:flex;align-items:center;gap:6px;margin:4px 0}.rs-rd{flex:0 0 24px;font-size:11px;color:rgba(255,255,255,.45)}.rs-btn{flex:1 1 0;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.rs-btn:disabled{opacity:.7}.rs-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.rs-verdict{font-size:12px;color:rgba(255,255,255,.8);margin-top:8px}.rs-room{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.rs-room-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.rs-room-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.rs-room-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fnl-calls{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-calls[hidden]{display:none}.fc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.fc-title{font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}.fc-total{color:rgba(255,255,255,.55);text-align:right;font-size:11px}.fc-q{font-size:12px;color:rgba(255,255,255,.8);margin:2px 0 6px}.fc-row{display:flex;gap:6px}.fc-btn{flex:1 1 0;min-width:0;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.fc-bell{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:8px;border:1px dashed rgba(212,175,55,.45);background:transparent;color:var(--gold);font:inherit;font-size:12px}.fc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.fc-mine{font-size:12px;color:rgba(255,255,255,.75);margin-top:7px}.fc-board{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.fc-board-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.fc-board-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.fc-board-row.me{color:var(--gold)}.fc-board-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fnl-calls{margin:2px 16px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fnl-calls[hidden]{display:none}.fc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.fc-title{font-weight:700;color:rgba(255,255,255,.8);white-space:nowrap}.fc-total{color:rgba(255,255,255,.55);text-align:right;font-size:11px}.fc-q{font-size:12px;color:rgba(255,255,255,.8);margin:2px 0 6px}.fc-row{display:flex;gap:6px}.fc-btn{flex:1 1 0;min-width:0;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.fc-hedge{margin-top:6px}.fc-bell{display:block;width:100%;margin-top:6px;min-height:36px;border-radius:8px;border:1px dashed rgba(212,175,55,.45);background:transparent;color:var(--gold);font:inherit;font-size:12px}.fc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.fc-mine{font-size:12px;color:rgba(255,255,255,.75);margin-top:7px}.fc-board{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.fc-board-hd{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:4px}.fc-board-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75);margin:2px 0}.fc-board-row.me{color:var(--gold)}.fc-board-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tq-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tq-btn{min-width:0;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.85);font:inherit;font-size:12px;padding:4px 6px;overflow:hidden;text-overflow:ellipsis}.tq-btn:disabled{opacity:.55}.tq-btn.right{border-color:rgba(76,175,80,.7);color:#8fd694;font-weight:700;opacity:1}.tq-btn.wrong{border-color:rgba(229,57,53,.7);color:#ef9a9a;opacity:1}
 .fn-bold{margin:8px 16px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:9px 10px}.fn-bold[hidden],.fnl-boldbox[hidden]{display:none}.bc-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:12px}.bc-title{font-weight:700;color:rgba(255,255,255,.8)}.bc-room{color:rgba(255,255,255,.45);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-in{width:100%;box-sizing:border-box;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;padding:6px 9px}.bc-row{display:flex;gap:6px;margin-top:6px}.bc-btn{flex:1 1 0;min-width:0;min-height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.75);font:inherit;font-size:12px}.bc-btn.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}.bc-said{font-size:13px;color:rgba(255,255,255,.88);margin:2px 0;overflow-wrap:anywhere}.bc-note{font-size:11px;color:rgba(255,255,255,.45);margin-top:6px}.bc-body{padding:4px 2px}.bc-item{border-top:1px solid rgba(255,255,255,.07);padding:7px 0}.bc-item:first-child{border-top:0}.bc-item.hit .bc-tally{color:var(--gold)}.bc-item.miss .bc-said{color:rgba(255,255,255,.5)}.bc-who{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.75)}.bc-item.me .bc-nm{color:var(--gold)}.bc-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bc-tally{white-space:nowrap;color:rgba(255,255,255,.5);font-size:11px}.fnl-tk-row.bold.hit{color:var(--gold)}
 .fn-survivor>.bc-btn{display:block;width:100%;margin-top:6px}.sv-sum{font-size:13px;color:rgba(255,255,255,.88);margin:2px 0 6px}.sv-sel{width:100%;box-sizing:border-box;min-height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:13px;padding:6px 8px}.sv-list{margin-top:8px;border-top:1px solid rgba(255,255,255,.07);padding-top:6px}.sv-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:rgba(255,255,255,.8);margin:3px 0}.sv-row.me .sv-nm{color:var(--gold)}.sv-row.out{color:rgba(255,255,255,.4)}.sv-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sv-st{text-align:right;color:rgba(255,255,255,.55);font-size:11px}
 .fn-tv .fnl-boldbox{display:none}
-.cm-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 3px}.cm-l{background:linear-gradient(90deg,#c0392b,#e74c3c);transition:width .6s ease}.cm-r{background:linear-gradient(90deg,#2e86de,#1b4f9c);transition:width .6s ease}.cm-lab{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px}.fnl-crowd .cm-row{margin-top:6px}
-.fn-tv .cm-row{display:none}.fn-tv .cm-bar{height:22px;border-radius:11px}.fn-tv .cm-lab{font-size:14px}
+.cm-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.08);margin:4px 0 3px}.cm-l{background:linear-gradient(90deg,#c0392b,#e74c3c);transition:width .6s ease}.cm-r{background:linear-gradient(90deg,#2e86de,#1b4f9c);transition:width .6s ease}.cm-lab{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px}
+.cm-strip{flex-shrink:0;position:relative;height:18px;margin:0;border-radius:0}.cm-strip[hidden]{display:none}.cm-strip span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;font:600 11px/1 var(--font-body);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8)}.cm-strip i{font-style:normal;white-space:nowrap}.cm-strip i:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.fnl-react .cm-btn{flex:1.7;max-width:none;min-width:0;font:600 10px/1.15 var(--font-body);color:rgba(255,255,255,.85);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm-btn[hidden]{display:none}.cm-btn b{display:block;font-size:15px;line-height:1.1}
+@media (max-width:350px){.fnl-react{gap:3px;padding-inline:8px}}
+/* The bigger meter is the big screen's: a phone has the strip and its buttons. */
+.fn-mode:not(.fn-tv) .fnl-crowd,.fn-tv .cm-strip{display:none}
+.fn-tv .cm-bar{height:22px;border-radius:11px}.fn-tv .cm-lab{font-size:14px}
 .fnl-stakes-hdr{font:600 10px var(--font-body);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.12em;text-align:center;margin-bottom:7px}
 .fnl-stake-row{display:flex;align-items:center;gap:8px;font:600 12px var(--font-body);padding:4px 0}
 .fnl-stake-row.mine .fnl-stake-out{color:#fff}
@@ -2137,7 +2141,7 @@ body.tv-on .tabbar{display:none}
 .search-more[hidden]{display:none}
 /* Results start right under the box: with the countdown above them, a phone's
    keyboard covered the only match. */
-body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
+body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .daily,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
 .search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
 .search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
 h2+.search-hit{border-top:0}
@@ -2628,6 +2632,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 .szn-intro{padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
 .toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 14px);max-width:calc(100vw - 32px);white-space:normal;text-align:center;opacity:0;transition:transform .25s ease,opacity .2s ease}
 .toast.show{opacity:1}
+.toast button{margin:-6px -8px -6px 12px;min-height:40px;padding:0 10px;background:none;border:0;color:var(--red);font:700 13px var(--font-body);cursor:pointer;pointer-events:none}.toast.show button{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -2869,8 +2874,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </div>
 <div class="cmp-bg" id="cmpBg" onclick="if(event.target===this)closeCmp()">
   <div class="cmp-box">
-    <div class="cmp-top"><div class="cmp-title">Fighter Comparison</div><button type="button" aria-label="Close" class="cmp-xbtn" onclick="closeCmp()">✕</button></div>
-    <div id="cmpContent"></div>
+    <div class="cmp-top"><div class="cmp-title">Matchup</div><button type="button" aria-label="Close" class="cmp-xbtn" onclick="closeCmp()">✕</button></div>
   </div>
 </div>
 <div class="fn-mode" id="fnMode">
@@ -2942,7 +2946,6 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="fnl-calls fnl-crowd" id="fnl-crowd" hidden></div>
       <div class="fnl-score" id="fnl-score" hidden></div>
       <div class="fnl-calls" id="fnl-calls" hidden></div>
-      <div class="fnl-calls fnl-hedge" id="fnl-hedge" hidden></div>
       <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-bold" hidden><summary id="fnl-bold-sum">🎯 Bold calls</summary><div class="bc-body" id="fnl-bold-body"></div></details>
@@ -2951,12 +2954,17 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     </div>
     <button type="button" class="fnl-tksum" id="fnl-tksum" onclick="fnTickerToggle()" aria-expanded="false" aria-controls="fnl-ticker" hidden></button>
     <div class="fnl-ticker" id="fnl-ticker" aria-live="polite" aria-label="What just happened" hidden></div>
+    <!-- While a bout is on, 📣 at each end of the reactions cheers that corner,
+         and the bar over them shows which one the room is louder for. -->
+    <div class="cm-bar cm-strip" id="cm-strip" role="img" hidden></div>
     <div class="fnl-react" role="group" aria-label="React to this fight">
+      <button type="button" class="cm-btn" id="cm-b1" hidden></button>
       <button type="button" aria-label="React with fire" onclick="fnReact('🔥')">🔥</button>
       <button type="button" aria-label="React with shock" onclick="fnReact('😱')">😱</button>
       <button type="button" aria-label="React with applause" onclick="fnReact('👏')">👏</button>
       <button type="button" aria-label="React with brutal" onclick="fnReact('💀')">💀</button>
       <button type="button" aria-label="React with laughing" onclick="fnReact('🤣')">🤣</button>
+      <button type="button" class="cm-btn" id="cm-b2" hidden></button>
     </div>
     <div class="fnl-tvjoin" id="fnl-tvjoin" hidden><canvas id="fnl-tvqr" width="1" height="1" role="img" aria-label="QR code to join"></canvas><div class="fnl-tvjoin-tx"><b id="fnl-tvjoin-hd"></b><span id="fnl-tvjoin-sub"></span></div></div>
   </div>
@@ -3199,6 +3207,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="chat-modal-header"><div><div class="chat-ev-name" id="psTitle">Your Picks</div><div class="ps-when" id="psWhen"></div></div><button type="button" class="modal-xbtn" onclick="closePicksSheet()" aria-label="Close">✕</button></div>
     <div class="ps-sum" id="psSum"></div>
     <button class="cd-cta ps-cta" id="psCta" hidden></button>
+    <button class="ps-all ps-rest" id="psRest" type="button" hidden></button>
     <div class="ps-list" id="psList"></div>
     <div class="ps-foot"><button class="ps-all" onclick="closePicksSheet();_openPicksHistory()">See all past picks</button><button class="ps-all" id="psShare" onclick="closePicksSheet();openShare()">Share picks</button></div>
   </div>
@@ -3408,6 +3417,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </section>
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
 <section class="room-strip" id="roomStrip" aria-label="Your room" hidden></section>
+<section class="start-card daily" id="dailyQ" aria-label="Question of the day" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
   <div class="stat"><div class="sv" id="sti">-</div><div class="sl">Titles</div></div>
@@ -5502,7 +5512,7 @@ function _heroPicks(ev,live){
   var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
-  startCardSync();roomStripSync();
+  startCardSync();roomStripSync();dqSync();
   document.getElementById("cd-picks-n").textContent=picked+" of "+total+(drafts?" ("+drafts+(drafts===1?" draft)":" drafts)"):"");
   document.getElementById("cd-bar-fill").style.width=Math.round(picked/total*100)+"%";
   // Method and 🔒 beside the picks, so a finished card reads finished at a glance.
@@ -5578,11 +5588,14 @@ function _psResult(st,p,res){
   return ok;
 }
 function renderPicksSheet(){
+  // Shared with the other sports' sheet, which has no favorites to fill in.
+  var rest=document.getElementById("psRest");rest.hidden=true;rest.onclick=null;
   if(document.body.classList.contains("sport-other")&&typeof renderSportPicksSheet==="function"){renderSportPicksSheet();return;}
   var ev=_picksCard(),list=document.getElementById("psList"),sum=document.getElementById("psSum");
   var when=document.getElementById("psWhen"),cta=document.getElementById("psCta"),title=document.getElementById("psTitle");
   list.textContent="";cta.hidden=true;
   if(!ev){title.textContent="Your Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
+  rest.textContent=restSay(ev);rest.hidden=!rest.textContent;rest.onclick=function(){restFill(ev,renderPicksSheet);};
   title.textContent=ev.name;
   when.textContent=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+(ev.time?" · Main card "+localClock(ev,ev.time):"");
   var picked=0,open=0,right=0,done=0,firstOpen=null,firstHow=null;
@@ -6434,11 +6447,13 @@ setInterval(function(){
 // Up top wherever the bottom of the screen holds the buttons. Each message gets
 // its own full time: an earlier one's timer used to cut the next one short.
 var _toastT=null;
-function toast(msg){
-  var t=document.getElementById("toast");t.textContent=msg;
+// act: {label, go}, one button in the toast (Undo). It waits longer for a tap.
+function toast(msg,act){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.toggle("has-act",!!act);
+  if(act){var b=document.createElement("button");b.type="button";b.textContent=act.label;b.onclick=function(){t.classList.remove("show");act.go();};t.appendChild(b);}
   t.classList.toggle("top",!!document.querySelector(".lb-trash-sheet.open,.lb-wheel-sheet.open,#fcg-overlay.open,.fn-mode.open:not(.fn-mode-live)"));
   t.classList.add("show");clearTimeout(_toastT);
-  _toastT=setTimeout(function(){t.classList.remove("show");},Math.max(2500,String(msg).length*60));
+  _toastT=setTimeout(function(){t.classList.remove("show");},Math.max(act?6000:2500,String(msg).length*60));
 }
 // What the pick screen already shows (the outline, the lit method, the gold
 // lock) isn't said again over its buttons.
@@ -7498,7 +7513,7 @@ function _prefsApply(p){
 // kinds are send-push's notifKind names; check:prefs holds the two in step.
 var NOTIF_KINDS=[
   {k:"start",g:"Fight night",t:"Card starting",d:"When the prelims and the main card are about to start"},
-  {k:"result",g:"Fight night",t:"Fight results",d:"When a fight you picked ends"},
+  {k:"result",g:"Fight night",t:"Fight results",d:"When a fight you picked ends, and your night the morning after"},
   {k:"swap",g:"Fight night",t:"Fight changes",d:"When a fight you picked is changed or cancelled"},
   {k:"brief",g:"Fight night",t:"Friday Fight Week Brief",d:"The Fight Lab's preview, the Friday before a card"},
   {k:"roast",g:"From other players",t:"Trash talk",d:"Roasts other players send you (they still show in the app)"},
@@ -8554,6 +8569,7 @@ function _fnDoneDraw(focus){
   if(s.dog)box.appendChild(mk("p","fnd-line","🐺 Boldest call: "+s.dog.n+", "+fmtOdds(s.dog.odds)+" underdog"));
   var rows=mk("div","fnd-rows");
   var row=function(em,txt,side,go){var b=mk("button","fnd-row");b.type="button";var i=mk("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(mk("span",null,txt));if(side)b.appendChild(mk("em",null,side));b.onclick=go;rows.appendChild(b);};
+  if(restSay(fnEv))row("⚡",restSay(fnEv),"1 tap",function(){restFill(fnEv,function(){_fnDoneDraw();});});
   if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
   if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
     row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
@@ -8573,6 +8589,49 @@ function _fnDoneDraw(focus){
   var fm=document.getElementById("fnMode");if(focus&&fm){fm.scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
 }
 // pick-flow:end
+// pick-rest:start
+// "Fill the rest with favorites": once you've made a call of your own, one tap
+// picks the favorite in every fight still open and unpicked. The favorite is
+// the shorter line on the card, or the app's own model where there is no line;
+// a fight with neither is left for you. It never touches a pick you made, sets
+// a method or spends a lock, and the toast's Undo takes back just what it added.
+function restSide(f){
+  var o=f.odds||{},a=Number(o.f1),b=Number(o.f2);
+  if(a&&b)return a===b?"":a<b?f.f1.n:f.f2.n;
+  var e=null;try{e=modelEdge(f);}catch(_){}
+  return !e||e.model.p1===.5?"":e.model.p1>.5?f.f1.n:f.f2.n;
+}
+function restFights(ev){return ev.fights.filter(function(f){return !_myPickKey(ev,f)&&!boutDecided(f)&&!fightLocked(ev,f)&&!!restSide(f);});}
+// The words on the button, or "" when it shouldn't show: nothing picked yet
+// (your calls come first), or one fight left, which is one tap anyway.
+function restSay(ev){
+  var n=restFights(ev).length;
+  return n>1&&ev.fights.some(function(f){return _myPickKey(ev,f);})?"Fill the other "+n+" with favorites":"";
+}
+function restFill(ev,after){
+  checkName(function(){
+    var added=restFights(ev).map(function(f){var n=restSide(f);preds[pk(ev,f)]=n;_cpDelta(ev,f,null,n);return {f:f,n:n};});
+    if(!added.length)return;
+    save();
+    // One "locked in" push at most, not one a fight.
+    added.forEach(function(x,i){x.up=syncPick(ev,x.f,i===added.length-1);});
+    render();updatePicksWidget();if(after)after();
+    toast(added.length+" favorites picked",{label:"Undo",go:function(){restUndo(ev,added,after);}});
+  });
+}
+// A pick you've since changed, locked or given a method is yours now, so it stays.
+// Each one leaves the server only after its own upload is through: a delete that
+// overtook it would leave the pick on the board. Picked again meanwhile, it stays.
+function restUndo(ev,added,after){
+  added.forEach(function(x){
+    var k=pk(ev,x.f);
+    if(preds[k]!==x.n||preds_method[k]||(preds_conf[k]||0)>0||fightLocked(ev,x.f))return;
+    delete preds[k];pickSentNote(k,"clear");_cpDelta(ev,x.f,x.n,null);
+    Promise.resolve(x.up).catch(function(){}).then(function(){if(!preds[k]){deleteSbPick(ev,x.f);pickSentNote(k,"clear");}});
+  });
+  save();render();updatePicksWidget();if(after)after();toast("Favorites taken back");
+}
+// pick-rest:end
 // Method of victory and the 🔒 lock for the bout on screen, the same choices
 // (and the same setters) as the card row, once a pick is in and the bout is open.
 function _fnExtras(f,myPick,closed){
@@ -8848,7 +8907,6 @@ function updateFNLive(){
   if(typeof mmRenderLive==="function")try{mmRenderLive();}catch(e){console.warn("[matchups]",e);}
   if(typeof fnRenderScore==="function")try{fnRenderScore(f);}catch(e){}
   if(typeof fcRender==="function")try{fcRender(f);}catch(e){console.warn("[calls]",e);}
-  if(typeof hgRender==="function")try{hgRender(f);}catch(e){console.warn("[hedges]",e);}
   if(typeof tqRender==="function")try{tqRender(f);}catch(e){console.warn("[trivia]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof cmRender==="function")try{cmRender(f);}catch(e){console.warn("[crowd]",e);}
@@ -8868,7 +8926,7 @@ function updateFNLive(){
 // whether it has anything to say (its own `hidden`); this only picks which of
 // the ones that do is showing, and keeps your choice for the night. TV mode has
 // the room to show them all, so it ignores the choice.
-var FNL_PLAY=[["fnl-calls","Finish calls"],["fnl-score","Scorecard"],["fnl-trivia","Trivia"],["fnl-hedge","Hedges"],["fnl-crowd","Cheer"]],_fnlPlay="";
+var FNL_PLAY=[["fnl-calls","Finish calls"],["fnl-score","Scorecard"],["fnl-trivia","Trivia"]],_fnlPlay="";
 function fnlPlaySync(){
   var bar=document.getElementById("fnl-play");if(!bar)return;
   // A panel can turn up between redraws, when a room's calls load.
@@ -9221,82 +9279,21 @@ function fnReact(emoji){
   },{passive:true});
 })();
 
+// Compare Fighters is Fight Lab's Matchup tab (lab.html?sheet) in a sheet, so
+// there is one comparison to keep right and closing it leaves you on the fight.
+// A new frame each time: pointing an old one at another fight would add a stop
+// to the back button.
 function openCmp(f1,f2){
-  var el=document.getElementById("cmpContent");if(!el)return;
-  el.innerHTML="";
-  var s1=stOf(f1),s2=stOf(f2);
-  var names=document.createElement("div");names.className="cmp-names";
-  var n1=document.createElement("div");
-  var n1n=document.createElement("div");n1n.className="cmp-name";n1n.style.color="var(--red)";n1n.textContent=f1.n;n1.appendChild(n1n);
-  var n1r=document.createElement("div");n1r.className="cmp-rec";n1r.textContent=f1.r||(s1&&s1.rec)||"";n1.appendChild(n1r);
-  var vs=document.createElement("div");vs.className="cmp-vs";vs.textContent="VS";
-  var n2=document.createElement("div");
-  var n2n=document.createElement("div");n2n.className="cmp-name";n2n.style.color="var(--gold)";n2n.textContent=f2.n;n2.appendChild(n2n);
-  var n2r=document.createElement("div");n2r.className="cmp-rec";n2r.textContent=f2.r||(s2&&s2.rec)||"";n2.appendChild(n2r);
-  names.appendChild(n1);names.appendChild(vs);names.appendChild(n2);el.appendChild(names);
-  if(s1&&s2){
-    // nd1/nd2: this side has no fight data, so its numbers are unknown, not zero.
-    // Such a row shows "—" and is left unscored — highlighting a "winner" or
-    // splitting the bar against a missing value invents a comparison.
-    // nr1/nr2: no strike/takedown rates on file (noRates), so only the rate
-    // rows are unknown for that side; KO/Sub wins still come from the record.
-    var nd1=noFightData(s1),nd2=noFightData(s2),nr1=noRates(s1),nr2=noRates(s2);
-    function cmpRow(lbl,v1,v2,higher,rate){
-      var u1=nd1||(rate&&nr1),u2=nd2||(rate&&nr2);
-      var unknown=u1||u2;
-      if(u1)v1="—";
-      if(u2)v2="—";
-      var n1=parseFloat(v1)||0,n2=parseFloat(v2)||0;
-      var f1w=!unknown&&(higher?n1>=n2:n1<=n2);
-      var f2w=!unknown&&!f1w;
-      var pct1=unknown?50:(Math.max(n1,n2)>0?Math.round(n1/(n1+n2)*100):50),pct2=100-pct1;
-      var row=document.createElement("div");row.className="cmp-row";
-      var vals=document.createElement("div");vals.className="cmp-vals";
-      var vl=document.createElement("div");vl.className="cmp-val"+(f1w?" win":"");vl.style.textAlign="left";vl.textContent=v1;
-      var sl=document.createElement("div");sl.className="cmp-stat-lbl";sl.textContent=lbl;
-      var vr=document.createElement("div");vr.className="cmp-val cvr"+(f2w?" win":"");vr.textContent=v2;
-      vals.appendChild(vl);vals.appendChild(sl);vals.appendChild(vr);row.appendChild(vals);
-      var bw=document.createElement("div");bw.className="cmp-bar-wrap";
-      var bl=document.createElement("div");bl.className="cmp-bar-l";bl.style.width=pct1+"%";
-      var br=document.createElement("div");br.className="cmp-bar-r";br.style.width=pct2+"%";
-      bw.appendChild(bl);bw.appendChild(br);row.appendChild(bw);
-      return row;
-    }
-    el.appendChild(cmpRow("Strikes a minute",s1.slpm,s2.slpm,true,true));
-    el.appendChild(cmpRow("Strikes that land %",(s1.acc||0)+"%",(s2.acc||0)+"%",true,true));
-    el.appendChild(cmpRow("Takedowns stopped %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true,true));
-    el.appendChild(cmpRow("Takedowns per 15 min",s1.td,s2.td,true,true));
-    el.appendChild(cmpRow("UFC knockouts",s1.ko,s2.ko,true));
-    el.appendChild(cmpRow("UFC submissions",s1.sub,s2.sub,true));
-    if(nd1||nd2){
-      var cn=document.createElement("div");
-      cn.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:8px 0 2px";
-      cn.textContent=(nd1&&nd2?"Neither fighter has":(nd1?f1.n:f2.n)+" has no")+" UFC fight data yet, so these rows can't be compared.";
-      el.appendChild(cn);
-    }
-    var notes=[];
-    if(!nd1&&!nd2&&(nr1||nr2))notes.push((nr1&&nr2?"Neither fighter has":(nr1?f1.n:f2.n)+" has no")+" strike or takedown numbers on file yet.");
-    notes=notes.concat(ratesNotes([{n:f1.n,s:s1},{n:f2.n,s:s2}]));
-    notes.forEach(function(t){
-      var an=document.createElement("div");an.className="stats-asof";
-      an.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:4px 0 0";
-      an.textContent=t;el.appendChild(an);
-    });
-  }
-  var a1=_ageFromDob(s1&&s1.dob),a2=_ageFromDob(s2&&s2.dob);
-  var hasPhysical=(s1&&(s1.ht||s1.rch||s1.stn))||(s2&&(s2.ht||s2.rch||s2.stn))||a1!=null||a2!=null;
-  if(hasPhysical){
-    var tapHdr=document.createElement("div");tapHdr.style.cssText="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:12px 0 8px;border-top:1px solid var(--border)";tapHdr.textContent="Tale of the Tape";el.appendChild(tapHdr);
-    function tapeRow(lb2,v1,v2){var tr2=document.createElement("div");tr2.style.cssText="display:flex;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px";var tl2=document.createElement("span");tl2.style.cssText="font-weight:600;color:#e8192c;width:80px;flex-shrink:0";tl2.textContent=v1||"—";var ts2=document.createElement("span");ts2.style.cssText="flex:1;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center";ts2.textContent=lb2;var tv2=document.createElement("span");tv2.style.cssText="font-weight:600;color:#c9a84c;width:80px;flex-shrink:0;text-align:right";tv2.textContent=v2||"—";tr2.appendChild(tl2);tr2.appendChild(ts2);tr2.appendChild(tv2);return tr2;}
-    if((s1&&s1.ht)||(s2&&s2.ht))el.appendChild(tapeRow("Height",(s1&&s1.ht)||"—",(s2&&s2.ht)||"—"));
-    if(a1!=null||a2!=null)el.appendChild(tapeRow("Age",a1!=null?a1+" yrs":"—",a2!=null?a2+" yrs":"—"));
-    if((s1&&s1.rch)||(s2&&s2.rch))el.appendChild(tapeRow("Reach",(s1&&s1.rch)||"—",(s2&&s2.rch)||"—"));
-    if((s1&&s1.stn)||(s2&&s2.stn))el.appendChild(tapeRow("Stance",(s1&&s1.stn)||"—",(s2&&s2.stn)||"—"));
-  }
+  var box=document.querySelector("#cmpBg .cmp-box"),fr=document.createElement("iframe");
+  _cmpDrop();
+  fr.className="cmp-frame";fr.title=f1.n+" vs "+f2.n;fr.allowFullscreen=true;
+  fr.src="lab.html?sheet#matchup="+encodeURIComponent(f1.n)+"|"+encodeURIComponent(f2.n);
+  box.appendChild(fr);
   document.getElementById("cmpBg").classList.add("open");
   lockScroll();
 }
-function closeCmp(){document.getElementById("cmpBg").classList.remove("open");unlockScroll();}
+function _cmpDrop(){var fr=document.querySelector("#cmpBg iframe");if(fr)fr.remove();}
+function closeCmp(){document.getElementById("cmpBg").classList.remove("open");_cmpDrop();unlockScroll();}
 
 var _shareCanvas=null,_shareEv=null;
 // True if the user has at least one pick on this event's card.
@@ -10996,6 +10993,10 @@ var WHATS_NEW=[
    desc:"With no signal, a slim line says your picks are saved, and nothing covers the buttons. When a fighter you picked gets a new opponent, Quick Pick says who is in and who you had. 🎲 Sim it is there too, and a question FightBot couldn't answer goes back in the box."}
   ,{id:"2026-12-23-the-bonus-pays",emoji:"🎁",title:"Bonus Pick pays",
    desc:"From the Jan 16 card, your Bonus Pick earns a point when that fighter wins Fight of the Night or Performance of the Night. Set it at the end of Quick Pick or at the bottom of the card. The point lands once the winners are posted, often the next day."}
+  ,{id:"2026-12-23-three-into-one",emoji:"🧩",title:"Fewer places to look",
+   desc:"Compare Fighters now opens Fight Lab's Matchup right over the card, with the win chance and a play it out button. In Live, 📣 at each end of the reactions cheers a corner, and your one hedge a fight sits with Finish calls. Points work as before."}
+  ,{id:"2026-12-23-three-more",emoji:"⚡",title:"A question a day",
+   desc:"One quick question about the next card's fighters, every day on the home screen, with a streak to keep. Made your big calls? One tap fills the rest of the card with the favorites. And the morning after a card, a notification tells you how you did and who won your matchup."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -17041,10 +17042,10 @@ function fcRoomIndex(rows,me){
 }
 // The night's board: me plus the room, most points first.
 function fcBoard(fights,myCallsFor,idx,myName){
-  var out=[{name:myName||"You",isMe:true,t:fcNight(fights,myCallsFor)}];
+  var out=[{id:"me",name:myName||"You",isMe:true,t:fcNight(fights,myCallsFor)}];
   Object.keys((idx&&idx.by)||{}).forEach(function(id){
     var u=idx.by[id];
-    out.push({name:_fnNameShort(u.nick)||"Someone",isMe:false,t:fcNight(fights,function(f){return u.bouts[_rsBoutKey(f.f1.n,f.f2.n)]||{};})});
+    out.push({name:_fnNameShort(u.nick)||"Someone",isMe:false,id:id,t:fcNight(fights,function(f){return u.bouts[_rsBoutKey(f.f1.n,f.f2.n)]||{};})});
   });
   return out.sort(function(a,b){return b.t.pts-a.t.pts||b.t.hits-a.t.hits||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
 }
@@ -17157,8 +17158,14 @@ function fcRender(f){
   var idx=room&&_fc.room.key===room.id+"|"+fnEv.date&&_fc.room.rows?fcRoomIndex(_fc.room.rows,USER_ID):{by:{},bells:{}};
   var date=fnEv.date,mineFor=function(b){return fcCalls(date,b);};
   var board=fcBoard(fnFights,mineFor,idx,"You"),me=board.filter(function(x){return x.isMe;})[0];
+  // The hedge half of the panel (hedges:start). Its points are its own: shown
+  // beside the calls' points everywhere, never added to them.
+  var hg=typeof hgView==="function"?hgView(f):null,hme=hg?hg.me.t:{made:0};
   var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","🔔 Finish calls"));
-  hd.appendChild(mk("span","fc-total",me.t.made?me.t.pts+" pts tonight · "+me.t.hits+" of "+me.t.made+" hit":"3 for a finish in the round you call it, 1 for the distance"));
+  var said=[];
+  if(me.t.made)said.push(me.t.pts+" pts tonight · "+me.t.hits+" of "+me.t.made+" hit");
+  if(hme.made)said.push("🔀 "+_hgPts(hme.pts));
+  hd.appendChild(mk("span","fc-total",said.length?said.join(" · "):"3 for a finish in the round you call it, 1 for the distance"));
   el.appendChild(hd);
   var espn=fcLiveRound(date,f),bell=Math.max(idx.bells[_rsBoutKey(f.f1.n,f.f2.n)]||0,_fcLocalBell(date,f)),open=fcOpenRound(f,espn,bell),mine=fcCalls(date,f);
   if(open){
@@ -17171,28 +17178,33 @@ function fcRender(f){
       row.appendChild(b);
     });
     el.appendChild(row);
+    if(hg&&hg.names.length)el.appendChild(hgRow(hg,mk));
     var racing=_fcRacing();
     if(espn&&espn.live)el.appendChild(mk("div","fc-note","Locks when ESPN shows round "+open+" under way."));
     else if(!racing||room.owner_id===USER_ID){
       var bb=mk("button","fc-bell","🔔 Round "+open+" started");bb.type="button";
       bb.onclick=function(){fcRing(open);};
       el.appendChild(bb);
-      el.appendChild(mk("div","fc-note",racing?"Tap it as the round starts. It locks everyone's round "+open+" calls.":"Tap it as the round starts to lock your call."));
+      el.appendChild(mk("div","fc-note",racing?"Tap it as the round starts. It locks everyone's round "+open+" calls.":"Tap it as the round starts to lock what you called."));
     }else el.appendChild(mk("div","fc-note","Locks when your room's host rings round "+open+"."));
   }
   var made=Object.keys(mine).sort(function(a,b){return a-b;}).filter(function(r){return Number(r)!==open;});
   if(made.length){
     var line=made.map(function(r){var s=fcScore(f,r,mine[r]);return "R"+r+" "+(mine[r]==="finish"?"finish":"distance")+(s===null?"":s>0?" +"+s:" ✗");}).join(" · ");
     el.appendChild(mk("div","fc-mine","Your calls: "+line));
-  }else if(boutDecided(f)&&!open)el.appendChild(mk("div","fc-note","You didn't call this one."));
-  if(room&&!_sessEmail()){el.appendChild(mk("div","fc-note","Rooms race finish calls for email accounts."));return;}
+  }else if(boutDecided(f)&&!open&&!(hg&&hg.mine))el.appendChild(mk("div","fc-note","You didn't call this one."));
+  if(hg)hgLines(hg,f).forEach(function(x){el.appendChild(mk("div",x[0],x[1]));});
+  if(room&&!_sessEmail()){el.appendChild(mk("div","fc-note","Rooms race finish calls and hedges for email accounts."));return;}
   if(room&&_fc.room.state==="off"){el.appendChild(mk("div","fc-note","Racing your room on finish calls isn't switched on yet."));return;}
+  // One board, two scores: ranked by finish calls, with anyone who only hedged after.
+  var hOf={};if(hg)hg.board.forEach(function(x){hOf[x.id]=x.t;if(x.t.made&&!board.some(function(y){return y.id===x.id;}))board.push({id:x.id,name:x.name,isMe:false,t:{pts:0,hits:0,made:0}});});
   if(board.length<2)return;
-  var box=mk("div","fc-board");box.appendChild(mk("div","fc-board-hd","Tonight's finish calls"));
+  var box=mk("div","fc-board");box.appendChild(mk("div","fc-board-hd","Tonight's calls"+(hg&&hg.board.some(function(x){return x.t.made;})?" · 🔀 hedges":"")));
   board.slice(0,6).forEach(function(x,i){
     var r=mk("div","fc-board-row"+(x.isMe?" me":""));
     r.appendChild(mk("span","fc-board-nm",(i===0&&x.t.pts>0?"🏆 ":"")+x.name));
-    r.appendChild(mk("span","fc-board-pts",x.t.pts+" pts · "+x.t.hits+"/"+x.t.made));
+    var ht=hOf[x.id];
+    r.appendChild(mk("span","fc-board-pts",x.t.pts+" pts · "+x.t.hits+"/"+x.t.made+(ht&&ht.made?" · 🔀 "+_hgPts(ht.pts):"")));
     box.appendChild(r);
   });
   el.appendChild(box);
@@ -17207,7 +17219,7 @@ function fcRender(f){
 // other corner does, nothing for a draw or no contest. Side game only: the
 // pick and the main standings never change. Kept on the device, and for an
 // email account also in hedges so a room can race for the night. Names go in
-// with textContent.
+// with textContent. Drawn inside the Finish calls panel (hgView, fcRender).
 var HG_KEY="ufc_hedges",HG_RIGHT=2,HG_WRONG=-1,HG_POLL_MS=15000;
 var _hg={all:null,off:false,warned:false,acked:{},room:{key:"",rows:null,state:"",at:0}};
 function _hgLoad(){
@@ -17268,10 +17280,10 @@ function hgRoomIndex(rows,me){
   return by;
 }
 function hgBoard(fights,myHedgeFor,by,myName){
-  var out=[{name:myName||"You",isMe:true,t:hgNight(fights,myHedgeFor)}];
+  var out=[{id:"me",name:myName||"You",isMe:true,t:hgNight(fights,myHedgeFor)}];
   Object.keys(by||{}).forEach(function(id){
     var u=by[id];
-    out.push({name:_fnNameShort(u.nick)||"Someone",isMe:false,t:hgNight(fights,function(f){return u.bouts[_rsBoutKey(f.f1.n,f.f2.n)]||null;})});
+    out.push({name:_fnNameShort(u.nick)||"Someone",isMe:false,id:id,t:hgNight(fights,function(f){return u.bouts[_rsBoutKey(f.f1.n,f.f2.n)]||null;})});
   });
   return out.sort(function(a,b){return b.t.pts-a.t.pts||b.t.right-a.t.right||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
 }
@@ -17292,7 +17304,7 @@ function hgTap(side){
   var ak=fnEv.date+"|"+_rsBoutKey(f.f1.n,f.f2.n);
   if(!(ak in _hg.acked)&&!(_hg.q&&_hg.q[ak]))_hg.acked[ak]=cur;
   _hgSetLocal(fnEv.date,f,next);
-  hgRender(f);
+  fcRender(f);
   if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
   if(_hgOn())_hgPush(fnEv.date,f,open);
 }
@@ -17317,7 +17329,7 @@ function _hgPush(date,f,round){
         if(mine===undefined){var row=(_hg.room.rows||[]).filter(function(x){return x&&x.user_id===USER_ID&&_rsBoutKey(x.f1,x.f2)===_rsBoutKey(f.f1.n,f.f2.n);})[0];mine=row?{round:Number(row.round),side:row.side}:null;}
         _hgSetLocal(date,f,mine);
         toast("That round already started, so the hedge didn't change");
-        hgLoadRoom(true);if(fnLive&&fnModeOpen())hgRender(fnFights[fnIdx]);
+        hgLoadRoom(true);if(fnLive&&fnModeOpen())fcRender(fnFights[fnIdx]);
         return;
       }
       if(!_hg.warned){_hg.warned=true;toast("Your hedges are saved on this phone, but couldn't reach your room");}
@@ -17355,13 +17367,13 @@ function hgLoadRoom(force){
     if(_hg.room.key!==key)return null;
     _hg.room.rows=Array.isArray(rows)?rows:[];_hg.room.state="ok";_hg.room.at=Date.now();
     _hgHydrate(fnEv.date,_hg.room.rows);
-    if(fnLive&&fnModeOpen())hgRender(fnFights[fnIdx]);
+    if(fnLive&&fnModeOpen())fcRender(fnFights[fnIdx]);
     return _hg.room.rows;
   }).catch(function(err){
     if(_hg.room.key!==key)return null;
     _hg.room.state=/room_hedges|does not exist|schema cache|rooms 404/i.test((err&&err.message)||"")?"off":"error";
     _hg.room.at=Date.now();
-    if(fnLive&&fnModeOpen())hgRender(fnFights[fnIdx]);
+    if(fnLive&&fnModeOpen())fcRender(fnFights[fnIdx]);
     return null;
   });
 }
@@ -17371,56 +17383,45 @@ setInterval(function(){
   var r=typeof _curRoom==="function"?_curRoom():null;
   if(r&&_hgOn())hgLoadRoom(true);
 },HG_POLL_MS);
-function hgRender(f){
-  var el=document.getElementById("fnl-hedge");if(!el)return;
-  el.textContent="";
-  if(!f||!fnEv||!picksLocked(fnEv)){el.hidden=true;return;}
-  var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+function _hgPts(n){return (n>0?"+":n<0?"−":"")+Math.abs(n);}
+// The hedge half of the Finish calls panel for the bout on screen: what is
+// open, yours, the room's, and the night's hedge points by player.
+function hgView(f){
   var date=fnEv.date,room=typeof _curRoom==="function"?_curRoom():null;
   if(room&&_hgOn())hgLoadRoom(false);
   var by=room&&_hg.room.key===room.id+"|"+date&&_hg.room.rows?hgRoomIndex(_hg.room.rows,USER_ID):{};
   var mine=hgMine(date,f),open=hgOpenRound(f,fcLiveRound(date,f),_fcBellMax(f));
-  var board=hgBoard(fnFights,function(b){return hgMine(date,b);},by,"You"),me=board.filter(function(x){return x.isMe;})[0];
-  var others=Object.keys(by).map(function(id){var h=by[id].bouts[_rsBoutKey(f.f1.n,f.f2.n)];return h?{nick:_fnNameShort(by[id].nick)||"Someone",h:h}:null;}).filter(Boolean);
-  // Nothing to show before the bout starts, unless the night already has hedges.
-  if(!open&&!mine&&!others.length&&!me.t.made){el.hidden=true;return;}
-  el.hidden=false;
-  var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","🔀 Hedges"));
-  hd.appendChild(mk("span","fc-total",me.t.made?(me.t.pts>0?"+":"")+me.t.pts+" tonight · "+me.t.right+" of "+me.t.made+" right":"+2 if your new corner wins, −1 if not"));
-  el.appendChild(hd);
-  var pick=preds[pk(fnEv,f)]||"";
-  if(open&&(!mine||mine.round===open)){
-    var other=pick===f.f1.n?f.f2.n:pick===f.f2.n?f.f1.n:"";
-    el.appendChild(mk("div","fc-q",pick?"Before round "+open+": still with "+_fnNameShort(pick)+"? Your pick stays; a hedge is a second call on top.":"Before round "+open+": back a corner for the rest of the fight."));
-    var row=mk("div","fc-row");
-    (other?[other]:[f.f1.n,f.f2.n]).forEach(function(n){
-      var on=!!(mine&&mine.side===n);
-      var b=mk("button","fc-btn"+(on?" on":""),(on?"✓ Hedged to ":"🔀 Hedge to ")+_fnNameShort(n));
-      b.type="button";b.setAttribute("aria-pressed",on?"true":"false");
-      b.onclick=function(){hgTap(n);};
-      row.appendChild(b);
-    });
-    el.appendChild(row);
-    el.appendChild(mk("div","fc-note",mine?"Tap again to take it back before round "+open+" starts.":"One hedge a fight. It locks when round "+open+" starts."));
-  }else if(mine){
-    var s=hgScore(f,mine);
-    el.appendChild(mk("div","fc-mine","You hedged to "+_fnNameShort(mine.side)+" before R"+mine.round+(s===null?(boutDecided(f)?" · void":" · locked"):s>0?" · +"+s:" · "+s)));
-  }else if(boutDecided(f))el.appendChild(mk("div","fc-note","You rode your pick on this one."));
-  if(others.length){
-    var line=others.slice(0,4).map(function(o){var s=hgScore(f,o.h);return o.nick+" → "+_fnNameShort(o.h.side)+" (R"+o.h.round+")"+(s===null?"":s>0?" +"+s:" "+s);}).join(" · ");
-    el.appendChild(mk("div","fc-note","In your room: "+line+(others.length>4?" · +"+(others.length-4)+" more":"")));
-  }
-  if(room&&!_sessEmail()){el.appendChild(mk("div","fc-note","Rooms race hedges for email accounts."));return;}
-  if(room&&_hg.room.state==="off"){el.appendChild(mk("div","fc-note","Racing your room on hedges isn't switched on yet."));return;}
-  if(board.length<2||!board.some(function(x){return x.t.made;}))return;
-  var box=mk("div","fc-board");box.appendChild(mk("div","fc-board-hd","Tonight's hedges"));
-  board.slice(0,6).forEach(function(x,i){
-    var r=mk("div","fc-board-row"+(x.isMe?" me":""));
-    r.appendChild(mk("span","fc-board-nm",(i===0&&x.t.pts>0?"🧠 ":"")+x.name));
-    r.appendChild(mk("span","fc-board-pts",(x.t.pts>0?"+":"")+x.t.pts+" · "+x.t.right+"/"+x.t.made));
-    box.appendChild(r);
+  var board=hgBoard(fnFights,function(b){return hgMine(date,b);},by,"You"),pick=preds[pk(fnEv,f)]||"";
+  // With a pick, the other corner; without one, either. None once it's locked in.
+  var names=!open||(mine&&mine.round!==open)?[]:pick===f.f1.n?[f.f2.n]:pick===f.f2.n?[f.f1.n]:[f.f1.n,f.f2.n];
+  if(mine&&names.length&&names.indexOf(mine.side)<0)names=[f.f1.n,f.f2.n];
+  return {mine:mine,open:open,names:names,board:board,me:board.filter(function(x){return x.isMe;})[0],
+    others:Object.keys(by).map(function(id){var h=by[id].bouts[_rsBoutKey(f.f1.n,f.f2.n)];return h?{nick:_fnNameShort(by[id].nick)||"Someone",h:h}:null;}).filter(Boolean)};
+}
+function hgRow(v,mk){
+  var row=mk("div","fc-row fc-hedge");
+  v.names.forEach(function(n){
+    var on=!!(v.mine&&v.mine.side===n);
+    var b=mk("button","fc-btn"+(on?" on":""),(on?"✓ Hedged to ":"🔀 Hedge to ")+shortNm(n)+(v.names.length<2&&!on?": +2, or −1":""));
+    b.type="button";b.setAttribute("aria-pressed",on?"true":"false");
+    b.onclick=function(){hgTap(n);};
+    row.appendChild(b);
   });
-  el.appendChild(box);
+  return row;
+}
+// Lines under the calls: [class, text].
+function hgLines(v,f){
+  var out=[];
+  if(v.names.length)out.push(["fc-note",v.mine?"Tap your hedge again to take it back.":"Fight turning? Hedge once: +2 if that corner wins, −1 if not. Your pick stays."]);
+  else if(v.mine){
+    var s=hgScore(f,v.mine);
+    out.push(["fc-mine","You hedged to "+_fnNameShort(v.mine.side)+" before R"+v.mine.round+(s===null?(boutDecided(f)?" · void":" · locked"):" · "+_hgPts(s))]);
+  }
+  if(v.others.length){
+    var line=v.others.slice(0,4).map(function(o){var s=hgScore(f,o.h);return o.nick+" → "+_fnNameShort(o.h.side)+" (R"+o.h.round+")"+(s===null?"":" "+_hgPts(s));}).join(" · ");
+    out.push(["fc-note","Room hedges: "+line+(v.others.length>4?" · +"+(v.others.length-4)+" more":"")]);
+  }
+  return out;
 }
 // hedges:end
 // trivia:start
@@ -17705,6 +17706,77 @@ function tqRender(f){
   el.appendChild(box);
 }
 // trivia:end
+// daily-q:start
+// The question of the day, on the home screen until the card is under way: two
+// fighters from the next card and one fact about them, so a tap a day is
+// homework for your picks. Answering shows both numbers, then leads to picking
+// that fight. A streak counts the days in a row you answered, right or wrong.
+// Everyone gets the same one (the date and the card pick it). It lives on this
+// phone, scores nothing and asks the server nothing.
+var DQ_KEY="ufc_daily",DQ_ORDER=["reach","wins","older","slpm","taller","td","stance"];
+function _dqLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(DQ_KEY)||"null");}catch(e){}return d&&typeof d==="object"?d:{};}
+// Today on the player's own clock, as a day number.
+function _dqDay(now){var d=new Date(now);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY_MS);}
+// What each fighter's side of the answer says.
+function _dqVal(id,s){
+  if(id==="reach")return s.rch;
+  if(id==="taller")return s.ht;
+  if(id==="wins")return s.rec;
+  if(id==="older"){var a=_ageFromDob(s.dob);return a==null?"":a+" years old";}
+  if(id==="slpm")return s.slpm+" a minute";
+  if(id==="td")return s.td+" per 15 min";
+  return s.stn;
+}
+// Fight by fight down the card, one kind of question a lap, so a month between
+// cards never asks the same thing twice.
+function dqQuestion(ev,day){
+  var fs=ev?ev.fights.filter(function(f){return !boutDecided(f);}):[];
+  for(var i=0;i<fs.length;i++){
+    var at=day+i,f=fs[at%fs.length],lap=Math.floor(at/fs.length)+at%fs.length,all=tqQuestions(f,ev.date);
+    var ids=DQ_ORDER.filter(function(id){return all[id]&&_dqVal(id,stOf(f.f1)||{})&&_dqVal(id,stOf(f.f2)||{});});
+    if(!ids.length)continue;
+    var q=all[ids[lap%ids.length]];
+    return {day:day,date:ev.date,f1:f.f1.n,f2:f.f2.n,q:q.q,ans:q.ans,vals:[_dqVal(q.id,stOf(f.f1)),_dqVal(q.id,stOf(f.f2))]};
+  }
+  return null;
+}
+function dqStreak(d,day){return d.last===day||d.last===day-1?d.streak||0:0;}
+function dqAnswer(q,name,now){
+  var d=_dqLoad(),day=_dqDay(now||Date.now());
+  if(d.last===day)return;
+  d={last:day,streak:dqStreak(d,day)+1,said:name,q:q};
+  try{localStorage.setItem(DQ_KEY,JSON.stringify(d));}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  dqSync();
+}
+function dqSync(){
+  var box=document.getElementById("dailyQ");if(!box)return;
+  var now=Date.now(),day=_dqDay(now),ev=currentEvent(now),d=_dqLoad(),said=d.last===day&&d.q?d.said:"";
+  // Fight night has its own trivia, and another sport's page its own fighters.
+  var off=!ev||evConcluded(ev)||ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})||document.body.classList.contains("sport-other");
+  var q=off?null:said?d.q:dqQuestion(ev,day);
+  if(!q){box.hidden=true;box._sig="";return;}
+  var f=said?ev.fights.filter(function(x){return q.date===ev.date&&nmBout(x,q.f1,q.f2);})[0]:null,todo=!!f&&!_myPickKey(ev,f);
+  var sig=JSON.stringify([q,said,todo]);
+  if(box._sig===sig&&!box.hidden)return;
+  box._sig=sig;box.hidden=false;box.textContent="";
+  var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
+  hd.appendChild(_htEl("span","","Question of the day"));
+  if(st>1||said)hd.appendChild(_htEl("span","","🔥 "+st+(st===1?" day":" days")+" in a row"));
+  box.appendChild(hd);
+  box.appendChild(_htEl("div","dq-q",q.q));
+  var row=_htEl("div","dq-row");
+  [q.f1,q.f2].forEach(function(n,i){
+    var b=_htEl("button","dq-b"+(!said?"":n===q.ans?" right":n===said?" wrong":""),(said&&n===q.ans?"✓ ":said===n?"✗ ":"")+n);b.type="button";
+    if(said){b.disabled=true;b.appendChild(_htEl("small","",q.vals[i]));}else b.onclick=function(){dqAnswer(q,n);};
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+  if(todo){var go=_htEl("button","dq-go","Now pick this fight ›");go.type="button";go.onclick=function(){_fnJumpTo(ev,f);};box.appendChild(go);}
+}
+// Left open overnight, it's a new question in the morning.
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dqSync();});
+// daily-q:end
 // bold-calls:start
 // Bold call receipts: before the card starts, each member of the room
 // selected on Ranks locks one bold call for the night in their own words.
@@ -19052,8 +19124,8 @@ function fnRenderBelt(){
 // crowd-meter:start
 // ===== Crowd meter: the room cheers a corner, live =====
 //
-// While a bout is under way, two 📣 buttons in the live view cheer a corner,
-// and a tug-of-war bar shows which corner the room has been louder for over
+// While a bout is under way, a 📣 at each end of the reactions cheers a corner,
+// and a tug-of-war bar over them shows which corner the room has been louder for over
 // the last 30 seconds. It rides the realtime channel the reactions already
 // use, as a "cheer" broadcast: nothing is stored and nothing new is fetched.
 // A phone sends its taps at most once every 2 seconds, as counts, so a busy
@@ -19142,17 +19214,40 @@ function _cmTick(){
   cmRender(f);
 }
 function cmRefresh(){if(fnLive&&fnModeOpen()&&fnFights&&fnFights[fnIdx])cmRender(fnFights[fnIdx]);}
+// The phone's meter: a 📣 for each corner in the reactions row, and once anyone
+// cheers a slim bar over it. The buttons stay put between redraws, so a redraw
+// can't eat a tap.
+function _cmRow(f,t,pl){
+  var strip=document.getElementById("cm-strip"),fans=!!(t&&t.fans);
+  [["cm-b1",f&&f.f1.n],["cm-b2",f&&f.f2.n]].forEach(function(x){
+    var b=document.getElementById(x[0]),n=x[1];if(!b)return;
+    b.hidden=!n;if(!n||b._n===n)return;
+    b._n=n;b.textContent="";
+    var i=document.createElement("b");i.textContent="📣";b.appendChild(i);
+    b.appendChild(document.createTextNode(shortNm(n)));
+    b.setAttribute("aria-label","Cheer for "+_fnNameShort(n));
+    b.onclick=function(){cmTap(n);};
+  });
+  if(!strip)return;
+  strip.hidden=!fans;strip.textContent="";
+  if(!fans)return;
+  strip.setAttribute("aria-label","Cheers: "+pl+"% "+_fnNameShort(f.f1.n)+", "+(100-pl)+"% "+_fnNameShort(f.f2.n));
+  var add=function(tag,cls,w){var e=document.createElement(tag);e.className=cls;if(w!=null)e.style.width=w+"%";strip.appendChild(e);return e;};
+  add("div","cm-l",pl);add("div","cm-r",100-pl);
+  var tx=add("span","");
+  [pl+"%",t.fans>1&&t.top&&t.top.by?"Loudest: "+(t.top.uid===_cmMe()?"you":_fnNameShort(t.top.by)||"someone"):"",(100-pl)+"%"].forEach(function(v){var e=document.createElement("i");e.textContent=v;tx.appendChild(e);});
+}
 function cmRender(f){
   var el=document.getElementById("fnl-crowd");if(!el)return;
   el.textContent="";
-  if(!cmOpen(f)){el.hidden=true;return;}
+  if(!cmOpen(f)){el.hidden=true;_cmRow(null);return;}
   el.hidden=false;
   var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   var t=cmTally(_rsBoutKey(f.f1.n,f.f2.n),Date.now(),_cmKeep());
   // The bar runs left to right in the card's own corner order.
   var flip=cmSide(f,f.f1.n)===1,left=flip?1-t.share:t.share,pl=Math.round(left*100);
   var hd=mk("div","fc-hd");hd.appendChild(mk("span","fc-title","📣 Crowd meter"));
-  hd.appendChild(mk("span","fc-total",t.fans?(t.fans===1?"1 fan":t.fans+" fans")+" cheering":"Tap to cheer your corner"));
+  hd.appendChild(mk("span","fc-total",t.fans?(t.fans===1?"1 fan":t.fans+" fans")+" cheering":"Cheer from the reactions on your phone"));
   el.appendChild(hd);
   var bar=mk("div","cm-bar");bar.setAttribute("role","img");
   bar.setAttribute("aria-label",t.fans?pl+"% "+_fnNameShort(f.f1.n)+", "+(100-pl)+"% "+_fnNameShort(f.f2.n):"No cheers yet");
@@ -19167,13 +19262,7 @@ function cmRender(f){
     if(t.fans>1&&t.top&&t.top.by)lead+=" Loudest: "+(t.top.uid===_cmMe()?"you":_fnNameShort(t.top.by)||"someone")+".";
     el.appendChild(mk("div","fc-note",lead));
   }
-  var row=mk("div","fc-row cm-row");
-  [f.f1.n,f.f2.n].forEach(function(n){
-    var b=mk("button","fc-btn","📣 "+_fnNameShort(n));b.type="button";
-    b.onclick=function(){cmTap(n);};
-    row.appendChild(b);
-  });
-  el.appendChild(row);
+  _cmRow(f,t,pl);
   if(t.fans&&!_cm.tick)_cm.tick=setInterval(_cmTick,3000);
   else if(!t.fans&&_cm.tick){clearInterval(_cm.tick);_cm.tick=null;}
 }
@@ -19579,7 +19668,7 @@ function setSport(id){
   try{localStorage.setItem("ufc_sport",SPORT);}catch(e){}
   renderSportBar();
   renderSportView();
-  roomStripSync();
+  roomStripSync();dqSync();
   if(typeof _lbPanelOpen==="function"&&_lbPanelOpen())loadLeaderboard();
 }
 // Card names and fighters are feed data: textContent only.

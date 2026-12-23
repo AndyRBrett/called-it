@@ -775,6 +775,13 @@ else {
       check("a stalled picks read doesn't keep the Lab from opening",
         await sp.waitForFunction(() => document.querySelector("#main select.mu-bout"), null, { timeout: 8000 }).then(() => true, () => false));
       await sp.close();
+      // A link to one fight opens it, listed or not; the header stays outside the app's sheet.
+      const lk = await browser.newPage(); await lk.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: "application/json", body: "[]" }));
+      const names = ["Max Holloway", "Ilia Topuria"];
+      await lk.goto(base + "/lab.html?sheet#matchup=" + names.map(encodeURIComponent).join("|"), { waitUntil: "domcontentloaded" });
+      const one = await lk.waitForFunction(() => { const s = document.querySelector("#main select.mu-bout"); return s && document.querySelector("#main table.cmp") && { v: s.value, tab: L.tab, head: getComputedStyle(document.querySelector("header")).display }; }, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => null);
+      check("#matchup=A|B opens that fight, even one no card lists", one && one.v === names.join("\n") && one.tab === "matchup" && one.head !== "none", JSON.stringify(one));
+      await lk.close();
     }
 
     // The app still boots and exposes the entry point.

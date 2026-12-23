@@ -270,6 +270,8 @@ details[open]>summary{margin-bottom:10px}
 .cmpb{flex:none;align-self:center;min-height:36px;background:var(--card2);border:1px solid var(--border2);border-radius:999px;color:var(--text);font:600 13px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
 .who{display:flex;gap:10px;align-items:center;margin-bottom:14px}.who select{flex:1;font-weight:600}
 
+/* Opened over a card by Compare Fighters: the sheet has the title and the way out. */
+.sheet header{display:none}.sheet main{padding-top:4px}
 @media (max-width:560px){h1{font-size:26px}.tile .v{font-size:26px}}
 @media (max-width:350px){.mv{grid-template-columns:minmax(0,1fr) auto}.mv>:nth-child(2){display:none}.cmp.tight .wlchips{gap:1px}.cmp.tight .wlchips i{width:13px;font-size:10px}.playrow .dm-btn{padding:0 6px}.tiles.three .tile{padding:10px 8px}.tiles.three .v{font-size:20px}}
 </style>
@@ -277,6 +279,8 @@ details[open]>summary{margin-bottom:10px}
 <body>
 <style id="appTheme"></style>
 <script>
+// ?sheet: Matchup on its own, in the app's Compare Fighters sheet.
+if(location.search==="?sheet"&&window.parent!==window)document.documentElement.className="sheet";
 // The app's theme, before first paint: same attribute stamping as index.html's
 // bootstrap, plus the theme colours lifted from index.html on a previous visit
 // (see appThemeCss), so a themed Lab never flashes Octagon red first.
@@ -371,7 +375,7 @@ function applyAppTheme(html){
 // than flash Octagon, and shows the moment the theme lands (or after
 // LAB_THEME_WAIT_MS regardless, so a failed fetch never leaves a blank page).
 function labReveal(){document.documentElement.style.visibility="";}
-var L={kernel:null,engine:null,odds:null,oddsRaw:null,intel:null,feed:null,feedProblems:[],rows:[],picks:[],me:null,myName:"",errors:[],tab:"iq",player:null,partyTimer:null,rival:null,pair:null,dream:null,picksLate:false,local:false};
+var L={kernel:null,engine:null,odds:null,oddsRaw:null,intel:null,feed:null,feedProblems:[],rows:[],picks:[],me:null,myName:"",errors:[],tab:"iq",player:null,partyTimer:null,rival:null,pair:null,dream:null,picksLate:false,local:false,sheet:document.documentElement.className==="sheet"};
 
 function h(tag,attrs){
   var el=document.createElement(tag);
@@ -499,7 +503,8 @@ function load(){
   // Slow picks don't hold up the tabs that need none: after PICKS_WAIT_MS the
   // Lab opens without them and redraws when they land.
   L.picksLate=true;
-  var picks=fetchPicks().then(setRows,function(e){console.warn("picks: "+e.message);setRows([]);L.picksFailed=true;
+  // The Compare sheet shows no picks, so it asks for none.
+  var picks=(L.sheet?Promise.resolve([]):fetchPicks()).then(setRows,function(e){console.warn("picks: "+e.message);setRows([]);L.picksFailed=true;
     L.errors.push(L.local?"Couldn't reach your board, so this shows only the picks on this phone.":"Couldn't load picks. Check your connection and try again.");})
     .then(function(){L.picksLate=false;});
   jobs.push(Promise.race([picks,new Promise(function(r){setTimeout(r,PICKS_WAIT_MS);})]));
@@ -1251,7 +1256,12 @@ function viewBout(root){
     if(n)bout.appendChild(og);
   });
   // A Compare button elsewhere in the Lab, or the last matchup looked at.
-  if(L.pair){bout.value=L.pair;if(bout.value===L.pair)first=L.pair;}
+  // Compare on a bout the menu leaves out (just finished, or no numbers yet) adds it.
+  if(L.pair){
+    bout.value=L.pair;
+    if(bout.value!==L.pair)bout.insertBefore(h("option",{value:L.pair,text:L.pair.replace("\n"," vs ")}),bout.firstChild);
+    first=L.pair;
+  }
   if(first){bout.value=first;pair=first.split("\n");}
   var out=h("div");
   function go(){
@@ -1277,7 +1287,7 @@ function viewBout(root){
         x[1].forEach(function(r){ht.appendChild(h("tr",null,h("td",{text:"vs "+r.opponent}),h("td",{class:"num",text:FL.fmtOdds(r.open)}),h("td",{class:"num",text:FL.fmtOdds(r.close)})));});});
       out.appendChild(acc("Their past odds","Opening and closing odds in earlier fights",ht));
     }
-    out.appendChild(h("p",{class:"muted small",style:"margin:4px 4px 0",text:TAPE_NOTE+(m.model?" "+track():"")}));
+    out.appendChild(h("p",{class:"muted small",style:"margin:4px 4px 0",text:[TAPE_NOTE].concat(m.dated,m.model?track():[]).filter(Boolean).join(" ")}));
   }
   root.appendChild(first?h("div",{style:"margin-bottom:12px"},bout):card(null,h("div",{class:"empty",text:"No upcoming fights to compare yet. Check back once the next card is set, or try a dream match."})));
   root.appendChild(out);
@@ -1320,7 +1330,7 @@ function viewDream(root){
     if(m.same){stage.appendChild(h("div",{class:"err",text:"Pick two different fighters."}));return;}
     L.dream={a:m.a,b:m.b};
     var cmp=matchupOf(m.a,m.b);tape.textContent="";
-    if(!cmp.missing)tape.appendChild(acc("Tale of the tape","Their numbers side by side",tapeTable(cmp),h("p",{class:"muted small",text:TAPE_NOTE})));
+    if(!cmp.missing)tape.appendChild(acc("Tale of the tape","Their numbers side by side",tapeTable(cmp),h("p",{class:"muted small",text:[TAPE_NOTE].concat(cmp.dated).join(" ")})));
     var p1=Math.round(m.p1*100);
     stage.appendChild(h("div",{class:"dm-vs"},h("span",{text:m.a}),h("b",{text:"vs"}),h("span",{text:m.b})));
     stage.appendChild(h("div",{class:"muted small dm-odds",text:m.model?"The model gives "+(p1>=50?m.a+" "+p1:m.b+" "+(100-p1))+"%. "+m.rounds+" rounds.":"The model can't rate this one, so it's a coin flip. "+m.rounds+" rounds."}));
@@ -1427,7 +1437,11 @@ function schedule(root){
 var VIEWS={iq:viewIQ,week:viewWeek,matchup:viewMatchup,market:viewMarket,party:viewParty};
 // Links and saved tabs from when these were tabs of their own.
 var MOVED={dream:"matchup",hub:"week"};
-function tabFor(t){if(!MOVED[t])return t;if(t==="dream")L.mode="any";else L.open="hub";return MOVED[t];}
+function tabFor(t){
+  // #matchup=A|B opens that fight.
+  var two=/^matchup=([^|]+)\|(.+)$/.exec(t);
+  if(two){try{L.pair=[two[1],two[2]].map(decodeURIComponent).join("\n");}catch(e){}return "matchup";}
+  if(!MOVED[t])return t;if(t==="dream")L.mode="any";else L.open="hub";return MOVED[t];}
 function render(){
   var main=document.getElementById("main");main.textContent="";
   if(L.tab!=="matchup")document.body.classList.remove("dm-tv");
@@ -1448,7 +1462,8 @@ document.getElementById("tabs").addEventListener("keydown",function(e){
   e.preventDefault();var b=all[(to+all.length)%all.length];setTab(b.dataset.tab);b.focus();
 });
 (function boot(){
-  var t=tabFor((location.hash||"").slice(1));
+  if(L.sheet)document.addEventListener("keydown",function(e){if(e.key==="Escape")try{parent.closeCmp();}catch(_){}});
+  var t=tabFor((location.hash||"").slice(1).replace(/%7C/i,"|"));
   if(!VIEWS[t]){try{t=tabFor(localStorage.getItem("ufc_lab_tab")||"iq");}catch(e){t="iq";}}
   L.tab=VIEWS[t]?t:"iq";
   if(typeof EVENTS==="undefined"||typeof FIGHTER_STATS==="undefined"||!PE||!FL){document.getElementById("main").innerHTML='<div class="err">The lab could not load its data. Head back to the cards and try again.</div>';return;}

@@ -195,6 +195,30 @@ else {
       [preds, preds_method, FN_AUTO_MS, window.matchMedia] = keep; closeFN(); return { calm, stay, on, moved, held };
     });
     check("choosing the method moves on by itself, a touch stops it, and less motion turns it off", !auto.calm && auto.stay === 0 && auto.on && auto.moved === 1 && auto.held === 1, JSON.stringify(auto));
+    // Fill the rest: only after a call of your own, only the fights still empty,
+    // the favorite in each, and Undo leaves anything you've touched since.
+    const rest = await page.evaluate(async () => {
+      const keep = [preds, preds_method, preds_conf, syncPick, deleteSbPick, fightLocked, modelEdge], ev = window.__ev, F = ev.fights, was = F.slice(), k = (i) => pk(ev, F[i]), odds = F.map((f) => f.odds), sent = [], gone = [], r = {}; let landed; const up = new Promise((ok) => { landed = ok; });
+      [["Una Bell", "Ivy Rowe"], ["Lia Holt", "Zoe Marsh"]].forEach(([a, b]) => F.push({ ...F[2], f1: { n: a, r: "" }, f2: { n: b, r: "" } }));
+      syncPick = (e, f, tell) => { sent.push([F.indexOf(f), tell]); return up; }; deleteSbPick = (e, f) => { gone.push(F.indexOf(f)); };
+      fightLocked = (e, f) => f === F[1];
+      F.forEach((f) => { f.odds = { f1: -150, f2: 130 }; }); F[2].odds = { f1: 210, f2: -250 }; F[3].odds = null; F[4].odds = { f1: -110, f2: -110 };
+      modelEdge = (f) => f === F[3] ? { model: { p1: .3, p2: .7, factors: [] } } : null;
+      preds = {}; preds_method = {}; preds_conf = {}; r.none = restSay(ev);
+      preds[k(0)] = F[0].f2.n; r.say = restSay(ev); goTab("picks"); const b = document.getElementById("psRest"); r.shown = !b.hidden && b.textContent === r.say; b.click();
+      r.mine = preds[k(0)] === F[0].f2.n; r.locked = !preds[k(1)]; r.dog = preds[k(2)] === F[2].f2.n; r.model = preds[k(3)] === F[3].f2.n; r.even = !preds[k(4)]; r.n = Object.keys(preds).length; r.want = F.length - 2;
+      r.bare = !Object.keys(preds_method).length && !Object.keys(preds_conf).length; r.told = sent.filter((x) => x[1]).length; r.sent = sent.length; r.hid = document.getElementById("psRest").hidden;
+      preds[k(2)] = F[2].f1.n; preds_method[k(3)] = "Dec"; const u = document.querySelector("#toast button"); r.undo = u.textContent; u.click();
+      r.left = Object.keys(preds).sort().join() === [k(0), k(2), k(3)].sort().join(); r.early = gone.length; landed(null); await new Promise((ok) => setTimeout(ok, 20)); r.gone = gone.length === r.sent - 2;
+      F.length = 3; renderPicksSheet(); document.body.classList.add("sport-other"); const other = window.renderSportPicksSheet; window.renderSportPicksSheet = () => {}; document.getElementById("psRest").hidden = false; renderPicksSheet(); r.sport = document.getElementById("psRest").hidden && !document.getElementById("psRest").onclick; window.renderSportPicksSheet = other; document.body.classList.remove("sport-other");
+      closePicksSheet(); goTab("cards"); F.splice(0, F.length, ...was); F.forEach((f, i) => { f.odds = odds[i]; }); [preds, preds_method, preds_conf, syncPick, deleteSbPick, fightLocked, modelEdge] = keep; save(); render(); return r;
+    });
+    check("Fill the rest waits for your first call, then offers every fight still open", rest.none === "" && rest.say === "Fill the other " + (rest.want - 1) + " with favorites" && rest.shown, JSON.stringify(rest));
+    check("...picks the favorite by the line, by the model with no line, and skips an even or closed fight", rest.mine && rest.locked && rest.dog && rest.model && rest.even && rest.n === rest.want && rest.hid, JSON.stringify(rest));
+    check("...sets no method or lock, and tells friends once at most", rest.bare && rest.told === 1 && rest.sent === rest.want - 1, JSON.stringify(rest));
+    check("...and Undo takes back only what it added and you haven't touched", rest.undo === "Undo" && rest.left && rest.gone, JSON.stringify(rest));
+    check("...off the server only once the upload it undoes has landed", rest.early === 0 && rest.gone, JSON.stringify(rest));
+    check("...and another sport's picks never show the UFC button", rest.sport, JSON.stringify(rest));
     // How and Lock it are the reason to stay on a fight after picking: on every
     // phone size they sit above the button, with nothing to scroll.
     const fit = [];
@@ -215,17 +239,17 @@ else {
     const play = await page.evaluate(async () => {
       const ids = FNL_PLAY.map((x) => x[0]), el = (i) => document.getElementById(i), bar = el("fnl-play");
       const showing = () => ids.filter((i) => !el(i).hidden && !el(i).classList.contains("fnl-off")), names = () => [...bar.children].map((b) => b.textContent);
-      ids.forEach((i) => { el(i).hidden = i === "fnl-hedge"; }); fnlPlaySync(); const first = [showing(), names(), bar.hidden];
+      ids.forEach((i) => { el(i).hidden = i === "fnl-trivia"; }); fnlPlaySync(); const first = [showing(), names(), bar.hidden];
       [...bar.children].find((b) => b.textContent === "Scorecard").click(); const picked = showing();
-      el("fnl-hedge").hidden = false; await new Promise((r) => setTimeout(r, 30)); const later = [showing(), names().includes("Hedges")];
-      ids.forEach((i) => { el(i).hidden = i !== "fnl-crowd"; }); fnlPlaySync(); const one = [showing(), bar.hidden];
+      el("fnl-trivia").hidden = false; await new Promise((r) => setTimeout(r, 30)); const later = [showing(), names().includes("Trivia")];
+      ids.forEach((i) => { el(i).hidden = i !== "fnl-score"; }); fnlPlaySync(); const one = [showing(), bar.hidden];
       const order = [...document.querySelector(".fnl-scroll").children].map((e) => e.id || e.className);
       ids.forEach((i) => { el(i).hidden = true; }); fnlPlaySync(); _fnlPlay = "";
       return { first, picked, later, one, up: order.indexOf("fnl-panel") < order.indexOf("fnl-play") };
     });
     check("Live shows one game at a time with a button for each, and keeps the one you chose when another turns up",
-      play.first[0].join() === "fnl-calls" && play.first[1].join() === "Finish calls,Scorecard,Trivia,Cheer" && !play.first[2] && play.picked.join() === "fnl-score" && play.later[0].join() === "fnl-score" && play.later[1], JSON.stringify(play));
-    check("a single game needs no buttons, and tonight's standings sit above the games", play.one[0].join() === "fnl-crowd" && play.one[1] && play.up, JSON.stringify(play));
+      play.first[0].join() === "fnl-calls" && play.first[1].join() === "Finish calls,Scorecard" && !play.first[2] && play.picked.join() === "fnl-score" && play.later[0].join() === "fnl-score" && play.later[1], JSON.stringify(play));
+    check("a single game needs no buttons, and tonight's standings sit above the games", play.one[0].join() === "fnl-score" && play.one[1] && play.up, JSON.stringify(play));
     // Fight night: a fight still to come is picked from Live, and closing the
     // pick screen lands back on Live. The strip opens on your own place.
     const lv = await page.evaluate(async () => {
