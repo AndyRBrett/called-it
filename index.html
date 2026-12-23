@@ -6558,7 +6558,8 @@ function lbEmptyEl(text,label,go){
   var b=document.createElement("button");b.type="button";b.className="share-done-btn lb-empty-go";b.textContent=label;b.onclick=go;
   d.appendChild(b);return d;
 }
-function _lbGoPick(){var ev=currentEvent(Date.now());if(ev&&!evConcluded(ev))openFN(ev);else goTab("cards");}
+// The board sits above the pick screen, so it closes first (goTab does that).
+function _lbGoPick(){var ev=currentEvent(Date.now());goTab("cards");if(ev&&!evConcluded(ev))openFN(ev);}
 function setLbMode(btn){
   lbMode=btn.getAttribute("data-lbmode")||"season";
   lbSeasonAt="";

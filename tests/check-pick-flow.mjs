@@ -241,6 +241,10 @@ else {
     });
     check("on fight night a later fight is picked from Live, and closing that lands back on Live", lv.from && lv.none && lv.one === "Make your pick" && lv.pickView && lv.back && lv.two === "Add how it ends" && lv.shut, JSON.stringify(lv));
     check("tonight's standings open on your own place", lv.mine, JSON.stringify(lv));
+    // An empty board's button must land on the pick screen, not behind the board.
+    const eb = await page.evaluate(() => { goTab("league"); const el = lbEmptyEl("No picks yet.", "Make your picks", _lbGoPick), body = document.getElementById("lbBody"); body.textContent = ""; body.appendChild(el);
+      el.querySelector("button").click(); const top = document.elementFromPoint(195, 200); const r = { pick: !!top && !!top.closest("#fnMode"), board: document.getElementById("lbPanel").classList.contains("open"), same: fnEv === window.__ev }; closeFN(); return r; });
+    check("\"Make your picks\" on an empty board opens the pick screen in front", eb.pick && !eb.board && eb.same, JSON.stringify(eb));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }
