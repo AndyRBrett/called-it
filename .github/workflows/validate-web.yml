@@ -54,6 +54,7 @@
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
 #   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
 #   check:pickflow  — a mistapped pick can be changed, Picks is lit while picking, and the last fight ends on a true summary
+#   check:reviewpath — Apple's reviewer can sign in and find everything the review notes name, by tapping what they say
 #   check:clock     — start times on the card, countdown and Picks sheet are in the player's own time zone, named
 #   check:home      — the next card starts open and later ones closed, a search still opens its card, and a tap sticks
 #   check:league    — League opens on the standings, what isn't urgent sits below, and a failed load can be tried again
@@ -277,6 +278,9 @@ jobs:
       - name: Pick flow test
         if: inputs.scope != 'data'
         run: npm run check:pickflow
+      - name: App Review sign-in path test
+        if: inputs.scope != 'data'
+        run: npm run check:reviewpath
       - name: Local start times test
         if: inputs.scope != 'data'
         run: npm run check:clock

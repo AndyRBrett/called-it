@@ -100,7 +100,7 @@ const ev = { date: "2026-12-05" };
   const connect = (/connect-src ([^;]*)/.exec(csp) || [])[1] || "";
   check("the page's CSP lets it reach ESPN's scoreboard", connect.split(/\s+/).includes("https://site.api.espn.com"));
   check("the Live tab shows the ESPN status in place of waiting on result",
-    /lv==="post"\?"Fight over — result coming…":lv\?"Live · "\+lv:"In progress — waiting on result…"/.test(html));
+    /lv==="post"\?"Fight over, result coming…":lv\?"Live · "\+lv:"In progress, waiting on the result…"/.test(html));
 }
 if (failures) { console.error(`${failures} check(s) failed`); process.exit(1); }
 console.log("check:espnlive passed");

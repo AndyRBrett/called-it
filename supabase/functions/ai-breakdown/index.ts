@@ -1118,7 +1118,7 @@ export const APP_GUIDE = `APP: "Called It! MMA Picks" (Called It! for short), a 
 
 HOME SCREEN
 - Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open or locked, and what it paid once it is over; + How marks a pick with no method yet; tap a bout to pick it; See all past picks opens the full My Picks list, with every card; Share picks makes an image), Live (the fight-night view; between cards it says what is next and when), League (the leaderboard) and FightBot.
-- Top bar: your avatar on the left opens the Menu, in this order: your account (Sign In / Link Email, Edit Profile); Play with friends (Rooms, Invite friends, Challenges); Your game (My Cards, Fight Lab with Fight IQ, Year Wrapped in December); Help (How to play, Ask FightBot); Settings (Notifications with Result Spoilers inside it, Theme, Privacy & Safety, Add to Home Screen, Sign Out); the magnifier on the right jumps to fighter search.
+- Top bar: your avatar on the left opens the Menu, in this order: your account (Sign In / Link Email, Edit Profile); Play with friends (Rooms, Invite friends, Challenges); Your game (My Cards, Fight Lab with Fight IQ, Year Wrapped in December); Help (How to play, Ask FightBot); Settings (Notifications with Result spoilers inside it, Theme, Privacy & Safety, Add to Home Screen, Sign Out); the magnifier on the right jumps to fighter search.
 - The Next Event card counts down to the next main card and shows how many of its bouts you have picked, how many have a method, and how many of your 2 🔒 locks you have used; its button (Finish your picks) opens the pick view on the first bout you still need to pick.
 - AI features ask once before the first request is sent (what goes to Anthropic or xAI, and that your email and account ID never do). Turn them off or back on in Menu → Privacy & Safety.
 - The countdown shows the next main card. The magnifier opens fighter search and the weight-class filters, with results right under the box; All clears a filter, Cancel or the Cards tab closes it. A card more than a week away is one short row with Quick Pick; tap it to open it.
@@ -1173,7 +1173,7 @@ OTHER PROMOTIONS: PFL, RIZIN, CONTENDER SERIES (DWCS)
 MENU (tap your avatar, top left)
 - Your account is at the top: tap your name (or Edit Profile, once signed in) to change your name and emoji, where Delete my account also is; Sign In / Link Email is right above it.
 - Notifications (the 🔔 bell) opens a sheet: a Push notifications switch for this device, then one switch per kind, each on until you turn it off. Fight night: Card starting, Fight results, Fight changes, Friday Fight Week Brief. From other players: Trash talk, Challenges, Nudges, Friends' picks. The switches follow your account to other phones. Turning Trash talk off stops the notification, but roasts still show in the app. On iPhone, notifications only work from the home-screen app.
-- Result Spoilers (in the Notifications sheet, under Fight results): on shows the winner in result notifications; off keeps them spoiler-free.
+- Result spoilers (in the Notifications sheet, under Fight results): on shows the winner in result notifications; off keeps them spoiler-free.
 - Privacy & Safety: the privacy policy, the AI features switch, the players you've blocked (with Unblock), and 📸 Photo credits (who took each fighter photo from Wikimedia Commons, its license and a link to its page).
 - Challenges and Rooms: shortcuts to your challenge inbox and your Watch Party rooms.
 - Invite friends: your own invite link (email accounts only). It shows how many people joined through it and how many are playing (picks on 2 cards); never names. Someone new who opens it and signs up counts as yours.
@@ -1211,7 +1211,7 @@ export const GUIDE_UI_LABELS = [
   "Cards", "Picks", "Live", "League", "Menu", "Finish your picks", "Quick Pick", "More about this fight", "Compare Fighters", "🤖 Ask FightBot", "🎰 Parlay Picks", "⚡ AI",
   "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap",
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 All friends",
-  "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Fight Lab", "Year Wrapped",
+  "Notifications", "Result spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Fight Lab", "Year Wrapped",
   "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Dream match", "Play this fight out", "Full card", "Results", "Watch Party", "Schedule",
   "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "📸 Photo credits", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "Manage", "Picks before lock", "Join a room", "Start a room",
   "🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents", "📝 Your scorecard",

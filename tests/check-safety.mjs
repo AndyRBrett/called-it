@@ -385,5 +385,11 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
     safety.length > 0 && !/innerHTML\s*=\s*[^"'\s]/.test(safety) && !/innerHTML\s*=\s*["'][^"']+["']/.test(safety));
 }
 
+// Messages are for players: no database or error-code talk, and one way of
+// saying "try again" (a full stop, never a dash).
+{
+  const bad = [...html.matchAll(/toast\(((?:[^()"]|"(?:[^"\\]|\\.)*"|\([^()]*\))*)\)/g)].map((m) => m[1]).filter((t) => /migration|supabase|\bHTTP\b|\bserver\b| — /i.test((t.match(/"(?:[^"\\]|\\.)*"/g) || []).join(" ")));
+  check("no pop-up message talks about servers or codes, or joins with a dash", bad.length === 0, bad.slice(0, 5).join(" | "));
+}
 if (failures) { console.error(`\ncheck:safety — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:safety — all good");
