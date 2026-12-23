@@ -55,6 +55,11 @@ ctx._tapeRatesNotes(box, f, [["Height", "6'0\"", "5'11\""], ["Str / Min", "4.1",
 check("tape with rate rows gets a line per fighter", box.kids.length === 2);
 check("tape line names the fighter and date", box.kids[0].textContent === "Dated Fighter: strike and takedown numbers as of Nov 26, 2026.");
 check("tape line with no date reads as a sentence", box.kids[1].textContent === "Undated Fighter: strike and takedown numbers, date unavailable.");
+{
+  const both = el(), u = (n) => ({ n, s: STATS["Undated Fighter"] });
+  ctx._tapeRatesNotes(both, { f1: u("Ann"), f2: u("Bea") }, [["Str / Min", "1", "2"]]);
+  check("with no date for either, it is said once", both.kids.length === 1 && both.kids[0].textContent === "Strike and takedown numbers for both fighters, date unavailable.");
+}
 check("tape lines use the asof class", box.kids.every((k) => k.className === "fnl-tape-asof"));
 box = el();
 ctx._tapeRatesNotes(box, f, [["Height", "6'0\"", "5'11\""], ["Reach", "74\"", "72\""]]);
@@ -99,7 +104,7 @@ check("styles exist", html.includes(".fnl-tape-asof{") && html.includes(".fz-fc-
   let text = flat(els.cmpContent);
   check("Conceicao: Compare shows his 12-3-0 record", text.includes("Roque Conceicao") && text.includes("12-3-0") && text.includes("9-1-0"));
   check("Conceicao: Compare's tape shows his height and reach", text.includes("5' 5\"") && text.includes("68\""));
-  check("Compare says each date is unavailable, not the refresh date", text.includes("Roque Conceicao: strike and takedown numbers, date unavailable.") && text.includes("Nilson Rojas: strike and takedown numbers, date unavailable.") && !text.some((t) => /Nov 2[45], 2026/.test(t)));
+  check("Compare says each date is unavailable, not the refresh date", text.includes("Strike and takedown numbers for both fighters, date unavailable.") && !text.some((t) => /Nov 2[45], 2026/.test(t)));
   rctx.openCmp({ n: "Roque Conceicao", r: "" }, bout.f2);
   text = flat(els.cmpContent);
   check("Conceicao: with no card record, Compare falls back to his stats record", text.includes("12-3-0"));

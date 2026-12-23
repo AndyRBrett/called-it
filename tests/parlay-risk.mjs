@@ -106,7 +106,7 @@ check("a longshot leg is named with its real chance",
 // An all-favourites parlay looks safe but still needs everything to land.
 const favs = ["F1", "F2", "F3"].map((p, i) => leg(bout(p, "D" + i, -300, 240), p));
 check("an all-favourites ticket states the chance of at least one upset",
-  /Every leg is a favourite/.test(texts(warn(favs, {}))));
+  /Every leg is a favorite/.test(texts(warn(favs, {}))));
 
 console.log(failures
   ? `\nparlay-risk: ${failures} check(s) failed.`

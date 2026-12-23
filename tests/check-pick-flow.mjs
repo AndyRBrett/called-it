@@ -117,7 +117,7 @@ else {
     await page.click(".fnd-row >> nth=0"); s = await st();
     check("the method row goes to the fight that needs one", s.i === 0 && !/fn-mode-done/.test(s.cls), JSON.stringify(s));
     const part = await page.evaluate(() => { delete preds[pk(fnEv, fnFights[1])]; fnDone(true); const b = document.getElementById("fnDoneBody"); return { t: b.innerText, cta: b.querySelector(".cd-cta").textContent }; });
-    check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish my picks", JSON.stringify(part));
+    check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish your picks", JSON.stringify(part));
     await page.click("#fnDoneBody .cd-cta"); s = await st();
     check("…at the fight without a pick", s.i === 1 && s.pick === null);
     // The last thing to do is sharing: it must show with nothing else left.

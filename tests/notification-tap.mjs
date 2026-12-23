@@ -537,12 +537,12 @@ async function main() {
         _challenges = saved; _commRows = savedRows; renderActivityFeed();
         return { accepted, declined, legacy, deep };
       });
-      const iAcc = r.accepted.findIndex((t) => /AB accepted .*T's challenge — it's on!/.test(t));
+      const iAcc = r.accepted.findIndex((t) => /AB accepted .*T's challenge · it's on!/.test(t));
       const iCh = r.accepted.findIndex((t) => /T challenged .*AB · Loser spins the wheel$/.test(t));
       assert("feed: an accept gets its own line, above the older challenge line", iAcc >= 0 && iCh >= 0 && iAcc < iCh);
-      assert("feed: a fresh answer to an older challenge isn't cut by ten newer ones", r.deep.some((t) => /AB accepted .*T's challenge — it's on!/.test(t)));
+      assert("feed: a fresh answer to an older challenge isn't cut by ten newer ones", r.deep.some((t) => /AB accepted .*T's challenge · it's on!/.test(t)));
       assert("feed: a decline gets its own line too", r.declined.some((t) => /AB declined .*T's challenge$/.test(t)));
-      assert("feed: an answer with no responded_at keeps the old suffix", r.legacy.some((t) => /T challenged .*AB · Loser spins the wheel — it's on!$/.test(t))
+      assert("feed: an answer with no responded_at keeps the old suffix", r.legacy.some((t) => /T challenged .*AB · Loser spins the wheel · it's on!$/.test(t))
         && !r.legacy.some((t) => /accepted/.test(t)));
     }
 
