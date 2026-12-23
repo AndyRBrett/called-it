@@ -455,7 +455,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rc-rank{width:22px;color:var(--muted);flex-shrink:0}
 .rc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-pts{color:var(--muted2);flex-shrink:0}
-.rc-share-btn{align-self:center;margin-top:12px}
+.rc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.rc-tile{background:var(--btn-bg);border-radius:10px;padding:8px 4px;text-align:center}
+.rc-tile b{display:block;font:700 20px var(--font-body);font-variant-numeric:tabular-nums;color:var(--text)}
+.rc-tile span{font-size:12px;color:var(--muted2)}
+.rc-foot{display:flex;gap:10px;margin-top:14px;flex-shrink:0}
+.rc-foot .wn-btn{flex:1;width:auto;margin:0}
+.rc-share-btn{flex:1;justify-content:center;margin:0;min-height:44px}
 .rc-share-btn[hidden]{display:none}
 /* 📈 My Cards sheet: the recap's bottom-sheet language, user-opened. */
 #mc-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
@@ -968,6 +974,10 @@ body.sport-other .ps-all{display:none}
 .rm-hero-n{font:700 17px var(--font-body);color:var(--text);overflow-wrap:anywhere}
 .rm-hero .nm-btn{margin-top:10px}
 .rm-sec{margin-top:16px}
+.rm-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;margin:0!important}
+.rm-fold summary::-webkit-details-marker{display:none}
+.rm-fold summary::after{content:"";width:7px;height:7px;margin-right:6px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.rm-fold[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .rm-sec-h{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .rm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2px 14px}
 .rm-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
@@ -2198,6 +2208,12 @@ h2+.search-hit{border-top:0}
 .sim-bar-f{display:block;height:100%;border-radius:999px;background:var(--gold)}
 .sim-bar.rd .sim-bar-f{background:var(--muted)}
 .sim-bar-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sim-duo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted2)}
+.sim-duo b{font:700 15px var(--font-body);font-variant-numeric:tabular-nums;color:var(--text)}.sim-duo b:last-child{text-align:right}
+.sim-when summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font:600 14px var(--font-body);color:var(--text);cursor:pointer;list-style:none}
+.sim-when summary::-webkit-details-marker{display:none}
+.sim-when summary::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.sim-when[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .sim-story p{margin:0 0 6px;font-size:13px;line-height:1.4}
 .sim-note{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
 .sg{margin-top:14px;padding-top:4px;border-top:1px solid var(--border)}
@@ -9940,7 +9956,6 @@ function renderSim(fight,sim,ev){
   var n=[fight.f1.n,fight.f2.n],last=[_simLast(n[0]),_simLast(n[1])];
   document.getElementById("sim-sub").textContent=n[0]+" vs "+n[1]+" · "+sim.runs.toLocaleString()+" sims · "+sim.rounds+" rounds";
   var body=document.getElementById("sim-body");body.textContent="";
-  body.appendChild(simBadgeEl());
   var odds=_simEl("div","sim-odds");
   [0,1].forEach(function(i){
     var c=_simEl("div","sim-side"+(sim.win[i]>=sim.win[1-i]?" lead":""));
@@ -9951,23 +9966,23 @@ function renderSim(fight,sim,ev){
   body.appendChild(odds);
   var t=sim.top;
   body.appendChild(_simEl("div","sim-top","Most common ending: "+last[t.side]+" by "+SIM_METHOD_TXT[t.method]+(t.method==="dec"?"":" in round "+t.round)+" ("+t.pct+"% of sims)"));
-  // Each fighter's methods as a share of that fighter's own wins.
-  [0,1].forEach(function(i){
-    var w=sim.win[i];if(!(w>0))return;
-    var sh=function(v){return Math.round(1000*v/w)/10;};
-    body.appendChild(_simEl("div","sim-hd","When "+last[i]+" wins, it's by"));
-    body.appendChild(_simBar("KO/TKO",sh(sim.how[i].ko)));
-    body.appendChild(_simBar("Submission",sh(sim.how[i].sub)));
-    body.appendChild(_simBar("Decision",sh(sim.how[i].dec)));
+  if(ev&&typeof sgAttach==="function")sgAttach(body,fight,ev);
+  // Each fighter's methods as a share of that fighter's own wins, on one row.
+  body.appendChild(_simEl("div","sim-hd","How each one wins"));
+  [["KO/TKO","ko"],["Submission","sub"],["Decision","dec"]].forEach(function(m){
+    var row=_simEl("div","sim-duo"),sh=function(i){return sim.win[i]>0?Math.round(1000*sim.how[i][m[1]]/sim.win[i])/10+"%":"–";};
+    row.appendChild(_simEl("b","",sh(0)));row.appendChild(_simEl("span","",m[0]));row.appendChild(_simEl("b","",sh(1)));
+    body.appendChild(row);
   });
-  body.appendChild(_simEl("div","sim-hd","When it ends"));
-  for(var r=1;r<=sim.rounds;r++)body.appendChild(_simBar("Round "+r,sim.finishRound[r],"rd"));
-  body.appendChild(_simBar("Distance",sim.distance,"rd"));
   body.appendChild(_simEl("div","sim-hd","One of the "+sim.runs.toLocaleString()));
   var st=_simEl("div","sim-story");
   sim.story.forEach(function(l){st.appendChild(_simEl("p","",l));});
   body.appendChild(st);
-  if(ev&&typeof sgAttach==="function")sgAttach(body,fight,ev);
+  var when=_simEl("details","sim-when");when.appendChild(_simEl("summary","","When it ends"));
+  for(var r=1;r<=sim.rounds;r++)when.appendChild(_simBar("Round "+r,sim.finishRound[r],"rd"));
+  when.appendChild(_simBar("Distance",sim.distance,"rd"));
+  body.appendChild(when);
+  body.appendChild(simBadgeEl());
   body.appendChild(_simEl("div","sim-note","From the model's win chance and each fighter's own record. For fun, not a pick."));
 }
 function openSim(fight,ev){
@@ -9984,7 +9999,7 @@ function openSim(fight,ev){
 function _simTrapFocus(e){
   if(e.key!=="Tab")return;
   var p=document.getElementById("sim-panel");if(!p)return;
-  var f=p.querySelectorAll("button:not([disabled]),[tabindex]:not([tabindex='-1'])");
+  var f=p.querySelectorAll("button:not([disabled]),summary,[tabindex]:not([tabindex='-1'])");
   if(!f.length)return;
   var first=f[0],last=f[f.length-1],a=document.activeElement;
   if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
@@ -10764,6 +10779,8 @@ var WHATS_NEW=[
    desc:"On fight night, tonight's standings sit right under the fight, and Finish calls, Scorecard, Trivia, Hedges and Cheer take turns on one tap each. In Quick Pick, How and Lock it now show above the button on every phone size, with nothing to scroll."}
   ,{id:"2026-12-23-quick-reach",emoji:"🧭",title:"Everything in reach",
    desc:"The whole menu fits on one screen, search results show right under the box, and ℹ on League is a short points list with the details one tap down. Trash Talk works between seasons again."}
+  ,{id:"2026-12-23-quick-recap",emoji:"📋",title:"Recap, sim and rooms in a glance",
+   desc:"The card recap opens on your night: how many you got right, your points and your place. Fight Sim shows how each fighter wins side by side, and a room's settings fold away until you need them."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -13004,6 +13021,25 @@ function renderCardRecap(rc){
   var tx=_rcEl("div");tx.appendChild(_rcEl("div","rc-title-main",tt.main));tx.appendChild(_rcEl("div","rc-sub",tt.sub));
   tb.appendChild(tx);body.appendChild(tb);
 
+  var you=_rcEl("div");you.appendChild(_rcEl("div","rc-sec","Your night"));
+  var m=rc.me;
+  if(!m){you.appendChild(_rcEl("div","rc-sub","You sat this one out — no picks on this card."));}
+  else{
+    if(m.perfect)you.appendChild(_rcEl("div","rc-title-main","🎯 Perfect card!"));
+    var tl=_rcEl("div","rc-tiles");
+    [[m.correct+"/"+m.total,"right"],[String(m.pts),m.pts===1?"point":"points"],["#"+m.cardRank,"of "+m.of]].forEach(function(x){
+      var b=_rcEl("div","rc-tile");b.appendChild(_rcEl("b","",x[0]));b.appendChild(_rcEl("span","",x[1]));tl.appendChild(b);
+    });
+    you.appendChild(tl);
+    if(m.rankAfter){
+      var d=m.rankBefore?m.rankBefore-m.rankAfter:0;
+      var mv=!m.rankBefore?"#"+m.rankAfter+" (new)":d>0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▲"+d:d<0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▼"+(-d):"#"+m.rankAfter+" (held)";
+      _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
+    }
+    if(m.upset)_rcStat(you,"Best upset",m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp);
+  }
+  body.appendChild(you);
+
   if(rc.stories&&rc.stories.length){
     var sr=_rcEl("div");sr.appendChild(_rcEl("div","rc-sec","The night's stories"));
     rc.stories.forEach(function(s){
@@ -13017,23 +13053,6 @@ function renderCardRecap(rc){
     }
     body.appendChild(sr);
   }
-
-  var you=_rcEl("div");you.appendChild(_rcEl("div","rc-sec","Your night"));
-  var m=rc.me;
-  if(!m){you.appendChild(_rcEl("div","rc-sub","You sat this one out — no picks on this card."));}
-  else{
-    if(m.perfect)you.appendChild(_rcEl("div","rc-title-main","🎯 Perfect card!"));
-    _rcStat(you,"Picks",m.correct+" / "+m.total+" correct");
-    _rcStat(you,"Points",String(m.pts));
-    _rcStat(you,"Card rank","#"+m.cardRank+" of "+m.of);
-    if(m.rankAfter){
-      var d=m.rankBefore?m.rankBefore-m.rankAfter:0;
-      var mv=!m.rankBefore?"#"+m.rankAfter+" (new)":d>0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▲"+d:d<0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▼"+(-d):"#"+m.rankAfter+" (held)";
-      _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
-    }
-    _rcStat(you,"Best upset",m.upset?m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp:"—");
-  }
-  body.appendChild(you);
 
   var st=_rcEl("div");st.appendChild(_rcEl("div","rc-sec","Card standings"));
   var myBase=userName?_lbBaseName(userName):"";
@@ -15114,7 +15133,9 @@ function _rmBingoEditor(r,rule){
 // that room's own screen in the same sheet (_rmDetail). Built with
 // textContent throughout: room names are other people's input.
 var _rmDetail=null;
+var _rmSetOpen="";   // the room whose settings are unfolded, kept across a redraw
 function openRoomDetail(id){
+  _rmSetOpen="";
   _rmDetail=id||null;renderRoomSheet();
   var bg=document.getElementById("roomBg"),b=bg&&bg.querySelector&&bg.querySelector(".nm-box");if(b)b.scrollTop=0;
 }
@@ -15195,7 +15216,10 @@ function _rmDetailView(box,r){
   box.appendChild(inv);
 
   // Settings: the owner changes them, every member sees how they're set.
-  var set=_rmSec("Room settings"),sc=_rmCard(set);
+  // Folded: set once, and the sheet's first screen is the board and the invite.
+  var set=_rmEl("details","rm-sec rm-fold"),sum=_rmEl("summary","rm-sec-h","Room settings"),sc;
+  set.open=_rmSetOpen===r.id;set.ontoggle=function(){_rmSetOpen=set.open?r.id:"";};
+  set.appendChild(sum);sc=_rmCard(set);
   // Picks before they lock (0024).
   var pickHint=r.show_picks?"👀 Members' picks show here before they lock":"🙈 Picks stay hidden until each fight locks";
   sc.appendChild(_rmSetRow("Picks before lock",pickHint,own?_rmSwitch(!!r.show_picks,"Show picks before lock",function(){setRoomShowPicks(r.id,!r.show_picks);}):null));
@@ -21722,7 +21746,7 @@ function openChallengeCompose(u){
   document.getElementById("chalInboxView").style.display="none";
   document.getElementById("chalComposeView").style.display="block";
   document.getElementById("chalComposeTitle").textContent="⚔️ Challenge "+u.nickname;
-  document.getElementById("chalComposeEv").textContent=ev.name.replace("UFC Fight Night: ","")+" · "+ev.date;
+  document.getElementById("chalComposeEv").textContent=ev.name.replace("UFC Fight Night: ","")+" · "+_evWhen(ev.date);
   var fc=document.getElementById("chalFightChips");fc.innerHTML="";
   function chip(label,sel,onpick){
     var s=document.createElement("span");s.className="lb-trash-chip"+(sel?" selected":"");s.textContent=label;
@@ -22655,8 +22679,10 @@ document.addEventListener("DOMContentLoaded",function(){
     </div>
     <div class="rc-ev" id="rc-ev"></div>
     <div class="rc-body" id="rc-body"></div>
-    <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
-    <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+    <div class="rc-foot">
+      <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
+      <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+    </div>
   </div>
 </div>
 <!-- 🎲 The Fight Sim. User-opened from a bout's model row, so the X, Escape
