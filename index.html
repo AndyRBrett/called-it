@@ -20682,10 +20682,11 @@ function retryEl(msg,again){
 function lbCtl(hide){var c=document.querySelector("#lbPanel .lb-ctl");if(c)c.hidden=!!hide;}
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
+  var _other=typeof curSport==="function"&&curSport()!=="ufc";
+  if(_other||_sessEmail())lbCtl(false);
   // Another sport selected: its own board (sports block), never the UFC one.
-  if(typeof curSport==="function"&&curSport()!=="ufc"){renderSportBoard(_gen);return;}
+  if(_other){renderSportBoard(_gen);return;}
   var body=document.getElementById("lbBody");
-  if(_sessEmail()||curSport()!=="ufc")lbCtl(false);
   if(!isLive)body.innerHTML='<div class="lb-loading">Loading picks...</div>';
   var _nextEv0=_lbNextEvent(Date.now());
   Promise.all([
