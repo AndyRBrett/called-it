@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CA11ED170000000000000021 /* RoomSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11ED170000000000000020 /* RoomSnapshot.swift */; };
+		CA11ED170000000000000022 /* RoomSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11ED170000000000000020 /* RoomSnapshot.swift */; };
+		CA11ED170000000000000024 /* RoomWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11ED170000000000000023 /* RoomWidgetPlugin.swift */; };
 		CA11ED170000000000000004 /* CalledItWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA11ED170000000000000001 /* CalledItWidget.swift */; };
 		CA11ED170000000000000005 /* CalledItWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CA11ED170000000000000003 /* CalledItWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
@@ -45,6 +48,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		CA11ED170000000000000020 /* RoomSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomSnapshot.swift; sourceTree = "<group>"; };
+		CA11ED170000000000000023 /* RoomWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomWidgetPlugin.swift; sourceTree = "<group>"; };
+		CA11ED170000000000000025 /* CalledItWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CalledItWidget.entitlements; sourceTree = "<group>"; };
 		CA11ED170000000000000001 /* CalledItWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalledItWidget.swift; sourceTree = "<group>"; };
 		CA11ED170000000000000002 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CA11ED170000000000000003 /* CalledItWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CalledItWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -84,6 +90,8 @@
 			isa = PBXGroup;
 			children = (
 				CA11ED170000000000000001 /* CalledItWidget.swift */,
+				CA11ED170000000000000020 /* RoomSnapshot.swift */,
+				CA11ED170000000000000025 /* CalledItWidget.entitlements */,
 				CA11ED170000000000000002 /* Info.plist */,
 			);
 			path = CalledItWidget;
@@ -112,6 +120,7 @@
 			isa = PBXGroup;
 			children = (
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
+				CA11ED170000000000000023 /* RoomWidgetPlugin.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -233,6 +242,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				CA11ED170000000000000004 /* CalledItWidget.swift in Sources */,
+				CA11ED170000000000000021 /* RoomSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -242,6 +252,8 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				CA11ED170000000000000024 /* RoomWidgetPlugin.swift in Sources */,
+				CA11ED170000000000000022 /* RoomSnapshot.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -278,6 +290,7 @@
 		CA11ED17000000000000000C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CalledItWidget/CalledItWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -288,7 +301,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.andyrbrett.calledit.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -302,6 +315,7 @@
 		CA11ED17000000000000000D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = CalledItWidget/CalledItWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -312,7 +326,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.andyrbrett.calledit.widget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -445,7 +459,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-weak_framework",
@@ -473,7 +487,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-weak_framework",

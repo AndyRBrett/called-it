@@ -10,5 +10,9 @@
 	</array>
 	<key>com.apple.developer.declared-age-range</key>
 	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.andyrbrett.calledit</string>
+	</array>
 </dict>
 </plist>

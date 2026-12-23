@@ -20,7 +20,8 @@ native code path in `index.html` (`// native:start … :end`) checks
 | age check | `SceneDelegate.swift` (`AgeCheck`, `AgeGateViewController`) | before the web app loads, asks Apple's Declared Age Range (iOS 26.2+, only where a state law applies): under 18 gets an adults-only screen and never loads the app; a decline, or any answer that isn't a clear 18+, gets Try again; nothing is stored |
 | invite links | `App.entitlements` (`applinks:andyrbrett.github.io`), `SceneDelegate.swift` (`AppLink`), `docs/redirect-stub/.well-known/apple-app-site-association` | a room or invite link (`/called-it/?join=` or `?ref=`) tapped on the phone opens the app on that link instead of Safari |
 | filtered roast | `ai-breakdown` (`roastFiltered`) | the app sends `store: true`, so its roasts are Claude's, without the unfiltered Grok rule (Apple 1.1 / 1.2) |
-| Home Screen widget | `ios/App/CalledItWidget/` (WidgetKit, iOS 17+) | the next card's main event and a countdown to its first bell, then to the main card, on the Home Screen (small, medium) and Lock Screen (rectangular, inline). It has no live feed, so past the main card's scheduled time it shows "Scheduled main card: 7:00 PM" and never says a card is live or over. It reads `next-card.json`, which `scripts/site_files.py` builds from `data.js` on every Pages deploy; no sign-in, no app group, no promotion name |
+| Home Screen widget | `ios/App/CalledItWidget/` (WidgetKit, iOS 17+) | the next card's main event and a countdown to its first bell, then to the main card, on the Home Screen (small, medium) and Lock Screen (rectangular, round, inline). It has no live feed, so past the main card's scheduled time it shows "Scheduled main card: 7:00 PM" and never says a card is live or over. It reads `next-card.json`, which `scripts/site_files.py` builds from `data.js` on every Pages deploy; no sign-in, no promotion name |
+| your room on the widget | `ios/App/App/RoomWidgetPlugin.swift`, `ios/App/CalledItWidget/RoomSnapshot.swift`, `_nativeRoomWidget` in `index.html`'s native block | from version 1.1: the room's name, who you face, your record and how many fights you've picked, under the countdown, and a ring that fills as you pick in the round Lock Screen spot. The app writes them to the app group `group.com.andyrbrett.calledit` on the phone whenever the home screen's room strip changes, and clears them on sign-out or when you leave your last room. Friends' progress isn't there on purpose: the widget can't refresh it |
 
 The app loads the live site (`server.url`) rather than a bundled copy, so it
 is always the current release, the service worker and `data.js` work as
@@ -38,7 +39,12 @@ is what lets the service worker run inside the web view. A bundled build
 2. **Register the bundle id** `com.andyrbrett.calledit` (Certificates, IDs &
    Profiles → Identifiers), with the **Push Notifications** and **Declared Age Range** capabilities
    ticked (Declared Age Range is the 18+ age check, see the table above),
-   and the widget's `com.andyrbrett.calledit.widget` with none.
+   and the widget's `com.andyrbrett.calledit.widget`. Then register the app group
+   (Identifiers → App Groups → +) `group.com.andyrbrett.calledit`, turn on **App
+   Groups** for **both** ids: open the id, tick App Groups, click Configure,
+   tick the group, then Continue → Assign → Done, and Save (Confirm if Apple
+   warns about profiles: each run makes new ones). Without it signing refuses
+   version 1.1 and later.
    To use a different id, change `appId` in `capacitor.config.json` and
    `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project, and use it as `APNS_TOPIC`.
 3. **Create an APNs key** (Keys → +, Apple Push Notifications service). Download
@@ -104,8 +110,9 @@ and upload steps that use it.
 | `ASC_KEY_P8` | the whole downloaded `AuthKey_<id>.p8` (Apple shows it once) |
 
 Before the first run: register both bundle ids, `com.andyrbrett.calledit`
-(Push Notifications, Declared Age Range and Associated Domains ticked) and
-`com.andyrbrett.calledit.widget` (no capabilities), and create the app record
+(Push Notifications, Declared Age Range, Associated Domains and App Groups
+ticked) and `com.andyrbrett.calledit.widget` (App Groups ticked), with
+`group.com.andyrbrett.calledit` chosen for both, and create the app record
 in App Store Connect (step 6 above). No device needs registering and no Mac is
 needed: `native/scripts/asc-signing.mjs` makes the run's own Apple Distribution
 certificate and App Store profiles through the API, switches the Release
