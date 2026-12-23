@@ -91,6 +91,7 @@ async function main() {
     assert("the widened UFC pool stays inside a selected room",
       /boardStandings\(_lbRows,rs\(\{date:_lbCtxEvDate\}\)\)/.test(open) && /boardStandings\(_lbRows,rs\(\{\}\)\)/.test(open) &&
       !/boardStandings\(_lbRows\)/.test(open));
+    assert("the Season tab's roast goes through the season pool", open.includes('if(lbMode==="season")pool=_trashSeasonPool(pool);'));
   }
 
   try {
@@ -246,6 +247,20 @@ async function main() {
     assert("a sender with no picks on the card gets no rank for it", r.myRank === 0);
     assert("a sender with no picks on the card is described that way, not as 0-for-anything",
       /hasn't made a single pick for UFC 999/.test(r.myRecord));
+
+    // Between seasons the live list is next season's: only whoever picked early.
+    r = await page.evaluate(`(function(){
+      const u = (id, n, me) => ({ user_id: id, nickname: n, isMe: !!me, picks: [], total: 0, correct: 0 });
+      const names = (l) => l.map((x) => x.nickname).join();
+      const live = [u("me", "T", true)], shown = [u("u-ab", "AB"), u("me", "T", true)];
+      window._lbShown = shown; const board = names(_trashSeasonPool(live));
+      window._lbShown = [u("me", "T", true)];
+      const d = new Date().toISOString().slice(0, 10);
+      window._lbRows = [{ user_id: "u-cy", nickname: "Cy", event_date: d, f1: "Q", f2: "Z", pick: "Q", method: "", confidence: 0, updated_at: d + "T00:00:00Z", bonus_pick: null }];
+      const all = names(_trashSeasonPool(live)); window._lbShown = null;
+      return { board, all };
+    })()`);
+    assert("between seasons the roast reads the board on screen, then all-time, never an empty new season", r.board === "AB,T" && r.all === "Cy");
   } catch (e) {
     fatal.push("Run failed: " + e.message);
   } finally {

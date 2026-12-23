@@ -144,6 +144,9 @@ A ruleset is `{ id, same(nameA, nameB), isLock(row), score(pick, bout) }`.
     because today's rankings can reflect the result.
   - Before these guards the backtest read 87–93%. After them it reads a small
     sample around the market, which is the truth.
+- **A record on underdogs or favorites is judged against the odds**, never the
+  player's own hit rate: 8 of 19 at +200 or longer beats what the odds expected,
+  and used to be shown as a weakness. Splits carry `exp` (expected wins) and `gap`.
 - **CLV** is judged from the line at the pick's last edit (`updated_at`) to the
   close, in de-vigged percentage points toward the picked fighter.
 

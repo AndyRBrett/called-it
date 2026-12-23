@@ -234,8 +234,8 @@ function buildBreakdownPrompt(d: ReqBody): string {
   const rk = (r: string) => r === "C" ? "Champion" : r ? `#${r} ranked` : "unranked";
   const f1 = d.f1!; const f2 = d.f2!;
   const statsBlock = d.s1 && d.s2 ? `
-Stats: ${f1.n}: ${d.s1.slpm} str/min, ${d.s1.acc}% acc, ${d.s1.td} TD/15min, ${d.s1.tdd}% TDD, ${d.s1.ko} KO wins, ${d.s1.sub} sub wins, ${d.s1.stn}
-Stats: ${f2.n}: ${d.s2.slpm} str/min, ${d.s2.acc}% acc, ${d.s2.td} TD/15min, ${d.s2.tdd}% TDD, ${d.s2.ko} KO wins, ${d.s2.sub} sub wins, ${d.s2.stn}` : "";
+Stats: ${f1.n}: ${d.s1.slpm} str/min, ${d.s1.acc}% acc, ${d.s1.td} TD/15min, ${d.s1.tdd}% TDD, ${d.s1.ko} UFC KO wins, ${d.s1.sub} UFC sub wins, ${d.s1.stn}
+Stats: ${f2.n}: ${d.s2.slpm} str/min, ${d.s2.acc}% acc, ${d.s2.td} TD/15min, ${d.s2.tdd}% TDD, ${d.s2.ko} UFC KO wins, ${d.s2.sub} UFC sub wins, ${d.s2.stn}` : "";
   return `You are a concise UFC analyst writing for fans. Give a technical breakdown of this fight in exactly 3-4 sentences. Focus on: the key stylistic matchup, who has the statistical edge and where, and the most likely path to victory for each. End with one sentence naming your predicted winner and method. Be specific and punchy — no filler, no "It will be exciting", no hedging, no betting advice or money amounts.
 
 FIGHT: ${f1.n} (${f1.rec}, ${rk(f1.rk)}) vs ${f2.n} (${f2.rec}, ${rk(f2.rk)})
@@ -1117,16 +1117,17 @@ ${d.card}`;
 export const APP_GUIDE = `APP: "Called It! MMA Picks" (Called It! for short), a UFC picks game for a group of friends. It is a web app (add it to your home screen to use it like an app). Anyone can browse; making picks needs an email account (one-time code, no password), so tapping a pick without one asks for an email first.
 
 HOME SCREEN
-- Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open, locked, right or wrong; tap a bout to pick it; See all past picks opens the full My Picks list), Live (the fight-night view; between cards it says what is next and when), League (the leaderboard) and FightBot.
+- Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open, locked, right or wrong; tap a bout to pick it; See all past picks opens the full My Picks list, with every card; Share picks makes an image), Live (the fight-night view; between cards it says what is next and when), League (the leaderboard) and FightBot.
 - Top bar: your avatar on the left opens the Menu, in this order: your account (Sign In / Link Email, Edit Profile); Play with friends (Rooms, Invite friends, Challenges); Your game (My Cards, Fight Lab with Fight IQ, Year Wrapped in December); Help (How to play, Ask FightBot); Settings (Notifications with Result Spoilers inside it, Theme, Privacy & Safety, Add to Home Screen, Sign Out); the magnifier on the right jumps to fighter search.
 - The Next Event card counts down to the next main card and shows how many of its bouts you have picked, how many have a method, and how many of your 2 🔒 locks you have used; its button (Finish your picks) opens the pick view on the first bout you still need to pick.
 - AI features ask once before the first request is sent (what goes to Anthropic or xAI, and that your email and account ID never do). Turn them off or back on in Menu → Privacy & Safety.
-- The countdown shows the next main card. Filter tabs pick a weight class.
+- The countdown shows the next main card. The magnifier opens fighter search and the weight-class filters, with results right under the box; All clears a filter, Cancel or the Cards tab closes it. A card more than a week away is one short row with Quick Pick; tap it to open it.
 - Each upcoming event lists its bouts, main event first, with times for the main card, prelims and (on numbered PPVs) early prelims, shown in the player's own time zone (the card facts you are given are in Eastern time, so say ET when you quote one).
 - ⚡ Activity strip: pick lock-ins, hot streaks, belt changes and challenges as they happen, spoiler-free.
 - Per event: 🤖 Ask FightBot (the shared MMA assistant: pick recommendations, best value, who to fade, prior meetings, general MMA and app help, with source links for researched facts), 🎰 Parlay Picks (AI parlay ideas, plus a calculator that prices a parlay you build and warns about legs that aren't independent), and Quick Pick (one bout at a time for that card). In the days before a card, Fight Week Intel under the event lists curated interviews and breakdowns, linking to the source.
 - Quick Pick and Live: the card in running order, one bout at a time. Before the card it is for picking; once it starts, Live follows results as they come in. After you pick a fighter there, "How:" sets the method (KO/TKO, Sub, Dec) and 🔓 Lock it spends a lock, the same as on the card; tap the other fighter to change a pick, and Next fight → moves on. The bars on top are the whole card (tap one to jump to that bout), and Finish on the last bout shows a summary: what's picked, what's left, and Share my card. Before you pick, each bout shows its odds (with the win chance they imply, the line's move since it opened and any underdog bonus) and a Tale of the Tape: the model's win %, rank, age, last 5 results, height, reach, stance and finish stats where known.
-- 📝 Your scorecard: on fight night, the Live tab has a scorecard under the bout in progress. Tap a fighter's name to give them the round 10-9, tap again for 10-8, a third time to clear; Even is 10-10. Main events and title fights have 5 rounds, others 3. When the result is in the card locks and says whether you agreed with the judges (a KO or submission has no scorecards); with a room selected on League it also lists the cards that room's members kept (email accounts only). It is just for fun: no points.
+- Live on fight night: the bout, how the room split, and tonight's standings with what each result would do to your place. Under them, buttons switch between Finish calls, Scorecard, Trivia, Hedges and Cheer, one at a time (only the ones that apply show). TV mode shows them all.
+- 📝 Your scorecard: on fight night, tap Scorecard on the Live tab to score the bout in progress. Tap a fighter's name to give them the round 10-9, tap again for 10-8, a third time to clear; Even is 10-10. Main events and title fights have 5 rounds, others 3. When the result is in the card locks and says whether you agreed with the judges (a KO or submission has no scorecards); with a room selected on League it also lists the cards that room's members kept (email accounts only). It is just for fun: no points.
 - Watch-party ticker: on the Live tab, a running feed above the reaction buttons lists each fight's result as it ends, who called it and who missed, and the reactions people send (🔥 😱 👏 💀 🤣). With a room selected on League it shows only that room's members. It starts from when you open the live view.
 - Per bout: tap a fighter to pick him or her. After picking, "How:" sets the method (KO/TKO, Sub, Dec). More about this fight, under each bout, opens ⚡ AI (a short AI breakdown), Compare Fighters (the two side by side) and 🎲 Sim it (the fight played out 5,000 times). Once a bout locks, a bar shows how the group split.
 - Bonus Pick: one per card, choose the fighter you think wins a Performance/Fight of the Night bonus.
@@ -1180,16 +1181,16 @@ MENU (tap your avatar, top left)
 - Sign Out: at the bottom of the Menu, under Settings, once you're signed in (or tap your email at the top of the Menu, then Sign out). It signs this phone out and stops this phone's notifications for that account; your picks, rooms and name stay on the account and come back when you sign in again with the same email. To switch accounts, sign out and then sign in with the other email.
 - How to play: the rules in five steps, what the words mean and where everything is. A new player sees it on their first open; it's under Help any time.
 - Theme: tap it to see the looks: Called It! (the default), Apex Neon, Stars & Stripes, Noche, Ice Cold, Seasonal.
-- My Cards (your record, card by card), Fight Lab, Year Wrapped (listed in December only), and Add to Home Screen.
+- My Cards (your record card by card, your pick rate on each, and where your points came from: winners, methods, underdogs and locks), Fight Lab, Year Wrapped (listed in December only), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
 FIGHT LAB (Menu → Fight Lab; it only reads, never changes picks)
-- 🧠 Fight IQ: your collectible card (archetype, six ratings where 50 is par, signature stat, weakness, nemesis, rival, best call, worst miss, belt history, form), Fight Night XP with levels, badges and a frame that goes bronze, silver, gold and diamond (bragging rights only, never on the leaderboard), and ✍️ a scouting report written in a random voice (3 a day).
-- 📈 Market: how your picks compare with the betting market and the biggest line moves.
-- 📰 Fight Week: the fight-week brief (biggest line move, the fight the group is most split on, the one worth studying). The Friday Fight Week Brief push at 7pm ET before a card opens it.
-- 🔬 Matchup: compare any two fighters.
-- 🍻 Watch Party: a live ticker for the card.
-- 🥊 Hub: cards across promotions.
+- Five tabs, all on screen: Fight IQ, Fight Week, Matchup, Market and Results. A closed section shows its headline; tap it to open. Before you sign in, it reads the picks saved on your phone.
+- 🧠 Fight IQ: your collectible card (archetype and six ratings where 50 is par). Full card adds your signature stat, weakness, nemesis, rival, best call, worst miss and belt history. Under it: what your last card changed, the badges you are closest to, every split, a side-by-side with any friend on your board, Fight Night XP with levels, badges and a frame that goes bronze, silver, gold and diamond (bragging rights only, never on the leaderboard), and ✍️ a scouting report written in a random voice (3 a day).
+- 📈 Market: the biggest odds moves on upcoming fights, and whether your picks do better than the odds expected.
+- 📰 Fight Week: the fight-week brief (biggest odds move, the fight the group is most split on, the ones worth studying, and on paper: the closest call, the clearest favorite and the style clash). Tap a fight to study to open it in Matchup. The Schedule section holds upcoming cards across promotions, soonest first. The Friday Fight Week Brief push at 7pm ET before a card opens it.
+- 🔬 Matchup: compare the two fighters in any upcoming UFC fight, and Play this fight out. Its Dream match side has any two fighters compared and played out round by round, for fun. 🎲 Surprise me picks two for you.
+- 🏁 Results: the night's standings and every result, fight by fight, live on fight night.
 
 YEAR WRAPPED
 - Your year of picks as swipe-through slides (hit rate, best night, biggest upset, streaks, ride-or-die fighter, pick twin, nemesis, title reigns, pick personality), with a shareable image. In December: Menu → Year Wrapped; any time: League → Your Wrapped. It pops up by itself in December.
@@ -1210,7 +1211,7 @@ export const GUIDE_UI_LABELS = [
   "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap",
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 All friends",
   "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Fight Lab", "Year Wrapped",
-  "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Watch Party", "Hub",
+  "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Dream match", "Play this fight out", "Full card", "Results", "Watch Party", "Schedule",
   "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "📸 Photo credits", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "Manage", "Picks before lock", "Join a room", "Start a room",
   "📝 Your scorecard",
 ];

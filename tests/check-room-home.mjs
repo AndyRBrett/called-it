@@ -88,17 +88,17 @@ try {
   await setup({ members: ["me", "r1", "c1", "q1", "r2"] });
   await page.evaluate(() => {
     render(); updatePicksWidget();
-    for (const id of ["activityFeed", "picksWidget", "cd-wrap"]) document.getElementById(id).style.display = "";
+    for (const id of ["activityFeed", "cd-wrap"]) document.getElementById(id).style.display = "";
     for (const id of ["cdOther", "startCard", "sportBar"]) { const e = document.getElementById(id); e.hidden = false; if (!e.textContent) e.textContent = "x"; }
   });
   for (const width of [320, 375, 402, 440]) {
     await page.setViewportSize({ width, height: 900 });
     const g = await page.evaluate(() => {
       const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, r: innerWidth - r.right, t: r.top, b: r.bottom }; };
-      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#activityFeed", "#picksWidget", "#app .ev-band"].map(box);
+      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#activityFeed", "#app .ev-band"].map(box);
       const gap = (a, b) => Math.round(box(b).t - box(a).b), ring = box(".rst-av").l, who = document.querySelector(".rst-who");
       return { sides: cards.filter((c) => Math.abs(c.l - 12) > .6 || Math.abs(c.r - 12) > .6).map((c) => c.s + " " + c.l + "/" + c.r),
-        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#activityFeed"), gap("#activityFeed", ".filter-wrap"), gap(".filter-wrap", "#picksWidget"), gap("#picksWidget", "#app .ev-band")],
+        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
         ring: Math.abs(ring - box(".rst-nm").l), spill: who.scrollWidth - who.clientWidth, snap: getComputedStyle(who).scrollSnapType };
     });
     check(width + "px wide: every section has the same side margin", g.sides.length === 0, g.sides.join("\n      "));
@@ -108,20 +108,21 @@ try {
   // Sections come and go: a new or signed-out player has no room, no activity
   // and no My Picks, and the gaps have to hold without them.
   const bare = await page.evaluate(() => {
-    for (const id of ["activityFeed", "picksWidget"]) document.getElementById(id).style.display = "none";
+    for (const id of ["activityFeed"]) document.getElementById(id).style.display = "none";
     for (const id of ["startCard", "roomStrip"]) document.getElementById(id).hidden = true;
     const box = (s) => document.querySelector(s).getBoundingClientRect(), gap = (a, b) => Math.round(box(b).top - box(a).bottom);
-    return [gap(".hero-sub", ".filter-wrap"), gap(".filter-wrap", "#app .ev-band")];
+    const shut = gap(".hero-sub", "#app .ev-band"); searchOpen(true);
+    const open = [gap(".filter-wrap", "#app .ev-band")]; searchOpen(false); return [shut, ...open];
   });
   check("the gaps hold for a player with no room, activity or picks", bare.join() === "12,12", bare.join());
   await page.reload({ waitUntil: "load" });
   const other = await page.evaluate(async () => {
     const tab = document.querySelectorAll("#sportBar button")[1]; if (!tab) return "no other sport on";
     tab.click(); await new Promise((r) => setTimeout(r, 300));
-    const box = (s) => document.querySelector(s).getBoundingClientRect(), all = [".sport-hero .cd-wrap", ".sport-stats", "#sportApp .ev-band"];
+    const box = (s) => document.querySelector(s).getBoundingClientRect(), all = [".sport-hero .cd-wrap", "#sportApp .ev-band"];
     return all.map((s) => Math.round(box(s).left) + "/" + Math.round(innerWidth - box(s).right)).concat(all.slice(1).map((s, i) => Math.round(box(s).top - box(all[i]).bottom))).join(" ");
   });
-  check("the other sport's page keeps the same margins and gaps", other === "12/12 12/12 12/12 12 12" || other === "no other sport on", other);
+  check("the other sport's page keeps the same margins and gaps", other === "12/12 12/12 12" || other === "no other sport on", other);
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } catch (e) { check("the browser run finished", false, e.message); }
 finally { await browser.close(); server.close(); }

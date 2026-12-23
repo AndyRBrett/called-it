@@ -2902,6 +2902,12 @@ def _match_odds(odds_index, f1_name, f2_name):
         match_swap1 = same(f1_name, f1last, f1l, n2, o["f2_name"])
         match_swap2 = same(f2_name, f2last, f2l, n1, o["f1_name"])
         if match_f1 and match_f2:
+            # Two fighters with one surname match both ways round, and taking
+            # the straight order put Yana Santos's price on Luana Santos for the
+            # last two days before their bout (2026-10-31). Full names settle it.
+            if match_swap1 and match_swap2:
+                return o, (_names_denote_same_fighter(f1_name, o["f2_name"])
+                           and not _names_denote_same_fighter(f1_name, o["f1_name"]))
             return o, False
         if match_swap1 and match_swap2:
             return o, True
@@ -3107,7 +3113,11 @@ def get_odds_with_fallback(odds_index, existing_odds, f1_name, f2_name):
     o   = existing_odds.get(key)
     if not o:
         return None
-    if last_name(f1_name) == last_name(o["f1_name"]):
+    straight = last_name(f1_name) == last_name(o["f1_name"])
+    if straight and last_name(f1_name) == last_name(f2_name):   # one surname: full names decide
+        straight = not (_names_denote_same_fighter(f1_name, o["f2_name"])
+                        and not _names_denote_same_fighter(f1_name, o["f1_name"]))
+    if straight:
         candidate = {"f1": o["f1_odds"], "f2": o["f2_odds"]}
     else:
         candidate = {"f1": o["f2_odds"], "f2": o["f1_odds"]}
@@ -3133,6 +3143,37 @@ def _shrink_is_a_withdrawal(prev, card, parse_collapsed):
     if any(f.get("winner") for f in prev):
         return False
     return believable_shrink(len(prev), len(card))
+
+
+def hold_started_lines(card, existing_odds, ev_date, main, prelim, early, now):
+    """Put back the pre-fight line on every bout whose segment has begun.
+
+    Bookmakers keep pricing a bout while it is being fought, and the feed hands
+    that price over like any other. On 2026-12-12 a pull at 6:15 PM ET, 75
+    minutes into the early prelims, replaced Angela Hill's +238 with -3478. The
+    stored line is what the underdog bonus, bingo and Fight IQ read as the
+    closing line, so a mid-fight price takes the bonus away from whoever called
+    the upset. From the segment's first bell on, the line already published is
+    the closing line; a bout with none stays unpriced rather than take one from
+    mid-fight. Returns how many bouts were put back.
+    """
+    def begun(clock):
+        try:
+            return now >= datetime.strptime(f"{ev_date} {clock}", "%Y-%m-%d %H:%M").replace(tzinfo=_ET)
+        except (TypeError, ValueError):
+            return False
+
+    held = 0
+    for f in card:
+        seg = _label_segment(f.get("label"))
+        clock = main if seg == "main" else (early or prelim) if seg == "early" else prelim
+        if not begun(clock or main):
+            continue
+        line = get_odds_with_fallback({}, existing_odds, f["f1"]["name"], f["f2"]["name"])
+        if line != f.get("odds"):
+            held += 1
+            f["odds"] = line
+    return held
 
 
 def reprice_card(card, odds_index, existing_odds):
@@ -5057,6 +5098,20 @@ def step_build_events(doc, now):
         main_time, prelim_time, official_early = apply_official_times(
             ev_name, ev_date, card, main_time, prelim_time,
             official_reading(official_cards, ev_name, ev_date, now))
+        # Gated on the built card, not just on "is this a PPV": withdrawals
+        # shrink cards routinely, and a PPV down to nine bouts has its last one
+        # land in the prelim segment, leaving no Early Prelim bout at all.
+        # Publishing the clock anyway would advertise a segment that doesn't
+        # exist and, via cardStartTime(), call the card live two hours before
+        # its real first bout.
+        early_time = (
+            (official_early or _early_prelim_time(ev_name, prelim_time))
+            if any(f.get("label") == "Early Prelim" for f in card) else ""
+        )
+        held = hold_started_lines(
+            card, existing_odds, ev_date, main_time, prelim_time, early_time, now)
+        if held:
+            print(f"  Kept the pre-fight line on {held} started bout(s)", file=sys.stderr)
         new_events.append({
             "name":        ev_name,
             "date":        ev_date,
@@ -5066,16 +5121,7 @@ def step_build_events(doc, now):
             "tv":          "Paramount+",
             "time":        main_time,
             "prelimTime":  prelim_time,
-            # Gated on the built card, not just on "is this a PPV": withdrawals
-            # shrink cards routinely, and a PPV down to nine bouts has its last
-            # one land in the prelim segment, leaving no Early Prelim bout at
-            # all. Publishing the clock anyway would advertise a segment that
-            # doesn't exist and — via cardStartTime() — call the card live two
-            # hours before its real first bout.
-            "earlyPrelimTime": (
-                (official_early or _early_prelim_time(ev_name, prelim_time))
-                if any(f.get("label") == "Early Prelim" for f in card) else ""
-            ),
+            "earlyPrelimTime": early_time,
             "fights":      card,
         })
         print(f"  Built: {ev_name} ({len(card)} fights)", file=sys.stderr)
