@@ -177,14 +177,17 @@ try {
     const keep = [_lbSorted, _lbShown, _challenges, userName, USER_ID, _chalNextEv, resolveChallenge, fetchChallenges], nx = currentEvent(Date.now());
     USER_ID = "me"; userName = "🥊 Me"; _chalNextEv = () => nx; fetchChallenges = () => {}; _lbShown = null; _challenges = [];
     _lbSorted = [{ nickname: "🐺 Riley", user_id: "r" }, { nickname: "🥊 Me", user_id: "me", isMe: true }, { nickname: "🔥 Casey", user_id: "c" }];
+    const board = _lbSorted; _lbSorted = []; openChallengeInbox(); const early = document.querySelectorAll("#chalList .chal-rivals button").length; _lbSorted = board; _chalRivalSync();
+    const late = document.querySelectorAll("#chalList .chal-rivals button").length; closeChalSheet();
     openChallengeInbox(); const names = [...document.querySelectorAll("#chalList .chal-rivals button")].map((b) => b.textContent).join();
     document.querySelectorAll("#chalList .chal-rivals button")[1].click(); const to = document.getElementById("chalComposeTitle").textContent;
     const c = (id) => ({ id, challenger_id: "me", challenger_name: "🥊 Me", target_id: "r", target_name: "🐺 Riley", event_date: "2000-01-0" + id, event_name: "x", stake: "Loser wears my jersey", status: "accepted", created_at: "2000-01-0" + id });
     resolveChallenge = () => ({ kind: "decided", winner: "🥊 Me", loser: "🐺 Riley" }); _challenges = [c(1), c(2)]; openChallengeInbox();
     const again = [...document.querySelectorAll("#chalList .chal-act-btn")].filter((b) => /Rematch/.test(b.textContent)); again[0].click();
-    const out = { names, to, n: again.length, back: document.getElementById("chalComposeTitle").textContent, stake: document.getElementById("chalStakeInput").value };
+    const out = { early, late, names, to, n: again.length, back: document.getElementById("chalComposeTitle").textContent, stake: document.getElementById("chalStakeInput").value };
     closeChalSheet(); closeLeaderboard(); [_lbSorted, _lbShown, _challenges, userName, USER_ID, _chalNextEv, resolveChallenge, fetchChallenges] = keep; return out;
   });
+  check("Challenges fills in once the board has loaded", ch.early === 0 && ch.late === 2, JSON.stringify(ch));
   check("Challenges lists who you can call out, never you, and offers one rematch per rival at the same stakes", ch.names === "⚔️ 🐺 Riley,⚔️ 🔥 Casey" && /Casey/.test(ch.to) && ch.n === 1 && /Riley/.test(ch.back) && ch.stake === "Loser wears my jersey", JSON.stringify(ch));
   // Another promotion's list moves on to the next open fight, unless motion is off.
   const go = await page.evaluate(async () => {

@@ -21033,7 +21033,7 @@ function loadLeaderboard(isLive){
     // The watch-party ticker follows the whole card, so with Main Card picked
     // on Ranks it gets its own index with the prelims kept (same room).
     _fnPicksAllBouts=lbScope==="main"?_fnIndexPicks(boardStandings(_boardRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:false}))):_fnPicksByFight;
-    _lbSorted=_liveSorted;
+    _lbSorted=_liveSorted;if(typeof _chalRivalSync==="function")_chalRivalSync();
     if(fnLive&&fnModeOpen())updateFNLive();
     // The season that just ended crowns its champion once on this phone.
     // A new season opens with its kickoff card, once the old one has been crowned.
@@ -21404,7 +21404,7 @@ function loadLeaderboard(isLive){
       body.appendChild(wrap);
     });
     _below.forEach(function(el){body.appendChild(el);});
-    _lbSorted=_liveSorted;
+    _lbSorted=_liveSorted;if(typeof _chalRivalSync==="function")_chalRivalSync();
     if(typeof _markFounders==="function")_markFounders(body);
     // Card recap — reopen the latest finished card's recap from the board.
     var _rcDate=latestRecapDate(rows);
@@ -21831,7 +21831,7 @@ function closeChalSheet(){document.getElementById("chalSheet").classList.remove(
 function renderChallengeInbox(){
   var list=document.getElementById("chalList");if(!list)return;
   list.innerHTML="";
-  var mine=_challenges.filter(_isMyChal),rivals=_chalRivals();
+  var mine=_challenges.filter(_isMyChal),rivals=_chalRivals();_chalRivalSig=_chalRivalKey(rivals);
   // Call someone out from here, without going back to find their row.
   if(rivals.length){
     var hl=document.createElement("div");hl.className="lb-trash-target-lbl";hl.textContent="Call someone out";list.appendChild(hl);
@@ -21996,6 +21996,14 @@ function _chalNextEv(){
 function _chalRivals(){
   if(!userName||!_chalNextEv())return [];
   return (_lbShown||_lbSorted||[]).filter(function(u){return !u.isMe&&u.user_id&&!isBlocked(u.user_id)&&!isBlockedName(u.nickname);});
+}
+// The inbox can open before the board has loaded (from a notification), so the
+// board tells it when the names are in. Redrawn only when they changed.
+var _chalRivalSig="";
+function _chalRivalKey(l){return l.map(function(u){return u.user_id+u.nickname;}).join("|");}
+function _chalRivalSync(){
+  if(!document.getElementById("chalSheet").classList.contains("open")||document.getElementById("chalInboxView").style.display==="none")return;
+  if(_chalRivalKey(_chalRivals())!==_chalRivalSig)renderChallengeInbox();
 }
 function openChallengeCompose(u,stake){
   if(!userName){toast("Set your name first (✏️)");return;}
