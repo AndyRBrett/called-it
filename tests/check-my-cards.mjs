@@ -130,6 +130,15 @@ for (const d of [OLD, C1, C2]) {
   check(`${d}: record equals the board`, c.correct === b.me.correct && c.total === b.me.picks.filter((p) => p.result !== null).length);
   check(`${d}: finish equals the board (ties share a rank) and the field size`, c.rank === b.rank && c.of === b.b.length);
 }
+const sumParts = (x) => Object.values(x).reduce((a, b) => a + b, 0);
+check("where a card's points came from adds up to the card's points, for every player",
+  ["ann", "bob", "cat"].every((x) => ctx.myCardHistory(rows, x).cards.every((c) => Math.abs(sumParts(c.parts) - c.pts) < 1e-9)));
+check("...and the totals add up to every finished card's points",
+  Math.abs(sumParts(h.parts) - h.pts) < 1e-9 && h.pts === h.cards.filter((c) => c.final).reduce((s, c) => s + c.pts, 0));
+vm.runInContext(fn("_mcWhen"), ctx);
+check("a card still to come says how long, and only today's card is live",
+  ctx._mcWhen("2027-01-16", "2026-12-22") === "in 25 days" && ctx._mcWhen("2026-12-23", "2026-12-22") === "tomorrow" &&
+  ctx._mcWhen("2026-12-22", "2026-12-22") === "live" && ctx._mcWhen("2026-12-21", "2026-12-22") === "live");
 check("every player's card rank matches the board, not just yours",
   ["bob", "cat"].every((x) => ctx.myCardHistory(rows, x).cards.filter((c) => c.final).every((c) => c.rank === boardFor(c.date, x).rank)));
 check("a tie for first is two card wins, not one", ctx.myCardHistory(rows, "bob").cards.find((c) => c.date === C2).rank === 1 &&

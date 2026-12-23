@@ -58,6 +58,15 @@ try {
   check("three players on the board, best first", far.names.join() === "🐺 Riley,🥊 Me,🔥 Casey", JSON.stringify(far));
   check("the race, the rival and the nudges sit under the last player", [far.race, far.rival, far.nudge].every((y) => y !== null && y > far.last), JSON.stringify(far));
   check("weeks out, nobody's row carries a line of hidden or empty picks", far.chips === 0, JSON.stringify(far));
+  const parts = await page.evaluate(() => { const row = document.querySelector("#lbBody .lb-row"), box = row.parentElement, seen = () => { const e = box.querySelector(".lb-parts"); return !!e && e.getClientRects().length > 0; };
+    const shut = seen(), h = row.offsetHeight; row.click(); const open = seen(), txt = box.querySelector(".lb-parts").textContent; row.click(); return { shut, h, open, txt }; });
+  check("a player's row is short, and a tap shows where the points came from", !parts.shut && parts.h <= 76 && parts.open && /of 4 right/.test(parts.txt), JSON.stringify(parts));
+  const mc = await page.evaluate(() => {
+    const h = myCardHistory(_wrRows() || [], _lbBaseName("🥊 Me")); if (!h) return null;
+    const one = h.cards[h.cards.length - 1]; renderMyCards({ ...h, cards: Array.from({ length: 9 }, () => one) });
+    const seen = () => [...document.querySelectorAll("#mc-overlay .mc-row")].filter((r) => !r.hidden).length, first = seen(), b = document.querySelector("#mc-overlay .mc-more"), txt = b && b.textContent;
+    if (b) b.click(); return { first, txt, all: seen() }; });
+  check("My Cards lists five cards and opens the rest on a tap", !!mc && mc.first === 5 && mc.txt === "Show 4 more cards" && mc.all === 9, JSON.stringify(mc));
   const near = await board(2);
   check("two days out, the nudges are back above the standings", near.nudge !== null && near.nudge < near.first && near.race > near.last, JSON.stringify(near));
   check("…and each row shows its picks line", near.chips === 3, JSON.stringify(near));

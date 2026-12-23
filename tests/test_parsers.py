@@ -1109,7 +1109,8 @@ def test_a_shrunken_ppv_publishes_no_early_prelim_clock():
 def test_build_events_gates_the_early_clock_on_the_card_not_just_the_name():
     """Guard the gate itself — the bug was emitting on _is_ppv alone."""
     src = open("scrape.py", encoding="utf-8").read()
-    m = re.search(r'"earlyPrelimTime":\s*\((.*?)\),\n', src, re.S)
+    assert '"earlyPrelimTime": early_time,' in src
+    m = re.search(r'        early_time = \((.*?)\n        \)\n', src, re.S)
     assert m, "build_events no longer sets earlyPrelimTime as a gated expression"
     assert 'f.get("label") == "Early Prelim" for f in card' in m.group(1), (
         "earlyPrelimTime must be gated on the built card containing an "

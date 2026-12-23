@@ -64,6 +64,7 @@ other.
 | `npm run check:bold-calls` | Bold calls taken after the card starts, votes before it or on your own call, a verdict settled on too few votes or a tie, a non-member reading or voting, calls or votes surviving account deletion, a ticker line or badge for an open call, or a call written as HTML |
 | `npm run check:wrapped` | Year Wrapped reporting a rank, score, upset or reign the year-scoped board and belt don't |
 | `npm run check:mycards` | My Cards reporting a card's record, points or finish the card-scoped board doesn't, putting another player's card or another promotion's pick in your history, or counting a card still in progress in your totals or best card |
+| `npm run check:fighterpage` | a fighter's page setting UFC knockouts against career wins (it once called every win outside the UFC a decision) |
 | `npm run check:filter` | a slur or hate term getting through a nickname, room name, stake, bold call or roast (in the app, send-push or the database), the three copies of the filter disagreeing, or a real name or place blocked |
 | `npm run check:circle` | someone's name, picks, record or challenge readable by a stranger, by an anonymous or signed-out phone, or by a player who left the room; a roommate's pick readable before it locks; a group losing its old-device history; a challenge or social push reaching anyone outside the sender's rooms; or the app reading picks before its session is ready |
 | `npm run check:points` | a money amount ("$5", "pays on $100", 💵) in anything a player or the AI prompts say, a money stake or wheel forfeit accepted, an old saved one still shown, or the app's and send-push's `MONEY_RE` disagreeing. Apple paused the first review over simulated gambling: the game is points and bragging rights only |
@@ -93,7 +94,7 @@ other.
 | `npm run check:auth` | an email account whose sign-in renewal is refused being swapped for a new anonymous user (it must be signed out, uid and email kept), two callers spending one refresh token, or the app saying "Not signed in" instead of "sign back in"; a test browser able to reach the real Supabase project |
 | `npm run check:fantasy` | a room's fantasy draft letting in a non-member, a sixth fighter, a fighter already on a roster (any spelling), a backdated draft or a release after 24 hours; the live draft starting without the commissioner, a pick out of turn or before the start, a run-out clock not drafting from the queue, a release mid-draft or a queue readable by others; the database's fighter key or snake order drifting from `fantasyKey` / `fantasySnakeSeat`; standings counting a card from before the draft day; or the sheet offering a draft before 0025 is applied |
 | `npm run check:rounds` | a fight-night scorecard written by an anonymous session, off fight night, with a score no judge gives or past the per-card cap; a room's cards reaching a non-member; a card losing its bout when the scrape flips the fighters; the judges' comparison saying the wrong thing; or the scorecard sending anything before 0026 is applied |
-| `npm run check:recap` | the paid room recap doing anything before `ROOM_RECAP_ENABLED=1`, answering a non-member or an unfinished card, writing a second recap of a card, running past a cap, keeping a recap with a number its facts don't hold, or taking facts from the caller; `room_recaps` (0027) readable outside the room, writable by a member, or outliving a member who left; the Card Recap block showing before 0027 or sending more than the room and card |
+| `npm run check:roomrecap` | the paid room recap doing anything before `ROOM_RECAP_ENABLED=1`, answering a non-member or an unfinished card, writing a second recap of a card, running past a cap, keeping a recap with a number its facts don't hold, or taking facts from the caller; `room_recaps` (0027) readable outside the room, writable by a member, or outliving a member who left; the Card Recap block showing before 0027 or sending more than the room and card |
 | `npm run check:bundle` | send-reminders running last release's Lab code (a stale `_shared/lab-bundle.js`), or `parseDataJs` reading data.js differently from running it |
 | `npm run check:picklock` | the database accepting a pick, a changed pick or a deleted pick after its bout locked, or from an anonymous session; send-reminders writing lock times off the app's rule; anyone else's pick readable before its bout locks |
 | `npm run check:pushauth` | a push sent with text or an audience the server didn't build, a user sending as someone else, or the anon key sending anything but the rebuilt backups |
@@ -177,7 +178,10 @@ Pushing to `main` deploys automatically, so the gates also run in CI and
   `--use-api` (server-side bundling): without it the runner pulls Supabase's
   build image from ghcr.io, whose shared rate limit failed four deploys in a
   row on 2026-09-23. Keep it on any new function's deploy line.
-- `.github/workflows/ci.yml` runs everything on every push/PR for visibility.
+- `.github/workflows/ci.yml` runs everything on every PR and on pushes to
+  `main`. **A branch with no PR gets only the secret scan**, so open the PR to
+  see the gates. Don't put `push` back on every branch: each push to an open PR
+  then runs twice and a failure emails twice (`tests/test_ci_triggers.py`).
 
 CI is a backstop, not a substitute: run `verify` locally first so you never
 spend a debug cycle discovering a break in CI (or worse, in prod).
@@ -330,6 +334,14 @@ Budgets to respect when changing cadence:
   - **Bump `REMATCH_CACHE_VER` whenever Layer 4's matching changes.**
 
   `tests/test_rematch_cache.py` holds it.
+
+**A bout's stored odds stop at its segment's first bell** (`hold_started_lines`).
+Bookmakers price a bout while it is being fought, and that line is what the
+underdog bonus, bingo and Fight IQ read as the close: on 2026-12-12 a mid-card
+pull turned Angela Hill's +238 into -3478. `odds_series.drop_in_fight` leaves
+the few older ones out of the history. Two fighters with one surname are told
+apart by full name (`_match_odds`): Yana and Luana Santos traded prices for two
+days. `tests/test_started_lines.py` holds all of it.
 
 **"No odds" has two causes, and only one of them is a bug.**
 `write_status.py` files an unpriced card as either `parse-failure` (which

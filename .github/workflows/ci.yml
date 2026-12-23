@@ -1,7 +1,13 @@
 name: CI
 
+# A pull request runs these once per push, on the merge with main. `push` is for
+# main alone: with it on every branch, each push to an open PR ran the whole
+# suite twice and a failure emailed twice (43 failed runs on 2026-12-22 were
+# about 21 failures). main keeps it because deploy_scope.py looks for a green
+# run of this workflow on main's own commits.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # Least privilege: checks only read the repo (validate-web asks for no more).

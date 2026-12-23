@@ -315,6 +315,33 @@ check("lock skid orders same-card locks by when the result landed", skid.lockSki
     check("every archetype has its three card pictures, and its card class uses the first" + (missing.length ? " (missing: " + missing.join(", ") + ")" : ""), missing.length === 0);
   }
   check("every archetype has a quip for the card", Object.keys(FL.ARCHETYPES).every((k) => FL.CARD_QUIPS[k]));
+  // An underdog record is judged against the odds, not the player's own average:
+  // 5 of 10 at +300 (2.5 expected) is the signature, and 5 of 10 on -300
+  // favorites (7.5 expected) is the weakness, though both hit 50%.
+  check("the signature and weakness read against the odds, not the raw hit rate",
+    qc.signature && qc.signature.text === "Underdogs" && /odds expected 2\.5/.test(qc.signature.detail) && qc.weakness && qc.weakness.text === "Favorites");
+  check("...and so do the insights: beating the odds on underdogs is never a warning",
+    qiq.insights.some((i) => /^Underdogs: 5 of 10 right\. The odds expected about 2\.5\./.test(i.text) && i.good) &&
+    qiq.insights.some((i) => /^Favorites: 5 of 10 right/.test(i.text) && !i.good));
+  check("someone else's insights never say you", FL.fightIQ(all, { stats: {}, group: all, who: "Riley" }).insights.every((i) => !/\byou/i.test(i.text)));
+  check("Market and Fight IQ count the same underdog picks", FL.versusMarket(all, idx).dogs.n === qiq.splits.find((x) => x.key === "Underdogs").rec.n);
+  {
+    // Alone on a board, "the group" is yourself: no rating of exactly 50.
+    const solo = all.map((p) => Object.assign({}, p, { method: "KO/TKO", locked: true }));
+    const other = solo.map((p) => Object.assign({}, p, { player: "z", nickname: "Z" }));
+    const m = (group) => FL.fightCard(solo, FL.fightIQ(solo, { stats: {}, group }), { group }).traits.find((x) => x.key === "method").rating;
+    check("method calling needs somebody else to compare with", m(solo) === null && m(solo.concat(other)) === 50);
+    // What the last card changed, computed with and without it.
+    const nightly = all.concat(Array.from({ length: 3 }, (_, i) => mk(80 + i, true, 300, { date: "2026-08-10" })));
+    const sl = FL.sinceLast(nightly, nightly, { stats: {} });
+    check("since the last card: its record, its XP (3 upsets x30, the card 25, a perfect night 50) and the ratings it moved",
+      sl.date === "2026-08-10" && sl.rec.w === 3 && sl.rec.n === 3 && sl.xp === 165 && sl.badges.some((b) => b.key === "perfect") && sl.traits.every((x) => x.from !== x.to), JSON.stringify(sl));
+    const bonus = nightly.map((p) => p.date === sl.date ? Object.assign({}, p, { event: Object.assign({}, p.event, { fotn: "X" }), raw: Object.assign({}, p.raw, { bonus_pick: "X" }) }) : p);
+    check("...and a right bonus pick counts once in that card's points, as on the board", FL.sinceLast(bonus, bonus, { stats: {} }).points === sl.points + 1 && FL.fightIQ(bonus, { stats: {} }).points === FL.fightIQ(nightly, { stats: {} }).points + 1);
+    check("...and nothing to say after a first card", FL.sinceLast(nightly.slice(-3), nightly, { stats: {} }) === null);
+    const nb = FL.nextBadges(qc.xp, 3);
+    check("next badges are the nearest first, with how far along each is", nb.length === 3 && nb[0].have / nb[0].need >= nb[1].have / nb[1].need && nb[0].need > 0);
+  }
   const sniper = FL.archetype({ n: 40, pct: 55 }, { dog: 0, fav: 0.5, contrarian: 0, finish: 0.5, grappler: 0 }, { n: 0 }, 20, 45);
   check("Method Sniper: 15+ methods called at 40%+", sniper.key === "method");
 }
@@ -342,6 +369,28 @@ check("ticker reports a lock hit and a lock miss", feedTxt.some((t) => /Andy's l
 check("ticker names the lone caller of an upset", feedTxt.some((t) => /Tristin called the \+320 upset/.test(t)));
 check("ticker announces a leader", feedTxt.some((t) => /lead/.test(t)));
 check("ticker lists the latest bout first, its result line leading", /^C1 def\. D1/.test(feedTxt[0]));
+
+check("ticker still tells the results when nobody picked the card", FL.activityTicker(card2, []).length === 2);
+
+// 6b. Matchup: a fighter with no UFC fights has no numbers, not zeros that lose
+//     every row; and UFC finishes are measured against UFC wins.
+{
+  const MS = {
+    Vet: { rec: "21-6-0", ko: 4, sub: 1, slpm: 4.6, acc: 46, td: 1, tdd: 60, res: ["W Dec", "W KO", "W KO", "W KO", "W KO", "W Sub", "L Dec"] },
+    New: { rec: "9-0-0", ko: 0, sub: 0, slpm: 0, acc: 0, td: 0, tdd: 0, res: [] },
+    Dec: { rec: "18-2-0", ko: 0, sub: 1, slpm: 3, acc: 40, td: 1, tdd: 60, res: ["W Dec", "W Dec", "W Dec", "W Sub"] },
+  };
+  const mk2 = (factors) => ({ modelProb: () => ({ p1: 0.6, p2: 0.4, factors }) });
+  const a = FL.matchup("Vet", "New", { stats: MS, kernel: mk2([{ label: "+4\" reach", pts: 16 }, { label: "2yr older", pts: -8 }, { label: "striking volume", pts: 6 }]) });
+  const row = (m, l) => m.rows.find((r) => r.label === l);
+  check("a fighter with no UFC fights shows a dash, and nobody wins the row",
+    ["Strikes landed a minute", "Striking accuracy %", "Takedowns per 15 min", "Takedown defense %"].every((l) => row(a, l).b === "—" && row(a, l).edge === 0) &&
+    a.notes.some((n) => /No UFC striking or grappling numbers yet for New/.test(n)));
+  check("the model's reasons read as sentences, by fighter",
+    a.notes.includes("The model likes Vet for reach and striking volume.") && a.notes.includes("The model likes New for age."));
+  const b = FL.matchup("Vet", "Dec", { stats: MS });
+  check("finish rates count UFC finishes over UFC wins (83% vs 25%, not 24% vs 6%)", b.notes.some((n) => /83% of UFC wins vs 25%/.test(n)), b.notes.join(" | "));
+}
 
 // 7. Market math is de-vigged: an even line reads 50/50, not 47.6/47.6.
 const dv = PE.deVig(-110, -110);
@@ -466,7 +515,18 @@ else {
         booted && txt.length > 40 && !/hit an error|couldn't start|could not load/.test(txt) && asked.includes("/kernel.js"));
       await nb.close();
     }
-    const tabs = ["iq", "market", "week", "matchup", "dream", "party", "hub"];
+    const tabs = ["iq", "week", "matchup", "market", "party"];
+    check("every tab is on screen at once, on a normal phone and the smallest one", await (async () => {
+      const was = page.viewportSize(), bad = [];
+      for (const width of [390, 320]) {
+        await page.setViewportSize({ width, height: 640 });
+        const r = await page.evaluate(() => [...document.querySelectorAll("#tabs button")].map((b) => { const x = b.getBoundingClientRect(); return { t: b.dataset.tab, ok: x.left >= 0 && x.right <= innerWidth && b.scrollWidth <= b.clientWidth + 1 }; }));
+        if (r.map((x) => x.t).join() !== tabs.join()) bad.push("tabs: " + r.map((x) => x.t));
+        r.filter((x) => !x.ok).forEach((x) => bad.push(`${width}px: ${x.t}`));
+      }
+      await page.setViewportSize(was);
+      return bad.length === 0 || (console.error("    " + bad.join("; ")), false);
+    })());
     for (const t of tabs) {
       await page.click(`#tabs button[data-tab="${t}"]`);
       await page.waitForTimeout(150);
@@ -491,9 +551,15 @@ else {
     });
     check("Matchup is one menu of upcoming bouts (no free text, no any-two-fighters menus), each pair profiled, re-comparing on change",
       mu.text === 0 && mu.selects === 1 && mu.n > 0 && mu.allProfiled && mu.updated);
+    check("one tap on a matchup plays that same fight out", await page.evaluate(() => {
+      const two = document.querySelector("#main select.mu-bout").value.split("\n");
+      [...document.querySelectorAll("#main .dm-btn")].find((b) => /Play this fight out/.test(b.textContent)).click();
+      const vs = [...document.querySelectorAll("#dm-stage .dm-vs span")].map((s) => s.textContent);
+      const back = [...document.querySelectorAll("#main .seg button")].find((b) => /Upcoming/.test(b.textContent)); back.click();
+      return vs.join() === two.join() && document.querySelector("#main select.mu-bout").value === two.join("\n"); }));
     check("...and it offers every upcoming card with a comparable bout (" + mu.withBouts + ")", mu.cards === mu.withBouts);
     // Dream match plays two cached fighters out on a tap.
-    await page.click('#tabs button[data-tab="dream"]');
+    await page.click('#main .seg button:has-text("Dream match")');
     const dm = await page.evaluate(() => new Promise((res) => {
       const btn = [...document.querySelectorAll("#main .dm-btn")].find((b) => /Play it out/.test(b.textContent));
       if (!btn) return res(null);
@@ -502,11 +568,25 @@ else {
       if (!inputs[0].value) inputs[0].value = n[0];
       if (!inputs[1].value || inputs[1].value === inputs[0].value) inputs[1].value = n[1];
       btn.click();
-      setTimeout(() => res({ vs: !!document.querySelector("#dm-stage .dm-vs"), lines: document.querySelectorAll("#dm-stage .dm-line").length, err: !!document.querySelector("#dm-stage .err") }), 2600);
+      setTimeout(() => res({ vs: !!document.querySelector("#dm-stage .dm-vs"), lines: document.querySelectorAll("#dm-stage .dm-line").length, err: !!document.querySelector("#dm-stage .err"), tape: document.querySelectorAll("#main details table.cmp tr").length }), 2600);
     }));
     check("Dream match plays out on a tap (the matchup and the first lines show)", dm && dm.vs && dm.lines >= 1 && !dm.err);
+    check("...with any two fighters' numbers side by side under it", dm && dm.tape > 5);
+    // Links and saved tabs from when Dream match and Schedule were tabs.
+    check("old links still land: #dream on the dream match, #hub on the schedule, opened", await page.evaluate(() => {
+      setTab("dream"); const d = L.tab === "matchup" && !!document.querySelector("#main .dm-pick");
+      setTab("hub"); const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent));
+      const ok = d && L.tab === "week" && !!s && s.open && s.querySelectorAll(".sch").length > 0; return ok; }));
+    check("with no UFC card coming, Fight Week still lists the other promotions' cards", await page.evaluate(() => {
+      const next = L.engine.nextEvent; L.engine.nextEvent = () => null; setTab("hub");
+      const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent)), ok = /No upcoming UFC card/.test(document.getElementById("main").textContent) && !!s && s.open && s.querySelectorAll(".sch").length > 0;
+      L.engine.nextEvent = next; return ok; }));
+    check("a fight to study opens that fight in Matchup, even after a dream match", await page.evaluate(() => {
+      setTab("dream"); setTab("week"); const row = document.querySelector("#main button.study"); if (!row) return false;
+      const want = row.querySelector("strong").textContent; row.click();
+      const m = document.querySelector("#main select.mu-bout"); return !!m && m.value.split("\n").join(" vs ") === want; }));
     await page.click('#tabs button[data-tab="iq"]');
-    const iqTxt = await page.evaluate(() => document.getElementById("main").innerText);
+    const iqTxt = await page.evaluate(() => document.getElementById("main").textContent);
     check("Fight IQ opens on the viewer's own picks and shows an archetype", /\(you\)/.test(await page.evaluate(() => document.querySelector("select").selectedOptions[0].textContent)) && /Record/.test(iqTxt));
     const fcard = await page.evaluate(() => { const c = document.querySelector("#main .fcard"); return c ? { cls: c.className, traits: c.querySelectorAll(".fc-trait").length, text: c.textContent } : null; });
     const art = await page.evaluate(() => new Promise((res) => {
@@ -584,11 +664,20 @@ else {
       const got = document.querySelector("#main .fcard").getAttribute("data-art"); window.cardArtFor = orig;
       document.querySelector('#tabs button[data-tab="market"]').click(); document.querySelector('#tabs button[data-tab="iq"]').click(); return got === want; }, own.key);
     check("the card's picture comes from the deal, not a fixed file", forced);
-    const opts = await page.evaluate(() => [...document.querySelectorAll("select option")].map((o) => o.textContent.replace(/\s*\(you\)$/, "")));
+    const opts = await page.evaluate(() => [...document.querySelector("select").options].map((o) => o.textContent.replace(/\s*\(you\)$/, "")));
     const bases = opts.map((o) => o.replace(/^\S+\s+/, "").toLowerCase());
     check("the player picker lists each person once (no ghost identities)", opts.length === 3 && new Set(bases).size === bases.length);
     await page.click('#tabs button[data-tab="iq"]');
     const recTile = await page.evaluate(() => document.querySelector(".tile .v").textContent.replace(/^(\d+)W(\d+)L$/, "$1-$2"));
+    check("Fight IQ is a short page: the card, then sections that say their headline and open on a tap", await (async () => {
+      const was = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 });
+      const r = await page.evaluate(() => { const d = [...document.querySelectorAll("#main details.acc")];
+        const h0 = document.documentElement.scrollHeight, shut = d.every((x) => !x.open), hint = d.every((x) => x.querySelector(".acc-t div")?.textContent.length > 5);
+        d.forEach((x) => x.querySelector("summary").click());
+        return { h0, shut, hint, n: d.length, open: d.every((x) => x.open && x.offsetHeight > 100) }; });
+      await page.setViewportSize(was);
+      return (r.h0 <= 844 * 1.6 && r.shut && r.hint && r.n >= 3 && r.open) || (console.error("    " + JSON.stringify(r)), false);
+    })());
     // The first tap asks for the app's AI consent and sends nothing until it's given.
     await page.click("text=✍️");
     const gateTxt = await page.evaluate(() => document.getElementById("main").innerText);
@@ -623,7 +712,45 @@ else {
         finally { window.fetch = real; L.noSession = false; } }));
     check("the device cap stops the 4th write-up before any network call", iqCalls.length === 3 && /scouts are off until tomorrow/.test(iqTxt2));
     check("lab page boots under its CSP with no uncaught or console errors", errs.length === 0 || (console.error(errs.join("\n")), false));
+    // Every tab on the smallest phone: nothing runs off the side, every tab
+    // button is a full-size target, and no engine-room words reach the player.
+    await page.setViewportSize({ width: 320, height: 640 });
+    const small = [], words = [];
+    for (const t of tabs) {
+      await page.click(`#tabs button[data-tab="${t}"]`);
+      await page.waitForTimeout(100);
+      const r = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, txt: document.getElementById("main").textContent,
+        low: [...document.querySelectorAll("#tabs button,#main select,#main .act,#main .dm-btn")].filter((b) => b.offsetHeight && b.offsetHeight < 44).length }));
+      if (r.over > 0 || r.low) small.push(`${t}: ${r.over}px over, ${r.low} small`);
+      const w = /de-?vig|\bCLV\b|\bsteam\b|snapshot|cached|events-extra|scraper|HTTP \d|Brier|backtest/i.exec(r.txt);
+      if (w) words.push(`${t}: ${w[0]}`);
+    }
+    check("every tab fits a 320px phone, with full-size controls", small.length === 0 || (console.error("    " + small.join("; ")), false));
+    check("no tab talks in engine-room words", words.length === 0 || (console.error("    " + words.join("; ")), false));
     await page.close();
+
+    // A player who never signed in has picks on the phone only: they get a
+    // Fight IQ from those, and no belt for being alone on their board.
+    {
+      const gp = await browser.newPage(), done = dctx.EVENTS.find((e) => e.fights.filter((f) => f.winner).length > 5);
+      const preds = Object.fromEntries(done.fights.filter((f) => f.winner).slice(0, 6).map((f) => [`${done.date}|${f.f1.n}|${f.f2.n}`, f.winner]));
+      let asked = 0;
+      await gp.route(/supabase\.co/, (r) => { asked++; r.fulfill({ status: 200, contentType: "application/json", body: "[]" }); });
+      await gp.addInitScript((p) => { localStorage.setItem("ufc_preds", JSON.stringify(p)); }, preds);
+      await gp.goto(base + "/lab.html#iq", { waitUntil: "load" });
+      const gt = await gp.waitForFunction(() => document.querySelector("#main .fcard") && document.getElementById("main").innerText, null, { timeout: 8000 }).then((h) => h.jsonValue(), () => "");
+      check("a signed-out phone's own picks make a Fight IQ card (6 right of 6), with nothing asked of the server",
+        /6W–0L/.test(gt) && !/🏆/.test(gt) && asked === 0);
+      await gp.close();
+      // Picks that never answer don't hold the Lab shut.
+      const sp = await browser.newPage();
+      await sp.route(/supabase\.co/, () => {});
+      await sp.addInitScript(() => localStorage.setItem("ufc_sb_session", JSON.stringify({ access_token: "t", expires_at: Math.floor(Date.now() / 1000) + 3600, user_id: "u" })));
+      await sp.goto(base + "/lab.html#matchup", { waitUntil: "domcontentloaded" });
+      check("a stalled picks read doesn't keep the Lab from opening",
+        await sp.waitForFunction(() => document.querySelector("#main select.mu-bout"), null, { timeout: 8000 }).then(() => true, () => false));
+      await sp.close();
+    }
 
     // The app still boots and exposes the entry point.
     const app = await browser.newPage();

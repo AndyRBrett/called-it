@@ -237,7 +237,7 @@ for the authoritative policy definitions. Keep RLS in version control: run
   is dead. Keep it at `0`. All three compare with a constant-time helper rather
   than `!==`, which returns at the first differing byte.
 - **Secret scanning:** `gitleaks` runs in CI (`.github/workflows/secret-scan.yml`)
-  on every push/PR. The public anon key is allowlisted in `.gitleaks.toml`; any
+  on every push to any branch, and on pull requests from forks. The public anon key is allowlisted in `.gitleaks.toml`; any
   other secret will fail the build.
 - **Actions are pinned to commit SHAs.** `uses: owner/action@v4` resolves a tag,
   and a tag is a pointer its owner can move. These workflows hand third-party
