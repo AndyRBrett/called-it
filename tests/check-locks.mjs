@@ -52,7 +52,7 @@ const ctx = vm.createContext({
   pk: (ev, f) => ev.date + "|" + f.f1.n + "|" + f.f2.n,
   fightLocked: (ev, f) => !!f._started, lockReason: () => "locked",
   saveConf: () => {}, render: () => {}, syncPick: () => {}, _pickNeedsAccount: () => false,   // a signed-in player (the gate itself: check:picklock)
-  toast: (m) => toasts.push(m),
+  toast: (m) => toasts.push(m), _pickToast: (m) => toasts.push(m),
 });
 vm.runInContext(block("fighter-names"), ctx);
 vm.runInContext(block("pick-match"), ctx);

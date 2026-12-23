@@ -250,8 +250,20 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
       await page.waitForFunction(() => document.getElementById("acctCodeWrap").style.display === "block", null, { timeout: 5000 }).catch(() => {});
       check("...with it, the code is requested", writes.some((w) => /\/auth\/v1\/(otp|user)/.test(w.url)));
       writes.length = 0;
-      await page.fill("#acctCode", "123456");
-      await page.click("#acctVerifyBtn");
+      // One step at a time: the code, with a way back to the email, and the
+      // same step again after the phone closed the app to open the email.
+      const seen = () => page.evaluate(() => ["acctEmail", "acctAgree", "acctSendBtn", "acctCode", "acctVerifyBtn"].filter((i) => document.getElementById(i).offsetParent).join());
+      const s1 = await seen(), said = await page.evaluate(() => document.getElementById("acctDesc").textContent);
+      check("once a code is sent the sheet is only the code, and says where it went", s1 === "acctCode,acctVerifyBtn" && said.includes("andy@example.com"), s1 + " / " + said);
+      await page.evaluate(() => { closeAcct(); _acctPending = null; openAcct(); });
+      check("...and opens on the code again after the app was closed", await seen() === "acctCode,acctVerifyBtn" && await page.evaluate(() => _acctPending && _acctPending.email) === "andy@example.com");
+      await page.evaluate(() => { const o = JSON.parse(localStorage.getItem("ufc_otp")); o.at -= 11 * 6e4; localStorage.setItem("ufc_otp", JSON.stringify(o)); closeAcct(); window.__was = _acctPending; _acctPending = null; openAcct(); });
+      check("...but not once the code has gone stale", await seen() === "acctEmail,acctAgree,acctSendBtn" && await page.evaluate(() => localStorage.getItem("ufc_otp")) === null);
+      await page.evaluate(() => { _acctPending = window.__was; openAcct(); });
+      await page.locator("#acctCode").pressSequentially("123456");
+      check("typing a code waits for the button", !writes.some((w) => /\/auth\/v1\/verify/.test(w.url)));
+      await page.fill("#acctCode", "");
+      await page.fill("#acctCode", "123456");   // pasted, or filled in by the phone
       await page.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem("ufc_terms") || "null"); } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(300);
       const local = await page.evaluate(() => ({ t: JSON.parse(localStorage.getItem("ufc_terms") || "null"), v: TERMS_VERSION }));
