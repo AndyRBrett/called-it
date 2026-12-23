@@ -388,6 +388,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rst-add .rst-av::before{display:none}
 .rst-mm{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;justify-content:center;text-align:left;margin:0 0 12px;padding:8px 12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font:400 13px/1.35 var(--font-body);cursor:pointer}
 .rst-mm b{font-weight:700;font-size:14px}.rst-mm span{color:var(--muted)}
+.rst-join{width:100%;margin-top:10px}
 .gs-lead{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--text)}
 .gs-card{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;padding:12px 14px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font-size:15px}.gs-card span{font-size:13px;color:var(--muted)}
 .gs-fine{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}
@@ -14393,9 +14394,11 @@ function guestStrip(box){
   x.onclick=function(){_guest=null;_guestSave();roomStripSync();toast("Your picks stay on this phone. Open the invite link to come back.");};
   top.appendChild(x);box.appendChild(top);
   box.appendChild(_htEl("p","rst-say",!ev?"Sign in to be in for the next card.":n?n+" of "+total+" picked, on this phone only. Sign in before the card starts to put them on the board.":"Pick the next card, then sign in to put it on the board."));
-  var b=_htEl("button","cd-cta",n||!ev?"Join "+_guestRoom():"Make your picks");b.type="button";
-  b.onclick=function(){if(n||!ev)guestSignIn();else openFN(ev);};
-  box.appendChild(b);
+  // Nothing picked yet: the countdown's own button, right above, says it.
+  if(n||!ev){
+    var b=_htEl("button","cd-cta rst-join","Join "+_guestRoom());b.type="button";
+    b.onclick=function(){guestSignIn();};box.appendChild(b);
+  }
   return true;
 }
 // guest:end
@@ -20826,6 +20829,7 @@ function boardPrivateEl(){
   var d=document.createElement("div");d.className="lb-private-d";
   d.textContent=lost?LOST_LINE
     :signed?"Start a room and send your friends the link, or join theirs. Only people in a room together see each other's picks and records."
+    :guest?"Sign in and "+(_guestCount()?"your picks go on it too.":"you're on it too.")+" Only people in the room see each other's names, picks and records."
     :"Only people in a room together see each other's names, picks and records. Sign in, then start a room or join a friend's.";
   var b=document.createElement("button");b.type="button";b.className="nm-btn lb-private-b";
   b.textContent=lost?"Sign back in":guest?"Join "+_guestRoom():signed?"Start or join a room":"Sign in";

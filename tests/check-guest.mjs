@@ -116,6 +116,11 @@ try {
   check("nothing a guest does writes a pick to the server, even with a name saved", sent.length === 0, sent.join("\n      "));
   check("the other sports still ask for an email", s === true);
   s = await page.evaluate(() => { const e = boardPrivateEl(); return e.textContent; });
+  const bare = await page.evaluate(() => {
+    const was = preds, box = document.getElementById("roomStrip"), look = () => { box._sig = ""; roomStripSync(); const b = box.querySelector(".cd-cta"), c = getComputedStyle(box); return b ? Math.round(b.offsetWidth - (box.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight))) : "none"; };
+    const some = look(); preds = {}; const none = look(); preds = was; look(); return { some, none };
+  });
+  check("the strip's Join button fills its row, and before a first pick the countdown's own button is the only one", Math.abs(bare.some) <= 1 && bare.none === "none", JSON.stringify(bare));
   check("League says how to open the room's board, and shows no one", /board opens when you sign in/.test(s) && /Join Garage/.test(s), s);
   s = await page.evaluate(() => { guestSignIn(); return { o: __open(), t: document.getElementById("acctTitle").textContent, d: document.getElementById("acctDesc").textContent, tick: document.getElementById("acctAgree").checked }; });
   check("joining goes through the usual sign-in, Terms tick and all", s.o.includes("acctBg") && s.t === "Join Garage <b>Crew</b>" && /picks go with you/.test(s.d) && s.tick === false, JSON.stringify(s));
