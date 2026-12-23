@@ -845,6 +845,13 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
    covered the whole bar: a tap on another tab landed on it, closed the sheet
    at best and never switched, so the bar read as frozen (UFC 333). They stop
    above it like the two views above, and the box fits what's left. */
+/* Offline notice: a strip on top of the tab bar. The screens that end there move
+   up by its height, so it never covers a button. */
+#offlineStrip{position:fixed;left:0;right:0;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));height:26px;line-height:26px;z-index:361;background:var(--card2);color:var(--text);border-top:1px solid var(--border2);font-size:12px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+body.is-offline{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 50px)}
+body.is-offline .fn-mode,body.is-offline .lb-panel{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 26px)!important}
+body.is-offline #picksSheet,body.is-offline #botModal{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 26px)}
+body.is-offline .toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 40px)}
 #picksSheet,#botModal{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px))}
 #picksSheet .modal,#botModal .modal{max-height:min(85vh,100%)}
 .theme-swatch{width:16px;height:16px;border-radius:50%;border:1px solid var(--border2);flex-shrink:0}
@@ -2212,6 +2219,8 @@ h2+.search-hit{border-top:0}
 .model-val.mr{text-align:right}
 .model-val.mlean{color:var(--text)}
 .sim-btn{display:block;margin:4px auto 0;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:3px 9px;font:600 11px var(--font-body);letter-spacing:0;text-transform:none;cursor:pointer}
+.fn-tape-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.fn-sim{min-height:44px;padding:0 4px;background:none;border:none;color:#fff;font:600 13px var(--font-body);cursor:pointer}
 #sim-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #sim-overlay.open{display:flex}
 #sim-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
@@ -4138,6 +4147,8 @@ function _botLeague(rows){
 function _botContext(){
   return _botHist.slice(-BOT_TURNS).map(function(h){return {role:h.role,text:String(h.text).slice(0,BOT_TURN_MAX)};});
 }
+// A question that got no answer goes back in the box, so trying again is one tap.
+function _botGiveBack(q){var i=document.getElementById("botInput");if(i&&!i.value)i.value=q;}
 function sendBot(){
   if(_botBusy)return;
   var input=document.getElementById("botInput");
@@ -4168,14 +4179,15 @@ function sendBot(){
       if(res.status===401)msg="Sign-in expired. Reopen the app and try again.";
       if(res.status===502&&res.data&&res.data.code==="unverified-answer")msg="I couldn’t verify the details in that answer against the card data. Please try again.";
       else if(res.status===502&&res.data&&res.data.error==="overloaded")msg="The AI service is busy right now. Try again in a moment.";
-      wait.classList.remove("loading");wait.textContent=msg;return;
+      wait.classList.remove("loading");wait.textContent=msg;_botGiveBack(q);return;
     }
     wait.classList.remove("loading");wait.textContent=text;_aiSourceLinks(wait,res.data.sources);
     _botHist.push({role:"user",text:q},{role:"bot",text:text,sources:res.data.sources||[]});
   }).catch(function(err){
     if(requestId!==_botRequestId)return;
     wait.classList.remove("loading");
-    wait.textContent=(err&&err.name==="AiConsentError")?"AI features are off. Turn them on to ask FightBot.":(err&&err.name==="AbortError")?"That took too long. Try again.":"Sorry, I couldn't answer that just now. Try again.";
+    wait.textContent=(err&&err.name==="AiConsentError")?"AI features are off. Turn them on to ask FightBot.":navigator.onLine===false?"You're offline. Ask again once you're back.":(err&&err.name==="AbortError")?"That took too long. Try again.":"Sorry, I couldn't answer that just now. Try again.";
+    _botGiveBack(q);
   }).finally(function(){
     clearTimeout(to);
     if(requestId!==_botRequestId)return;
@@ -4441,7 +4453,7 @@ function renderParlayBuilder(ev){
   var sum=document.createElement("div");sum.className="pl-sum";
   if(!legs.length){
     var e=document.createElement("div");e.className="pl-empty";
-    e.textContent="Pick two or more corners to see the combined odds.";
+    e.textContent="Pick two or more fighters to see the combined odds.";
     sum.appendChild(e);host.appendChild(sum);return;
   }
   var c=parlayCombine(legs);
@@ -4736,6 +4748,21 @@ function _reconcilePickOrder(){
   if(moved)save();if(movedM)saveMethod();if(movedC)saveConf();
 }
 // pick-reconcile:end
+// A pick on a bout that got a new opponent stays under the old pairing, so the
+// new bout just looks unpicked. This says why: the line for Quick Pick, or "".
+function _fnSwap(ev,f){
+  var out="";
+  Object.keys(preds).some(function(k){
+    var p=k.split("|");if(p.length!==3||p[0]!==ev.date)return false;
+    var a=nmEq(p[1],f.f1.n)||nmEq(p[1],f.f2.n),b=nmEq(p[2],f.f1.n)||nmEq(p[2],f.f2.n);
+    if(a===b)return false;
+    var gone=a?p[2]:p[1],kept=a?p[1]:p[2],now=nmEq(kept,f.f1.n)?f.f2.n:f.f1.n;
+    // A one-night tournament can book a fighter twice: not a change of opponent.
+    if(ev.fights.some(function(x){return pk(ev,x)===k;}))return false;
+    out="New opponent: "+shortNm(now)+" is in for "+shortNm(gone)+". You had "+shortNm(preds[k])+".";return true;
+  });
+  return out;
+}
 
 function _sbHeaders(){return{apikey:SUPABASE_ANON,Authorization:_authBearer(),"Content-Type":"application/json"};}
 // Every UFC read/delete of `picks` carries this: the table also holds other
@@ -8073,7 +8100,7 @@ function updateFNPre(){
     lbl.textContent=fnLocked?"🔒 Locked: "+shortNm(myPick):"";
   } else {
     w1.className="fn-ft";w2.className="fn-ft fnr";
-    hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":"Tap a fighter to pick · Swipe to pick";
+    hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":_fnSwap(fnEv,f)||"Tap a fighter to pick · Swipe to pick";
     lbl.textContent="";
   }
   _fnExtras(f,myPick,fnLocked||!!f.winner);
@@ -8206,7 +8233,10 @@ function _fnInfo(f){
   }
   var tape=mk("div","fnl-tape"),rows=_tapeRows(f,{odds:!hasOdds,model:true,age:true,form:true});
   if(rows.length){
-    tape.appendChild(mk("div","fnl-tape-hdr","Tale of the Tape"));
+    var th=mk("div","fnl-tape-hdr fn-tape-hd");th.appendChild(mk("span",null,"Tale of the Tape"));
+    // The sim is one tap from the pick it's meant to help with.
+    if(typeof modelEdge==="function"&&modelEdge(f)){var sm=mk("button","fn-sim","🎲 Sim it");sm.type="button";sm.onclick=function(){openSim(f,fnEv);};th.appendChild(sm);}
+    tape.appendChild(th);
     _tapeAppend(tape,rows);_tapeRatesNotes(tape,f,rows);tbox.appendChild(tape);
   }
   if(typeof clashInto==="function")clashInto(tbox,f);
@@ -10958,6 +10988,8 @@ var WHATS_NEW=[
    desc:"Choose how a fight ends and Quick Pick moves on by itself (tap anything to stay). Finish your picks now jumps only to the fights still missing something, and the Picks tab shows what each finished fight paid you."}
   ,{id:"2026-12-23-quicker-with-friends",emoji:"⚔️",title:"Quicker with friends",
    desc:"Call anyone out from ⚔️ Challenges and run it back with Rematch. Pick a fight still to come right from Live. The recap says how your room matchup went, and your bold call and the survivor pool now wait at the end of your picks."}
+  ,{id:"2026-12-23-ready-for-anything",emoji:"📶",title:"Ready for bad signal",
+   desc:"With no signal, a slim line says your picks are saved, and nothing covers the buttons. When a fighter you picked gets a new opponent, Quick Pick says who is in and who you had. 🎲 Sim it is there too, and a question FightBot couldn't answer goes back in the box."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -11581,7 +11613,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   if(ev.earlyPrelimTime){det("clk","Early prelims "+localClock(ev,ev.earlyPrelimTime));}
   band.appendChild(evrow);
   var badges=document.createElement("div");badges.className="ev-badges";
-  if(isFeat){var bn=document.createElement("span");bn.className="badge b-next";bn.textContent="Next Up";badges.appendChild(bn);}
+  // A search or filter opens its first match, which may not be the next card.
+  if(isFeat&&((curFilter==="all"&&!curSearch)||ev===currentEvent(Date.now()))){var bn=document.createElement("span");bn.className="badge b-next";bn.textContent="Next Up";badges.appendChild(bn);}
   if(titleCount>0){var bt=document.createElement("span");bt.className="badge b-title";bt.textContent=titleCount>1?titleCount+" Title Fights":"Title Fight";badges.appendChild(bt);}
   if(isPPV){var bp=document.createElement("span");bp.className="badge b-ppv";bp.textContent="PPV";badges.appendChild(bp);}
   // How much of this card is done: fights you've picked, and 🔒 locks used
@@ -23078,11 +23111,12 @@ if('serviceWorker'in navigator){
   function show(){
     if(ob)return;
     ob=document.createElement('div');ob.setAttribute('role','status');
-    ob.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card2);color:var(--text);border:1px solid var(--border2);padding:10px 18px;border-radius:24px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap';
-    ob.textContent="⚠️ You're offline — showing saved data";
+    ob.id='offlineStrip';
+    ob.textContent="Offline. Your picks save here"+(typeof USER_ID!=="undefined"&&USER_ID?" and send when you're back.":".");
+    document.body.classList.add('is-offline');
     document.body.appendChild(ob);
   }
-  function hide(){if(ob){ob.remove();ob=null;}}
+  function hide(){document.body.classList.remove('is-offline');if(ob){ob.remove();ob=null;}}
   window.addEventListener('offline',show);
   window.addEventListener('online',hide);
   if(navigator.onLine===false)show();
