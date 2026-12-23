@@ -341,6 +341,16 @@ export function engineInto(globalThis) {
       return null;
     }
 
+    // The Bonus Pick belongs to the card, not the bout its row sits on: a bout
+    // that was cancelled or a no contest never reaches the archive, and the
+    // board still pays the bonus. So it is read by date.
+    function bonusHit(promo, r, rules) {
+      return !!r.bonus_pick && events.some(function (ev) {
+        return ev.promotion === promo && ev.date === r.event_date &&
+          [].concat(ev.fotn || []).some(function (n) { return rules.same(n, r.bonus_pick); });
+      });
+    }
+
     // Picks rows (the Supabase `picks` table) → normalized, resolved picks.
     // Identity is user_id, falling back to nickname — the board's own key.
     function resolvePicks(rows, promo) {
@@ -358,7 +368,7 @@ export function engineInto(globalThis) {
           date: r.event_date, pick: r.pick, method: r.method || "", locked: !!rules.isLock(r),
           updatedAt: r.updated_at || null, event: hit ? hit.event : null, bout: bout || null, side: mine,
           decided: decided, correct: decided ? rules.same(res.winner, r.pick) : null,
-          bonusHit: !!(r.bonus_pick && hit && [].concat(hit.event.fotn || []).some(function (n) { return rules.same(n, r.bonus_pick); })),
+          bonusHit: bonusHit(promo, r, rules),
           points: decided ? rules.score({ raw: r, pick: r.pick, method: r.method }, bout) : 0,
           raw: r
         });
@@ -553,7 +563,7 @@ export function analyticsInto(globalThis) {
   // exactly as the board's bonusPicks[date] assignment does.
   function cardBonuses(mine) {
     var by = {};
-    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick && p.event) by[p.date] = !!p.bonusHit; });
+    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) by[p.date] = !!p.bonusHit; });
     return Object.keys(by).filter(function (d) { return by[d]; }).length;
   }
 
@@ -1466,7 +1476,7 @@ export function kernelFactory(EVENTS, RESULTS_ARCHIVE, FIGHTER_STATS, RANKINGS, 
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-21-1";
+var SCORING_VERSION="2026-12-23-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;

@@ -14,7 +14,7 @@ self.addEventListener('install', function(e) {
   // Precache the app shell so the PWA opens offline. Each URL is cached
   // independently — one miss must not block install.
   e.waitUntil(caches.open(CACHE).then(function(c) {
-    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-21-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v5.png'];
+    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-23-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v5.png'];
     // No sounds. Each mascot's recording (the USA eagle, the Noche grito, the
     // seasonal month's cue) is fetched by the page only once its theme is on,
     // and the fetch handler below runtime-caches same-origin responses, so a

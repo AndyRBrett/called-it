@@ -3493,7 +3493,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-12-21-1"></script>
+<script src="scoring.js?v=2026-12-23-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -3518,7 +3518,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-12-21-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-23-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's

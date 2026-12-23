@@ -129,7 +129,7 @@
   // exactly as the board's bonusPicks[date] assignment does.
   function cardBonuses(mine) {
     var by = {};
-    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick && p.event) by[p.date] = !!p.bonusHit; });
+    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) by[p.date] = !!p.bonusHit; });
     return Object.keys(by).filter(function (d) { return by[d]; }).length;
   }
 

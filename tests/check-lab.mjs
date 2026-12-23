@@ -137,6 +137,7 @@ board.forEach((u) => {
     pick("Ann", C1, "A1", "B1", "B1", { bonus_pick: "Émile A2" }), pick("Ann", C1, "A2", "B2", "A2", { bonus_pick: "Émile A2" }),
     pick("Bo", C1, "A1", "B1", "B1", { bonus_pick: "B3" }),
     pick("Cy", "2026-06-06", "Z1", "Y1", "Y1", { bonus_pick: "Y1" }),
+    pick("Di", "2026-06-06", "No", "Contest", "No", { bonus_pick: "Y1" }),   // its bout never reached the archive
   ];
   const score = (fotn, arc) => {
     const e = { ...env, EVENTS: [{ ...EVENTS[0], fotn }, EVENTS[1]], RESULTS_ARCHIVE: { "2026-06-06": { ...ARCHIVE["2026-06-06"], ...(arc ? { fotn: arc } : {}) } } };
@@ -147,11 +148,11 @@ board.forEach((u) => {
       check(`bonus: ${u.nickname} has the same points in Fight IQ and on the board`, FL.fightIQ(mine, { stats: {}, group: lab }).points === k.userPts(u));
       out[u.user_id.slice(2)] = u.fotn;
     });
-    return JSON.stringify([out.Ann, out.Bo, out.Cy]);
+    return JSON.stringify([out.Ann, out.Bo, out.Cy, out.Di]);
   };
-  check("bonus: one of several winners pays once, however the name is accented", score(["A1", "Emile A2"]) === "[1,0,0]");
-  check("bonus: winners not posted yet pay nobody", score(undefined) === "[0,0,0]");
-  check("bonus: an archived card still pays", score(["B3"], ["Z1", "Y1"]) === "[0,1,1]");
+  check("bonus: one of several winners pays once, however the name is accented", score(["A1", "Emile A2"]) === "[1,0,0,0]");
+  check("bonus: winners not posted yet pay nobody", score(undefined) === "[0,0,0,0]");
+  check("bonus: an archived card still pays", score(["B3"], ["Z1", "Y1"]) === "[0,1,1,1]");
 }
 const andyLocks = res.filter((p) => p.player === "u-Andy" && p.locked);
 check("a lock on/after LOCKS_START is a lock; a pre-LOCKS_START star is not",
