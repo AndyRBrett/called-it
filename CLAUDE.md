@@ -1613,8 +1613,9 @@ standings. In 0014's lists and `privacy.html` (re-apply 0014 with 0037).
 
 ## Between-round hedges (0034)
 
-`// hedges:start … :end` in index.html, `hgRender` from `updateFNLive` into
-`#fnl-hedge`, right under finish calls. Once round 1 of the bout on screen has
+`// hedges:start … :end` in index.html, drawn inside the Finish calls panel
+(`hgView`, `hgRow` and `hgLines` from `fcRender`): one panel, one bell and one
+board, but two scores that are shown side by side and never added up. Once round 1 of the bout on screen has
 started, a player may hedge once: back the other corner (either corner with
 no pick) before the next round. The open round is finish calls' own
 (`fcOpenRound` over `fcLiveRound` and `_fcBellMax`, so ESPN's live round and
@@ -1779,9 +1780,10 @@ mode disarms it. Bump `STYLE_VERSION` when `INSTRUCTIONS` change.
 ## Crowd meter (no backend)
 
 While the bout on screen is under way (`fightLocked` and not decided), FN
-Mode's live view shows `#fnl-crowd` under the result line (the
-`// crowd-meter:start` block): two 📣 buttons and a tug-of-war bar for the
-last 30 seconds of cheers. Cheers ride the existing `realtime:picks-live`
+Mode's live view puts a 📣 for each corner at the ends of the reactions row
+and, once anyone cheers, a slim tug-of-war bar over it for the last 30 seconds
+(`_cmRow` in the `// crowd-meter:start` block). The buttons are filled once per
+bout, never rebuilt on a redraw, which would eat a tap. Cheers ride the existing `realtime:picks-live`
 channel as a `cheer` broadcast (`{k: bout key, a, b, uid, by}`, `a`/`b` in the
 bout key's alphabetical order so every phone agrees on the corners). **A phone
 sends at most one cheer message every 2 seconds** (`CM_SEND_MS`), carrying its
@@ -1792,7 +1794,7 @@ same way on every phone (so a batch carries its real counts, clamped to
 `CM_BATCH_MAX`, the most taps one send interval allows; never clamp a batch
 to `CM_USER_MAX`, which skews a person's corners), counts are timed on
 arrival, and with a room selected on Ranks only its
-members count. TV party mode shows the bar and hides the buttons. Nothing is
+members count. TV party mode shows the big meter (`#fnl-crowd`) instead. Nothing is
 stored, nothing is fetched, picks and scoring are never touched; text only.
 `check:crowd` covers it.
 

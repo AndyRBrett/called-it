@@ -215,17 +215,17 @@ else {
     const play = await page.evaluate(async () => {
       const ids = FNL_PLAY.map((x) => x[0]), el = (i) => document.getElementById(i), bar = el("fnl-play");
       const showing = () => ids.filter((i) => !el(i).hidden && !el(i).classList.contains("fnl-off")), names = () => [...bar.children].map((b) => b.textContent);
-      ids.forEach((i) => { el(i).hidden = i === "fnl-hedge"; }); fnlPlaySync(); const first = [showing(), names(), bar.hidden];
+      ids.forEach((i) => { el(i).hidden = i === "fnl-trivia"; }); fnlPlaySync(); const first = [showing(), names(), bar.hidden];
       [...bar.children].find((b) => b.textContent === "Scorecard").click(); const picked = showing();
-      el("fnl-hedge").hidden = false; await new Promise((r) => setTimeout(r, 30)); const later = [showing(), names().includes("Hedges")];
-      ids.forEach((i) => { el(i).hidden = i !== "fnl-crowd"; }); fnlPlaySync(); const one = [showing(), bar.hidden];
+      el("fnl-trivia").hidden = false; await new Promise((r) => setTimeout(r, 30)); const later = [showing(), names().includes("Trivia")];
+      ids.forEach((i) => { el(i).hidden = i !== "fnl-score"; }); fnlPlaySync(); const one = [showing(), bar.hidden];
       const order = [...document.querySelector(".fnl-scroll").children].map((e) => e.id || e.className);
       ids.forEach((i) => { el(i).hidden = true; }); fnlPlaySync(); _fnlPlay = "";
       return { first, picked, later, one, up: order.indexOf("fnl-panel") < order.indexOf("fnl-play") };
     });
     check("Live shows one game at a time with a button for each, and keeps the one you chose when another turns up",
-      play.first[0].join() === "fnl-calls" && play.first[1].join() === "Finish calls,Scorecard,Trivia,Cheer" && !play.first[2] && play.picked.join() === "fnl-score" && play.later[0].join() === "fnl-score" && play.later[1], JSON.stringify(play));
-    check("a single game needs no buttons, and tonight's standings sit above the games", play.one[0].join() === "fnl-crowd" && play.one[1] && play.up, JSON.stringify(play));
+      play.first[0].join() === "fnl-calls" && play.first[1].join() === "Finish calls,Scorecard" && !play.first[2] && play.picked.join() === "fnl-score" && play.later[0].join() === "fnl-score" && play.later[1], JSON.stringify(play));
+    check("a single game needs no buttons, and tonight's standings sit above the games", play.one[0].join() === "fnl-score" && play.one[1] && play.up, JSON.stringify(play));
     // Fight night: a fight still to come is picked from Live, and closing the
     // pick screen lands back on Live. The strip opens on your own place.
     const lv = await page.evaluate(async () => {

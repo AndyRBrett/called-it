@@ -10,6 +10,7 @@
 // Jr." and showed dashes: his record reads 12-3-0 in Compare and his Tale of
 // the Tape rows are filled in on the pick view and in Compare.
 import vm from "node:vm";
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -80,18 +81,15 @@ check("styles exist", html.includes(".fnl-tape-asof{") && html.includes(".fz-fc-
 {
   const CONCEICAO = { acc: 50, dob: "Oct 27, 1999", fetched_at: "2026-11-24T20:05:37+00:00", form: [{ m: "Sub", r: "W" }, { m: "TKO", r: "L" }], ht: "5' 5\"", ko: 0, opp: ["Alexander Chavez", "Imanol Rodriguez"], rch: "68\"", rec: "12-3-0", slpm: 4.81, stn: "Orthodox", sub: 1, td: 0, tdd: 0, url: "http://www.ufcstats.com/fighter-details/b4ebc1539a08054b" };
   const ROJAS = { acc: 50, dob: "Apr 21, 1999", fetched_at: "2026-11-25T19:06:32+00:00", form: [{ m: "TKO", r: "L" }], ht: "5' 6\"", ko: 0, opp: ["Bilal Hasan"], rch: "63\"", rec: "9-1-0", slpm: 4.42, stn: "Orthodox", sub: 0, td: 0, tdd: 0, url: "http://www.ufcstats.com/fighter-details/bf60dd3256801649" };
-  const els = {};
   const node = () => ({ kids: [], className: "", textContent: "", style: {}, classList: { add() {} }, appendChild(k) { this.kids.push(k); return k; }, set innerHTML(v) { this.kids = []; } });
-  const flat = (n) => [n.textContent, ...n.kids.flatMap(flat)];
   const rctx = vm.createContext({
-    document: { createElement: () => node(), getElementById: (id) => els[id] || (els[id] = node()) },
+    document: { createElement: () => node(), getElementById: () => null },
     FIGHTER_STATS: { "Roque Conceicao": CONCEICAO, "Nilson Rojas": ROJAS }, RANKINGS: {}, Date, Math, String, parseFloat, isNaN,
     lockScroll() {}, fmtOdds: (o) => String(o), modelEdge: () => null
   });
   vm.runInContext(slice("function noFightData(s)", "// Stat value for display") + slice("function statVal(", "\n") + "\n" +
     slice("function _ageFromDob(", "\n}\n") + "\n}\n" + slice("function _fnRankLbl(", "\n") + "\n" +
     slice("function _tapeRows(f,opts)", "// In the live view the tape sits folded") +
-    slice("function openCmp(f1,f2)", "function closeCmp()") +
     "\nfunction stOf(f){return f.s||FIGHTER_STATS[f.n];}", rctx);
   const bout = { f1: { n: "Roque Conceicao", r: "12-3-0" }, f2: { n: "Nilson Rojas", r: "9-1-0" }, odds: { f1: -222, f2: 181 } };
   const rows = rctx._tapeRows(bout, { odds: true, age: true, form: true });
@@ -100,14 +98,17 @@ check("styles exist", html.includes(".fnl-tape-asof{") && html.includes(".fz-fc-
   check("Conceicao: Tale of the Tape has his age and last fights", /^\d+$/.test(row("Age")[1] || "") && row("Last 5 (newest first)")[1] === "WL");
   check("Conceicao: Tale of the Tape has his strike numbers", row("Str / Min")[1] === "4.81" && row("Str Acc")[1] === "50%");
   check("Conceicao: no Tale of the Tape row shows a dash for him", rows.every((r) => r[1] !== "—"));
-  rctx.openCmp(bout.f1, bout.f2);
-  let text = flat(els.cmpContent);
-  check("Conceicao: Compare shows his 12-3-0 record", text.includes("Roque Conceicao") && text.includes("12-3-0") && text.includes("9-1-0"));
-  check("Conceicao: Compare's tape shows his height and reach", text.includes("5' 5\"") && text.includes("68\""));
-  check("Compare says each date is unavailable, not the refresh date", text.includes("Strike and takedown numbers for both fighters, date unavailable.") && !text.some((t) => /Nov 2[45], 2026/.test(t)));
-  rctx.openCmp({ n: "Roque Conceicao", r: "" }, bout.f2);
-  text = flat(els.cmpContent);
-  check("Conceicao: with no card record, Compare falls back to his stats record", text.includes("12-3-0"));
+  // Compare Fighters opens Fight Lab's Matchup, whose numbers FL.matchup makes.
+  createRequire(import.meta.url)(join(ROOT, "lab/analytics.js"));
+  const FL = globalThis.FightLab;
+  const m = FL.matchup("Roque Conceicao", "Nilson Rojas", { stats: { "Roque Conceicao": CONCEICAO, "Nilson Rojas": ROJAS } }), val = (l) => m.rows.find((r) => r.label === l) || {};
+  check("Conceicao: Compare shows his 12-3-0 record", val("Record").a === "12-3-0" && val("Record").b === "9-1-0");
+  check("Conceicao: Compare's tape shows his height and reach", val("Height").a === "5' 5\"" && val("Reach").a === "68\"");
+  check("Compare says each date is unavailable, not the refresh date", m.dated.join() === "Strike and takedown numbers for both fighters, date unavailable.");
+  // The Lab's copy of the date lines says exactly what the app's does.
+  const names = ["Dated Fighter", "Stale Fighter", "Undated Fighter", "New Fighter"], app = vm.runInContext("ratesNotes", ctx);
+  const pairs = names.flatMap((a) => names.map((b) => [a, b])).filter(([a, b]) => a !== b), off = pairs.filter(([a, b]) => FL.matchup(a, b, { stats: STATS }).dated.join() !== app([a, b].map((n) => ({ n, s: n === "New Fighter" ? null : STATS[n] }))).join());
+  check("Matchup dates the numbers in the same words as the app's own tapes", !off.length, off.join(" / "));
 }
 
 if (failures) { console.error(failures + " failed"); process.exit(1); }

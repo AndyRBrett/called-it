@@ -752,8 +752,19 @@
     if (fa !== null && fb !== null && Math.abs(fa - fb) >= 25) notes.push((fa > fb ? a : b) + " finishes far more often (" + Math.max(fa, fb) + "% of UFC wins vs " + Math.min(fa, fb) + "%).");
     [[ra, a], [rb, b]].forEach(function (x) { if (!x[0]) notes.push("No UFC striking or grappling numbers yet for " + x[1] + "."); });
     modelLeans(model, a, b).forEach(function (t) { notes.push(t); });
-    return { a: a, b: b, rows: rows, formA: form(sa), formB: form(sb), model: model, notes: notes,
+    return { a: a, b: b, rows: rows, formA: form(sa), formB: form(sb), model: model, notes: notes, dated: ratesNotes([{ n: a, s: sa }, { n: b, s: sb }]),
       history: { a: (ctx.fighterOdds && ctx.fighterOdds[a]) || [], b: (ctx.fighterOdds && ctx.fighterOdds[b]) || [] } };
+  }
+  // When the strike and takedown numbers are from, in the app's own words
+  // (index.html's ratesNotes; check:ratesdate holds the two level). With no date
+  // on file it says so: the entry's last refresh is never passed off as one.
+  function ratesNotes(list) {
+    var has = function (s) { return !!s && (s.slpm != null || s.acc != null || s.td != null || s.tdd != null); };
+    if (list.every(function (x) { return has(x.s) && !x.s.rates_at; })) return ["Strike and takedown numbers for both fighters, date unavailable."];
+    return list.filter(function (x) { return has(x.s); }).map(function (x) {
+      var d = new Date(String(x.s.rates_at || "").slice(0, 10) + "T00:00:00Z");
+      return x.n + ": strike and takedown numbers" + (isNaN(d) ? ", date unavailable" : " as of " + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) + (x.s.rates_stale ? ", before their latest fight" : "")) + ".";
+    });
   }
   function rated(s) { return s.slpm > 0 || s.td > 0 || s.tdd > 0; }
   // The model's reasons, one sentence a fighter: "The model likes X for reach,

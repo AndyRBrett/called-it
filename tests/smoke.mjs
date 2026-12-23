@@ -524,6 +524,16 @@ async function main() {
       return { closed, open, kept, has };
     });
     assert("More about this fight holds AI, Compare and Sim it, and survives a redraw " + JSON.stringify(tools), tools && tools.closed && tools.open && tools.kept && tools.has[0] === "⚡ AI" && tools.has[1] === "Compare Fighters" && tools.has[2] === "🎲 Sim it");
+    // Compare Fighters is Fight Lab's Matchup, in a sheet that asks for no picks
+    // and leaves nothing behind when it closes.
+    await page.evaluate(() => { const b = document.querySelector("#app .tools-btn"); b.click(); [...document.getElementById(b.getAttribute("aria-controls")).querySelectorAll("button")].find((x) => x.textContent === "Compare Fighters").click(); });
+    const cmp = await page.waitForFunction(() => {
+      const fr = document.querySelector("#cmpBg.open iframe"), d = fr && fr.contentDocument, s = d && d.querySelector("#main select.mu-bout");
+      if (!s || !d.querySelector("table.cmp")) return null;
+      return { pair: s.value.replace("\n", " vs ") === fr.title, bare: getComputedStyle(d.querySelector("header")).display === "none", fits: d.documentElement.scrollWidth <= fr.clientWidth, asked: fr.contentWindow.performance.getEntriesByType("resource").some((e) => /supabase/.test(e.name)) };
+    }, null, { timeout: 15000 }).then((x) => x.jsonValue(), () => null);
+    const shut = await page.evaluate(() => { window.closeCmp(); const b = document.querySelector("#app .tools-btn"); b.click(); return !document.querySelector("#cmpBg.open") && !document.querySelector("#cmpBg iframe"); });
+    assert("Compare Fighters opens that fight's Matchup over the card " + JSON.stringify(cmp), cmp && cmp.pair && cmp.bare && cmp.fits && !cmp.asked && shut);
     // Themes sit folded under one row that names the one in use.
     const th = await page.evaluate(() => {
       const list = document.getElementById("themeList"), now = document.getElementById("themeNow"), was = document.body.getAttribute("data-theme") || "octagon";
