@@ -1,0 +1,84 @@
+// check:night — "Your night", the push each player gets the morning after a
+// card (send-reminders' nightDue and nightNotes, send-push's night-* type).
+//
+// Guards: it goes out once, from 11 AM ET the next day and only when every
+// result is in; its points and places are the board's own; it speaks only of
+// the player's own room; it never names a fighter, because people with
+// spoilers off get it too; a push that fails is tried again and one that went
+// isn't; only our own functions may send the type, and the Fight results
+// switch turns it off. The real function runs under a fake clock.
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { transform } from "esbuild";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+let failures = 0;
+const check = (name, ok, more) => { if (ok) console.log("  ✓ " + name); else { failures++; console.error("  ✗ " + name + (more ? " " + more : "")); } };
+const SB = "https://sb.test", D = "2026-11-14";
+const ENV = { CRON_SECRET: "s", SUPABASE_URL: SB, SB_ANON_KEY: "anon", SB_SERVICE_ROLE_KEY: "svc" };
+const RealDate = Date; let NOW = 0;
+class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [NOW])); } static now() { return NOW; } }
+
+const bout = (a, b, w, method, odds, lbl) => ({ f1: { n: a, r: "" }, f2: { n: b, r: "" }, winner: w, method, round: 1, lbl, wc: "LW", state: w ? "post" : "", odds });
+const FIGHTS = [bout("Ann One", "Bea Two", "Ann One", "KO/TKO", { f1: 160, f2: -190 }, "Main Event"), bout("Cat Three", "Dee Four", "Dee Four", "Decision (Unanimous)", { f1: -120, f2: 100 }, "Co-Main"), bout("Eve Five", "Fay Six", "Eve Five", "Submission", { f1: -300, f2: 240 }, "Main Card")];
+const data = (fights) => `var EVENTS=[{name:"UFC Fight Night: One vs. Two", date:"${D}", loc:"", time:"20:00", prelimTime:"17:00", fights:${JSON.stringify(fights)}}];\nvar RESULTS_ARCHIVE={};\nvar RANKINGS={};\n`;
+const pick = (uid, who, i, side, method = "", confidence = 0) => ({ user_id: uid, nickname: who, event_date: D, f1: FIGHTS[i].f1.n, f2: FIGHTS[i].f2.n, pick: side ? FIGHTS[i].f2.n : FIGHTS[i].f1.n, method, confidence, bonus_pick: null, promotion: "ufc" });
+// Ana: all three, the method and an underdog. Bo: two. Cy: one. Di: none right, in no room.
+const PICKS = [pick("ana", "🥊 Ana", 0, 0, "KO/TKO"), pick("ana", "🥊 Ana", 1, 1), pick("ana", "🥊 Ana", 2, 0),
+  pick("bo", "🐻 Bo", 1, 1), pick("bo", "🐻 Bo", 2, 0), pick("cy", "🦊 Cy", 2, 0), pick("di", "🐍 Di", 2, 1)];
+const DB = { picks: PICKS, rooms: [{ id: "r1", name: "Garage Crew" }, { id: "r2", name: "Work" }],
+  room_members: ["ana", "bo", "cy", "zed"].map((u) => ({ room_id: "r1", user_id: u })).concat(["ana", "zed"].map((u) => ({ room_id: "r2", user_id: u }))),
+  room_matchups: [{ room_id: "r1", user_a: "ana", user_b: "bo" }, { room_id: "r1", user_a: "cy", user_b: null }] };
+let log = [], pushes = [], js = data(FIGHTS), failFor = "", reads = 0;
+globalThis.fetch = async (url, init) => {
+  url = String(url);
+  if (/data\.js/.test(url)) return new Response(js, { status: 200 });
+  const t = /\/rest\/v1\/([\w/]+)/.exec(url);
+  if (t && t[1] === "notif_log") { if (init && init.method === "POST") { log.push(JSON.parse(init.body).type); return new Response("", { status: 201 }); } return new Response(JSON.stringify(log.map((type) => ({ type }))), { status: 200 }); }
+  if (t && DB[t[1]] && !(init && init.method)) { if (t[1] === "picks" && /nickname/.test(url)) reads++; return new Response(JSON.stringify(DB[t[1]]), { status: 200 }); }
+  if (/functions\/v1\/send-push/.test(url)) { const b = JSON.parse(init.body); if (/^night-/.test(b.type)) { if (b.type === "night-" + failFor) return new Response("{}", { status: 429 }); pushes.push(b); log.push(b.type); } return new Response(JSON.stringify({ sent: 1 }), { status: 200 }); }
+  return new Response("[]", { status: 200 });
+};
+let handler = null;
+globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (h) => { handler = h; } };
+const load = async (f) => {
+  const { code } = await transform(readFileSync(join(ROOT, f), "utf8"), { loader: "ts", format: "esm" });
+  return "data:text/javascript;base64," + Buffer.from(code.replace(/from "\.\.\/_shared\/([\w-]+\.js)"/g, (_m, x) => `from "${pathToFileURL(join(ROOT, "supabase/functions/_shared", x)).href}"`)).toString("base64");
+};
+const mod = await import(await load("supabase/functions/send-reminders/index.ts"));
+const at = async (iso) => {
+  NOW = RealDate.parse(iso); globalThis.Date = FakeDate; pushes = [];
+  try { return (await (await handler(new Request("https://fn/x", { method: "POST", headers: { Authorization: "Bearer s" } }))).json()).night; } finally { globalThis.Date = RealDate; }
+};
+
+// When. Nov 15 11:00 EST is 16:00 UTC.
+check("due from 11 AM to 8 PM ET the next day, summer time too", !mod.nightDue(D, Date.parse("2026-11-15T15:59:00Z")) && mod.nightDue(D, Date.parse("2026-11-15T16:01:00Z")) && !mod.nightDue(D, Date.parse("2026-11-16T01:01:00Z")) && mod.nightDue("2026-07-11", Date.parse("2026-07-12T15:01:00Z")));
+await at("2026-11-15T05:00:00Z"); check("nothing the same night", !pushes.length);
+js = data([bout("Ann One", "Bea Two", "", "", {}, "Main Event"), ...FIGHTS.slice(1)]);
+await at("2026-11-15T16:02:00Z"); check("nothing while a result is still to come, and it isn't marked done", !pushes.length && !log.length);
+
+// What it says.
+js = data(FIGHTS); failFor = "cy";
+await at("2026-11-15T16:04:00Z");
+const by = Object.fromEntries(pushes.map((p) => [p.include_user_ids.join(), p]));
+check("one push a player, to that player alone", pushes.length === 3 && by.ana && by.bo && by.di && pushes.every((p) => p.type === "night-" + p.include_user_ids[0] && p.event_date === D && p.url === "./"));
+check("your score is the board's: 3 right + method + underdog bonus", by.ana && by.ana.title === "🌅 Your night: 3 of 3, 4 points", by.ana && by.ana.title);
+check("winning your room, and your matchup", by.ana && by.ana.body === "You won the night in Garage Crew. You beat Bo 4 to 2. Your recap is ready.", by.ana && by.ana.body);
+check("the other side of it", by.bo && by.bo.title === "🌅 Your night: 2 of 2, 2 points" && by.bo.body === "2nd of 3 in Garage Crew. Ana beat you 4 to 2. Your recap is ready.", by.bo && by.bo.body);
+check("no room: just the score", by.di && by.di.title === "🌅 Your night: 0 of 1, 0 points" && by.di.body === "Your recap is ready.", by.di && JSON.stringify(by.di));
+check("no fighter is named: spoilers off gets it too", pushes.every((p) => !p.safe_title && !FIGHTS.some((f) => [f.f1.n, f.f2.n].some((n) => (p.title + p.body).includes(n.split(" ")[1])))));
+
+// Once.
+check("a push that failed leaves the card open", !log.includes("night-done"));
+failFor = ""; await at("2026-11-15T16:06:00Z");
+check("the next run sends only the one that failed, then closes the card", pushes.length === 1 && pushes[0].include_user_ids[0] === "cy" && /^3rd of 3 in Garage Crew\. Your recap/.test(pushes[0].body) && log.includes("night-done"), JSON.stringify(pushes));
+reads = 0; await at("2026-11-15T16:08:00Z"); check("after that, nothing is sent or even read", !pushes.length && reads === 0);
+
+// send-push.
+const sp = readFileSync(join(ROOT, "supabase/functions/send-push/index.ts"), "utf8");
+const re = (n) => new RegExp(new RegExp("const " + n + " = /(.+)/;").exec(sp)[1]);
+check("send-push knows the type, and only our own functions may send it", re("TYPE_RE").test("night-0b1c-2d") && re("SERVICE_ONLY").test("night-0b1c-2d") && !re("SOCIAL").test("night-0b1c-2d") && !re("REBUILT").test("night-0b1c-2d"));
+check("the Fight results switch turns it off", /\/\^\(result:\|night-\)\/\.test\(type\)\) return "result"/.test(sp) && /k:"result"[^}]*the morning after/.test(readFileSync(join(ROOT, "index.html"), "utf8")));
+if (failures) { console.error(`\ncheck-night: ${failures} failed`); process.exit(1); }
+console.log("\ncheck-night: your night, once, the morning after.");

@@ -29,6 +29,7 @@ one** push per logical event.
 | **Challenge** (sent / accepted) | Sender's browser → `send-push` (`include_user_ids`) | Sender only | ✅ (also lands in in-app inbox regardless) |
 | **Trash talk** | Sender's browser → `send-push` | Sender only | ✅ |
 | **Fight result** (won / lost) | `check-results` cron **+** `scrape.py` **+** client live-poll | No (cron path) | ✅ |
+| **Your night** (your score, place in your room and matchup, 11 AM ET the day after a card) | `send-reminders` cron, once every result is in (`nightNotes`) | No (cron path) | ✅ |
 | **Main/Prelim reminder** ("starting in <1 hr") | `send-reminders` cron **+** client `checkNotifSchedule` | No (cron path) | ✅ |
 | **Local fight-night reminder** (`fireNotif`) | Client `setTimeout` only | Yes — dies when app closes | ❌ (foreground nicety only) |
 
