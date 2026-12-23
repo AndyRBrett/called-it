@@ -100,10 +100,24 @@ else {
     check("\"if they all hit\" is the scorer's own total", d.best === d.want && d.text.includes(d.want + " points"), `${d.best} vs ${d.want}`);
     check("it names the lock and the boldest underdog", /Riding on Vega/.test(d.text) && /Boldest call: Vega, \+260/.test(d.text), d.text);
     check("it offers what's left (a method, a lock, reminders, a room) and nothing that's done", /1 pick has no method/.test(d.text) && /1 lock left/.test(d.text) && /Remind me/.test(d.text) && /Start a room/.test(d.text) && !/to pick/.test(d.text) && d.cta === "Share my card", d.text);
+    // The Bonus Pick is part of the card: set here, sent with every pick row,
+    // counted in the total, and read back in words once the winners are posted.
+    await page.selectOption("#fnDoneBody .fotn-sel", "Eve Park");
+    await page.waitForTimeout(300);
+    const bp = await page.evaluate(() => {
+      const ev = window.__ev, said = (won, over, date) => { ev.fotn = won; const f = ev.fights[0]; f.winner = over ? "Rosa Vega" : ""; const keep = [ev.date, _eventFinished]; if (date) ev.date = date; _eventFinished = () => over;
+        const r = bonusSaid(ev.date, "Eve Park"), none = bonusSaid(ev.date, ""); [ev.date, _eventFinished] = keep; f.winner = ""; delete ev.fotn; return [r && r.text, none && none.text, r && r.hit]; };
+      const best = fnCardSum(fnEv).best; render(); const onCard = document.querySelector(".fotn-row .fotn-sel").value;
+      ev.fotn = ["Eve Park", "Rosa Vega"]; render(); const row = document.querySelector(".fotn-row").innerText; delete ev.fotn; render();
+      return { best, saved: preds_fotn["fotn_" + ev.date], onCard, row, open: said(undefined, false, "2027-01-16"), wait: said(undefined, true, "2027-01-16"), old: said(undefined, true, "2026-12-12"), hit: said(["Eve Park", "Rosa Vega"], true), miss: said(["Rosa Vega", "Mia Stone", "Joy Reed"], true) }; });
+    check("the Bonus Pick can be set at the end, and adds its point to the total", bp.saved === "Eve Park" && bp.onCard === "Eve Park" && bp.best === d.want + 1, JSON.stringify(bp));
+    check("…it goes up with the card's picks", stored.size === 3 && [...stored.values()].every((p) => p.bonus_pick === "Eve Park"), JSON.stringify([...stored.values()]));
+    check("…and says nothing early, then waiting, right or who won", bp.open[0] === null && bp.old[0] === null && /aren't posted yet/.test(bp.wait[0]) && bp.wait[1] === null && bp.hit[2] && /^Park won one: \+1 point$/.test(bp.hit[0]) && bp.miss[0] === "Park missed out. Won by Vega, Stone and Reed" && bp.miss[1] === "Won by Vega, Stone and Reed" && /Park won one/.test(bp.row), JSON.stringify(bp));
+    await page.evaluate(() => { fnDone(true); });
     await page.click(".fnd-row >> nth=0"); s = await st();
     check("the method row goes to the fight that needs one", s.i === 0 && !/fn-mode-done/.test(s.cls), JSON.stringify(s));
     const part = await page.evaluate(() => { delete preds[pk(fnEv, fnFights[1])]; fnDone(true); const b = document.getElementById("fnDoneBody"); return { t: b.innerText, cta: b.querySelector(".cd-cta").textContent }; });
-    check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish my picks", JSON.stringify(part));
+    check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish your picks", JSON.stringify(part));
     await page.click("#fnDoneBody .cd-cta"); s = await st();
     check("…at the fight without a pick", s.i === 1 && s.pick === null);
     // The last thing to do is sharing: it must show with nothing else left.
@@ -113,7 +127,7 @@ else {
       const t = [...document.querySelectorAll("#fnDoneBody .fnd-row")].map((b) => b.textContent);
       [_rooms, _pushOn, locksOn] = keep; delete preds_method[pk(fnEv, fnFights[0])]; fnDone(false); return t;
     });
-    check("a part-picked card with nothing else left still offers to share", lone.length === 1 && /Share what I have/.test(lone[0]), JSON.stringify(lone));
+    check("a part-picked card with nothing else left still offers to share", lone.length === 2 && /^🎁Bonus Pick/.test(lone[0]) && /Share what I have/.test(lone[1]), JSON.stringify(lone));
     // Picks the account hasn't got aren't called.
     const sent = await page.evaluate(() => {
       const keep = pickSendState, k = fnFights.map((f) => pk(fnEv, f)), s = {}; pickSendState = (x) => s[x] || "";
@@ -227,6 +241,10 @@ else {
     });
     check("on fight night a later fight is picked from Live, and closing that lands back on Live", lv.from && lv.none && lv.one === "Make your pick" && lv.pickView && lv.back && lv.two === "Add how it ends" && lv.shut, JSON.stringify(lv));
     check("tonight's standings open on your own place", lv.mine, JSON.stringify(lv));
+    // An empty board's button must land on the pick screen, not behind the board.
+    const eb = await page.evaluate(() => { goTab("league"); const el = lbEmptyEl("No picks yet.", "Make your picks", _lbGoPick), body = document.getElementById("lbBody"); body.textContent = ""; body.appendChild(el);
+      el.querySelector("button").click(); const top = document.elementFromPoint(195, 200); const r = { pick: !!top && !!top.closest("#fnMode"), board: document.getElementById("lbPanel").classList.contains("open"), same: fnEv === window.__ev }; closeFN(); return r; });
+    check("\"Make your picks\" on an empty board opens the pick screen in front", eb.pick && !eb.board && eb.same, JSON.stringify(eb));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }

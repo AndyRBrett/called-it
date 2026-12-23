@@ -162,7 +162,7 @@
           out.push({
             id: id, promotion: "ufc", name: a.name || ("UFC — " + date), date: date, venue: "", location: "",
             broadcast: "", segments: [{ id: "main", name: "Main Card", time: null }], source: "archive",
-            fotn: null, slug: "",
+            fotn: a.fotn || null, slug: "",
             bouts: (a.fights || []).map(function (f, i) {
               return makeBout(id, i, {
                 label: f.lbl || (i < 5 ? "Main Card" : "Prelim"), division: f.wc || "", winner: f.winner,
@@ -185,7 +185,7 @@
           if ((same(f.f1, a) && same(f.f2, b)) || (same(f.f1, b) && same(f.f2, a))) {
             var id = "ufc:" + date + ":archive";
             var ev = { id: id, promotion: "ufc", name: arc.name || ("UFC — " + date), date: date, venue: "", location: "",
-              broadcast: "", segments: [{ id: "main", name: "Main Card", time: null }], source: "archive", fotn: null, slug: "", bouts: [] };
+              broadcast: "", segments: [{ id: "main", name: "Main Card", time: null }], source: "archive", fotn: arc.fotn || null, slug: "", bouts: [] };
             var bt = makeBout(id, k, {
               label: f.lbl || (k < 5 ? "Main Card" : "Prelim"), division: f.wc || "", winner: f.winner,
               method: f.method, state: f.winner ? "post" : "pre", raw: f,
@@ -335,6 +335,16 @@
       return null;
     }
 
+    // The Bonus Pick belongs to the card, not the bout its row sits on: a bout
+    // that was cancelled or a no contest never reaches the archive, and the
+    // board still pays the bonus. So it is read by date.
+    function bonusHit(promo, r, rules) {
+      return !!r.bonus_pick && events.some(function (ev) {
+        return ev.promotion === promo && ev.date === r.event_date &&
+          [].concat(ev.fotn || []).some(function (n) { return rules.same(n, r.bonus_pick); });
+      });
+    }
+
     // Picks rows (the Supabase `picks` table) → normalized, resolved picks.
     // Identity is user_id, falling back to nickname — the board's own key.
     function resolvePicks(rows, promo) {
@@ -352,6 +362,7 @@
           date: r.event_date, pick: r.pick, method: r.method || "", locked: !!rules.isLock(r),
           updatedAt: r.updated_at || null, event: hit ? hit.event : null, bout: bout || null, side: mine,
           decided: decided, correct: decided ? rules.same(res.winner, r.pick) : null,
+          bonusHit: bonusHit(promo, r, rules),
           points: decided ? rules.score({ raw: r, pick: r.pick, method: r.method }, bout) : 0,
           raw: r
         });

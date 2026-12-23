@@ -1692,6 +1692,48 @@ def _undecided_result(a, b, rest):
             "method": norm_method(method), "round": rnd, "undecided": True}
 
 
+# Bonus Pick pays from this card on (Andy, 2026-12-23): earlier standings were
+# settled without it, so an earlier card never gets its winners filled in.
+BONUS_FROM = "2027-01-16"
+# How long a finished card is still asked for its bonuses when the page has
+# none yet. Results stop being re-read after four days; bonuses can be late.
+BONUS_WAIT_DAYS = 14
+
+
+def parse_bonuses(wikitext):
+    """Who won the night's main bonuses, off an event page's "Bonus awards".
+
+    Two lines count, Fight of the Night (both fighters) and Performance of the
+    Night, the same way on every 2026 page:
+
+        *'''Fight of the Night: John Yannis vs. Malcolm Wellmaker'''
+        *'''Performance of the Night: Diego Lopes''' and '''Alex Pereira'''
+
+    The smaller finish bonus is only prose there and doesn't count, nor does a
+    one-off sponsor award on a line of its own. "No bonus awarded" gives no
+    name. Names come back as the page spells them (ASCII), in page order.
+    """
+    m = re.search(r"^==\s*Bonus awards?\s*==\s*$(.*?)(?=^==[^=]|\Z)", wikitext or "",
+                  re.DOTALL | re.IGNORECASE | re.MULTILINE)
+    if not m:
+        return []
+    body = re.sub(r"<!--.*?-->|<ref[^>]*/>|<ref[^>]*>.*?</ref>", "", m.group(1), flags=re.DOTALL)
+    out = []
+    for line in body.split("\n"):
+        if not line.strip().startswith("*"):
+            continue
+        # Bold and italic marks go first: they sit inside the names' line.
+        text = clean_wiki(re.sub(r"'{2,}", "", line.strip().lstrip("*")))
+        b = re.match(r"(?:Fight|Performance)s? of the Night\s*:\s*(.*)$", text, re.IGNORECASE)
+        if not b or re.search(r"\bno bonus|\bnot? awarded|^n/?a$|^none\b", b.group(1), re.IGNORECASE):
+            continue
+        for name in re.split(r"\s+vs?\.?\s+|\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*", b.group(1)):
+            name = name.strip(" .\t")
+            if len(name) > 1 and name not in out:
+                out.append(name)
+    return out
+
+
 def _parse_results_mma_template(wikitext):
     results = []
     for block in re.finditer(
@@ -3045,6 +3087,10 @@ def update_results_archive(doc, now):
         entry = {"name": ev["name"], "fights": fights}
         if ev["date"] >= BINGO_ARCHIVE_FROM:
             entry["bingo"] = _bingo_snapshot(ev)
+        # Bonus winners: a right Bonus Pick must keep its point once the card
+        # has left EVENTS.
+        if ev.get("fotn"):
+            entry["fotn"] = list(ev["fotn"])
         if archive.get(ev["date"]) != entry:
             changed += 1
         archive[ev["date"]] = entry
@@ -4675,6 +4721,35 @@ def correct_results(doc, results):
             break
     return count
 
+
+def inject_bonuses(ev, names):
+    """Put the bonus winners on one event, as its own card spells them.
+
+    A name must belong to exactly one fighter on the card: in full first, then
+    by the usual loose match when only one fits (two Rodriguezes on a card is
+    ordinary). One that fits nobody, or more than one, is left out and warned
+    about rather than guessed. An empty reading never clears a known one; a
+    changed one replaces it. Edits `ev`; returns 1 when it changed.
+    """
+    if ev["date"] < BONUS_FROM or not names or len(names) > 8:
+        return 0
+    card = [s["name"] for f in ev.get("fights", []) for s in (f["f1"], f["f2"])]
+    won = []
+    for name in names:
+        hit = [n for n in card if clean(n).lower() == clean(name).lower()]
+        hit = hit or [n for n in card if names_match(n, name)]
+        if len(hit) != 1:
+            print(f"WARNING: bonus winner {name!r} is {'not on' if not hit else 'more than one fighter on'} "
+                  f"{ev['name']}; left out", file=sys.stderr)
+            continue
+        if hit[0] not in won:
+            won.append(hit[0])
+    if not won or sorted(ev.get("fotn") or []) == sorted(won):
+        return 0
+    ev["fotn"] = won
+    print(f"  Bonuses: {', '.join(won)}", file=sys.stderr)
+    return 1
+
 # ---------------------------------------------------------------------------
 # Cards already published
 # ---------------------------------------------------------------------------
@@ -4754,7 +4829,10 @@ def step_inject_results(doc, now):
             ed = datetime.strptime(ev_date, "%Y-%m-%d").replace(tzinfo=timezone.utc)
         except ValueError:
             continue
-        if ed < now - timedelta(days=4) or ed > now + timedelta(hours=6):
+        # A finished card still missing its bonuses is asked for a while longer.
+        late = (ev_date >= BONUS_FROM and not ev.get("fotn")
+                and ed >= now - timedelta(days=BONUS_WAIT_DAYS))
+        if (ed < now - timedelta(days=4) and not late) or ed > now + timedelta(hours=6):
             continue
         print(f"Checking results: {ev_name}", file=sys.stderr)
         slug = ev.get("slug") or _wiki_event_slug(ev_name)
@@ -4774,6 +4852,8 @@ def step_inject_results(doc, now):
                 for r in decided:
                     r["event_date"] = ev_date
                 new_results.extend(decided)
+        if wt:
+            total_injected += inject_bonuses(ev, parse_bonuses(wt))
         # ESPN backup: only bouts Wikipedia hasn't finished yet. Runs after
         # Wikipedia so Wikipedia's reading always wins. Remove before any App
         # Store launch (see RESULTS_ESPN).
@@ -5257,6 +5337,11 @@ def step_build_events(doc, now):
                 print(f"  Rematch detected: {f1n} vs {f2n}", file=sys.stderr)
 
     new_events = _dedupe_events(new_events)
+    # Rebuilt from the page's bouts, so a card's bonus winners are carried over.
+    won = {(ev["name"], ev["date"]): ev["fotn"] for ev in _doc_events(doc) if ev.get("fotn")}
+    for ev in new_events:
+        if won.get((ev["name"], ev["date"])):
+            ev["fotn"] = won[(ev["name"], ev["date"])]
 
     doc["EVENTS"] = new_events
     doc["FIGHTER_STATS"] = stats_cache

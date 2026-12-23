@@ -73,6 +73,7 @@ other.
 | `npm run check:howto` | a phone's first ever open greeting a new player with the changelog, the welcome showing twice or to someone who already had the app, or How to play stating a point value scoring.js doesn't |
 | `npm run check:menu` | a menu row landing outside the five groups, the themes unfolding by default, or FightBot's guide describing an older order |
 | `npm run check:pickflow` | the pick screen ignoring a tap on the other fighter (a mistap that can't be fixed), lighting Live instead of Picks, a progress bar out of step with the picks, the last fight stopping dead, or the finished-card summary stating a total `pickPts` doesn't |
+| `npm run check:reviewpath` | anything on the App Review walk breaking or moving: avatar → Sign In / Link Email, the password box standing in for the code button (that address only), the Terms tick, a wrong then a right password, and every tab and row the review notes in `docs/APP-STORE-LISTING.md` name (stubbed server, made-up password) |
 | `npm run check:clock` | a card's start time printed in Eastern time to a player somewhere else, without its zone, on the wrong side of a clock change, or without the day when it falls on another date there |
 | `npm run check:home` | the home screen hiding the next card or a card a search matched, closing a card again on a redraw, fighters starting on different lines, or a button in the browser's own font |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
@@ -787,6 +788,26 @@ names on one date independently; `bonus_pick` stays UFC-only. Deploy order doesn
 matter (no rows yet means the fallback; a function deployed first just gets a 404 on
 the new tables and reports it in `sportLocks`), but **the migration is applied to
 Supabase by hand and the function needs a Supabase deploy**, not just a push.
+
+## The Bonus Pick pays once the page lists the winners
+
+From the 2027-01-16 card on (`BONUS_FROM`, in `scrape.py` and `scoring.js`), a
+right `bonus_pick` is +1. `scrape.parse_bonuses` reads the Fight of the Night
+and Performance of the Night lines under "Bonus awards" on the same event page
+the results come from (nothing new is fetched or paid for), and
+`inject_bonuses` writes them to the event as `fotn`, a list of names spelled as
+the card spells them. `update_results_archive` keeps the list, so the point
+outlives the card's 30 days in `EVENTS`.
+
+- **No list means not posted yet, never "wrong".** A card is asked for up to
+  `BONUS_WAIT_DAYS`; an empty reading never clears a known one.
+- A name that fits nobody on the card, or two fighters, is left out with a
+  warning. The finish bonuses and a sponsor's one-off award don't count.
+- **`bonusWinners` / `bonusHit` in `scoring.js` are the only comparison**: the
+  board, Wrapped, season awards, the recap and (through the engine's
+  `bonusHit`) Fight IQ all read it. The belt scores fights only.
+- A card before `BONUS_FROM` is never filled in: its standings were settled
+  without the point.
 
 ## A refused renewal signs an account out; it never replaces it
 

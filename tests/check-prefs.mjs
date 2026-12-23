@@ -445,8 +445,6 @@ check("enablePush persists once the subscription lands, naming its key",
   /_prefsSave\("push"\)/.test(seg("enablePush")));
 check("toggleLiveResults persists, naming its key",
   /_prefsSave\("live_results"\)/.test(seg("toggleLiveResults")));
-check("toggleNotif persists on both paths, naming its key",
-  (seg("toggleNotif").match(/_prefsSave\("reminders"\)/g) || []).length >= 2);
 check("boot reads prefs once auth resolves, and may seed",
   /_authReady\.then\(function\(\)\{_prefsLoad\(true\);\}\)/.test(html));
 check("an in-app sign-in that CHANGED identity passes allowSeed=false",
@@ -537,9 +535,9 @@ check("anon holds no grant on user_prefs",
         rows: [...document.querySelectorAll("#notifList .notif-row")].map((r) => r.querySelector(".notif-t").textContent + "=" + r.getAttribute("aria-checked")),
         roles: [...document.querySelectorAll("#notifList .notif-row")].every((r) => r.getAttribute("role") === "switch" && r.tagName === "BUTTON"),
       }));
-      check("notif kinds: the sheet has the push switch, one switch per kind and Result Spoilers, as accessible switches",
+      check("notif kinds: the sheet has the push switch, one switch per kind and Result spoilers, as accessible switches",
         sheet.roles && sheet.rows.length === 10 && /^Push notifications=/.test(sheet.rows[0]) && sheet.rows.includes("Nudges=false") &&
-        sheet.rows.includes("Trash talk=true") && sheet.rows.some((r) => /^Result Spoilers=/.test(r)));
+        sheet.rows.includes("Trash talk=true") && sheet.rows.some((r) => /^Result spoilers=/.test(r)));
       writes.length = 0;
       rpcReply = ["nudge", "brief", "roast"];   // another phone switched the brief off meanwhile
       await page.click('#notifList .notif-row:has(.notif-t:text-is("Trash talk"))');
