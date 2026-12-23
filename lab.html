@@ -1172,7 +1172,7 @@ function studyRow(ico,b,lines){
 }
 function viewWeek(root){
   var ev=L.engine.nextEvent(new Date(),"ufc");
-  if(!ev){root.appendChild(card(null,h("div",{class:"empty",text:"No upcoming card on the schedule."})));return;}
+  if(!ev){root.appendChild(card(null,h("div",{class:"empty",text:"No upcoming UFC card yet."})));schedule(root);return;}
   var raw=null;EVENTS.forEach(function(e){if(e.date===ev.date&&e.name===ev.name)raw=e;});
   var intel=raw&&L.intel?L.kernel.intelItemsFor(L.intel,raw):[];
   var mine=L.picks.filter(function(p){return p.player===L.me;});
