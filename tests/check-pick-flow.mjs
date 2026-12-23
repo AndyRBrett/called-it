@@ -132,12 +132,14 @@ else {
       delete preds[a[0]]; openPicksSheet(); const cta = document.getElementById("psCta").textContent; preds[a[0]] = a[1]; renderPicksSheet(); const cta2 = document.getElementById("psCta").textContent, how = [...document.querySelectorAll("#psList .ps-st")].map((e) => e.textContent);
       preds_method = {}; renderPicksSheet(); document.getElementById("psCta").click(); const from = fnIdx; openPicksSheet(); preds_method = { [b[0]]: "Dec" };
       fnEv.fights[0].winner = "Rosa Vega"; fnEv.fights[0].method = "KO/TKO"; preds_method[c[0]] = "KO/TKO"; renderPicksSheet(); const paid = document.querySelector("#psList .ps-st").textContent;
+      const send = pickSendState; pickSendState = (k) => k === c[0] ? "missed" : ""; renderPicksSheet(); const late = document.querySelector("#psList .ps-st").textContent, sum = document.getElementById("psSum").textContent; pickSendState = send;
       const want = pickPts({ pick: "Rosa Vega", method: "KO/TKO", confidence: preds_conf[c[0]] || 0, event_date: fnEv.date }, { winner: "Rosa Vega", method: "KO/TKO", odds: fnEv.fights[0].odds, f1n: "Rosa Vega", f2n: "Mia Stone" });
-      fnEv.fights[0].winner = ""; fnEv.fights[0].method = ""; closePicksSheet(); [preds, preds_method] = keep; closeFN(); return { o, last, done, m, by, cta, cta2, how, paid, want, from };
+      fnEv.fights[0].winner = ""; fnEv.fights[0].method = ""; closePicksSheet(); [preds, preds_method] = keep; closeFN(); return { o, last, done, m, by, cta, cta2, how, paid, want, from, late, sum };
     });
     check("Next goes from missing pick to missing pick, then to the summary", gap.o.join() === "0,2" && gap.last === "Finish" && gap.done, JSON.stringify(gap));
     check("...the same for missing methods, and a tapped bar goes one by one again", gap.m.join() === "0,2" && gap.by === 1, JSON.stringify(gap));
     check("the Picks tab says which picks still need a method, and what a finished fight paid", gap.cta === "Finish your picks" && gap.cta2 === "Finish your methods" && gap.from === 0 && gap.how.join() === "+ How ›,,+ How ›" && gap.paid === "✓ +" + gap.want, JSON.stringify(gap));
+    check("...and a pick that missed its lock paid nothing", gap.late === "Didn't count" && !/right/.test(gap.sum), JSON.stringify([gap.late, gap.sum]));
     // Choosing how it ends moves on by itself; touching anything stops it, and a
     // phone set to less motion never does it.
     const auto = await page.evaluate(async () => {

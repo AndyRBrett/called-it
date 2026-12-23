@@ -262,6 +262,12 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
       await page.evaluate(() => { _acctPending = window.__was; openAcct(); });
       await page.locator("#acctCode").pressSequentially("123456");
       check("typing a code waits for the button", !writes.some((w) => /\/auth\/v1\/verify/.test(w.url)));
+      // Changing the email while a code is being checked drops that answer.
+      const walked = await page.evaluate(async () => { const was = _acctPending, uid = USER_ID; acctVerify(); acctOtherEmail(); await new Promise((r) => setTimeout(r, 400));
+        const o = { same: USER_ID === uid, err: document.getElementById("acctErr").style.display, busy: document.getElementById("acctVerifyBtn").disabled, open: document.getElementById("acctBg").classList.contains("open") };
+        _acctPending = was; openAcct(); return o; });
+      check("changing the email while a code is being checked leaves a clean sheet", walked.same && walked.err === "none" && !walked.busy && walked.open, JSON.stringify(walked));
+      writes.length = 0;
       await page.fill("#acctCode", "");
       await page.fill("#acctCode", "123456");   // pasted, or filled in by the phone
       await page.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem("ufc_terms") || "null"); } catch (e) { return false; } }, null, { timeout: 5000 }).catch(() => {});

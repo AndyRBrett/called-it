@@ -5544,6 +5544,7 @@ function renderPicksSheet(){
     var st=document.createElement("span");st.className="ps-st";
     if(decided){
       if(!f.winner){st.textContent=_noWinnerLbl(f);}
+      else if(mine&&pickSendState(ak)==="missed"){st.textContent="Didn't count";}
       else if(mine){done++;if(_psResult(st,{pick:mine,method:preds_method[ak]||"",confidence:preds_conf[ak]||0,event_date:ev.date},{winner:f.winner,method:f.method,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
@@ -6940,6 +6941,7 @@ function _otpWaiting(){
 function _acctStep(on){
   document.getElementById("acctBg").classList.toggle("code-step",!!on);
   document.getElementById("acctCodeWrap").style.display=on?"block":"none";
+  _acctCodeLen=String(document.getElementById("acctCode").value||"").trim().length;
   if(!on)return;
   document.getElementById("acctEmail").value=_acctPending.email;
   document.getElementById("acctAgree").checked=true;   // no code goes out without the tick
@@ -6949,6 +6951,7 @@ function _acctStep(on){
 function _otpResume(){if(!_sessEmail()&&_otpWaiting()&&!(typeof _anyOverlayOpen==="function"&&_anyOverlayOpen()))openAcct();}
 function acctOtherEmail(){
   _acctPending=null;_otpSave(null);_acctStep(false);
+  var vb=document.getElementById("acctVerifyBtn");vb.disabled=false;vb.textContent="Verify code";
   document.getElementById("acctErr").style.display="none";
   document.getElementById("acctDesc").textContent="Enter your email and we'll send a one-time code. No password.";
   var e=document.getElementById("acctEmail");e.value="";e.focus();
@@ -7087,10 +7090,14 @@ function acctVerify(){
   btn.disabled=true;btn.textContent="Verifying…";
   var hdrs={apikey:SUPABASE_ANON,"Content-Type":"application/json"};
   if(_acctPending.type==="email_change")hdrs.Authorization=_authBearer();
-  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:hdrs,body:JSON.stringify({type:_acctPending.type,email:_acctPending.email,token:code,gotrue_meta_security:{}})})
+  // Held here: "Use another email" can clear _acctPending while this is out.
+  // The answer is then for a sign-in they walked away from, so it's dropped.
+  var ask=_acctPending;
+  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:hdrs,body:JSON.stringify({type:ask.type,email:ask.email,token:code,gotrue_meta_security:{}})})
     .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.msg||j.error_description))||"verify "+r.status);return j;});})
     .then(function(raw){
-      var prevId=USER_ID,email=_acctPending.email;
+      if(_acctPending!==ask)return;
+      var prevId=USER_ID,email=ask.email;
       if(raw.access_token)_adoptSession(raw,null);
       btn.disabled=false;btn.textContent="Verify code";
       _acctPending=null;_otpSave(null);
@@ -7098,7 +7105,7 @@ function acctVerify(){
       closeAcct();
       _postSignIn(prevId,email);
     })
-    .catch(function(){btn.disabled=false;btn.textContent="Verify code";errEl.textContent="That code is wrong or has expired. Check it, or send a new one.";errEl.style.display="block";});
+    .catch(function(){if(_acctPending!==ask)return;btn.disabled=false;btn.textContent="Verify code";errEl.textContent="That code is wrong or has expired. Check it, or send a new one.";errEl.style.display="block";});
 }
 // Which Terms the account agreed to, and when: kept on this device and on the
 // account's own login (Supabase user metadata, owner-only, erased with the
