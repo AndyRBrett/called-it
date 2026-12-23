@@ -152,6 +152,52 @@ try {
     return { order: [/your night/i, /8\/12/, /9\.5/, /#2\s*of 5/, /stories/i, /standings/i].map((r) => t.search(r)), upset: /Best upset/.test(t), h: g.height };
   });
   check("the card recap leads with your night, and leaves out an upset you didn't have", rc.order.every((x, i) => x >= 0 && (!i || x > rc.order[i - 1])) && !rc.upset && rc.h >= 44, JSON.stringify(rc));
+  // The recap says how your matchup came out, and leads on to the next card.
+  const on = await page.evaluate(() => {
+    const keep = [roomStripRoom, mmBrief, preds, _commRows], last = EVENTS.filter((e) => evConcluded(e)).pop() || EVENTS[0], nx = currentEvent(Date.now());
+    const show = (date) => renderCardRecap({ date, evName: "x", title: { holder: "Vic", changed: true, pts: 9 }, stories: [], me: { correct: 1, total: 2, pts: 1, cardRank: 2, of: 5, rankBefore: 3, rankAfter: 2, upset: null }, standings: [] });
+    const btn = () => document.getElementById("rc-gotit-btn").textContent, mu = () => document.getElementById("rc-mu").textContent;
+    preds = {}; roomStripRoom = () => null; show("2000-01-01"); const go = btn(), none = mu();
+    roomStripRoom = () => ({ id: "r", name: "Crew", members: [] }); mmBrief = () => ({ m: { foe: "z", me: 11.5, them: 9, res: "w" }, state: "final", name: "Riley" });
+    _rcMuSync(last.date); const won = mu(); rcGo(); const picking = fnModeOpen() && fnEv === nx && !document.getElementById("recap-overlay").classList.contains("open"); closeFN();
+    preds = { [pk(nx, nx.fights[0])]: nx.fights[0].f1.n }; show("2000-01-01"); const plain = btn(); rcGo(); const shut = !fnModeOpen();
+    [roomStripRoom, mmBrief, preds, _commRows] = keep; return { go, none, won, picking, plain, shut };
+  });
+  check("the recap says how your matchup came out, and its button starts the next card you haven't picked", on.go === "Pick the next card" && on.none === "" && on.won === "🆚 vs. RileyWon 11.5–9" && on.picking && on.plain === "Got it" && on.shut, JSON.stringify(on));
+  const nr = await page.evaluate(async () => {
+    const keep = [_sessEmail, _roomRpc, roomsLoad, _rooms, _roomsFor, shareRoom], r = { id: "r9", name: "Fight Pals", code: "QWERTY2345", owner_id: USER_ID, members: [{ user_id: USER_ID }] }; let shared = "";
+    _sessEmail = () => "a@b.c"; _roomsFor = USER_ID; _rooms = []; roomsLoad = () => Promise.resolve(); _roomRpc = () => { _rooms = [r]; return Promise.resolve(r); }; shareRoom = (id) => { shared = id; };
+    openRoomSheet(); const alone = document.getElementById("roomList").textContent; document.getElementById("roomNewName").value = "Fight Pals"; roomCreateSubmit(); await new Promise((x) => setTimeout(x, 60));
+    const box = document.getElementById("roomList"), said = box.textContent, forms = document.getElementById("roomForms").style.display; box.querySelector(".nm-btn").click(); closeRoomSheet(); openRoomSheet(); const again = document.getElementById("roomList").textContent; closeRoomSheet(); selectRoom(null);
+    [_sessEmail, _roomRpc, roomsLoad, _rooms, _roomsFor, shareRoom] = keep; return { alone, said, forms, shared, again };
+  });
+  check("a new room goes straight to its invite", nr.alone === "" && /Fight Pals is ready/.test(nr.said) && /QWERTY2345/.test(nr.said) && nr.forms === "none" && nr.shared === "r9" && !/is ready/.test(nr.again), JSON.stringify(nr));
+  // Challenges start from their own sheet, and a settled one can be run back.
+  const ch = await page.evaluate(() => {
+    const keep = [_lbSorted, _lbShown, _challenges, userName, USER_ID, _chalNextEv, resolveChallenge, fetchChallenges], nx = currentEvent(Date.now());
+    USER_ID = "me"; userName = "🥊 Me"; _chalNextEv = () => nx; fetchChallenges = () => {}; _lbShown = null; _challenges = [];
+    _lbSorted = [{ nickname: "🐺 Riley", user_id: "r" }, { nickname: "🥊 Me", user_id: "me", isMe: true }, { nickname: "🔥 Casey", user_id: "c" }];
+    const board = _lbSorted; _lbSorted = []; openChallengeInbox(); const early = document.querySelectorAll("#chalList .chal-rivals button").length; _lbSorted = board; _chalRivalSync();
+    const late = document.querySelectorAll("#chalList .chal-rivals button").length; closeChalSheet();
+    openChallengeInbox(); const names = [...document.querySelectorAll("#chalList .chal-rivals button")].map((b) => b.textContent).join();
+    document.querySelectorAll("#chalList .chal-rivals button")[1].click(); const to = document.getElementById("chalComposeTitle").textContent;
+    const c = (id) => ({ id, challenger_id: "me", challenger_name: "🥊 Me", target_id: "r", target_name: "🐺 Riley", event_date: "2000-01-0" + id, event_name: "x", stake: "Loser wears my jersey", status: "accepted", created_at: "2000-01-0" + id });
+    resolveChallenge = () => ({ kind: "decided", winner: "🥊 Me", loser: "🐺 Riley" }); _challenges = [c(1), c(2)]; openChallengeInbox();
+    const again = [...document.querySelectorAll("#chalList .chal-act-btn")].filter((b) => /Rematch/.test(b.textContent)); again[0].click();
+    const out = { early, late, names, to, n: again.length, back: document.getElementById("chalComposeTitle").textContent, stake: document.getElementById("chalStakeInput").value };
+    closeChalSheet(); closeLeaderboard(); [_lbSorted, _lbShown, _challenges, userName, USER_ID, _chalNextEv, resolveChallenge, fetchChallenges] = keep; return out;
+  });
+  check("Challenges fills in once the board has loaded", ch.early === 0 && ch.late === 2, JSON.stringify(ch));
+  check("Challenges lists who you can call out, never you, and offers one rematch per rival at the same stakes", ch.names === "⚔️ 🐺 Riley,⚔️ 🔥 Casey" && /Casey/.test(ch.to) && ch.n === 1 && /Riley/.test(ch.back) && ch.stake === "Loser wears my jersey", JSON.stringify(ch));
+  // Another promotion's list moves on to the next open fight, unless motion is off.
+  const go = await page.evaluate(async () => {
+    const keep = [_sportGoTo, _sportPicks, FN_AUTO_MS, window.matchMedia, curSport, sportLocked], went = []; _sportGoTo = (p, e, b) => went.push(b.a); FN_AUTO_MS = 20; curSport = () => "rizin"; sportLocked = (e, b) => b.a === "C";
+    const ev = { date: "2099-01-01", bouts: ["A", "B", "C", "D"].map((a) => ({ a, b: a + "2" })) }, wait = () => new Promise((r) => setTimeout(r, 60)); _sportPicks = { [sportKey("rizin", ev.date, "A", "A2")]: "A", [sportKey("rizin", ev.date, "B", "B2")]: "B" };
+    _sportNextOpen("rizin", ev, ev.bouts[0]); await wait(); const calm = went.length; window.matchMedia = () => ({ matches: false, addEventListener() {} });
+    _sportNextOpen("rizin", ev, ev.bouts[0]); await wait(); const one = went.join(); _sportNextOpen("rizin", ev, ev.bouts[0]); document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); await wait(); const held = went.length;
+    [_sportGoTo, _sportPicks, FN_AUTO_MS, window.matchMedia, curSport, sportLocked] = keep; return { calm, one, held };
+  });
+  check("another promotion's list moves on to the next fight without a pick, and a touch stops it", go.calm === 0 && go.one === "D" && go.held === 1, JSON.stringify(go));
   const sm = await page.evaluate(() => {
     renderSim({ f1: { n: "Rosa Vega" }, f2: { n: "Mia Stone" } }, { runs: 5000, rounds: 3, win: [60, 40], top: { side: 0, method: "ko", round: 1, pct: 22 }, how: [{ ko: 30, sub: 6, dec: 24 }, { ko: 10, sub: 0, dec: 30 }], finishRound: [0, 20, 15, 11], distance: 54, story: ["R1: x"] });
     return { rows: [...document.querySelectorAll("#sim-body .sim-duo")].map((r) => [...r.children].map((c) => c.textContent).join("|")), folded: !document.querySelector("#sim-body .sim-when").open };
