@@ -37,6 +37,7 @@
 #   check:announcer — ring-announcer intros read the same words in the browser and the pro voice, built from the card only; the pro voice is hosts-only, capped and kept
 #   check:wrapped   — Year Wrapped reports the year the way the board and belt scored it
 #   check:mycards   — My Cards reports each card's record, points and finish the way the card-scoped board scored it
+#   check:fighterpage — a fighter's UFC wins and losses by method come from the fights, not the career record
 #   check:clash     — Quick Pick's style clash ranks each fighter against the roster, keeps only shared axes, names the real edges and draws with DOM calls only
 #   check:walkclock — the walkout clock skips bouts that are over, runs forward on five-minute marks, follows a live card and costs a five-rounder longer
 #   check:sim       — the Fight Sim follows the model's win chance, adds up, keeps finishes inside the bout's rounds, is the same on every open and writes text only
@@ -68,7 +69,7 @@
 #   check:auth      — an email account whose renewal is refused is signed out, never swapped for an anonymous one
 #   check:fantasy   — a room's fantasy draft holds in the database, scores from scoring.js, and fails closed until 0025
 #   check:rounds    — fight-night scorecards hold in the database, compare with the judges and the room, and fail closed until 0026
-#   check:recap     — a room's AI recap stays off until switched on, stays capped, is written from server-side facts and reaches only members
+#   check:roomrecap — a room's AI recap stays off until switched on, stays capped, is written from server-side facts and reaches only members
 #   check:promotion — every UFC picks query is scoped to promotion=eq.ufc (other sports never reach the UFC board)
 #   check:sports    — the sport switcher: hidden with nothing to pick, PFL picks tagged pfl, its own board and locks
 #   check:bundle    — send-reminders' bundled Lab code matches lab/, scoring.js and index.html
@@ -227,6 +228,9 @@ jobs:
       - name: My Cards test
         if: inputs.scope != 'data'
         run: npm run check:mycards
+      - name: Fighter page numbers
+        if: inputs.scope != 'data'
+        run: npm run check:fighterpage
       - name: Style clash test
         if: inputs.scope != 'data'
         run: npm run check:clash
@@ -329,7 +333,7 @@ jobs:
         run: npm run check:rounds
       - name: Room recaps
         if: inputs.scope != 'data'
-        run: npm run check:recap
+        run: npm run check:roomrecap
       - name: Watch-party ticker
         if: inputs.scope != 'data'
         run: npm run check:ticker

@@ -152,6 +152,10 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("a tie on points shares the title", tie.length === 2 && tie[1].nickname === "B");
   check("nobody is champion at 0 points", ctx.seasonChampions([u("A", 0), u("B", 0)]).length === 0);
   check("bingo points count toward the title", ctx.seasonChampions([u("A", 5), u("B", 4, { bingoPts: 2 })])[0].nickname === "B");
+  // The board row's line under a name: every part in points, adding up to the score.
+  const row = u("A", 22, { decided: 26, methods: 5, dogPts: 1.5, lockPts: 4 }), parts = ctx.lbPointParts(row);
+  check("a board row's parts are in points and add up to the score beside them", parts.join("|") === "22 of 26 right|+2.5 method|+1.5 underdog|+4 lock" &&
+    parts.slice(1).reduce((n, t) => n + parseFloat(t), 22) === ctx.userPts(row) && ctx.lbPointParts(u("B", 3, { decided: 9, lockPts: -2 })).join("|") === "3 of 9 right|\u22122 lock");
   const lines = ctx.seasonEndLines([u("A", 9, { methods: 2 }), u("B", 7)], [u("A", 9, { methods: 2 })], "B");
   const t3 = { a: 3 };
   const rep = ctx.seasonEndLines([u("A", 9), u("B", 7)], [u("A", 9)], "B", t3);

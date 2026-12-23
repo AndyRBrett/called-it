@@ -62,7 +62,7 @@ jobs:
       # room-recap spends on the paid API: its off switch, its caps and its
       # facts (scored server-side, never the caller's) gate the deploy.
       - name: Room recap test
-        run: npm run check:recap
+        run: npm run check:roomrecap
       # announcer-voice spends on OpenAI text-to-speech: hosts only, its caps,
       # kept clips and the words (built from data.js, never the caller's).
       - name: Ring-announcer voice test

@@ -67,6 +67,96 @@ try {
   check("no button or field falls back to the browser's own font", look.arial.length === 0, look.arial.slice(0, 5).join());
   check("every close button is the same ✕", look.x === 0);
   check("Quick Pick is a full 44px target on every card", look.qp >= 44, String(look.qp));
+  // Fight night: the top card says how you're doing, not how full your card is.
+  const night = await page.evaluate(() => {
+    const read = () => { updateCountdown(); const t = (i) => document.getElementById(i).textContent;
+      return { label: t("cd-label"), rows: ["picks", "methods", "locks"].map((x) => t("cd-" + x + "-l") + " " + t("cd-" + x + "-n")).join(" | ") }; };
+    const day = new Date(Date.now() - 6 * 36e5).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const bout = (a, b, lbl, x) => ({ f1: { n: a, r: "9-1-0" }, f2: { n: b, r: "8-2-0" }, lbl, wc: "Lightweight", odds: { f1: 200, f2: -250 }, winner: "", method: "", state: "", ...x });
+    const ev = { id: "n1", name: "Card Night", date: day, time: "00:01", prelimTime: "", loc: "Houston", tv: "", fights: [
+      bout("Rosa Vega", "Mia Stone", "Main Event"), bout("Ana Cruz", "Eve Park", "Co-Main"), bout("Kim Lane", "Joy Reed", "Prelim"), bout("Zoe Marsh", "Lia Holt", "Prelim")] };
+    EVENTS.splice(0, EVENTS.length, ev); buildReg(); preds = {}; preds_method = {}; preds_conf = {};
+    ev.fights.forEach((f) => { preds[pk(ev, f)] = f.f1.n; });
+    preds_method[pk(ev, ev.fights[3])] = "KO/TKO"; preds_conf[pk(ev, ev.fights[2])] = 1;
+    const real = currentEvent; currentEvent = () => ev;
+    const before = read();
+    Object.assign(ev.fights[3], { winner: "Zoe Marsh", method: "KO/TKO", state: "post" });   // 1 + 0.5 method + 0.5 underdog
+    Object.assign(ev.fights[2], { winner: "Joy Reed", method: "Decision", state: "post" });   // a missed lock: -1
+    const during = read(), n = heroNight(ev);
+    Object.assign(ev.fights[1], { winner: "Ana Cruz", method: "Sub", state: "post" }); Object.assign(ev.fights[0], { winner: "Rosa Vega", method: "Sub", state: "post" });
+    const after = { ...read(), n: heroNight(ev) };
+    currentEvent = real; return { before, during, n, after };
+  });
+  check("before a result the card counts your picks", /^Your picks .*Methods .*Locks/.test(night.before.rows), JSON.stringify(night.before));
+  check("once fights are decided it says Live now, how many you got right, your points and what's to come",
+    night.during.label === "Live now" && night.during.rows === "Right 1 of 2 | Points 1 | To come 2 of 4", JSON.stringify(night.during));
+  check("a finished card goes back to your picks", night.after.label === "Last event" && night.after.n === null && /^Your picks/.test(night.after.rows), JSON.stringify(night.after));
+  // Short by default: a closed card is a strip, weight classes wait behind the
+  // magnifier, and the full pick history opens from the Picks tab.
+  const short = await page.evaluate(() => {
+    const day = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA");
+    const bout = (n1, n2, lbl, wc) => ({ f1: { n: n1, r: "9-1-0" }, f2: { n: n2, r: "8-2-0" }, lbl, wc, odds: null, winner: "", method: "", state: "" });
+    const card = (n, name, a) => ({ id: "s" + n, name, date: day(n), time: "21:00", prelimTime: "18:00", loc: "Houston", tv: "", fights: [bout(a, "Mia Stone", "Main Event", "Lightweight"), bout("Kim Lane", "Eve Park " + n, "Co-Main", "Flyweight")] });
+    EVENTS.splice(0, EVENTS.length, card(3, "UFC Fight Night: Vega vs. Stone", "Rosa Vega"), card(40, "UFC Fight Night: Marsh vs. Stone", "Zoe Marsh"));
+    for (const k in _collapsed) delete _collapsed[k];
+    buildReg(); preds = {}; preds[pk(EVENTS[0], EVENTS[0].fights[0])] = "Rosa Vega"; curFilter = "all"; curSearch = ""; render(); updatePicksWidget();
+    const seen = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; };
+    const band = document.querySelectorAll("#app .ev-band")[1], qp = band.querySelector(".ev-qp").getBoundingClientRect();
+    const out = { h: band.offsetHeight, text: band.innerText.replace(/\s+/g, " "), qp: qp.height, home: [seen(".filter-wrap"), seen("#picksWidget")] };
+    focusSearch(); out.open = [seen("#fighterSearch"), seen('.ftab[data-f="Flyweight"]')];
+    document.querySelector('.ftab[data-f="Flyweight"]').click(); closeSearch(); out.kept = seen('.ftab[data-f="all"]');
+    document.querySelector('.ftab[data-f="all"]').click(); out.gone = !seen(".filter-wrap");
+    openPicksSheet(); [...document.querySelectorAll("#picksSheet .ps-all")].find((b) => /past picks/.test(b.textContent)).click(); out.hist = seen("#picksBody");
+    togglePicks(); out.shut = !seen("#picksWidget");
+    return out;
+  });
+  check("a closed card is a strip that still says when, who and how much you've picked, with a full-size Quick Pick",
+    short.h <= 100 && /Marsh vs\. Stone/i.test(short.text) && !/Fight Night|Houston/i.test(short.text) && /0\/2 picked/i.test(short.text) && short.qp >= 44, JSON.stringify(short));
+  check("weight classes open from the magnifier, stay while one is on, and go with All",
+    !short.home[0] && short.open.every(Boolean) && short.kept && short.gone, JSON.stringify(short));
+  check("your full pick history is off the home screen until the Picks tab opens it", !short.home[1] && short.hist && short.shut, JSON.stringify(short));
+  const find = await page.evaluate(() => {
+    const st = { "Ian Machado garry": { rec: "17-1-0", fetched_at: "2026-01-01" }, "Ian Machado Garry": { rec: "18-2-0", fetched_at: "2026-11-01" }, "Lone'er Kay": { rec: "2-0-0", fetched_at: "2026-11-01" }, "Loneer Kay": { rec: "1-0-0", fetched_at: "2026-02-01" }, "Al Garry": { rec: "5-0-0" } };
+    const real = {}; Object.keys(FIGHTER_STATS).forEach((n) => { const k = _nmFold(nmKey(n)).replace(/[^a-z]/g, ""); (real[k] = real[k] || []).push(n); });
+    const twice = Object.values(real).filter((x) => x.length > 1).filter((x) => searchFighters(_nmFold(x[0]).split(" ").pop(), FIGHTER_STATS, 99).filter((h) => x.includes(h.n)).length > 1);
+    const garry = searchFighters("garry", st, 6).map((x) => x.s.rec).sort().join(), kay = searchFighters("kay", st, 6).map((x) => x.s.rec).join();
+    const seen = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; };
+    focusSearch(); const i = document.getElementById("fighterSearch"); i.value = "garry"; setSearch("garry"); const up = seen("#searchMore");
+    setSport("rizin"); const over = seen("#searchMore"), left = i.value; setSport("ufc"); return { garry, kay, twice, up, over, left, back: seen("#searchMore") };
+  });
+  check("search lists a fighter once, with their latest numbers, whichever way the stats spell them", find.garry === "18-2-0,5-0-0" && find.kay === "2-0-0" && find.twice.length === 0, JSON.stringify(find));
+  check("switching to another promotion closes the search and its results", find.up && !find.over && !find.left && !find.back, JSON.stringify(find));
+  const near = await page.evaluate(() => {
+    const vis = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; };
+    window.scrollTo(0, 900); focusSearch(); const i = document.getElementById("fighterSearch"); i.value = "prochazka"; setSearch("prochazka");
+    const r = document.querySelector("#searchMore .search-hit").getBoundingClientRect(), out = { bottom: r.bottom, hero: vis(".hero") };
+    goTab("cards"); return { ...out, back: vis(".hero"), box: vis("#fighterSearch"), left: i.value, y: scrollY };
+  });
+  check("a search shows its match near the top, clear of the keyboard, and Cards brings the home screen back",
+    near.bottom < 330 && !near.hero && near.back && !near.box && !near.left, JSON.stringify(near));
+  await page.evaluate(() => { document.body.style.minHeight = ""; toggleMoreMenu(); }); await page.waitForTimeout(350);
+  const mn = await page.evaluate(() => { const e = document.querySelector(".drawer-scroll"), b = [...document.querySelectorAll("#moreMenu .btn-more-item")].filter((x) => x.getClientRects().length); const o = { over: e.scrollHeight - e.clientHeight, small: b.filter((x) => x.offsetHeight < 44 || x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent.trim()) }; closeMoreMenu(); return o; });
+  check("the whole menu shows without scrolling, every row still full size", mn.over <= 0 && !mn.small.length, JSON.stringify(mn));
+  const info = await page.evaluate(() => { document.getElementById("lbPanel").classList.add("open"); const m = document.getElementById("lbInfoModal"); m.classList.add("open"); const o = { over: m.scrollHeight - m.clientHeight, pts: [...m.querySelectorAll(".lb-info-pts")].map((x) => x.textContent).join(), shut: m.querySelectorAll("details:not([open])").length }; m.classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); return o; });
+  check("League's points guide fits the screen, with the fine print folded", info.over <= 0 && info.pts === "1 pt,+0.5 pt,+0.5 pt,+1 pt,+1 pt,+1 pt,−1 pt" && info.shut === 6, JSON.stringify(info));
+  const ctl = await page.evaluate(() => {
+    const up = () => !document.querySelector("#lbPanel .lb-ctl").hidden;
+    lbCtl(true); const off = up(); setSport("rizin"); loadLeaderboard(); const on = up();
+    setSport("ufc"); return { off, on };
+  });
+  check("the board's controls come back for another promotion after the signed-out UFC board hid them", !ctl.off && ctl.on, JSON.stringify(ctl));
+  const rc = await page.evaluate(() => {
+    renderCardRecap({ date: "2026-12-12", evName: "UFC Fight Night: Vega vs. Stone", title: { holder: "Vic", changed: true, pts: 9 }, stories: [{ em: "🔥", text: "A story" }],
+      me: { correct: 8, total: 12, pts: 9.5, cardRank: 2, of: 5, rankBefore: 3, rankAfter: 2, upset: null }, standings: [{ base: "vic", name: "Vic", rank: 1, pts: 10, correct: 9, total: 12 }] });
+    const t = document.getElementById("rc-body").innerText, g = document.getElementById("rc-gotit-btn").getBoundingClientRect(); closeCardRecap();
+    return { order: [/your night/i, /8\/12/, /9\.5/, /#2\s*of 5/, /stories/i, /standings/i].map((r) => t.search(r)), upset: /Best upset/.test(t), h: g.height };
+  });
+  check("the card recap leads with your night, and leaves out an upset you didn't have", rc.order.every((x, i) => x >= 0 && (!i || x > rc.order[i - 1])) && !rc.upset && rc.h >= 44, JSON.stringify(rc));
+  const sm = await page.evaluate(() => {
+    renderSim({ f1: { n: "Rosa Vega" }, f2: { n: "Mia Stone" } }, { runs: 5000, rounds: 3, win: [60, 40], top: { side: 0, method: "ko", round: 1, pct: 22 }, how: [{ ko: 30, sub: 6, dec: 24 }, { ko: 10, sub: 0, dec: 30 }], finishRound: [0, 20, 15, 11], distance: 54, story: ["R1: x"] });
+    return { rows: [...document.querySelectorAll("#sim-body .sim-duo")].map((r) => [...r.children].map((c) => c.textContent).join("|")), folded: !document.querySelector("#sim-body .sim-when").open };
+  });
+  check("Fight Sim sets each fighter's ways to win side by side, as a share of their own wins", sm.rows.join() === "50%|KO/TKO|25%,10%|Submission|0%,40%|Decision|75%" && sm.folded, JSON.stringify(sm));
   check("no page errors", errors.length === 0, errors.join("\n"));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck:home — ${failures} failure(s)`); process.exit(1); }

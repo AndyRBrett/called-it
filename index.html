@@ -423,7 +423,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .sc-help{min-height:44px;padding:0;background:none;border:none;border-top:1px solid var(--border);width:100%;text-align:left;color:var(--muted2);font:600 14px var(--font-body);cursor:pointer}
 #recap-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
 .rc-body{overflow-y:auto;display:flex;flex-direction:column;gap:14px}
-.rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 2px}
+/* The body scrolls, so nothing in it may be squeezed: the pick-rate chart had
+   shrunk to nothing on any phone too short for the whole sheet. */
+.rc-body>*{flex-shrink:0}
+.rc-body>.rc-sec{margin-bottom:-6px}
+.rc-ev{font-size:12px;color:var(--muted);margin:-8px 0 12px}
 .rc-title{background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .rc-title-em{font-size:26px;line-height:1}
 .rc-title-main{font:700 15px var(--font-body);color:var(--text)}
@@ -438,7 +442,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .tape-v{font-size:12px;color:var(--text);margin-top:8px;line-height:1.4;font-style:italic}
 .tape-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .bot-call{margin-top:8px}
-.bot-call-btn,.tape-poster-btn{background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:5px 11px;font:600 12px var(--font-body);cursor:pointer}
+.bot-call-btn,.tape-poster-btn{background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:8px 14px;min-height:40px;font:600 13px var(--font-body);cursor:pointer}
 .bot-call-btn:disabled{opacity:.6;cursor:default}
 .bot-call-line{font-size:13px;line-height:1.45;color:var(--text);background:var(--card2);border-left:3px solid var(--gold);border-radius:8px;padding:7px 10px}
 .tape-acts .bot-call{margin-top:0}
@@ -454,7 +458,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rc-rank{width:22px;color:var(--muted);flex-shrink:0}
 .rc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-pts{color:var(--muted2);flex-shrink:0}
-.rc-share-btn{align-self:center;margin-top:12px}
+.rc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.rc-tile{background:var(--btn-bg);border-radius:10px;padding:8px 4px;text-align:center}
+.rc-tile b{display:block;font:700 20px var(--font-body);font-variant-numeric:tabular-nums;color:var(--text)}
+.rc-tile span{font-size:12px;color:var(--muted2)}
+.rc-foot{display:flex;gap:10px;margin-top:14px;flex-shrink:0}
+.rc-foot .wn-btn{flex:1;width:auto;margin:0}
+.rc-share-btn{flex:1;justify-content:center;margin:0;min-height:44px}
 .rc-share-btn[hidden]{display:none}
 /* 📈 My Cards sheet: the recap's bottom-sheet language, user-opened. */
 #mc-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
@@ -464,19 +474,29 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .mc-tile{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
 .mc-tile-v{font:700 18px var(--font-body);color:var(--text)}
 .mc-tile-l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
-.mc-bars{display:flex;align-items:flex-end;gap:4px;height:72px;padding:4px 2px;border-bottom:1px solid var(--border)}
-.mc-bar{flex:1;min-width:6px;background:var(--green);border-radius:4px 4px 0 0;opacity:.85}
+.mc-bars{display:flex;align-items:flex-end;gap:4px;height:80px;padding:4px 2px 0;border-bottom:1px solid var(--border)}
+.mc-col{flex:1;min-width:0;max-width:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.mc-bar-n{font-size:11px;line-height:1;color:var(--muted2);font-variant-numeric:tabular-nums}
+.mc-src-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.mc-src-bar i{display:block;min-width:3px;flex:0 1 0}
+.mc-src-lg{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--text)}
+.mc-src-it{display:flex;align-items:center;gap:8px}.mc-src-it i{width:10px;height:10px;border-radius:3px;flex-shrink:0}.mc-src-it b{margin-left:auto;font-variant-numeric:tabular-nums}
+.mc-src-win{background:var(--green)}.mc-src-met{background:var(--blue)}.mc-src-dog{background:#a371f7}.mc-src-lock{background:var(--gold)}.mc-src-fotn{background:var(--muted2)}
+.mc-bar{width:100%;background:var(--green);border-radius:4px 4px 0 0;opacity:.85}
 .mc-bar.win{background:var(--gold);opacity:1}
 .mc-list{display:flex;flex-direction:column}
-.mc-row{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:8px 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
+.mc-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:9px 2px;min-height:52px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--text);font:inherit;text-align:left;width:100%}
 button.mc-row{cursor:pointer}
 .mc-row.win .mc-row-rank{color:var(--gold)}
+.mc-row[hidden]{display:none}
+.mc-more{width:100%;min-height:44px;margin-top:4px;background:none;border:1px solid var(--border2);border-radius:10px;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
 .mc-row-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mc-row-sub{font-size:11px;color:var(--muted);margin-top:1px}
 .mc-row-l{min-width:0}
-.mc-row-n,.mc-row-pts{font-size:12px;color:var(--muted2);white-space:nowrap}
-.mc-row-rank{font-size:12px;font-weight:700;white-space:nowrap;min-width:52px;text-align:right}
-.mcf{display:grid;gap:8px;margin:4px 0 14px}
+.mc-row-r{text-align:right;font-variant-numeric:tabular-nums}
+.mc-row-n{font-size:12px;color:var(--muted2);white-space:nowrap;margin-top:1px}
+.mc-row-rank{font-size:13px;font-weight:700;white-space:nowrap}
+.mcf{display:grid;gap:8px}
 .mcf-hl{padding:10px 12px;border-radius:10px;font-weight:600;line-height:1.35}
 .mcf-hl.lucky{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.35)}
 .mcf-hl.bane{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.35)}
@@ -566,36 +586,47 @@ button.mc-row{cursor:pointer}
 .lb-medal{font-size:20px;width:28px;text-align:center;flex-shrink:0}
 .lb-rank{font-family:var(--font-display);text-transform:uppercase;font-size:18px;color:var(--muted);width:28px;text-align:center;flex-shrink:0}
 .lb-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.lb-nameline{display:flex;align-items:center;gap:6px;min-width:0}
+.lb-nameline{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;min-width:0}
 .lb-metaline{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-width:0}
 .lb-metaline:empty{display:none}
 .lb-founder{font-size:13px;line-height:1;flex:0 0 auto}
 .invite-stats{font-size:13px;color:var(--muted);margin:12px 0 0}
 .invite-founder{font-size:13px;margin:6px 0 0}
-.lb-name-txt{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.lb-name-txt{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%;flex:0 1 auto}
 .lb-you{font-size:10px;font-weight:700;background:var(--gold);color:var(--on-gold);border-radius:3px;padding:1px 4px;vertical-align:middle;letter-spacing:.04em;flex-shrink:0}
 .lb-edit-btn{background:none;border:none;cursor:pointer;padding:0 2px;font-size:13px;flex-shrink:0;color:var(--muted);line-height:1;border-radius:4px;transition:background .15s}
 .lb-edit-btn:hover{background:var(--btn-bg)}
 .lb-right{text-align:right;flex-shrink:0}
 .lb-pts{font-family:var(--font-display);text-transform:uppercase;font-size:20px;color:var(--gold);line-height:1}
 .lb-detail{font-size:11px;color:var(--muted)}
+.lb-parts{flex:1 0 100%;padding-left:38px;margin-top:-4px;display:flex;flex-wrap:wrap;gap:2px 12px;line-height:1.5}
+.lb-parts>span{white-space:nowrap}
+.lb-parts-in{padding:8px 14px;margin:0;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted2)}
 .lb-titles{font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
 .lb-empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-retry .nm-btn{width:auto;min-width:150px;min-height:44px;margin-top:14px}
 .lb-loading{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-info-btn{background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.lb-info-modal{display:none;position:absolute;top:56px;right:12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;width:260px;max-height:70vh;overflow-y:auto;z-index:400;box-shadow:var(--shadow-el)}
+.lb-info-modal{display:none;position:absolute;top:56px;right:12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;width:min(340px,calc(100vw - 24px));max-height:78vh;overflow-y:auto;z-index:400;box-shadow:var(--shadow-el)}
 .lb-info-modal.open{display:block}
 .lb-info-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;color:var(--text)}
-.lb-info-row+.lb-info-row{border-top:1px solid var(--border)}
-.lb-info-pts{font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--gold)}
+.lb-info-row+.lb-info-row,.lb-info-more{border-top:1px solid var(--border)}
+.lb-info-h{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.lb-info-more summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font:600 14px var(--font-body);color:var(--text);cursor:pointer;list-style:none}
+.lb-info-more summary::-webkit-details-marker{display:none}
+.lb-info-more summary::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.lb-info-more[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.lb-info-more p{font-size:13px;line-height:1.45;color:var(--muted2);margin:0 0 10px}
+.lb-info-bot{width:100%;margin-top:10px}
+.lb-info-row span:first-child{padding-right:12px}
+.lb-info-pts{white-space:nowrap;font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--gold)}
 .lb-streak{font-size:11px;font-weight:700;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);border-radius:10px;padding:2px 7px;white-space:nowrap;flex-shrink:0}
 .lb-streak.lb-streak-0{background:var(--pill-bg);color:var(--muted);border-color:var(--border)}
 .lb-belt-chip{font-size:11px;font-weight:700;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);border-radius:10px;padding:1px 6px;white-space:nowrap;flex-shrink:0;letter-spacing:.02em}
 .lb-actions{display:flex;gap:8px;padding:10px 12px 0;flex-shrink:0}
-.lb-action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:10px 4px 8px;min-height:54px;cursor:pointer;color:var(--text);font-family:inherit;position:relative;transition:background .15s}
+.lb-action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:5px 4px;min-height:46px;cursor:pointer;color:var(--text);font-family:inherit;position:relative;transition:background .15s}
 .lb-action:active{background:var(--card2)}
-.lb-action-ico{font-size:19px;line-height:1}
+.lb-action-ico{font-size:17px;line-height:1}
 .lb-action-lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted2);white-space:nowrap}
 .lb-action .chal-badge{top:6px;right:calc(50% - 22px)}
 .lb-chal-btn{background:none;border:1px solid var(--border2);border-radius:8px;width:28px;height:28px;font-size:13px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0;opacity:.75;transition:opacity .15s}
@@ -656,14 +687,14 @@ button.mc-row{cursor:pointer}
 .lb-trash-targets{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .lb-trash-target-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px}
 .lb-trash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.lb-trash-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--muted);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none;opacity:.45}
+.lb-trash-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none}
 .lb-trash-chip.selected{background:var(--red);border-color:var(--red);color:var(--on-accent);opacity:1}
 .lb-trash-send{width:100%;padding:11px;background:var(--red);color:var(--on-accent);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em;transition:opacity .15s}
 .lb-trash-send:disabled{opacity:.4;cursor:not-allowed}
 .lb-trash-hint-section{margin-bottom:2px}
 .lb-trash-audience{margin-top:12px}
 .lb-trash-aud-chips{display:flex;gap:6px}
-.lb-trash-aud-chip{flex:1;font-size:12px;font-weight:600;padding:7px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--muted);cursor:pointer;text-align:center;user-select:none;-webkit-user-select:none;opacity:.5;transition:all .2s}
+.lb-trash-aud-chip{flex:1;font-size:12px;font-weight:600;padding:7px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;text-align:center;user-select:none;-webkit-user-select:none;transition:all .2s}
 .lb-trash-aud-chip.selected{background:var(--gold);border-color:var(--gold);color:var(--on-gold);opacity:1}
 .lb-trash-aud-note{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.4}
 .lb-trash-input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--text);font-family:inherit;box-sizing:border-box;outline:none;margin-bottom:9px}
@@ -771,7 +802,15 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 #themeToggle[aria-expanded="true"] .menu-chev{transform:rotate(225deg) translate(-2px,-2px)}
 .theme-list[hidden]{display:none}
 .theme-list{padding-left:12px}
-.drawer-legal{font-size:12px;line-height:1.45;color:var(--muted);padding:14px 12px 0;margin:0}
+.drawer-legal{font-size:12px;line-height:1.45;color:var(--muted);padding:10px 12px 0;margin:0}
+/* Short names go two to a row, so the whole menu shows without scrolling. */
+.drawer-acct{display:flex;flex-wrap:wrap}
+.drawer-acct .btn-more-item{flex:1 1 40%;width:auto}
+.drawer-two{display:grid;grid-template-columns:1fr 1fr}
+.drawer-two .btn-more-label{grid-column:1/-1}
+.drawer-two .btn-more-item,.drawer-acct .btn-more-item{gap:9px;padding:10px 6px 10px 12px;font-size:15px;min-width:0}
+.drawer-sec .btn-more-label{padding-top:6px}
+@media(max-width:360px){.drawer-two .btn-more-item,.drawer-acct .btn-more-item{gap:7px;padding-left:8px;font-size:14px}}
 .drawer-legal a,.acct-legal a,.acct-agree a{color:inherit;text-decoration:underline}
 .acct-legal{font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0 0;text-align:center}
 .acct-agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);margin:2px 0 12px;text-align:left;cursor:pointer}
@@ -864,7 +903,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .sport-tab{flex:1;min-width:0;background:none;border:none;border-radius:9px;color:var(--muted);padding:7px 10px 6px;font-family:var(--font-display);text-transform:uppercase;font-size:18px;letter-spacing:.1em;line-height:1.1;cursor:pointer;transition:background .15s,color .15s}
 .sport-tab:hover{color:var(--muted2)}
 .sport-tab.active{background:var(--red);color:var(--on-accent);box-shadow:0 2px 10px var(--accent-glow)}
-body.sport-other .filter-wrap,body.sport-other #picksWidget,body.sport-other #app,body.sport-other .stats,body.sport-other .hero,body.sport-other #activityFeed,body.sport-other .lb-modebar{display:none!important}
+body.sport-other .filter-wrap,body.sport-other #searchMore,body.sport-other #picksWidget,body.sport-other #app,body.sport-other .stats,body.sport-other .hero,body.sport-other #activityFeed,body.sport-other .lb-modebar{display:none!important}
 #sportApp{padding:0 0 40px}
 body.sport-other .ps-all{display:none}
 #sportApp[hidden]{display:none}
@@ -872,11 +911,13 @@ body.sport-other .ps-all{display:none}
    band per card with its bouts in corners. */
 .sport-hero{padding:var(--sec) var(--gut)}
 .sport-hero .cd-wrap{display:flex}
-.sport-stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:0 var(--gut) var(--sec)}
 /* Ranks: sport + room on one row, the UFC-only period tabs beneath it. */
+.lb-ctl[hidden]{display:none}
 .lb-ctl{padding:10px 12px 2px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .lb-ctl-row{display:flex;align-items:center;gap:8px}
 .lb-ctl-row .sport-bar{flex:1;min-width:0}
+/* On the smallest phones the switch keeps its words and the row takes two lines. */
+@media(max-width:359px){.lb-ctl-row{flex-wrap:wrap}.lb-ctl-row .sport-bar{flex:1 0 136px}}
 .lb-room-btn{flex:0 1 auto;max-width:48%;margin-left:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:0 12px;height:40px;font:600 13px var(--font-body);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-room-btn::after{content:" ▾";color:var(--muted);font-size:11px}
 #lbFantasyBtn{flex:0 0 auto;margin-left:6px}.fz-tabs{display:flex;gap:6px;margin:0 0 8px}.fz-tab{flex:0 0 auto;min-height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--border,rgba(255,255,255,.15));background:transparent;color:inherit;font:inherit;font-size:13px}.fz-tab.on{border-color:var(--gold-border);color:var(--gold);font-weight:700}
@@ -885,8 +926,9 @@ body.sport-other .ps-all{display:none}
 .lb-ctl-row .sport-bar[hidden]+.lb-room-btn{margin:0 auto}
 .lb-seg{display:flex;flex:1;gap:3px;padding:3px;background:var(--card);border:1px solid var(--border);border-radius:12px}
 .lb-seg .ftab{flex:1;border:none;border-radius:9px;padding:7px 6px}
-.sport-board-hdr{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 4px 10px;font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.06em;color:var(--text)}
-.sport-board-hdr small{font:500 11.5px var(--font-body);letter-spacing:0;color:var(--muted)}
+.lb-empty-go{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;flex:none;width:auto}
+.sport-board-hdr{display:flex;flex-direction:column;gap:4px;margin:2px 4px 10px;font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.06em;color:var(--text)}
+.sport-board-hdr small{font:500 12px/1.4 var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
 /* A player on the board: the row, its next-card picks and its history are one
    card, closed at the bottom by whichever is last. */
 .lb-item,.sport-board-item{margin-bottom:8px}
@@ -935,6 +977,10 @@ body.sport-other .ps-all{display:none}
 .rm-hero-n{font:700 17px var(--font-body);color:var(--text);overflow-wrap:anywhere}
 .rm-hero .nm-btn{margin-top:10px}
 .rm-sec{margin-top:16px}
+.rm-fold summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;margin:0!important}
+.rm-fold summary::-webkit-details-marker{display:none}
+.rm-fold summary::after{content:"";width:7px;height:7px;margin-right:6px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.rm-fold[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .rm-sec-h{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .rm-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2px 14px}
 .rm-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
@@ -1072,6 +1118,10 @@ body.sport-other .ps-all{display:none}
   background:currentColor;opacity:.3;margin-right:6px;vertical-align:middle}
 .lb-scope-btn.active{background:none;color:var(--red);border-color:var(--red);box-shadow:none}
 .lb-scope-btn.active::before{opacity:1}
+/* The whole history, opened from the Picks tab. It used to sit on the home
+   screen all the time, saying what the Picks tab says, with "reset all picks"
+   one stray tap away. */
+.picks-widget:not(.pw-on){display:none!important}
 .picks-widget{background:var(--card);border-top:1px solid var(--border);margin:0 var(--gut) var(--sec);border-radius:14px;border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow-card)}
 .picks-toggle{width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:var(--font-body);transition:background .15s}
 .picks-toggle:hover{background:rgba(255,255,255,.02)}
@@ -1116,6 +1166,18 @@ body.sport-other .ps-all{display:none}
 .ev-band.ev-collapsed{border-bottom:1px solid var(--border);border-radius:14px;margin-bottom:var(--sec)}
 .ev-band .ev-collapse-btn{transform:rotate(180deg)}
 .ev-band.ev-collapsed .ev-collapse-btn{transform:none}
+/* Closed, a card is two short lines: when it is, who's fighting and how much of
+   it you've picked, with Quick Pick beside them. Where and on what channel are
+   inside. Five of these used to be two and a half phones of scrolling. */
+.ev-band.ev-collapsed{padding:11px 42px 11px 14px;border-top-width:1px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.ev-collapsed>.ev-num{grid-column:1;margin-bottom:4px;letter-spacing:.05em}
+.ev-collapsed>.ev-name{grid-column:1;font-size:19px;margin:0;line-height:1.1}
+.ev-collapsed>.ev-row,.ev-collapsed .ev-pre,.ev-collapsed .b-ppv{display:none}
+.ev-collapsed>.ev-badges{display:contents}
+.ev-collapsed .badge{grid-column:1;justify-self:start;background:none;border:0;padding:0;margin-top:4px;letter-spacing:.02em;text-transform:none;font-size:12px;font-weight:500;color:var(--muted)}
+.ev-collapsed .b-title{display:none}
+.ev-collapsed .ev-qp{grid-column:2;grid-row:1/span 3;margin:0}
+.ev-collapsed>.ev-collapse-btn{top:50%;margin-top:-10px}
 .badge{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
 .b-next{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
 .b-title{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
@@ -1165,10 +1227,12 @@ body.sport-other .ps-all{display:none}
 .prank{font-size:11px;font-weight:600;padding:2px 6px;border-radius:3px;background:var(--pill-bg);color:var(--muted2)}
 .prank-nr{opacity:.35}
 .vc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;width:60px}
+/* On a phone the two fighters get the room the VS was holding, so a last-three
+   strip stays on one line. */
+@media(max-width:430px){.mu{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:6px}.vc{width:28px}}
 .vs{font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--red);opacity:.55;text-align:center;display:block;letter-spacing:.06em}
 .wcsm{font-size:11px;color:var(--muted);text-align:center;text-transform:uppercase;line-height:1.3;letter-spacing:.04em;width:60px}
-.stats-hint{font-size:11px;color:var(--muted);margin-top:2px}
-.ft.ftr .stats-hint{text-align:right}
+.stats-hint{font-size:11px;color:var(--muted2);align-self:center;margin:0 3px}
 .ft-click{cursor:pointer}
 .ft-click:hover .fn{opacity:.75}
 .cd-other{display:block;width:100%;min-height:44px;margin:var(--sec) 0 0;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
@@ -1227,15 +1291,15 @@ body.sport-other .ps-all{display:none}
 .trash-err-detail{font-size:11px;color:var(--muted);margin-top:8px;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .ai-err{font-size:12px;color:var(--loss)}
 /* AI event toolbar */
-.ai-event-toolbar{display:flex;gap:8px;padding:10px 16px 6px;border-bottom:1px solid var(--border)}
+.ai-event-toolbar{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid var(--border)}
 .ai-event-btn{flex:1;background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);font:600 11px var(--font-body);letter-spacing:.05em;text-transform:uppercase;padding:7px 10px;border-radius:8px;cursor:pointer;transition:color .15s,background .15s,border-color .15s;display:flex;align-items:center;justify-content:center;gap:5px}
 .ai-event-btn:hover{color:var(--text);background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
 .ai-event-btn.btn-gold{border-color:var(--gold-border);color:var(--gold)}
-.ev-watch-plan{margin:9px 16px 10px;border:1px solid var(--border2);border-radius:10px;background:var(--btn-bg);color:var(--text)}
-.ev-watch-summary{cursor:pointer;min-height:44px;padding:11px 12px;line-height:22px}
+.ev-watch-plan{margin:0;border-bottom:1px solid var(--border);color:var(--text);font-size:14px}
+.ev-watch-summary{cursor:pointer;min-height:44px;padding:11px 16px;line-height:22px}
 .ev-watch-summary strong{margin-left:4px}
 .ev-watch-summary span{float:right;color:var(--muted2);font-size:12px}
-.ev-watch-body{padding:0 12px 10px}
+.ev-watch-body{padding:0 16px 10px}
 .ev-watch-note{margin:6px 0;color:var(--muted2);font-size:12px}
 .ev-watch-note:empty{display:none}
 .ev-watch-times{margin:6px 0 10px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
@@ -1292,7 +1356,7 @@ body.sport-other .ps-all{display:none}
 .chat-bubble.claude{align-self:flex-start;background:var(--card2);color:var(--muted2);border-radius:12px 12px 12px 3px;border:1px solid var(--border)}
 .chat-bubble.loading{opacity:.6;font-style:italic;color:var(--muted)}
 .quick-qs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.quick-q{background:var(--pill-bg);border:1px solid var(--border);color:var(--muted2);font-size:11px;padding:5px 10px;border-radius:20px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
+.quick-q{background:var(--pill-bg);border:1px solid var(--border);color:var(--text);font-size:13px;min-height:36px;padding:6px 12px;border-radius:20px;cursor:pointer;transition:background .15s,color .15s;white-space:nowrap}
 .quick-q:hover{background:var(--btn-bg);color:var(--text)}
 .chat-input-row{display:flex;gap:8px;align-items:center}
 .chat-input{flex:1;min-width:0;background:var(--card2);border:1px solid var(--border2);color:var(--text);font:16px var(--font-body);padding:9px 12px;border-radius:10px;outline:none}
@@ -1326,7 +1390,7 @@ body.sport-other .ps-all{display:none}
 .modal-bg.open{display:flex}
 .modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:22px 18px 28px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-el)}
 .modal-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
-.modal-xbtn{background:var(--btn-bg);border:none;color:var(--muted2);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.modal-xbtn{flex-shrink:0;background:var(--btn-bg);border:none;color:var(--muted2);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
 .modal-xbtn:hover{background:rgba(255,255,255,.12)}
 .ps-box{display:flex;flex-direction:column;gap:10px}
 .ps-box .chat-modal-header{margin-bottom:0}
@@ -1347,17 +1411,35 @@ button.ps-row:hover{background:var(--btn-bg)}
 .ps-st.win{color:var(--green)}
 .ps-st.loss{color:var(--loss)}
 .ps-cta[hidden]{display:none}
-.ps-all{background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
+.ps-foot{display:flex;justify-content:center;gap:18px}
+.ps-all{min-height:44px;background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
 /* Keep the 30px visual circle but extend the touch target to ~44px (WCAG/Apple min) */
-.install-close,.modal-xbtn,.cmp-xbtn,.nm-xbtn{position:relative}
-.install-close::before,.modal-xbtn::before,.cmp-xbtn::before,.nm-xbtn::before{content:"";position:absolute;inset:-7px}
+.install-close,.modal-xbtn,.cmp-xbtn,.nm-xbtn,.share-modal-xbtn,.wn-close,.lb-info-btn,.lb-chal-btn,.lock-btn{position:relative}
+.install-close::before,.modal-xbtn::before,.cmp-xbtn::before,.nm-xbtn::before,.share-modal-xbtn::before,.wn-close::before,.lb-trash-close::before{content:"";position:absolute;inset:-7px}
+.lb-info-btn::before{content:"";position:absolute;inset:-5px}
+.lb-chal-btn::before{content:"";position:absolute;inset:-8px -6px}
+.lock-btn::before{content:"";position:absolute;inset:-8px -4px}
 .modal-name{font-family:var(--font-display);text-transform:uppercase;font-size:28px;letter-spacing:.05em;line-height:1}
-.modal-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.m-top{gap:14px;margin-bottom:16px;align-items:center}.m-top .modal-xbtn{align-self:flex-start;flex-shrink:0}
+.m-id{flex:1;min-width:0}.m-id .modal-name{font-size:26px;overflow-wrap:anywhere}.m-id .modal-sub{margin:5px 0 0}
+.ft-photo.m-photo{width:64px;height:64px;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);font:700 20px var(--font-display)}
 .modal-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
 .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .ms{background:var(--card2);border-radius:10px;padding:12px 14px;border:1px solid var(--border)}
 .ms-val{font-family:var(--font-display);text-transform:uppercase;font-size:24px}
 .ms-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;margin-top:3px;letter-spacing:.08em;font-weight:500}
+#mGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mGrid .ms{padding:10px}#mGrid .ms-val{font-size:20px}#mGrid .ms-lbl{letter-spacing:.03em;line-height:1.3}
+.modal-next{font:600 13px/1.4 var(--font-body);color:var(--text);margin-top:3px}.modal-next[hidden]{display:none}
+.m-sec{margin-top:16px}
+.m-sec h3{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
+.m-how{display:grid;grid-template-columns:82px 1fr 22px;gap:10px;align-items:center;font-size:13px;color:var(--text);padding:3px 0}
+.m-how-t{height:8px;border-radius:4px;background:var(--border);overflow:hidden}.m-how-t i{display:block;height:100%;border-radius:4px;background:var(--green)}.m-how.loss .m-how-t i{background:var(--loss)}
+.m-how b{text-align:right;font-variant-numeric:tabular-nums}
+.m-lf{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}.m-lf:last-child{border-bottom:0}
+.m-lf .form-pill{min-width:22px;text-align:center}
+.m-lf-t{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--text)}.m-lf-t small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
+.m-lf-w{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .mbar-wrap{margin-top:10px}
 .mbar-lbl{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
 .mbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
@@ -1442,9 +1524,9 @@ button.ps-row:hover{background:var(--btn-bg)}
    just when you want to move on; sticky keeps it under the thumb, and it settles
    back in place once the page is short enough to show it anyway. The bar
    reaches the overlay's 24px side padding so the tape scrolls behind it. */
-.fn-foot{position:sticky;bottom:-24px;z-index:2;margin:24px -24px -24px;padding:12px 24px calc(14px + 24px);background:linear-gradient(to top,#000 72%,rgba(0,0,0,0))}
+.fn-foot{position:sticky;bottom:-24px;z-index:2;margin:24px -24px -24px;padding:12px 24px 10px;background:linear-gradient(to top,#000 72%,rgba(0,0,0,0))}
 .fn-foot .fn-nav{margin-top:0}
-.fn-foot .fn-ctr{margin-top:4px;color:rgba(255,255,255,.66);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
+.fn-foot .fn-ctr{margin-top:2px;color:rgba(255,255,255,.66);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
 .fn-foot .fn-nb{min-height:48px;justify-content:center;font-size:15px;color:#fff}
 .fn-nb.fn-prev{flex:0 0 52px;padding:0;font-size:18px}
 .fn-nb.fn-prev:disabled{opacity:.35;cursor:default}
@@ -1463,7 +1545,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-seg.cur i{height:9px;border-radius:5px;box-shadow:0 0 0 2px #0a000a,0 0 0 3.5px #fff}
 .fn-seg:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:6px}
 #fnPreBody .fn-wc{margin-bottom:8px}
-#fnPreBody .fn-ev{font-size:16px;letter-spacing:.07em}
+/* The card's name shares the buttons' row instead of starting under it. */
+#fnPreBody .fn-ev{font-size:16px;letter-spacing:.07em;line-height:44px;margin:0 104px 2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fnPreBody .fn-pick-hint{margin-top:10px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.66)}
 #fnPreBody .fn-picked-lbl{margin-top:10px}
 .fn-ph{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 18px var(--font-display);color:rgba(255,255,255,.72);background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16)}
@@ -1475,7 +1558,10 @@ button.ps-row:hover{background:var(--btn-bg)}
 #fnPreBody .fn-ft.fnr{text-align:center}
 #fnPreBody #fn-f2-wrap .fn-nm::before{margin:0 auto 12px}
 #fnPreBody .fnr .form-strip.fn-form{justify-content:center}
-@media (max-height:700px){.fn-ph{width:48px;height:48px;font-size:15px}#fnPreBody .fn-vs{margin-top:16px}}
+@media (max-height:700px){#fnPreBody .fn-wc{margin-bottom:0}#fnPreBody .fn-mu{margin-top:4px}#fnPreBody .fn-ft{padding:8px}.fn-extras{margin-top:8px;gap:8px}.fn-ph{width:48px;height:48px;font-size:15px}#fnPreBody .fn-vs{margin-top:16px}}
+/* Shorter still (an iPhone SE of the first kind): the photos make room for How
+   and Lock it, which used to be under the button. */
+@media (max-height:600px){#fnPreBody .fn-ph{display:none}#fnPreBody .fn-vs{margin-top:6px}}
 /* The end of the pick flow: what you called, what's left, what to do next. */
 #fnDoneBody{display:none;margin:auto 0;width:100%;max-width:420px}
 .fn-mode-done #fnDoneBody{display:block}
@@ -1547,6 +1633,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-tvpre{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 64px);transform:translateZ(0);touch-action:manipulation;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
 .fn-mode-live .fn-tvpre{display:none}
 @media (max-width:700px){.fn-mode:not(.fn-mode-live){padding-top:calc(env(safe-area-inset-top,0px) + 64px)}}
+.fn-mode:not(.fn-mode-live):not(.fn-mode-done):not(.fn-mode-wait){padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 .fnl-floats{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .fnl-float{position:absolute;bottom:88px;font-size:34px;animation:fnFloat 2.6s ease-out forwards;will-change:transform,opacity}
 .fnl-float small{display:block;font-size:11px;color:rgba(255,255,255,.6);text-align:center;margin-top:-2px;font-family:var(--font-body)}
@@ -1619,17 +1706,22 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv.rv-season .rv-stamp{color:var(--gold)}
 .room-season-note{font-size:11px;color:var(--muted);margin-top:-2px}
 .room-season select{margin-left:4px;font:inherit;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:2px 4px}
-.lb-szn{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-szn-hd{display:flex;align-items:center;gap:8px}
+.lb-szn{margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .lb-szn-t{flex:1;min-width:0;text-align:center}
 .lb-szn-n{font-weight:700;font-size:13px}
 .lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px}
-.lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:34px;min-height:34px;font-size:16px;cursor:pointer}
+.lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:40px;min-height:40px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
-.lb-szn-r{font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
-.lb-szn-me{color:var(--text);font-weight:600}
-.lb-szn-ko{color:var(--green)}
+.lb-szn-r{display:flex;gap:8px;font-size:12px;line-height:1.45;color:var(--text);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.lb-szn-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;margin-top:6px;border-top:1px solid var(--border);font-size:12px;color:var(--muted2)}
+.lb-szn-more>summary::-webkit-details-marker{display:none}
+.lb-szn-more>summary::after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.lb-szn-more[open]>summary::after{transform:rotate(225deg)}
+.lb-szn-r+.lb-szn-r{margin-top:6px;padding-top:0;border-top:0}
 .lb-szn-hall[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .lb-szn-race{margin:-4px 0 10px;padding:6px 10px 8px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.lb-szn-race>.tape-in{margin:4px 0 0;border:0;padding:4px 0 0;background:none}
 .lb-szn-race>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--text);min-height:28px;display:flex;align-items:center;gap:6px}
 .lb-race-svg{display:block;width:100%;height:auto;margin-top:4px;overflow:visible}
 .lb-race-grid{stroke:var(--border);stroke-width:1}
@@ -1734,6 +1826,18 @@ path.lb-race-l{fill:none}
 .fnl-split-bar{display:flex;height:5px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}
 .fnl-split-bar .s1{background:var(--red);transition:width .4s}
 .fnl-split-bar .s2{background:var(--gold);transition:width .4s}
+.fnl-play{display:flex;gap:4px;margin:2px 16px 8px;padding:4px;background:rgba(255,255,255,.05);border-radius:12px}
+.fnl-play[hidden]{display:none}
+.fnl-panel-hd .fnl-checked{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.55)}
+.fnl-panel-hd .fnl-checked:not(:empty)::before{content:"· "}
+.fnl-play button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 4px;background:none;border:0;border-radius:9px;color:rgba(255,255,255,.72);font:600 12px var(--font-body);white-space:nowrap;cursor:pointer}
+.fnl-play button[aria-pressed="true"]{background:rgba(255,255,255,.13);color:#fff}
+.fn-mode:not(.fn-tv) .fnl-off{display:none!important}
+.fn-tv .fnl-play{display:none}
+/* On the big screen the crowd meter stays right under the fight. */
+.fn-tv .fnl-nav,.fn-tv .fnl-jump,.fn-tv .fnl-mu,.fn-tv .fnl-result{order:-2}
+.fn-tv .fnl-crowd{order:-1}
+@media (max-width:350px){.fnl-play{margin-inline:10px;gap:2px}.fnl-play button{font-size:11px;padding:0 2px}}
 .fnl-split-odds{color:rgba(255,255,255,.6)}
 /* The league panel: tonight's board as a strip, then what this fight could do
    to your rank. It used to be pinned under the scroll area, squeezing the
@@ -1913,7 +2017,7 @@ body.tv-on .tabbar{display:none}
 .fnl-react button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
 .rematch-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);vertical-align:middle;margin-left:8px}
 .ev-badges{align-items:center}
-.ev-qp{background:none;border:1px solid var(--border2);color:var(--text);font:600 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;padding:0 12px;min-height:44px;margin-inline-start:auto;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.ev-qp{background:none;border:1px solid var(--border2);color:var(--text);font:600 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:0 10px;min-height:44px;margin-inline-start:auto;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
 .ev-qp:hover{background:var(--btn-bg);color:var(--text)}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -1965,8 +2069,9 @@ body.tv-on .tabbar{display:none}
 .ai-consent h3{margin:0;font-family:var(--font-body);text-transform:none;font-size:22px;font-weight:700}
 .ai-consent p{margin:0;font-size:14px;color:var(--muted2)}
 .ai-consent p strong{color:var(--text)}
-.ai-consent-ic{width:52px;height:52px;border-radius:14px;background:var(--red-dim);color:var(--red);display:flex;align-items:center;justify-content:center}
+.ai-consent-ic{flex-shrink:0;width:52px;height:52px;border-radius:14px;background:var(--red-dim);color:var(--red);display:flex;align-items:center;justify-content:center}
 .ai-consent-ic svg{width:28px;height:28px}
+@media(max-height:640px){.ai-consent-ic{display:none}.ai-consent{gap:8px}.ai-consent p,.ai-consent-list{font-size:13px}.ai-consent-list{line-height:1.45}}
 .ai-consent-list{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--text)}
 .ai-consent .nm-btn{min-height:48px;font-size:16px}
 .ai-consent-link{text-align:center;font-size:13px;color:var(--muted2);padding:6px 0}
@@ -2010,6 +2115,31 @@ body.tv-on .tabbar{display:none}
 .toast.top{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 16px);transform:translateX(-50%) translateY(calc(-100% - 40px))}
 .toast.top.show{transform:translateX(-50%) translateY(0)}
 @media(min-width:420px){.fn{font-size:27px}.fn.fsm{font-size:22px}}
+/* Searching takes the row: the field used to open half off the screen, behind
+   eleven weight classes. */
+.search-x{display:none;background:none;border:0;color:var(--text);font:600 14px var(--font-body);min-height:44px;padding:0 4px 0 8px;cursor:pointer;flex-shrink:0}
+/* Weight classes and the name box open from the magnifier; the row stays while a
+   weight class is on, so there's always a way back to All. */
+.filter-wrap:not(.searching):not(.filtering){display:none}
+.filter-wrap:not(.searching)>.search-input{display:none}
+.filter-wrap.searching{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;overflow:visible}
+.filter-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-wrap.searching>.filter-tabs{grid-column:1/-1;grid-row:2}
+.filter-tabs .ftab{flex-shrink:0}
+.filter-wrap.filtering:not(.searching) .ftab[data-f="all"]{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:8px 0 8px -4px var(--card)}
+.filter-wrap.searching>.search-input{flex:1;width:auto;min-width:0;min-height:44px}
+.filter-wrap.searching>.search-x{display:block}
+.search-more{margin:0 var(--gut) var(--sec);background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px 4px}
+.search-more[hidden]{display:none}
+/* Results start right under the box: with the countdown above them, a phone's
+   keyboard covered the only match. */
+body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
+.search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
+.search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
+h2+.search-hit{border-top:0}
+.search-hit span{flex:1;min-width:0}.search-hit small{font-weight:400;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.search-none{font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.45}
 .search-input{background:var(--btn-bg);border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:20px;font:500 12px var(--font-body);outline:none;width:130px;flex-shrink:0;transition:border-color .15s}
 .search-input:focus{border-color:var(--border2)}
 .search-input::placeholder{color:var(--muted)}
@@ -2019,6 +2149,8 @@ body.tv-on .tabbar{display:none}
 .parlay-lbl{font-size:12px;color:var(--muted);font-weight:500}
 .parlay-val{font-family:var(--font-display);text-transform:uppercase;font-size:18px;color:var(--gold)}
 .form-strip{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+/* A fighter's last three on one line: the third used to drop to a row of its own. */
+.ft .form-pill{padding:2px 4px;letter-spacing:0;white-space:nowrap}
 .form-pill{font-size:11px;font-weight:700;padding:2px 5px;border-radius:3px;letter-spacing:.04em}
 .form-w{background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)}
 .form-l{background:var(--loss-dim);color:var(--loss);border:1px solid var(--loss-border)}
@@ -2079,6 +2211,12 @@ body.tv-on .tabbar{display:none}
 .sim-bar-f{display:block;height:100%;border-radius:999px;background:var(--gold)}
 .sim-bar.rd .sim-bar-f{background:var(--muted)}
 .sim-bar-v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.sim-duo{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted2)}
+.sim-duo b{font:700 15px var(--font-body);font-variant-numeric:tabular-nums;color:var(--text)}.sim-duo b:last-child{text-align:right}
+.sim-when summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font:600 14px var(--font-body);color:var(--text);cursor:pointer;list-style:none}
+.sim-when summary::-webkit-details-marker{display:none}
+.sim-when summary::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.sim-when[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .sim-story p{margin:0 0 6px;font-size:13px;line-height:1.4}
 .sim-note{font-size:11px;color:var(--muted);margin-top:10px;text-align:center}
 .sg{margin-top:14px;padding-top:4px;border-top:1px solid var(--border)}
@@ -2723,9 +2861,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="noche-flor" aria-hidden="true"></div>
 <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
-    <div class="modal-top"><div class="modal-name" id="mName"></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
-    <div class="modal-photo-row" id="mPhotoRow" style="display:none"><img id="mPhoto" src="" alt="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--border2);flex-shrink:0"></div>
-    <div class="modal-sub" id="mSub"></div>
+    <div class="modal-top m-top"><div id="mPhoto"></div><div class="m-id"><div class="modal-name" id="mName"></div>
+    <div class="modal-sub" id="mSub"></div><div class="modal-next" id="mNext" hidden></div></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
     <div class="modal-grid" id="mGrid"></div>
     <div id="mBars"></div>
   </div>
@@ -2766,7 +2903,6 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fnl-hdr">
       <span class="fnl-live-dot">LIVE</span>
       <div class="fnl-hdr-ev" id="fnl-ev"></div>
-      <span class="fnl-checked" id="fnlChecked"></span>
       <button type="button" class="fnl-tvbtn" id="fnl-anbtn" onclick="anTap()" aria-pressed="false" title="Announce this fight" aria-label="Announce this fight">🎤</button>
       <button type="button" class="fnl-tvbtn" id="fnl-wkbtn" onclick="wkTap()" title="Walkout intro" aria-label="Play the walkout intro for this fight">🎬</button>
       <button type="button" class="fnl-tvbtn" id="fnl-tvbtn" onclick="tvToggle()" aria-pressed="false" title="TV party mode" aria-label="TV party mode">📺</button>
@@ -2786,21 +2922,24 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-side" id="fnl-s2"><div class="fnl-side-nm" id="fnl-n2"></div><div class="fnl-side-rc" id="fnl-r2"></div><div class="fnl-fans" id="fnl-fans2"></div></div>
       </div>
       <div class="fnl-result" id="fnl-result"></div>
-      <div class="fnl-calls fnl-crowd" id="fnl-crowd" hidden></div>
       <div class="fnl-split" id="fnl-split"></div>
-      <div class="fnl-score" id="fnl-score" hidden></div>
-      <div class="fnl-calls" id="fnl-calls" hidden></div>
-      <div class="fnl-calls fnl-hedge" id="fnl-hedge" hidden></div>
-      <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <div class="fnl-panel">
         <div class="fnl-belt" id="fnl-belt" hidden></div>
         <div class="fnl-mm" id="fnl-mm" hidden></div>
-        <div class="fnl-panel-hd">League tonight</div>
+        <div class="fnl-panel-hd">League tonight <span class="fnl-checked" id="fnlChecked"></span></div>
         <div class="fnl-stand" id="fnl-stand"></div>
         <section class="fnl-lead" id="fnl-lead" aria-label="Room Lead Watch" hidden></section>
         <div class="fnl-stakes" id="fnl-stakes"></div>
         <section class="fnl-szn" id="fnl-szn" aria-label="Season standings" hidden></section>
       </div>
+      <!-- One thing to play at a time, picked here (fnlPlaySync). They used to
+           stack four deep between the fight and the standings. -->
+      <div class="fnl-play" id="fnl-play" role="group" aria-label="Play along" hidden></div>
+      <div class="fnl-calls fnl-crowd" id="fnl-crowd" hidden></div>
+      <div class="fnl-score" id="fnl-score" hidden></div>
+      <div class="fnl-calls" id="fnl-calls" hidden></div>
+      <div class="fnl-calls fnl-hedge" id="fnl-hedge" hidden></div>
+      <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-bold" hidden><summary id="fnl-bold-sum">🎯 Bold calls</summary><div class="bc-body" id="fnl-bold-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-survivor" hidden><summary id="fnl-survivor-sum">🛡️ Survivor pool</summary><div class="bc-body" id="fnl-survivor-body"></div></details>
@@ -3052,7 +3191,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="chat-modal-header"><div class="chat-ev-name" id="botTitle">🤖 Ask FightBot</div><button type="button" class="modal-xbtn" onclick="closeBot()" aria-label="Close">✕</button></div>
     <div class="quick-qs" id="botQuickQs"></div>
     <div class="chat-history" id="botHistory"></div>
-    <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask anything about MMA or this app…" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
+    <div class="chat-input-row"><input class="chat-input" id="botInput" type="text" aria-label="Ask the assistant" placeholder="Ask about MMA or the app" maxlength="300" onkeydown="if(event.key==='Enter'){event.preventDefault();sendBot();}"><button class="chat-send-btn" id="botSendBtn" onclick="sendBot()">Send</button></div>
   </div>
 </div>
 <!-- The Picks tab: this week's card at a glance (one row per bout), not the
@@ -3063,7 +3202,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="ps-sum" id="psSum"></div>
     <button class="cd-cta ps-cta" id="psCta" hidden></button>
     <div class="ps-list" id="psList"></div>
-    <button class="ps-all" onclick="closePicksSheet();_openPicksHistory()">See all past picks</button>
+    <div class="ps-foot"><button class="ps-all" onclick="closePicksSheet();_openPicksHistory()">See all past picks</button><button class="ps-all" id="psShare" onclick="closePicksSheet();openShare()">Share picks</button></div>
   </div>
 </div>
 <div class="modal-bg" id="parlayModal" onclick="if(event.target===this)closeParlay()">
@@ -3083,7 +3222,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
   <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="15" y="27.5" width="10" height="10" rx="2" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
-    <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters" title="Search fighters">
+    <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters and weight classes" title="Search fighters and weight classes">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
     </button>
   </div>
@@ -3119,7 +3258,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span>Edit Profile</span>
         </button>
         </div>
-        <section class="drawer-sec" aria-labelledby="mnFriends">
+        <section class="drawer-sec drawer-two" aria-labelledby="mnFriends">
         <h2 class="btn-more-label" id="mnFriends">Play with friends</h2>
         <button class="btn-more-item" id="roomsMenuBtn" onclick="closeMoreMenu();openRoomSheet()" title="Watch Party rooms: your group's own board">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -3134,7 +3273,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span>Challenges</span>
         </button>
         </section>
-        <section class="drawer-sec" aria-labelledby="mnYou">
+        <section class="drawer-sec drawer-two" aria-labelledby="mnYou">
         <h2 class="btn-more-label" id="mnYou">Your game</h2>
         <button class="btn-more-item" id="myCardsBtn" onclick="closeMoreMenu();openMyCards()" title="Your record, card by card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
@@ -3156,7 +3295,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span>Room Playback</span>
         </button>
         </section>
-        <section class="drawer-sec" aria-labelledby="mnHelp">
+        <section class="drawer-sec drawer-two" aria-labelledby="mnHelp">
         <h2 class="btn-more-label" id="mnHelp">Help</h2>
         <button class="btn-more-item" id="howtoBtn" onclick="closeMoreMenu();openHowTo(false)" title="How picks, points, locks and rooms work">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4M12 17h.01"/></svg>
@@ -3251,17 +3390,17 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="cd-wrap" id="cd-wrap" style="display:none">
     <svg class="noche-agave" aria-hidden="true" viewBox="0 0 240 132"><use href="#noche-agave"/></svg>
     <div class="cd-info">
-      <div class="cd-label">Next Event</div>
+      <div class="cd-label" id="cd-label">Next event</div>
       <h2 class="cd-event" id="cd-event"></h2>
       <div class="cd-when" id="cd-when"></div>
     </div>
     <div class="cd-timer" id="cd-timer"></div>
     <div class="cd-picks" id="cd-picks" hidden>
-      <div class="cd-picks-row"><span>Your picks</span><span id="cd-picks-n"></span></div>
+      <div class="cd-picks-row"><span id="cd-picks-l">Your picks</span><span id="cd-picks-n"></span></div>
       <div class="cd-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-bar-fill"></div></div>
-      <div class="cd-picks-row"><span>Methods</span><span id="cd-methods-n"></span></div>
+      <div class="cd-picks-row"><span id="cd-methods-l">Methods</span><span id="cd-methods-n"></span></div>
       <div class="cd-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-methods-fill"></div></div>
-      <div class="cd-picks-row" id="cd-locks-row"><span>Locks 🔒</span><span id="cd-locks-n"></span></div>
+      <div class="cd-picks-row" id="cd-locks-row"><span id="cd-locks-l">Locks 🔒</span><span id="cd-locks-n"></span></div>
       <div class="cd-bar" id="cd-locks-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-locks-fill"></div></div>
       <button class="cd-cta" id="cd-cta" onclick="heroCta()" hidden></button>
     </div>
@@ -3286,6 +3425,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="feed-body" id="feedBody"></div>
 </div>
 <div class="filter-wrap">
+  <div class="filter-tabs" role="group" aria-label="Weight class">
   <button class="ftab active" data-f="all" onclick="setFilter(this)">All</button>
   <button class="ftab" data-f="Heavyweight" onclick="setFilter(this)">Heavyweight</button>
   <button class="ftab" data-f="Light Heavyweight" onclick="setFilter(this)">Lt. Heavyweight</button>
@@ -3298,8 +3438,11 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="ftab" data-f="Women's Strawweight" onclick="setFilter(this)">W. Strawweight</button>
   <button class="ftab" data-f="Women's Bantamweight" onclick="setFilter(this)">W. Bantamweight</button>
   <button class="ftab" data-f="Women's Flyweight" onclick="setFilter(this)">W. Flyweight</button>
-  <input type="search" class="search-input" id="fighterSearch" placeholder="Search fighter..." aria-label="Search for a fighter" oninput="setSearch(this.value)">
+  </div>
+  <input type="search" class="search-input" id="fighterSearch" placeholder="Search any fighter" aria-label="Search for a fighter" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" onfocus="searchOpen(true)" oninput="setSearch(this.value)">
+  <button type="button" class="search-x" id="searchX" onclick="closeSearch()">Cancel</button>
 </div>
+<div class="search-more" id="searchMore" role="region" aria-label="Fighter pages" hidden></div>
 <div class="picks-widget" id="picksWidget" style="display:none">
   <div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">
     <button class="picks-toggle" id="picksToggle" onclick="togglePicks()" style="border-bottom:none;flex:1">
@@ -3779,7 +3922,7 @@ function openPickChat(ev,ei){openBot("Card",ev);}
 // fightbot-guide:start
 var _botHist=[],_botBusy=false,_botScreen="",_botLocked=false,_botFocusTimer=null,_botCard=null,_botController=null,_botRequestId=0;
 var BOT_TURNS=6,BOT_TURN_MAX=600;
-var BOT_QUICK=["Explain a rear-naked choke","Who has the edge in the main event?","Best underdog on the next card?","How does scoring work?","How do locks work?","How do I join a room?","How do I turn on notifications?"];
+var BOT_QUICK=["Who has the edge in the main event?","Best underdog on the next card?","How does scoring work?","How do I join a room?","Explain a rear-naked choke"];
 function _botBubble(role,text){
   var hEl=document.getElementById("botHistory");
   var b=document.createElement("div");b.className="chat-bubble "+(role==="user"?"user":"claude");b.textContent=text;
@@ -3804,7 +3947,7 @@ function openBot(screen,card){
     _botHist.forEach(function(h){_aiSourceLinks(_botBubble(h.role,h.text),h.sources);});
   }
   var qq=document.getElementById("botQuickQs");qq.innerHTML="";
-  (_botCard?["Who should I pick in the main event?","Recommend my main-card picks","Best underdog value?","Parlay suggestions?","How do locks work?"].concat(BOT_QUICK.slice(0,1)):BOT_QUICK).forEach(function(q){
+  (_botCard?["Who should I pick in the main event?","Recommend my main-card picks","Best underdog value?","Parlay suggestions?","How do locks work?"]:BOT_QUICK).forEach(function(q){
     var b=document.createElement("button");b.className="quick-q";b.textContent=q;
     b.onclick=function(){document.getElementById("botInput").value=q;sendBot();};
     qq.appendChild(b);
@@ -3863,7 +4006,7 @@ function _botStatsLine(p){
   if(s.slpm!=null)b.push(s.slpm+" strikes landed/min"+(s.acc!=null?" ("+s.acc+"% acc)":""));
   if(s.td!=null)b.push(s.td+" TD/15min");
   if(s.tdd!=null)b.push(s.tdd+"% TD def");
-  if(s.ko!=null||s.sub!=null)b.push((s.ko||0)+" KO, "+(s.sub||0)+" sub wins");
+  if(s.ko!=null||s.sub!=null)b.push("UFC "+(s.ko||0)+" KO, "+(s.sub||0)+" sub wins");
   if(s.stn)b.push(s.stn);
   if(s.rch)b.push("reach "+s.rch);
   // Newest first; opponents named for the last two only.
@@ -4303,10 +4446,9 @@ function renderParlayBuilder(ev){
 // ── Parlay Suggester ────────────────────────────────────────────
 var _parlayCache={},_parlayFetching={};
 function openParlay(ev,ei){
-  document.getElementById("parlayEvName").textContent=ev.name+" — Parlay Picks";
+  document.getElementById("parlayEvName").textContent="Parlay Picks: "+_wrShort(ev.name);
   var content=document.getElementById("parlayContent");
-  document.getElementById("parlayModal").classList.add("open");
-  lockScroll();
+  if(!_isOpen("parlayModal")){document.getElementById("parlayModal").classList.add("open");lockScroll();}
   // The calculator is local and instant; the AI suggestions below it are a
   // network round-trip, so it renders first and never waits on them (#90).
   renderParlayBuilder(ev);
@@ -4328,7 +4470,8 @@ function openParlay(ev,ei){
     renderParlays(content,text);
   }).catch(function(){
     delete _parlayFetching[cacheKey];
-    content.innerHTML="<div class='ai-err'>Couldn't load suggestions. Try again.</div>";
+    content.innerHTML="";
+    content.appendChild(retryEl("Couldn't load suggestions.",function(){openParlay(ev,ei);}));
   });
 }
 function renderParlays(content,text){
@@ -4401,7 +4544,7 @@ var fnFights=[],fnIdx=0,fnEv=null,fnPickedAny=false;
 var fnLive=false,fnAutoFollow=true,_fnReactCbs=[],_fnPicksByFight={},_fnPicksAllBouts={},_fnStandSnapshot={},_fnRevealed={};
 var notifActive=false;
 var _openMore={};var _collapsed={};
-var _lbSorted=[];
+var _lbSorted=[],_lbShown=null;   // _lbShown: the Season tab's rows as on screen
 var _trashText="",_trashPersona="",_trashMe=null,_trashOpponents=[],_trashMyRank=0,_selectedTargets=new Set();
 // Who the roast is ABOUT (_selectedTargets) and who RECEIVES it are separate
 // questions: "roast JPeso, but let the whole group watch" was impossible while
@@ -5232,7 +5375,7 @@ function goTab(t){
   if(_isOpen("fnMode")&&(t!=="live"||!(fnLive||_fnWaiting)))closeFN();
   _tabPicks=t==="picks";
   var smooth=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-  if(t==="cards")window.scrollTo({top:0,behavior:smooth});
+  if(t==="cards"){if(document.body.classList.contains("search-on"))closeSearch();window.scrollTo({top:0,behavior:smooth});}
   // Every promotion gets the same sheet: renderPicksSheet hands another
   // promotion's view to renderSportPicksSheet.
   else if(t==="picks")openPicksSheet();
@@ -5254,10 +5397,28 @@ function focusSearch(){
   // promotion's view: go back to UFC first so the box is there to type in.
   if(document.body.classList.contains("sport-other")&&typeof setSport==="function")setSport("ufc");
   var i=document.getElementById("fighterSearch");if(!i)return;
-  i.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  setTimeout(function(){i.focus({preventScroll:true});},250);
+  // Focus inside the tap itself: iOS only brings the keyboard up then.
+  searchOpen(true);i.focus({preventScroll:true});
+  window.scrollTo(0,0);
 }
 // The hero's "Your picks" row and its button, for the card the countdown shows.
+// Your night so far, once a card is under way: how many you've got right, the
+// points they earned (the board's own pickPts, missed locks included) and how
+// many of your picks are still to come. null before a result, or with no picks.
+function heroNight(ev){
+  var o={right:0,done:0,left:0,pts:0};
+  if(!ev||!ev.fights||evConcluded(ev))return null;
+  ev.fights.forEach(function(f){
+    var k=_myPickKey(ev,f);if(!k||pickSendState(k)==="missed")return;
+    if(!boutDecided(f)){o.left++;return;}
+    if(!f.winner)return;
+    o.done++;if(nmEq(f.winner,preds[k]))o.right++;
+    o.pts+=pickPts({pick:preds[k],method:preds_method[k]||"",confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date},
+      {winner:f.winner,method:f.method||"",odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
+  });
+  o.pts=Math.round(o.pts*10)/10;
+  return o.done?o:null;
+}
 function _heroPicks(ev,live){
   var box=document.getElementById("cd-picks");if(!box)return;
   if(!ev||!ev.fights||!ev.fights.length){box.hidden=true;return;}
@@ -5279,7 +5440,8 @@ function _heroPicks(ev,live){
   else if(mOpen)cta="Finish your methods",act="method";
   else if(live)cta="Follow it live",act="live";
   else if(picked&&!evConcluded(ev))cta="Share your picks",act="share";
-  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts;
+  var night=heroNight(ev);
+  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
   startCardSync();roomStripSync();
@@ -5291,6 +5453,15 @@ function _heroPicks(ev,live){
   document.getElementById("cd-locks-row").hidden=document.getElementById("cd-locks-bar").hidden=!lockOn;
   document.getElementById("cd-locks-n").textContent=locks+" of "+LOCKS_PER_CARD;
   document.getElementById("cd-locks-fill").style.width=Math.round(locks/LOCKS_PER_CARD*100)+"%";
+  // Under way, how it's going matters and how full the card is doesn't.
+  var put=function(id,l,n,w){document.getElementById("cd-"+id+"-l").textContent=l;if(n==null)return;
+    document.getElementById("cd-"+id+"-n").textContent=n;document.getElementById(id==="picks"?"cd-bar-fill":"cd-"+id+"-fill").style.width=Math.max(0,Math.min(100,Math.round(w*100)))+"%";};
+  if(night){
+    document.getElementById("cd-locks-row").hidden=document.getElementById("cd-locks-bar").hidden=false;
+    put("picks","Right",night.right+" of "+night.done,night.right/night.done);
+    put("methods","Points",String(night.pts).replace("-","\u2212"),night.pts/(night.done*1.5));
+    put("locks","To come",night.left+" of "+picked,picked?night.left/picked:0);
+  }else{put("picks","Your picks");put("methods","Methods");put("locks","Locks 🔒");}
   var b=document.getElementById("cd-cta");
   b.hidden=!act;b.textContent=cta;b.dataset.act=act;
 }
@@ -5398,6 +5569,7 @@ function renderPicksSheet(){
 function _openPicksHistory(){
   var w=document.getElementById("picksWidget");
   if(!w||w.style.display==="none"){toast("No past picks yet.");return;}
+  w.classList.add("pw-on");
   if(!_isOpen("picksBody"))togglePicks();
   w.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
@@ -6248,6 +6420,8 @@ function updateCountdown(){
     if(when.textContent!==wt)when.textContent=wt;
   }
   _heroPicks(ev,diff<=0&&!evConcluded(ev));
+  var lb=document.getElementById("cd-label"),lt=evConcluded(ev)?"Last event":!isNaN(h)&&(diff<=0||ev.fights.some(boutDecided))?"Live now":"Next event";
+  if(lb&&lb.textContent!==lt)lb.textContent=lt;
   var timer=document.getElementById("cd-timer");
   if(isNaN(h)){
     // No start time set yet (e.g. "TBD") — show the date instead of a NaN timer
@@ -6298,8 +6472,10 @@ setInterval(updateCountdown,1000);
 var _animRender=true;
 function setFilter(btn){
   curFilter=btn.getAttribute("data-f")||"all";
-  document.querySelectorAll(".ftab").forEach(function(t){t.classList.remove("active");});
+  document.querySelectorAll(".filter-tabs .ftab").forEach(function(t){t.classList.remove("active");});
   btn.classList.add("active");
+  document.querySelector(".filter-wrap").classList.toggle("filtering",curFilter!=="all");
+  var tabs=btn.parentNode;if(curFilter!=="all")tabs.scrollLeft=btn.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-btn.offsetWidth)/2;
   _animRender=true;
   render();
 }
@@ -6333,32 +6509,120 @@ function syncLbModeBar(){
 function matchFilter(f){
   if(curFilter!=="all"&&f.wc!==curFilter)return false;
   if(!curSearch)return true;
-  return f.f1.n.toLowerCase().indexOf(curSearch)>-1||f.f2.n.toLowerCase().indexOf(curSearch)>-1;
+  return _nmFold(f.f1.n).indexOf(curSearch)>-1||_nmFold(f.f2.n).indexOf(curSearch)>-1;
 }
-function setSearch(v){curSearch=v.trim().toLowerCase();_animRender=true;render();}
+function setSearch(v){curSearch=_nmFold(v.trim());_animRender=true;render();searchMore();}
+function searchOpen(on){
+  var w=document.querySelector(".filter-wrap");if(w)w.classList.toggle("searching",!!on);
+  document.body.classList.toggle("search-on",!!on);
+}
+function closeSearch(){
+  var i=document.getElementById("fighterSearch");if(!i)return;
+  var was=document.body.classList.contains("search-on");
+  i.value="";i.blur();searchOpen(false);if(curSearch)setSearch("");else searchMore();
+  if(was)window.scrollTo(0,0);
+}
+// Fighters whose name matches, best first: a name that starts with what was
+// typed (first name or last) before one that only contains it, then by rank.
+//
+// FIGHTER_STATS can hold one fighter under two spellings ("Ian Machado Garry",
+// 18-2-0, and an older "ian Machado garry", 17-1-0). They are one row here: the
+// current spelling, then the numbers read last.
+function searchFighters(q,stats,max){
+  if(!q||q.length<2)return [];
+  var one=Object.create(null);
+  Object.keys(stats||{}).forEach(function(n){
+    var id=_nmFold(nmKey(n)).replace(/[^\p{L}\p{N}]/gu,""),was=one[id];
+    if(was){
+      var o=_fzOldSpelling(n),wo=_fzOldSpelling(was),at=String(stats[n].fetched_at||""),wt=String(stats[was].fetched_at||"");
+      if(o!==wo?o:at<=wt)return;
+    }
+    one[id]=n;
+  });
+  return Object.keys(one).map(function(id){
+    var n=one[id],k=_nmFold(n),at=k.indexOf(q);if(at<0)return null;
+    return {n:n,s:stats[n],front:at===0||k.charAt(at-1)===" "?0:1,rk:(typeof RANKINGS!=="undefined"&&RANKINGS[n])||99};
+  }).filter(Boolean).sort(function(a,b){return a.front-b.front||a.rk-b.rk||(a.n<b.n?-1:1);}).slice(0,max||6);
+}
+// Under the search box: anyone we have numbers for, on a card or not.
+function searchMore(){
+  var box=document.getElementById("searchMore");if(!box)return;
+  box.textContent="";box.hidden=curSearch.length<2;if(box.hidden)return;
+  var hits=searchFighters(curSearch,typeof FIGHTER_STATS!=="undefined"?FIGHTER_STATS:{},6);
+  var on=EVENTS.some(function(ev){return !evConcluded(ev)&&ev.fights.some(matchFilter);});
+  if(hits.length){
+    var h=document.createElement("h2");h.textContent="Fighter pages";box.appendChild(h);
+    hits.forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.className="search-hit";
+      var t=document.createElement("span");t.textContent=x.n;b.appendChild(t);
+      var m=document.createElement("small");m.textContent=[x.rk<99?"#"+x.rk:"",x.s.rec||""].filter(Boolean).join(" · ");b.appendChild(m);
+      b.onclick=function(){openFighter({n:x.n,r:x.s.rec||"",s:x.s});};box.appendChild(b);
+    });
+  }
+  if(!on){var p=document.createElement("p");p.className="search-none";p.style.marginTop=hits.length?"10px":"0";
+    p.textContent=hits.length?"No fight on the upcoming cards for that name.":"Nobody by that name yet. Check the spelling, or try the last name.";box.appendChild(p);}
+}
 
+// fighter-record:start
+// A fighter's UFC results by method. The KO and submission counts in
+// FIGHTER_STATS are UFC wins only, while `rec` is the whole career, so taking
+// one from the other called every win outside the UFC a decision (Yair
+// Rodriguez: 16 of 21, when six of his eleven UFC wins went to the judges).
+// `res` lists every UFC fight; a short `form` (under five) is every fight too.
+// null when neither says how many UFC wins there are.
+function ufcRecord(st){
+  if(!st)return null;
+  var list=Array.isArray(st.res)&&st.res.length?st.res
+    :Array.isArray(st.form)&&st.form.length&&st.form.length<5?st.form.map(function(x){return x?x.r+" "+x.m:"";}):null;
+  if(!list)return null;
+  var out={n:0,w:{n:0,ko:0,sub:0,dec:0,other:0},l:{n:0,ko:0,sub:0,dec:0,other:0}};
+  list.forEach(function(x){
+    var m=/^([WLD])\S*\s+(\S+)/.exec(String(x||""));if(!m)return;
+    out.n++;var side=m[1]==="W"?out.w:m[1]==="L"?out.l:null;if(!side)return;
+    side.n++;side[/ko/i.test(m[2])?"ko":/sub/i.test(m[2])?"sub":/dec/i.test(m[2])?"dec":"other"]++;
+  });
+  return out.n?out:null;
+}
+// The last few UFC fights, newest first: result, opponent, how and when.
+function ufcLastFights(st,max){
+  if(!st||!Array.isArray(st.opp))return [];
+  var full=Array.isArray(st.res)&&st.res.length,src=full?st.res:(st.form||[]);
+  return src.slice(0,max||5).map(function(x,i){
+    if(!st.opp[i])return null;
+    if(!full)return x&&x.r?{r:x.r==="W"||x.r==="L"?x.r:"D",opp:st.opp[i],how:x.m||"",when:""}:null;
+    var m=/^([WLD])\S*\s+(.+?)(?:\s+R(\d))?(?:\s+(\d{4}))?$/.exec(String(x||""));if(!m)return null;
+    var how=({"U-Dec":"Decision","S-Dec":"Split decision","M-Dec":"Majority decision","Sub":"Submission"})[m[2]]||m[2];
+    return {r:m[1],opp:st.opp[i],how:how+(m[3]&&!/Dec/.test(m[2])?", round "+m[3]:""),when:m[4]||""};
+  }).filter(Boolean);
+}
+// fighter-record:end
 function openStats(idx,side){
-  var item=FIGHTS[idx];if(!item)return;
-  var f=side===0?item.fight.f1:item.fight.f2;
+  var item=FIGHTS[idx];if(item)openFighter(side===0?item.fight.f1:item.fight.f2);
+}
+function openFighter(f){
   var s=stOf(f);
   if(!s){toast("Stats not available");return;}
   document.getElementById("mName").textContent=f.n;
-  var subEl=document.getElementById("mSub");subEl.textContent=f.r+(f.rk?" - "+f.rk:"");
-  var photoRow=document.getElementById("mPhotoRow");
-  var photoEl=document.getElementById("mPhoto");
-  photoRow.style.display="none";photoEl.src="";photoEl.alt=f.n+" photo";
-  var wikiName=f.n.replace(/ /g,"_");
-  fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(wikiName))
-    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
-    .then(function(data){
-      var img=data&&data.thumbnail&&data.thumbnail.source;
-      if(img){img=img.replace(/\/\d+px-/,"/400px-");photoEl.onload=function(){photoRow.style.display="flex";subEl.style.display="none";};photoEl.src=img;}
-    }).catch(function(){});
+  var subEl=document.getElementById("mSub"),_rl=_fnRankLbl(f);
+  subEl.textContent=[f.r||s.rec||"",_rl==="CHAMP"?"Champion":_rl==="INT"?"Interim champion":_rl?"Ranked "+_rl:""].filter(Boolean).join(" · ");
+  var nxEl=document.getElementById("mNext"),nx=null;
+  EVENTS.forEach(function(ev){if(!nx&&!evConcluded(ev))ev.fights.forEach(function(b){if(!nx&&!boutDecided(b)&&(nmEq(b.f1.n,f.n)||nmEq(b.f2.n,f.n)))nx={ev:ev,opp:nmEq(b.f1.n,f.n)?b.f2.n:b.f1.n};});});
+  nxEl.hidden=!nx;nxEl.textContent=nx?"Next: "+nx.opp+", "+new Date(nx.ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
+  // The photo every other screen uses (_photoInto): only free Commons files, only
+  // a page about a fighter, and listed under Photo credits. This page used to take
+  // whatever picture Wikipedia had under the plain name, which could be somebody
+  // else ("Michael Johnson") or a file we have no licence to show.
+  var ph=document.getElementById("mPhoto"),slot=document.createElement("div"),_iw=f.n.split(/\s+/).filter(Boolean);
+  slot.id="mPhoto";slot.className="ft-photo m-photo";slot.dataset.fn=f.n;slot.setAttribute("aria-hidden","true");
+  slot.textContent=((_iw[0]||"").charAt(0)+(_iw.length>1?_iw[_iw.length-1].charAt(0):"")).toUpperCase();
+  ph.parentNode.replaceChild(slot,ph);_photoInto(slot,f.n,false);
   var grid=document.getElementById("mGrid");grid.innerHTML="";
   function ms(val,lbl){var d=document.createElement("div");d.className="ms";var v=document.createElement("div");v.className="ms-val";v.textContent=val!=null?val:"—";var l=document.createElement("div");l.className="ms-lbl";l.textContent=lbl;d.appendChild(v);d.appendChild(l);return d;}
   var _nd=noFightData(s);
-  grid.appendChild(ms(_nd?"—":s.ko,"KO/TKO Wins"));grid.appendChild(ms(_nd?"—":s.sub,"Sub Wins"));
-  grid.appendChild(ms(_nd?"—":s.slpm,"Sig Str/Min"));grid.appendChild(ms(_nd?"—":s.td,"TD Avg/15"));
+  var _ur=ufcRecord(s);
+  // With every UFC fight on record the wins get a section of their own below.
+  if(!_ur){grid.appendChild(ms(_nd?"—":s.ko,"UFC knockouts"));grid.appendChild(ms(_nd?"—":s.sub,"UFC submissions"));}
+  grid.appendChild(ms(_nd?"—":s.slpm,"Strikes a minute"));grid.appendChild(ms(_nd?"—":s.td,"Takedowns per 15 min"));
   if(s.ht){grid.appendChild(ms(s.ht,"Height"));}
   if(s.rch){grid.appendChild(ms(s.rch,"Reach"));}
   if(s.stn){grid.appendChild(ms(s.stn,"Stance"));}
@@ -6383,19 +6647,33 @@ function openStats(idx,side){
     nb.textContent=_nd?"No UFC fight data yet — striking and grappling numbers appear after their first bout.":"Striking and grappling numbers aren't available for this fighter yet.";
     bars.appendChild(nb);
   }else{
-    bars.appendChild(mbar("Striking Accuracy",s.acc));
-    bars.appendChild(mbar("Takedown Defense",s.tdd));
+    bars.appendChild(mbar("Strikes that land",s.acc));
+    bars.appendChild(mbar("Takedowns stopped",s.tdd));
   }
-  var _mwins=parseInt((s.rec||"0-0-0").split("-")[0])||0;
-  if(_mwins>0&&(s.ko||s.sub)){
-    var finsec=document.createElement("div");finsec.style.cssText="margin-top:10px;background:var(--card2);border-radius:8px;padding:10px 12px;border:1px solid var(--border)";
-    var finlbl=document.createElement("div");finlbl.style.cssText="font-size:11px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;letter-spacing:.08em";finlbl.textContent="Finishing Profile";finsec.appendChild(finlbl);
-    function finRow(lb,ct,pc){var r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;font-size:12px;padding:2px 0";var l=document.createElement("span");l.style.color="var(--muted)";l.textContent=lb;var v=document.createElement("span");v.style.fontWeight="600";v.textContent=ct+" ("+pc+"%)";r.appendChild(l);r.appendChild(v);return r;}
-    var _dec=_mwins-(s.ko||0)-(s.sub||0);
-    finsec.appendChild(finRow("KO / TKO",s.ko||0,Math.round((s.ko||0)/_mwins*100)));
-    finsec.appendChild(finRow("Submission",s.sub||0,Math.round((s.sub||0)/_mwins*100)));
-    if(_dec>=0)finsec.appendChild(finRow("Decision",_dec,Math.round(_dec/_mwins*100)));
-    bars.appendChild(finsec);
+  var sect=function(title){var d=document.createElement("div");d.className="m-sec";var h=document.createElement("h3");h.textContent=title;d.appendChild(h);bars.appendChild(d);return d;};
+  if(_ur&&_ur.w.n+_ur.l.n){
+    [["w","UFC wins","win"],["l","UFC losses","loss"]].forEach(function(x){
+      var t=_ur[x[0]];if(!t.n)return;
+      var d=sect(x[1]+": "+t.n);
+      [["KO/TKO",t.ko],["Submission",t.sub],["Decision",t.dec],["Other",t.other]].forEach(function(m){
+        if(m[0]==="Other"&&!m[1])return;
+        var row=document.createElement("div");row.className="m-how "+x[2];
+        var l=document.createElement("span");l.textContent=m[0];row.appendChild(l);
+        var tr=document.createElement("span");tr.className="m-how-t";tr.setAttribute("aria-hidden","true");var f=document.createElement("i");f.style.width=Math.round(m[1]/t.n*100)+"%";tr.appendChild(f);row.appendChild(tr);
+        var v=document.createElement("b");v.textContent=String(m[1]);row.appendChild(v);d.appendChild(row);
+      });
+    });
+  }
+  var _lf=ufcLastFights(s,5);
+  if(_lf.length){
+    var ld=sect(_lf.length===1?"Last UFC fight":"Last "+_lf.length+" UFC fights");
+    _lf.forEach(function(x){
+      var row=document.createElement("div");row.className="m-lf";
+      var c=document.createElement("span");c.className="form-pill form-"+x.r.toLowerCase();c.textContent=x.r;row.appendChild(c);
+      var t=document.createElement("span");t.className="m-lf-t";t.textContent=x.opp;
+      var h=document.createElement("small");h.textContent=x.how;t.appendChild(h);row.appendChild(t);
+      var w=document.createElement("span");w.className="m-lf-w";w.textContent=x.when;row.appendChild(w);ld.appendChild(row);
+    });
   }
   var _asOf=statsAsOf(s);
   if(_asOf){
@@ -6410,7 +6688,7 @@ function closeModal(){document.getElementById("statsModal").classList.remove("op
 
 function closeNameModal(){
   document.getElementById("nmBg").classList.remove("open");
-  document.getElementById("nmDelBtn").style.display="none";
+  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
   window._pp=null;
   document.getElementById("nmInput").value="";
   document.getElementById("nmErr").style.display="none";
@@ -6445,7 +6723,7 @@ function _pickNeedsAccount(cb){
   return true;
 }
 function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName||typeof _guestOn==="function"&&_guestOn()){cb();return;}
-  document.getElementById("nmDelBtn").style.display="none";
+  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
   // Pre-select current emoji if set
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
   document.getElementById("nmBg").classList.add("open");document.getElementById("nmInput").focus();window._pp=cb;}
@@ -6459,8 +6737,10 @@ function openEditName(){
   document.getElementById("nmBtn").textContent="Save Changes";
   window._nmEditMode=true;
   document.getElementById("nmDelBtn").style.display="block";
+  document.getElementById("nmSigninLink").style.display=_sessEmail()?"none":"";
   document.getElementById("nmBg").classList.add("open");
-  document.getElementById("nmInput").focus();
+  // On a phone, focusing the name would bring the keyboard up over the avatars.
+  if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))document.getElementById("nmInput").focus();
 }
 function confirmDeleteAccount(){document.getElementById("delBg").classList.add("open");}
 function closeDeleteConfirm(){document.getElementById("delBg").classList.remove("open");}
@@ -6595,7 +6875,7 @@ function _commitName(emoji,v){
 /* ===== Account: magic-link email (one-time code, PWA-safe) ===== */
 var _acctPending=null,_acctMode=null;
 function _sessEmail(){try{var s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");return s&&s.email||null;}catch(e){return null;}}
-function _syncAcctBtn(){var el=document.getElementById("acctBtnLbl");if(el)el.textContent=_sessEmail()||(_lostEmail()?"Sign back in":"Sign In / Link Email");_syncProfile();}
+function _syncAcctBtn(){var el=document.getElementById("acctBtnLbl");if(el)el.textContent=_sessEmail()?"Account":(_lostEmail()?"Sign back in":"Sign In / Link Email");_syncProfile();}
 // The login this device held expired and the server wouldn't renew it
 // (_sessionLost): show it as signed out everywhere, at once, not on next boot.
 function _onSessionLost(){
@@ -7672,7 +7952,7 @@ function updateFNPre(){
   // same bout (a pick, a method, a lock) keeps where the user scrolled to.
   var shownKey=fnEv?pk(fnEv,f):null;
   if(shownKey!==_fnPreShown){_fnPreShown=shownKey;var fm=document.getElementById("fnMode");if(fm)fm.scrollTop=0;}
-  document.getElementById("fn-ev").textContent=fnEv?fnEv.name:"";
+  document.getElementById("fn-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night: /,""):"";
   var wc=document.getElementById("fn-wc");wc.innerHTML="";
   wc.appendChild(document.createTextNode(f.lbl+" · "+wcLabel(f.wc)));
   if(f.title||f.belt){var tt=document.createElement("span");tt.className="fn-tag fn-tag-title";tt.textContent=f.belt?String(f.belt).toUpperCase():"TITLE";wc.appendChild(tt);}
@@ -7688,8 +7968,10 @@ function updateFNPre(){
   if(myPick){
     w1.className="fn-ft"+(myPick===f.f1.n?" fn-picked":" fn-not-picked");
     w2.className="fn-ft fnr"+(myPick===f.f2.n?" fn-picked":" fn-not-picked");
-    hint.style.display=fnLocked||f.winner?"none":"";hint.textContent="Changed your mind? Tap the other fighter.";
-    lbl.textContent=(fnLocked?"🔒 Locked: ":"You picked: ")+shortNm(myPick);
+    // The outlined side is the pick, so the space goes to How and Lock it: two
+    // lines saying it again pushed those under the button on a small phone.
+    hint.style.display="none";
+    lbl.textContent=fnLocked?"🔒 Locked: "+shortNm(myPick):"";
   } else {
     w1.className="fn-ft";w2.className="fn-ft fnr";
     hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":"Tap a fighter to pick · Swipe to pick";
@@ -8291,7 +8573,7 @@ function _tapeRows(f,opts){
   if(num(s1.acc)||num(s2.acc))rows.push(["Str Acc",statVal(s1,s1.acc,"%"),statVal(s2,s2.acc,"%")]);
   if(num(s1.td)||num(s2.td))rows.push(["TD / 15",statVal(s1,s1.td),statVal(s2,s2.td)]);
   if(num(s1.tdd)||num(s2.tdd))rows.push(["TD Def",statVal(s1,s1.tdd,"%"),statVal(s2,s2.tdd,"%")]);
-  if(num(s1.ko)||num(s2.ko))rows.push(["KO Wins",statVal(s1,s1.ko),statVal(s2,s2.ko)]);
+  if(num(s1.ko)||num(s2.ko))rows.push(["UFC KO wins",statVal(s1,s1.ko),statVal(s2,s2.ko)]);
   if(num(s1.sub)||num(s2.sub))rows.push(["Sub Wins",statVal(s1,s1.sub),statVal(s2,s2.sub)]);
   return rows;
 }
@@ -8375,6 +8657,7 @@ function updateFNLive(){
   if(typeof tqRender==="function")try{tqRender(f);}catch(e){console.warn("[trivia]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof cmRender==="function")try{cmRender(f);}catch(e){console.warn("[crowd]",e);}
+  fnlPlaySync();
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   if(typeof bcRender==="function")try{bcRender();}catch(e){console.warn("[bold]",e);}
   if(typeof svRenderLive==="function")try{svRenderLive();}catch(e){console.warn("[survivor]",e);}
@@ -8385,6 +8668,33 @@ function updateFNLive(){
   if(typeof tvRenderSeason==="function")try{tvRenderSeason();}catch(e){console.warn("[tv season]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
+}
+// The live games, one on screen at a time. Each panel still decides for itself
+// whether it has anything to say (its own `hidden`); this only picks which of
+// the ones that do is showing, and keeps your choice for the night. TV mode has
+// the room to show them all, so it ignores the choice.
+var FNL_PLAY=[["fnl-calls","Finish calls"],["fnl-score","Scorecard"],["fnl-trivia","Trivia"],["fnl-hedge","Hedges"],["fnl-crowd","Cheer"]],_fnlPlay="";
+function fnlPlaySync(){
+  var bar=document.getElementById("fnl-play");if(!bar)return;
+  // A panel can turn up between redraws, when a room's calls load.
+  if(!bar._mo&&"MutationObserver" in window){
+    bar._mo=new MutationObserver(fnlPlaySync);
+    FNL_PLAY.forEach(function(x){var e=document.getElementById(x[0]);if(e)bar._mo.observe(e,{attributes:true,attributeFilter:["hidden"]});});
+  }
+  var on=FNL_PLAY.filter(function(x){var e=document.getElementById(x[0]);return e&&!e.hidden;});
+  var cur=on.some(function(x){return x[0]===_fnlPlay;})?_fnlPlay:on.length?on[0][0]:"";
+  FNL_PLAY.forEach(function(x){var e=document.getElementById(x[0]);if(e)e.classList.toggle("fnl-off",x[0]!==cur);});
+  bar.hidden=on.length<2;
+  // Redrawn only when the choices change: a rebuild mid-tap would eat the tap.
+  var sig=on.map(function(x){return x[0];}).join();
+  if(bar.dataset.sig!==sig){
+    bar.dataset.sig=sig;bar.textContent="";
+    on.forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.dataset.p=x[0];b.textContent=x[1];
+      b.onclick=function(){_fnlPlay=x[0];fnlPlaySync();};bar.appendChild(b);
+    });
+  }
+  [].forEach.call(bar.children,function(b){b.setAttribute("aria-pressed",b.dataset.p===cur?"true":"false");});
 }
 function fnLiveNav(dir){
   fnAutoFollow=false;
@@ -8757,12 +9067,12 @@ function openCmp(f1,f2){
       bw.appendChild(bl);bw.appendChild(br);row.appendChild(bw);
       return row;
     }
-    el.appendChild(cmpRow("Sig Str / Min",s1.slpm,s2.slpm,true,true));
-    el.appendChild(cmpRow("Striking Acc %",(s1.acc||0)+"%",(s2.acc||0)+"%",true,true));
-    el.appendChild(cmpRow("TD Defense %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true,true));
-    el.appendChild(cmpRow("TD Avg / 15",s1.td,s2.td,true,true));
-    el.appendChild(cmpRow("KO/TKO Wins",s1.ko,s2.ko,true));
-    el.appendChild(cmpRow("Sub Wins",s1.sub,s2.sub,true));
+    el.appendChild(cmpRow("Strikes a minute",s1.slpm,s2.slpm,true,true));
+    el.appendChild(cmpRow("Strikes that land %",(s1.acc||0)+"%",(s2.acc||0)+"%",true,true));
+    el.appendChild(cmpRow("Takedowns stopped %",(s1.tdd||0)+"%",(s2.tdd||0)+"%",true,true));
+    el.appendChild(cmpRow("Takedowns per 15 min",s1.td,s2.td,true,true));
+    el.appendChild(cmpRow("UFC knockouts",s1.ko,s2.ko,true));
+    el.appendChild(cmpRow("UFC submissions",s1.sub,s2.sub,true));
     if(nd1||nd2){
       var cn=document.createElement("div");
       cn.style.cssText="font-size:11px;color:var(--muted);text-align:center;padding:8px 0 2px";
@@ -9447,13 +9757,8 @@ function makeFighter(fighter,right,size,regIdx,side,isWinner){
     wrap.classList.add("ft-click");
     (function(ri,si){wrap.onclick=function(){openStats(ri,si);};})(regIdx,side);
     if(size!=="xs"){
-      var hint=document.createElement("div");hint.className="stats-hint";
-      var _wins=parseInt((_fst.rec||"0").split("-")[0])||0;
-      var _hp=[];
-      if(_fst.ko)_hp.push("KO "+_fst.ko);
-      if(_fst.sub)_hp.push("Sub "+_fst.sub);
-      hint.textContent=_hp.length?_hp.join(" · "):"Tap for stats";
-      wrap.appendChild(hint);
+      var hint=document.createElement("span");hint.className="stats-hint";hint.textContent="Stats ›";
+      (wrap.querySelector(".fpills")||wrap).appendChild(hint);
     }
   }
   return wrap;
@@ -9671,7 +9976,6 @@ function renderSim(fight,sim,ev){
   var n=[fight.f1.n,fight.f2.n],last=[_simLast(n[0]),_simLast(n[1])];
   document.getElementById("sim-sub").textContent=n[0]+" vs "+n[1]+" · "+sim.runs.toLocaleString()+" sims · "+sim.rounds+" rounds";
   var body=document.getElementById("sim-body");body.textContent="";
-  body.appendChild(simBadgeEl());
   var odds=_simEl("div","sim-odds");
   [0,1].forEach(function(i){
     var c=_simEl("div","sim-side"+(sim.win[i]>=sim.win[1-i]?" lead":""));
@@ -9682,23 +9986,23 @@ function renderSim(fight,sim,ev){
   body.appendChild(odds);
   var t=sim.top;
   body.appendChild(_simEl("div","sim-top","Most common ending: "+last[t.side]+" by "+SIM_METHOD_TXT[t.method]+(t.method==="dec"?"":" in round "+t.round)+" ("+t.pct+"% of sims)"));
-  // Each fighter's methods as a share of that fighter's own wins.
-  [0,1].forEach(function(i){
-    var w=sim.win[i];if(!(w>0))return;
-    var sh=function(v){return Math.round(1000*v/w)/10;};
-    body.appendChild(_simEl("div","sim-hd","When "+last[i]+" wins, it's by"));
-    body.appendChild(_simBar("KO/TKO",sh(sim.how[i].ko)));
-    body.appendChild(_simBar("Submission",sh(sim.how[i].sub)));
-    body.appendChild(_simBar("Decision",sh(sim.how[i].dec)));
+  if(ev&&typeof sgAttach==="function")sgAttach(body,fight,ev);
+  // Each fighter's methods as a share of that fighter's own wins, on one row.
+  body.appendChild(_simEl("div","sim-hd","How each one wins"));
+  [["KO/TKO","ko"],["Submission","sub"],["Decision","dec"]].forEach(function(m){
+    var row=_simEl("div","sim-duo"),sh=function(i){return sim.win[i]>0?Math.round(1000*sim.how[i][m[1]]/sim.win[i])/10+"%":"–";};
+    row.appendChild(_simEl("b","",sh(0)));row.appendChild(_simEl("span","",m[0]));row.appendChild(_simEl("b","",sh(1)));
+    body.appendChild(row);
   });
-  body.appendChild(_simEl("div","sim-hd","When it ends"));
-  for(var r=1;r<=sim.rounds;r++)body.appendChild(_simBar("Round "+r,sim.finishRound[r],"rd"));
-  body.appendChild(_simBar("Distance",sim.distance,"rd"));
   body.appendChild(_simEl("div","sim-hd","One of the "+sim.runs.toLocaleString()));
   var st=_simEl("div","sim-story");
   sim.story.forEach(function(l){st.appendChild(_simEl("p","",l));});
   body.appendChild(st);
-  if(ev&&typeof sgAttach==="function")sgAttach(body,fight,ev);
+  var when=_simEl("details","sim-when");when.appendChild(_simEl("summary","","When it ends"));
+  for(var r=1;r<=sim.rounds;r++)when.appendChild(_simBar("Round "+r,sim.finishRound[r],"rd"));
+  when.appendChild(_simBar("Distance",sim.distance,"rd"));
+  body.appendChild(when);
+  body.appendChild(simBadgeEl());
   body.appendChild(_simEl("div","sim-note","From the model's win chance and each fighter's own record. For fun, not a pick."));
 }
 function openSim(fight,ev){
@@ -9715,7 +10019,7 @@ function openSim(fight,ev){
 function _simTrapFocus(e){
   if(e.key!=="Tab")return;
   var p=document.getElementById("sim-panel");if(!p)return;
-  var f=p.querySelectorAll("button:not([disabled]),[tabindex]:not([tabindex='-1'])");
+  var f=p.querySelectorAll("button:not([disabled]),summary,[tabindex]:not([tabindex='-1'])");
   if(!f.length)return;
   var first=f[0],last=f[f.length-1],a=document.activeElement;
   if(e.shiftKey){if(a===first||!p.contains(a)){last.focus();e.preventDefault();}}
@@ -10481,11 +10785,27 @@ var WHATS_NEW=[
    desc:"The rounded C!T badge from the iPhone app is now the web app's icon and header too, and the 2027 season badges match it. To get the new icon on your Home Screen, add the app again from the Share menu."}
   ,{id:"2026-12-22-zzzzzzmatchups",emoji:"🆚",title:"Room matchups",
    desc:"Every card now pairs your room up, one against one. More points on the card wins, and your record builds all season. See who you face on the home screen, and everyone's matchups on League with your room selected."}
+  ,{id:"2026-12-22-zzzzzzzlab",emoji:"🧪",title:"Fight Lab, rebuilt",
+   desc:"Every tab is easier to read. Fight IQ now shows what your last card changed, the badges you're closest to, and any friend's ratings side by side with yours, and it judges underdog picks against what the odds expected. Fight Week picks out the closest call and the best style clash. Dream match has 🎲 Surprise me. It all works before you sign in, from the picks on your phone."}
+  ,{id:"2026-12-22-zzzzzzzzpoints",emoji:"🧮",title:"See where your points come from",
+   desc:"My Cards now splits your points into winners, methods, underdogs and locks, and shows your pick rate on every card. On League, each player's extras are in points, so they add up to the score beside them, and opening a player shows their record card by card."}
+  ,{id:"2026-12-22-zzzzzzzzxlab-short",emoji:"⚡",title:"A shorter Fight Lab",
+   desc:"Five tabs that all fit on screen, and pages a fraction of the length. Each section on Fight IQ says its headline while closed, and opens on a tap. Dream match now sits beside the upcoming fights in Matchup, where one tap plays a fight out, and the schedule is under Fight Week."}
+  ,{id:"2026-12-22-zzzzzzzzzfighter",emoji:"🥋",title:"Better fighter pages",
+   desc:"Tap a fighter, or search for any of more than 600, to see how their UFC wins and losses came and their last five fights. And once a card is live, the top of the home screen shows how your night is going."}
+  ,{id:"2026-12-22-zzzzzzzzzzshort",emoji:"📱",title:"Less scrolling",
+   desc:"Later cards are one short row each, League fits five players on the first screen, and My Cards opens on your cards. Tap a player on League to see where their points came from. Weight classes now open from the magnifier, and your full pick history from the Picks tab."}
+  ,{id:"2026-12-23-live-fit",emoji:"🔴",title:"Live and Quick Pick fit your phone",
+   desc:"On fight night, tonight's standings sit right under the fight, and Finish calls, Scorecard, Trivia, Hedges and Cheer take turns on one tap each. In Quick Pick, How and Lock it now show above the button on every phone size, with nothing to scroll."}
+  ,{id:"2026-12-23-quick-reach",emoji:"🧭",title:"Everything in reach",
+   desc:"The whole menu fits on one screen, search results show right under the box, and ℹ on League is a short points list with the details one tap down. Trash Talk works between seasons again."}
+  ,{id:"2026-12-23-quick-recap",emoji:"📋",title:"Recap, sim and rooms in a glance",
+   desc:"The card recap opens on your night: how many you got right, your points and your place. Fight Sim shows how each fighter wins side by side, and a room's settings fold away until you need them."}
   ,{id:"2026-12-23-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
    desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
-var WHATS_NEW_MAX=5;
+var WHATS_NEW_MAX=3;
 // Which entries to show, given the checkpoint this browser last saw.
 //
 // `seen===null` is deliberately NOT "show nothing, just baseline silently" —
@@ -11077,6 +11397,20 @@ function _evShut(own,isNext,days,filtered){
   if(own!==undefined)return !!own;
   return !isNext&&!filtered&&days>CARD_OPEN_DAYS;
 }
+// "Sat, Jan 23", with the year only once it isn't the coming one.
+function _evWhen(d){
+  var t=new Date(d+"T12:00:00"),o={weekday:"short",month:"short",day:"numeric"};
+  if(t-Date.now()>300*DAY_MS||Date.now()-t>300*DAY_MS)o.year="numeric";
+  return t.toLocaleDateString(undefined,o);
+}
+// The series name is its own piece, so a closed card can be one line of who's
+// fighting ("Brady vs. Bonfim") and an open one still says what it is.
+function _evNameInto(el,name){
+  var m=/^(UFC Fight Night: )(.+)$/.exec(name);
+  if(!m){el.textContent=name;return;}
+  var a=document.createElement("span");a.className="ev-pre";a.textContent=m[1];
+  el.appendChild(a);el.appendChild(document.createTextNode(m[2]));
+}
 function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var frag=document.createDocumentFragment();
   var du=daysOut(ev.date);
@@ -11085,8 +11419,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var isPPV=/ufc \d/i.test(ev.name);
   var band=document.createElement("div");band.className="ev-band"+(isFeat?" ev-editorial":" ev-future");
   if(_animRender){band.classList.add("ev-reveal");band.style.animationDelay=Math.min(evNum,6)*70+"ms";}
-  var evnum=document.createElement("div");evnum.className="ev-num";evnum.textContent="Event "+(evNum+1)+" of "+visTotal+" - "+fmtDate(ev.date)+" - "+duLabel;band.appendChild(evnum);
-  var evname=document.createElement("div");evname.className="ev-name";evname.textContent=ev.name;band.appendChild(evname);
+  var evnum=document.createElement("div");evnum.className="ev-num";evnum.textContent=_evWhen(ev.date)+" · "+duLabel;band.appendChild(evnum);
+  var evname=document.createElement("div");evname.className="ev-name";_evNameInto(evname,ev.name);band.appendChild(evname);
   var evrow=document.createElement("div");evrow.className="ev-row";
   function det(icon,txt){var d=document.createElement("span");d.className="ev-detail";d.textContent=txt;evrow.appendChild(d);}
   if(ev.venue||ev.loc){det("pin",[ev.venue,ev.loc].filter(Boolean).join(", "));}det("tv",ev.tv);det("clk","Main card "+localClock(ev,ev.time));
@@ -11413,6 +11747,7 @@ function togglePicks(){
   var body=document.getElementById("picksBody");var toggle=document.getElementById("picksToggle");
   body.classList.toggle("open");toggle.classList.toggle("open");
   if(body.classList.contains("open"))renderPicksWidget();
+  else document.getElementById("picksWidget").classList.remove("pw-on");
 }
 
 function buildPastPicksData(){
@@ -11494,7 +11829,7 @@ function render(){
   app.querySelectorAll(".ai-panel.open").forEach(function(el){if(el.dataset.ck)_openAI[el.dataset.ck]=true;});
   app.innerHTML="";
   if(!vis.length){
-    var msg=document.createElement("div");msg.style.cssText="padding:32px 16px;text-align:center;color:var(--muted);font-size:13px";msg.textContent="No fights in this weight class.";app.appendChild(msg);
+    var msg=document.createElement("div");msg.style.cssText="padding:32px 16px;text-align:center;color:var(--muted);font-size:13px";msg.textContent="No fights in this weight class.";if(!curSearch)app.appendChild(msg);
   } else {
     var now2=Date.now();
     var featIdx=-1;
@@ -12067,6 +12402,15 @@ function _trashPool(eventSorted,eventAll,allSorted,cutoffDate){
   });
   return out;
 }
+// The Season tab. Between seasons _lbSorted is already next season's, with
+// nobody on it but whoever picked early, so the roast reads the board on
+// screen; and a season nobody has scored in yet falls back to all-time.
+function _trashSeasonPool(live){
+  var others=function(l){return (l||[]).some(function(u){return !u.isMe;});};
+  if(others(_lbShown))return _lbShown;
+  if(others(live))return live;
+  return boardStandings(_lbRows,typeof roomScope==="function"?roomScope({}):{});
+}
 // Ranks on another sport: the roast is about the board on screen. Players come
 // from that board (renderSportBoard keeps it in _sportBoardCache), shaped like
 // the UFC board's users so _trashFacts / _trashRecord read them unchanged.
@@ -12143,6 +12487,7 @@ function openTrashTalk(){
   }else{
     if(!_lbRows){toast("Load the leaderboard first!");return;}
     pool=_lbSorted||[];
+    if(lbMode==="season")pool=_trashSeasonPool(pool);
     if(lbMode==="current"){
       var cutoff=new Date(Date.now()-TRASH_ACTIVE_DAYS*DAY_MS).toISOString().slice(0,10);
       // A room on screen keeps the wider pool inside the room: "Everyone"
@@ -12608,8 +12953,8 @@ function recapStories(card,ev,ordered,date,standings){
     if(h>=2&&!m)sweep.push({u:u,n:h});
     if(m>=2&&!h)wiped.push({u:u,n:m});
   });
-  if(sweep.length)out.push({em:"🔒",text:_rcNames(sweep.map(function(x){return x.u;}))+" went "+sweep[0].n+"–0 on locks"+(sweep.length>1&&sweep.some(function(x){return x.n!==sweep[0].n;})?" (or better)":"")});
-  if(wiped.length)out.push({em:"🤡",text:_rcNames(wiped.map(function(x){return x.u;}))+" went 0–"+wiped[0].n+" on locks"+(wiped.length>1&&wiped.some(function(x){return x.n!==wiped[0].n;})?" (or worse)":"")});
+  if(sweep.length)out.push({em:"🔒",text:(sweep.length===card.length&&card.length>2?"Everyone":_rcNames(sweep.map(function(x){return x.u;})))+" went "+sweep[0].n+"–0 on locks"+(sweep.length>1&&sweep.some(function(x){return x.n!==sweep[0].n;})?" (or better)":"")});
+  if(wiped.length)out.push({em:"🤡",text:(wiped.length===card.length&&card.length>2?"Everyone":_rcNames(wiped.map(function(x){return x.u;})))+" went 0–"+wiped[0].n+" on locks"+(wiped.length>1&&wiped.some(function(x){return x.n!==wiped[0].n;})?" (or worse)":"")});
   // 🎯 Method sniper: most methods nailed, two or more.
   var mBest=0,mWho=[];
   card.forEach(function(u){
@@ -12700,6 +13045,25 @@ function renderCardRecap(rc){
   var tx=_rcEl("div");tx.appendChild(_rcEl("div","rc-title-main",tt.main));tx.appendChild(_rcEl("div","rc-sub",tt.sub));
   tb.appendChild(tx);body.appendChild(tb);
 
+  var you=_rcEl("div");you.appendChild(_rcEl("div","rc-sec","Your night"));
+  var m=rc.me;
+  if(!m){you.appendChild(_rcEl("div","rc-sub","You sat this one out — no picks on this card."));}
+  else{
+    if(m.perfect)you.appendChild(_rcEl("div","rc-title-main","🎯 Perfect card!"));
+    var tl=_rcEl("div","rc-tiles");
+    [[m.correct+"/"+m.total,"right"],[String(m.pts),m.pts===1?"point":"points"],["#"+m.cardRank,"of "+m.of]].forEach(function(x){
+      var b=_rcEl("div","rc-tile");b.appendChild(_rcEl("b","",x[0]));b.appendChild(_rcEl("span","",x[1]));tl.appendChild(b);
+    });
+    you.appendChild(tl);
+    if(m.rankAfter){
+      var d=m.rankBefore?m.rankBefore-m.rankAfter:0;
+      var mv=!m.rankBefore?"#"+m.rankAfter+" (new)":d>0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▲"+d:d<0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▼"+(-d):"#"+m.rankAfter+" (held)";
+      _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
+    }
+    if(m.upset)_rcStat(you,"Best upset",m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp);
+  }
+  body.appendChild(you);
+
   if(rc.stories&&rc.stories.length){
     var sr=_rcEl("div");sr.appendChild(_rcEl("div","rc-sec","The night's stories"));
     rc.stories.forEach(function(s){
@@ -12713,23 +13077,6 @@ function renderCardRecap(rc){
     }
     body.appendChild(sr);
   }
-
-  var you=_rcEl("div");you.appendChild(_rcEl("div","rc-sec","Your night"));
-  var m=rc.me;
-  if(!m){you.appendChild(_rcEl("div","rc-sub","You sat this one out — no picks on this card."));}
-  else{
-    if(m.perfect)you.appendChild(_rcEl("div","rc-title-main","🎯 Perfect card!"));
-    _rcStat(you,"Picks",m.correct+" / "+m.total+" correct");
-    _rcStat(you,"Points",String(m.pts));
-    _rcStat(you,"Card rank","#"+m.cardRank+" of "+m.of);
-    if(m.rankAfter){
-      var d=m.rankBefore?m.rankBefore-m.rankAfter:0;
-      var mv=!m.rankBefore?"#"+m.rankAfter+" (new)":d>0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▲"+d:d<0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▼"+(-d):"#"+m.rankAfter+" (held)";
-      _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
-    }
-    _rcStat(you,"Best upset",m.upset?m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp:"—");
-  }
-  body.appendChild(you);
 
   var st=_rcEl("div");st.appendChild(_rcEl("div","rc-sec","Card standings"));
   var myBase=userName?_lbBaseName(userName):"";
@@ -13493,7 +13840,9 @@ function myCardHistory(rows,myBase){
       methods:me.methods,locksHit:locks.filter(function(p){return p.result===true;}).length,locks:locks.length,
       dogs:me.picks.filter(function(p){return p.result===true&&p.dogPts>0;}).length,
       rank:_recapRanks(board)[myBase]||null,of:board.length,final:_eventFinished(date),
-      perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;})};
+      perfect:resolved.length>=3&&resolved.every(function(p){return p.result===true;}),
+      // Where the card's points came from. They add up to pts (check-my-cards).
+      parts:{winners:me.correct,method:userPts({correct:0,methods:me.methods,fotn:0}),dogs:me.dogPts||0,locks:me.lockPts||0,bonus:me.fotn||0}};
     c.resolved=c.final?resolved:[];
     if(c.final&&c.total){sumC+=c.correct;sumR+=c.total;}
     c.runAcc=sumR?Math.round(sumC/sumR*100):null;
@@ -13505,7 +13854,9 @@ function myCardHistory(rows,myBase){
   var best=null;
   done.forEach(function(c){if(!best||c.pts>best.pts||(c.pts===best.pts&&c.date>best.date))best=c;});
   var ranked=done.filter(function(c){return c.rank;});
-  return {cards:cards,played:done.length,correct:sumC,total:sumR,
+  var parts={winners:0,method:0,dogs:0,locks:0,bonus:0},pts=0;
+  done.forEach(function(c){pts+=c.pts;Object.keys(parts).forEach(function(k){parts[k]+=c.parts[k];});});
+  return {cards:cards,parts:parts,pts:pts,played:done.length,correct:sumC,total:sumR,
     acc:sumR?Math.round(sumC/sumR*100):null,best:best,
     wins:ranked.filter(function(c){return c.rank===1;}).length,
     podiums:ranked.filter(function(c){return c.rank<=3;}).length,
@@ -13554,15 +13905,23 @@ function myFighterLedger(h){
 // a backdrop tap. Every string goes in via textContent: event names come from
 // pick rows and the scraper. A card row opens that card's recap when the app
 // still has the card (openCardRecap reads EVENTS).
-var _mcPrevFocus=null,_mcLocked=false;
+var _mcPrevFocus=null,_mcLocked=false,MC_ROWS=5;
 function _mcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function _mcOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 function _mcPts(p){return (Math.round(p*10)/10)+" pt"+(p===1?"":"s");}
+// A card that hasn't happened isn't "live": it says how long until it is.
+function _mcWhen(date,today){
+  var d=Math.round((Date.parse(date+"T12:00:00Z")-Date.parse(today+"T12:00:00Z"))/864e5);
+  return d>1?"in "+d+" days":d===1?"tomorrow":"live";
+}
+function _mcNum(n){return String(Math.round(n*10)/10);}
 function renderMyCards(h){
+  var today=_fzTodayET();
   var body=document.getElementById("mc-body"),sub=document.getElementById("mc-sub");
   if(!body)return false;
   body.textContent="";
-  sub.textContent=h.played?h.played+(h.played===1?" card":" cards")+" scored · "+h.correct+" of "+h.total+" right":"Your first card is still going";
+  sub.textContent=h.played?h.played+(h.played===1?" card":" cards")+" scored · "+h.correct+" of "+h.total+" right"
+    :h.cards.some(function(c){return !c.final&&_mcWhen(c.date,today)==="live";})?"Your first card is still going":"Your first card is "+_mcWhen(h.cards[0].date,today);
   var tiles=_mcEl("div","mc-tiles");
   [[h.acc==null?"–":h.acc+"%","pick rate"],[String(h.wins),h.wins===1?"card win":"card wins"],
    [String(h.podiums),"top 3s"],[h.avgFinish==null?"–":"#"+h.avgFinish,"avg finish"]].forEach(function(t){
@@ -13577,13 +13936,62 @@ function renderMyCards(h){
     var bars=_mcEl("div","mc-bars");bars.setAttribute("role","img");
     bars.setAttribute("aria-label","Pick rate on your last "+scored.length+" cards: "+scored.map(function(c){return c.acc+"%";}).join(", "));
     scored.forEach(function(c){
-      var b=_mcEl("div","mc-bar"+(c.rank===1?" win":""));b.style.height=Math.max(6,c.acc)+"%";
-      b.title=_wrShort(c.evName)+": "+c.correct+"/"+c.total;bars.appendChild(b);
+      var col=_mcEl("div","mc-col");col.title=_wrShort(c.evName)+": "+c.correct+"/"+c.total;
+      col.appendChild(_mcEl("span","mc-bar-n",String(c.acc)));
+      var b=_mcEl("div","mc-bar"+(c.rank===1?" win":""));b.style.height=Math.max(4,Math.round(c.acc*.56))+"px";
+      col.appendChild(b);bars.appendChild(col);
     });
     body.appendChild(bars);
     var first=scored[0].runAcc,last=scored[scored.length-1].runAcc;
     if(first!=null&&last!=null&&first!==last)body.appendChild(_mcEl("div","rc-sub",
       "Your overall pick rate went "+(last>first?"up":"down")+" from "+first+"% to "+last+"% over these cards."));
+    if(scored.some(function(c){return c.rank===1;}))body.appendChild(_mcEl("div","rc-sub","Gold bars are cards you won."));
+  }
+  // Your cards, latest first: five, then the rest on a tap.
+  body.appendChild(_mcEl("div","rc-sec","Every card"));
+  var list=_mcEl("div","mc-list");
+  h.cards.slice().reverse().forEach(function(c){
+    var canOpen=c.final&&!!_recapEvent(c.date);
+    var r=_mcEl(canOpen?"button":"div","mc-row"+(c.rank===1&&c.final?" win":""));
+    if(canOpen){r.type="button";r.onclick=function(){closeMyCards();openCardRecap(c.date);};}
+    var l=_mcEl("div","mc-row-l");
+    l.appendChild(_mcEl("div","mc-row-name",_wrShort(c.evName)));
+    var bits=[_shortEvDate(c.date)];
+    if(c.perfect)bits.push("perfect card");
+    if(c.dogs)bits.push(c.dogs+(c.dogs===1?" underdog":" underdogs"));
+    if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
+    l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
+    r.appendChild(l);
+    var rt=_mcEl("div","mc-row-r");
+    rt.appendChild(_mcEl("div","mc-row-rank",c.final?(c.rank?"#"+c.rank+" of "+c.of:"–"):_mcWhen(c.date,today)));
+    rt.appendChild(_mcEl("div","mc-row-n",c.final||c.total?c.correct+"/"+c.total+(c.final?"":" so far")+" · "+_mcPts(c.pts):c.picks+" picked"));
+    r.appendChild(rt);
+    if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
+    list.appendChild(r);
+  });
+  var extra=[].slice.call(list.children,MC_ROWS);
+  if(extra.length>1){
+    var mb=_mcEl("button","mc-more","Show "+extra.length+" more cards");mb.type="button";
+    extra.forEach(function(e){e.hidden=true;});
+    mb.onclick=function(){mb.remove();extra.forEach(function(e){e.hidden=false;});if(extra[0].tagName==="BUTTON")extra[0].focus({preventScroll:true});};
+    list.appendChild(mb);
+  }
+  body.appendChild(list);
+  // Where your points come from: every finished card's points, split the way
+  // the board adds them up. Missed locks can take the locks line below zero.
+  if(h.played&&h.pts>0){
+    body.appendChild(_mcEl("div","rc-sec","Where your "+_mcNum(h.pts)+" points came from"));
+    var P=h.parts,src=[["win","Winners",P.winners],["met","Right method",P.method],["dog","Underdogs",P.dogs],["lock","Locks",P.locks],["fotn","Bonus picks",P.bonus]]
+      .filter(function(x){return x[2]!==0||x[0]==="met"||x[0]==="dog"||x[0]==="lock";});
+    var sb=_mcEl("div","mc-src"),bar=_mcEl("div","mc-src-bar");bar.setAttribute("aria-hidden","true");
+    src.forEach(function(x){if(x[2]>0){var g=_mcEl("i","mc-src-"+x[0]);g.style.flexGrow=String(x[2]);bar.appendChild(g);}});
+    sb.appendChild(bar);
+    var lg=_mcEl("div","mc-src-lg");
+    src.forEach(function(x){
+      var it=_mcEl("div","mc-src-it");var dot=_mcEl("i","mc-src-"+x[0]);dot.setAttribute("aria-hidden","true");it.appendChild(dot);
+      it.appendChild(_mcEl("span","",x[1]));it.appendChild(_mcEl("b","",(x[2]<0?"\u2212":x[0]==="win"?"":"+")+_mcNum(Math.abs(x[2]))));lg.appendChild(it);
+    });
+    sb.appendChild(lg);body.appendChild(sb);
   }
   if(h.best){
     var bs=_mcEl("div","rc-title");bs.appendChild(_mcEl("div","rc-title-em","🏅"));
@@ -13591,8 +13999,10 @@ function renderMyCards(h){
     bt.appendChild(_mcEl("div","rc-sub",_mcPts(h.best.pts)+" · "+h.best.correct+"/"+h.best.total+" right"+(h.best.rank?" · finished "+_mcOrd(h.best.rank)+" of "+h.best.of:"")));
     bs.appendChild(bt);body.appendChild(bs);
   }
+  // Five fighters backed once each is a list of 1-0s: it waits for a repeat.
   var fl=myFighterLedger(h);
-  if(fl){
+  if(fl)fl.top=fl.top.filter(function(m){return m.picks>1;});
+  if(fl&&(fl.top.length||fl.lucky||fl.bane)){
     body.appendChild(_mcEl("div","rc-sec","Your fighters"));
     var fx=_mcEl("div","mcf");
     if(fl.lucky)fx.appendChild(_mcEl("div","mcf-hl lucky","🍀 Lucky charm: "+fl.lucky.name+", "+fl.lucky.wins+"-0 when you picked them"));
@@ -13609,27 +14019,6 @@ function renderMyCards(h){
     fx.appendChild(fls);
     body.appendChild(fx);
   }
-  body.appendChild(_mcEl("div","rc-sec","Every card"));
-  var list=_mcEl("div","mc-list");
-  h.cards.slice().reverse().forEach(function(c){
-    var canOpen=c.final&&!!_recapEvent(c.date);
-    var r=_mcEl(canOpen?"button":"div","mc-row"+(c.rank===1&&c.final?" win":""));
-    if(canOpen){r.type="button";r.onclick=function(){closeMyCards();openCardRecap(c.date);};}
-    var l=_mcEl("div","mc-row-l");
-    l.appendChild(_mcEl("div","mc-row-name",_wrShort(c.evName)));
-    var bits=[_shortEvDate(c.date)];
-    if(c.perfect)bits.push("perfect card");
-    if(c.dogs)bits.push(c.dogs+(c.dogs===1?" underdog":" underdogs"));
-    if(c.locks)bits.push("🔒 "+c.locksHit+"/"+c.locks);
-    l.appendChild(_mcEl("div","mc-row-sub",bits.join(" · ")));
-    r.appendChild(l);
-    r.appendChild(_mcEl("div","mc-row-n",c.final?c.correct+"/"+c.total:(c.total?c.correct+"/"+c.total+" so far":c.picks+" picked")));
-    r.appendChild(_mcEl("div","mc-row-pts",c.final||c.total?_mcPts(c.pts):"live"));
-    r.appendChild(_mcEl("div","mc-row-rank",c.final&&c.rank?"#"+c.rank+" of "+c.of:"live"));
-    if(canOpen)r.setAttribute("aria-label",_wrShort(c.evName)+", "+c.correct+" of "+c.total+" right, "+_mcPts(c.pts)+(c.rank?", finished "+_mcOrd(c.rank)+" of "+c.of:"")+". Open the card recap");
-    list.appendChild(r);
-  });
-  body.appendChild(list);
   return true;
 }
 function openMyCards(){
@@ -14883,7 +15272,9 @@ function _rmBingoEditor(r,rule){
 // that room's own screen in the same sheet (_rmDetail). Built with
 // textContent throughout: room names are other people's input.
 var _rmDetail=null;
+var _rmSetOpen="";   // the room whose settings are unfolded, kept across a redraw
 function openRoomDetail(id){
+  _rmSetOpen="";
   _rmDetail=id||null;renderRoomSheet();
   var bg=document.getElementById("roomBg"),b=bg&&bg.querySelector&&bg.querySelector(".nm-box");if(b)b.scrollTop=0;
 }
@@ -14923,7 +15314,7 @@ function renderRoomSheet(){
     b.onclick=function(){selectRoom(id);closeRoomSheet();};
     return b;
   };
-  box.appendChild(row(null,"👥 All friends","everyone you share a room with"));
+  box.appendChild(row(null,"👥 All friends","Everyone you share a room with"));
   _rooms.forEach(function(r){
     var item=_rmEl("div","rm-item");
     item.appendChild(row(r.id,"👥 "+r.name,_rmMembersLine(r)+" · code "+r.code+(r.owner_id===USER_ID?" · you run it":"")));
@@ -14964,17 +15355,20 @@ function _rmDetailView(box,r){
   box.appendChild(inv);
 
   // Settings: the owner changes them, every member sees how they're set.
-  var set=_rmSec("Room settings"),sc=_rmCard(set);
+  // Folded: set once, and the sheet's first screen is the board and the invite.
+  var set=_rmEl("details","rm-sec rm-fold"),sum=_rmEl("summary","rm-sec-h","Room settings"),sc;
+  set.open=_rmSetOpen===r.id;set.ontoggle=function(){_rmSetOpen=set.open?r.id:"";};
+  set.appendChild(sum);sc=_rmCard(set);
   // Picks before they lock (0024).
   var pickHint=r.show_picks?"👀 Members' picks show here before they lock":"🙈 Picks stay hidden until each fight locks";
   sc.appendChild(_rmSetRow("Picks before lock",pickHint,own?_rmSwitch(!!r.show_picks,"Show picks before lock",function(){setRoomShowPicks(r.id,!r.show_picks);}):null));
   // Seasons (0036).
-  var _sm=seasonMonths(r),smTxt=function(m){return m===12?"the whole year":"every "+(m===1?"month":m+" months");};
+  var _sm=seasonMonths(r),smTxt=function(m){return m===12?"Full year":m===1?"1 month":m+" months";};
   if(own){
     var sms=document.createElement("select");sms.setAttribute("aria-label","Season length");
     SEASON_LENGTHS.forEach(function(m){var o=document.createElement("option");o.value=String(m);o.textContent=smTxt(m);if(m===_sm)o.selected=true;sms.appendChild(o);});
     sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
-    sc.appendChild(_rmSetRow("🏁 Season length","From 2027. A change starts with the season that's running, or the next one. Finished seasons stay as they were.",sms));
+    sc.appendChild(_rmSetRow("🏁 Season length","From 2027. A change starts with this season or the next. Finished ones stay as they were.",sms));
   }else sc.appendChild(_rmSetRow("🏁 Season length","From 2027.",_rmEl("span","rm-val",smTxt(_sm))));
   // Bingo points (0035).
   var _br=bingoRule(r);
@@ -15341,6 +15735,12 @@ function drawRecapPoster(canvas,rc,myBase,call){
 // watching. Its numbers are the room's board, so they move as results land.
 // Both board paths call it: the normal one and the "nobody has picked this
 // card yet" one, which is exactly when a pre-card tape matters most.
+// Weeks out from the card the tape waits behind its own headline.
+function tapeFold(el){
+  var n=el.querySelectorAll(".tape-names>span"),d=_rmEl("details","lb-szn-race");
+  d.appendChild(_rmEl("summary","","🥊 Top two: "+n[0].textContent+" vs "+n[2].textContent));
+  el.classList.add("tape-in");d.appendChild(el);return d;
+}
 function roomTapeEl(rows,room,belt,ev){
   if(!room||!ev||!ev.fights||!ev.fights.length)return null;
   var phase=ev.fights.every(function(f){return f.state==="pre";})?"pre":ev.fights.every(function(f){return f.state==="post";})?"post":"live";
@@ -19041,6 +19441,8 @@ function renderSportBar(){
   var oct=document.querySelector(".hdr .logo-oct");if(oct)oct.textContent="C!T";
 }
 function setSport(id){
+  // Search is UFC only: leaving with it open left its results over this view.
+  if((id||"ufc")!=="ufc")closeSearch();
   SPORT=id||"ufc";
   try{localStorage.setItem("ufc_sport",SPORT);}catch(e){}
   renderSportBar();
@@ -19150,7 +19552,7 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   var du=daysOut(ev.date),duLabel=du===0?"Tonight":du===1?"Tomorrow":du>0?"In "+du+" days":"Completed";
   var locked=Date.now()>=sportLockMs(ev),feat=isNext&&!locked;
   var band=_spEl("div","ev-band"+(isNext?"":" ev-future"));
-  band.appendChild(_spEl("div","ev-num","Event "+(ei+1)+" of "+total+" - "+fmtDate(ev.date)+" - "+duLabel));
+  band.appendChild(_spEl("div","ev-num",_evWhen(ev.date)+" · "+duLabel));
   band.appendChild(_spEl("div","ev-name",ev.name));
   var evrow=_spEl("div","ev-row");
   var where=[ev.venue,ev.location].filter(Boolean).join(", ");
@@ -19208,13 +19610,6 @@ function renderSportView(){
     cd.appendChild(_sportHeroPicks(promo,next));
     hero.appendChild(cd);app.appendChild(hero);
   }
-  var nB=0,nT=0,nMine=0;
-  evs.forEach(function(ev){ev.bouts.forEach(function(b){nB++;if(b.title)nT++;if(_sportPicks[sportKey(promo,ev.date,b.a,b.b)])nMine++;});});
-  var st=_spEl("div","sport-stats");
-  [[evs.length,"Cards"],[nT,"Titles"],[nB,"Bouts"],[nMine,"My Picks"]].forEach(function(x){
-    var c=_spEl("div","stat");c.appendChild(_spEl("div","sv",String(x[0])));c.appendChild(_spEl("div","sl",x[1]));st.appendChild(c);
-  });
-  app.appendChild(st);
   evs.forEach(function(ev,ei){app.appendChild(sportEventBlock(promo,ev,ei,evs.length,ev===next));});
   _sportTick();          // last: it may re-render the whole view
 }
@@ -19481,6 +19876,7 @@ var _sportBoardCache=null;
 // The Ranks board when another sport is selected. Rooms still apply.
 function renderSportBoard(gen){
   var body=document.getElementById("lbBody"),promo=curSport();
+  if(typeof lbCtl==="function")lbCtl(false);   // the signed-out UFC board hides them
   _sportBoardCache=null;   // until this load lands, Trash Talk has no board to roast
   gen=gen||++_lbGen;
   body.innerHTML='<div class="lb-loading">Loading picks...</div>';
@@ -19491,10 +19887,14 @@ function renderSportBoard(gen){
     var users=sportStandings(rows,_sportFeed.events,promo);
     body.innerHTML="";
     var hdr=_spEl("div","sport-board-hdr",_sportName(promo)+" standings");
-    hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"UFC scoring: winner 1 · method +½ · underdog bonus · 🔒 ±1"));
+    hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"winner 1 point, right method +0.5, underdog bonus, lock ±1"));
     body.appendChild(hdr);
     _sportBoardCache={promo:promo,users:[],picksOf:Object.create(null)};
-    if(!users.length){body.appendChild(_spEl("div","lb-empty","No "+_sportName(promo)+" picks yet. Pick a card to get on the board."));return users;}
+    if(!users.length){
+      var em=_spEl("div","lb-empty","No "+_sportName(promo)+" picks "+(room?"in this room ":"")+"yet. Make yours and you're first on the board.");
+      var eb=_spEl("button","share-done-btn lb-empty-go","Make "+_sportName(promo)+" picks");eb.type="button";eb.onclick=function(){goTab("cards");};em.appendChild(eb);
+      body.appendChild(em);return users;
+    }
     // Same row as the UFC board (lb-row), so switching sport changes the
     // numbers, not the look. Ties share a rank, like the UFC board.
     var medals=["🥇","🥈","🥉"],rank=0,anyResolved=users.some(function(u){return u.resolved>0;});
@@ -20093,10 +20493,20 @@ function seasonKickoffText(season,plan,today,events){
   if(first)t+=" First card: "+(seasonCardName({name:first.name,date:first.date})||"")+" · "+_seasonDayTxt(first.date)+".";
   return t;
 }
+// What a board row's points are made of, in points: "22 of 26 right", then
+// each thing that added to them.
+function lbPointParts(u){
+  var f=function(n){return (n>0?"+":"\u2212")+String(Math.round(Math.abs(n)*10)/10);};
+  var out=[u.correct+" of "+(u.decided||0)+" right"];
+  [[userPts({correct:0,methods:u.methods||0,fotn:0}),"method"],[u.dogPts,"underdog"],[u.lockPts,"lock"],[u.fotn,"bonus"],[u.bingoPts,"🎱"]].forEach(function(x){if(x[0])out.push(f(x[0])+" "+x[1]);});
+  return out;
+}
 // The bar over a Season board: which season, how it stands, and arrows to
 // page back through finished ones (each with its champion).
 function seasonBarEl(season,sNow,months,rows,sorted,today,history){
-  var bar=document.createElement("div");bar.className="lb-szn";
+  var box=document.createElement("div");box.className="lb-szn";
+  var bar=document.createElement("div");bar.className="lb-szn-hd";
+  var notes=[],note=function(cls,ic,txt){var e=document.createElement("div");e.className="lb-szn-r"+(cls?" "+cls:"");var i=document.createElement("span");i.setAttribute("aria-hidden","true");i.textContent=ic;var x=document.createElement("span");x.textContent=txt;e.appendChild(i);e.appendChild(x);notes.push(e);};
   var rng=seasonRange(rows,months,today);
   var mkB=function(txt,lab,on,go){var b=document.createElement("button");b.className="lb-szn-b";b.type="button";b.textContent=txt;b.setAttribute("aria-label",lab);b.disabled=!on;if(on)b.onclick=go;return b;};
   var prev=seasonBefore(season,months),next=seasonAfter(season,months);
@@ -20112,21 +20522,28 @@ function seasonBarEl(season,sNow,months,rows,sorted,today,history){
   t.appendChild(n);if(sub.textContent)t.appendChild(sub);
   if(fin&&season.id===sNow.id){
     var ko=seasonKickoffText(season,months,today,typeof EVENTS!=="undefined"?EVENTS:[]);
-    if(ko){var kk=document.createElement("div");kk.className="lb-szn-r lb-szn-ko";kk.textContent="🚀 "+ko;t.appendChild(kk);}
+    if(ko)note("lb-szn-ko","🚀",ko);
   }
   if(fin){
     var mt=seasonMineText(seasonMine(sorted,typeof USER_ID!=="undefined"?USER_ID:""));
-    if(mt){var my=document.createElement("div");my.className="lb-szn-r lb-szn-me";my.textContent="📋 "+mt;t.appendChild(my);}
+    if(mt)note("lb-szn-me","📋",mt);
   }
   if(!fin&&season.id===sNow.id){
     var race=seasonRaceText(season,sorted,today,evs,rows);
-    if(race){var rc=document.createElement("div");rc.className="lb-szn-r";rc.textContent="🏁 "+race;t.appendChild(rc);}
+    if(race)note("","🏁",race);
   }
   bar.appendChild(t);
   var hall=mkB("🏆","Hall of Champions",true,function(){lbSeasonHall=!lbSeasonHall;loadLeaderboard();});
   hall.classList.add("lb-szn-hall");hall.setAttribute("aria-pressed",lbSeasonHall?"true":"false");bar.appendChild(hall);
   bar.appendChild(mkB("›","Later season",!!(next&&season.id!==sNow.id),function(){lbSeasonHall=false;lbSeasonAt=next.id===seasonOf(today,months).id?"":next.start;loadLeaderboard();}));
-  return bar;
+  box.appendChild(bar);
+  // Two notes are three lines above the standings: the first one's opening words
+  // stand for both until they're tapped.
+  if(notes.length>1){
+    var d=document.createElement("details"),sm=document.createElement("summary");d.className="lb-szn-more";
+    sm.textContent=notes[0].lastChild.textContent.split(". ")[0].replace(/ · [^,]*,/,",");d.appendChild(sm);notes.forEach(function(e){d.appendChild(e);});box.appendChild(d);
+  }else notes.forEach(function(e){box.appendChild(e);});
+  return box;
 }
 // After a season ends (or within 30 days of it), its champion gets the
 // season-end card once on this phone, for this board.
@@ -20428,11 +20845,14 @@ function retryEl(msg,again){
   b.onclick=function(){b.disabled=true;b.textContent="Trying…";again();};
   d.appendChild(b);return d;
 }
+// Signed out there's no board yet, so its filters have nothing to filter.
+function lbCtl(hide){var c=document.querySelector("#lbPanel .lb-ctl");if(c)c.hidden=!!hide;}
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
   // Another sport selected: its own board (sports block), never the UFC one.
   if(typeof curSport==="function"&&curSport()!=="ufc"){renderSportBoard(_gen);return;}
   var body=document.getElementById("lbBody");
+  if(_sessEmail())lbCtl(false);
   if(!isLive)body.innerHTML='<div class="lb-loading">Loading picks...</div>';
   var _nextEv0=_lbNextEvent(Date.now());
   Promise.all([
@@ -20445,7 +20865,7 @@ function loadLeaderboard(isLive){
     if(!Array.isArray(rows)||(rows.length===0&&!_hidden.length)){
       body.innerHTML="";
       var _pv0=boardPrivateEl();
-      if(_pv0){body.appendChild(_pv0);return;}
+      if(_pv0){body.appendChild(_pv0);lbCtl(!_sessEmail());return;}
       body.innerHTML='<div class="lb-empty">No picks submitted yet.<br>Make some picks to appear here!</div>';
       return;
     }
@@ -20515,6 +20935,7 @@ function loadLeaderboard(isLive){
       _liveSorted=boardStandings(seasonRows(_boardRows,_ls),roomScope({date:null,mainCard:lbScope==="main"}));
       if(_bgRuleLb&&typeof roomBingoApply==="function"){try{_liveSorted=roomBingoApply(_liveSorted,_boardRows,_room,_bgRuleLb,{start:_ls.start,end:_ls.end});}catch(e){console.warn("[bingo pts]",e);}}
     }
+    _lbShown=_season?sorted:null;
     _fnPicksByFight=_fnIndexPicks(_liveSorted);
     // The watch-party ticker follows the whole card, so with Main Card picked
     // on Ranks it gets its own index with the prelims kept (same room).
@@ -20620,7 +21041,7 @@ function loadLeaderboard(isLive){
       body.appendChild(evHdr);
       if(_mmEl&&_near){body.appendChild(_mmEl);_mmEl=null;}
       // A room's Tale of the Tape: its top two, head to head, before and during the card.
-      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(_tapeEl);}
+      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(tapeFold(_tapeEl));}
       // Slacker nudges — call out anyone who hasn't picked before lock-in.
       // Gated ONLY on the main-card clock. _slackersFor counts main-card bouts
       // and nothing else, so the window that matters is "can these picks still
@@ -20704,7 +21125,7 @@ function loadLeaderboard(isLive){
       main.appendChild(nameLine);
       // Meta line: accuracy · streak · correct/method breakdown
       var metaLine=document.createElement("div");metaLine.className="lb-metaline";
-      if(anyResolved&&u.accuracy!==null){var accDiv=document.createElement("div");accDiv.className="lb-acc";accDiv.textContent=u.accuracy+"%";metaLine.appendChild(accDiv);}
+      if(anyResolved&&u.accuracy!==null){var accDiv=document.createElement("div");accDiv.className="lb-acc";accDiv.textContent=u.accuracy+"% right";metaLine.appendChild(accDiv);}
       var streakDiv=document.createElement("div");streakDiv.className="lb-streak"+(u.currentStreak===0?" lb-streak-0":"");
       streakDiv.title="Best streak: "+u.bestStreak;
       streakDiv.textContent=u.currentStreak>0?"🔥 "+u.currentStreak:"–";
@@ -20714,9 +21135,13 @@ function loadLeaderboard(isLive){
         tc.title=_tN+(_tN===1?" season title":" season titles")+" on this board";tc.setAttribute("aria-label",tc.title);metaLine.appendChild(tc);}
       var det=document.createElement("div");det.className="lb-detail";
       if(u.hiddenCount)det.textContent="🙈 "+u.hiddenCount+" picked, hidden until each fight locks";
-      else det.textContent=anyResolved?(u.correct+"/"+(u.decided||0)+" correct"+(u.methods?" · +"+u.methods+" method":"")+(u.dogPts?" · +"+u.dogPts+" dog":"")+(u.lockPts?" · "+(u.lockPts>0?"+":"")+u.lockPts+" lock":"")+(u.fotn?" · +"+u.fotn+" bonus":"")+(u.bingoPts?" · +"+u.bingoPts+" 🎱":"")):pending+" pending";
+      else det.textContent="";
+      if(!u.hiddenCount){
+        // Each part in points, so the line adds up to the score beside it (five
+        // right methods read "+5" next to a total that counts them as 2.5).
+        (anyResolved?lbPointParts(u):[pending+" pending"]).forEach(function(t){var sp=document.createElement("span");sp.textContent=t;det.appendChild(sp);});
+      }
       if(u.bingoCards&&u.bingoCards.length)det.title=u.bingoCards.map(function(c){return c.callout+" · "+String(c.name||c.date).replace("UFC Fight Night: ","").replace("UFC ","UFC ")+" · +"+c.pts;}).join("\n");
-      metaLine.appendChild(det);
       main.appendChild(metaLine);
       row.appendChild(main);
       var right=document.createElement("div");right.className="lb-right";
@@ -20731,7 +21156,11 @@ function loadLeaderboard(isLive){
         (function(uu){cbtn.onclick=function(e){e.stopPropagation();openChallengeCompose(uu);};})(u);
         row.appendChild(cbtn);
       }
-      var arr=document.createElement("span");arr.style.cssText="font-size:11px;color:var(--muted);flex-shrink:0;display:inline-block;transition:transform .2s";arr.textContent="▼";row.appendChild(arr);
+      var arr=document.createElement("span");arr.style.cssText="font-size:11px;color:var(--muted);flex-shrink:0;display:inline-block;transition:transform .2s";arr.textContent="▼";arr.setAttribute("aria-hidden","true");row.appendChild(arr);
+      // Where the points came from opens with the player; what only the closed
+      // row can say (hidden or waiting picks) stays on it.
+      det.classList.add("lb-parts");
+      if(u.hiddenCount||!anyResolved)row.appendChild(det);
       // Next-event pick chips (always visible)
       var nextPicksDiv=null;
       if(hasNextPicks){
@@ -20792,6 +21221,7 @@ function loadLeaderboard(isLive){
       // Detail panel (expandable pick history)
       var detail=document.createElement("div");
       detail.style.cssText="display:none;background:var(--card2);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;padding-top:4px";
+      if(!u.hiddenCount&&anyResolved){det.classList.add("lb-parts-in");detail.appendChild(det);}
       // Group by event, and remember each card's date. The rows arrive ordered by
       // updated_at, so without this the card groups appeared in whatever order
       // they were last touched — no date shown and no way to tell which card came
@@ -20815,6 +21245,12 @@ function loadLeaderboard(isLive){
         // out the whole board with "Could not load leaderboard".
         evLblText.textContent=String(evName||"Other picks").replace("UFC Fight Night: ","").replace("UFC ","");
         evLbl.appendChild(evLblText);
+        var _done=byEv[evName].filter(function(p){return p.result!==null;});
+        if(_done.length){
+          var evRec=document.createElement("span");evRec.style.cssText="font-weight:700;color:var(--muted2);padding-right:8px;text-transform:none;letter-spacing:0;flex-shrink:0";
+          evRec.textContent=_done.filter(function(p){return p.result===true;}).length+"/"+_done.length;
+          evRec.title="Right picks on this card";evLbl.appendChild(evRec);
+        }
         if(evDates[evName]){
           var evLblDate=document.createElement("span");
           evLblDate.style.cssText="font-weight:500;color:var(--muted);opacity:.7;padding-right:8px;text-transform:none;letter-spacing:0;flex-shrink:0";
@@ -20835,7 +21271,9 @@ function loadLeaderboard(isLive){
           var pickDiv=document.createElement("div");pickDiv.style.cssText="font-size:13px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
           pickDiv.style.color=p.result===true?"var(--green)":p.result===false?"var(--loss)":p.outcome?"var(--muted)":"var(--text)";
           pickDiv.textContent=shortNm(p.pick);pr.appendChild(pickDiv);
-          if(p.method){var mspan=document.createElement("span");mspan.style.cssText="font-size:11px;flex-shrink:0";mspan.style.color=p.result===true?(p.methodCorrect?"var(--green)":"var(--loss)"):p.result===false?"var(--loss)":"var(--muted)";mspan.textContent="via "+p.method;pr.appendChild(mspan);}
+          if(p.method){var mspan=document.createElement("span");mspan.style.cssText="font-size:11px;flex-shrink:0";mspan.style.color=p.result===true&&p.methodCorrect?"var(--green)":"var(--muted)";mspan.textContent="via "+p.method;
+            // A right winner with the wrong method: struck out, not red, which read as a loss.
+            if(p.result===true&&!p.methodCorrect){mspan.style.textDecoration="line-through";mspan.title="Right winner, wrong method";}pr.appendChild(mspan);}
           var bdg=document.createElement("div");bdg.style.cssText="font-size:11px;font-weight:600;flex-shrink:0;min-width:36px;text-align:right";
           if(p.result===null&&p.outcome){bdg.textContent=p.outcome+" · 0";bdg.style.color="var(--muted)";bdg.title=p.outcome+": no winner, so the pick (and any lock) scores 0";}
           else if(p.result===null){bdg.textContent="⏳";bdg.style.color="var(--muted)";}
@@ -20847,11 +21285,17 @@ function loadLeaderboard(isLive){
           evPicksWrap.appendChild(pr);
         });
         evLbl.onclick=function(e){e.stopPropagation();var open=evPicksWrap.style.display!=="none";evPicksWrap.style.display=open?"none":"";evArrow.style.transform=open?"rotate(-90deg)":"";};
+        // The latest card is open; the ones before it say their score and wait
+        // for a tap, or two cards of picks run past two phones.
+        if(evIdx>0){evPicksWrap.style.display="none";evArrow.style.transform="rotate(-90deg)";}
         detail.appendChild(evPicksWrap);
       });
       var expanded=false;
+      row.setAttribute("role","button");row.tabIndex=0;row.setAttribute("aria-expanded","false");
+      row.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&e.target===row){e.preventDefault();row.onclick();}};
       row.onclick=function(){
         expanded=!expanded;
+        row.setAttribute("aria-expanded",String(expanded));
         detail.style.display=expanded?"block":"none";
         arr.style.transform=expanded?"rotate(180deg)":"";
         if(!hasNextPicks)row.style.borderRadius=expanded?"12px 12px 0 0":"12px";
@@ -21444,7 +21888,7 @@ function openChallengeCompose(u){
   document.getElementById("chalInboxView").style.display="none";
   document.getElementById("chalComposeView").style.display="block";
   document.getElementById("chalComposeTitle").textContent="⚔️ Challenge "+u.nickname;
-  document.getElementById("chalComposeEv").textContent=ev.name.replace("UFC Fight Night: ","")+" · "+ev.date;
+  document.getElementById("chalComposeEv").textContent=ev.name.replace("UFC Fight Night: ","")+" · "+_evWhen(ev.date);
   var fc=document.getElementById("chalFightChips");fc.innerHTML="";
   function chip(label,sel,onpick){
     var s=document.createElement("span");s.className="lb-trash-chip"+(sel?" selected":"");s.textContent=label;
@@ -22189,33 +22633,21 @@ document.addEventListener("DOMContentLoaded",function(){
     <button class="lb-action" onclick="openEditName()"><span class="lb-action-ico">✏️</span><span class="lb-action-lbl">Profile</span></button>
   </div>
   <div class="lb-info-modal" id="lbInfoModal">
-    <button class="ai-event-btn" style="width:100%;margin-bottom:12px" onclick="openBot('League')">🤖 Questions? Ask FightBot</button>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">How Points Work</div>
+    <h3 class="lb-info-h">How points work</h3>
     <div class="lb-info-row"><span>Pick the winner</span><span class="lb-info-pts">1 pt</span></div>
-    <div class="lb-info-row"><span>Correct finish method</span><span class="lb-info-pts">+0.5 pt</span></div>
+    <div class="lb-info-row"><span>Right method: KO/TKO, submission or decision</span><span class="lb-info-pts">+0.5 pt</span></div>
     <div class="lb-info-row"><span>Underdog +150 to +249</span><span class="lb-info-pts">+0.5 pt</span></div>
     <div class="lb-info-row"><span>Underdog +250 or longer</span><span class="lb-info-pts">+1 pt</span></div>
-    <div class="lb-info-row"><span>Bonus pick (POTN/FOTN)</span><span class="lb-info-pts">+1 pt</span></div>
+    <div class="lb-info-row"><span>Bonus pick wins a post-fight bonus</span><span class="lb-info-pts">+1 pt</span></div>
     <div class="lb-info-row"><span>🔒 Lock hits</span><span class="lb-info-pts">+1 pt</span></div>
     <div class="lb-info-row"><span>🔒 Lock misses</span><span class="lb-info-pts">−1 pt</span></div>
-    <div style="font-size:11px;color:var(--muted);margin-top:10px">Methods: KO/TKO · Submission · Decision</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:8px">Underdog bonuses only pay on a <b>correct</b> pick, and use the moneyline shown on the card (the closing line once the fight is done). Anything under +150 is priced as a coin flip, so it scores as a normal pick. A bout with no line on record pays no bonus.</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:8px"><b>Locks:</b> up to 2 per card, set on a pick until that bout locks (when the fight before it ends). A lock is on top of everything else the pick earns — a locked underdog that hits by the right method stacks all of it. A cancelled bout or no contest leaves a lock at 0.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">🏆 The Belt</div>
-    <div style="font-size:11px;color:var(--muted)">Top scorer of each card takes the belt. The champ defends every event — skip a card and anyone who scores can steal it. A challenger has to <b>beat</b> the champ's score, not match it: a tie involving the champ is a successful defence.<br><br>If the champ is out of it and challengers finish level, the belt goes to the highest <b>career accuracy</b> (the % on your row), then to whoever has made the most picks. If two are identical on both, the belt is vacated. Tap Title History at the bottom of the board for the full lineage — a belt won on a tiebreak says so.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">👥 Rooms</div>
-    <div style="font-size:11px;color:var(--muted)">Boards are private: you and the people you share a room with see each other's names, picks and records, and nobody else does. Tap 👥 at the top of Ranks to switch between all your friends and one room, scored exactly the same way, with its own 🏆 belt. Create one and share the invite link, or join with a code. Rooms need an email account so you stay in them on any phone.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚔️ Challenges</div>
-    <div style="font-size:11px;color:var(--muted)">Tap ⚔️ on a rival's row to call them out on one fight or the whole card, for bragging rights (a wheel spin, a walkout song, or your own forfeit; never money). They accept or decline; results settle automatically when fights finish. No pick on the contested fight = forfeit. A tie is a push: nobody owes a forfeit. The loser of a wheel challenge gets a "Time to spin" button in the inbox.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⏰ Nudges</div>
-    <div style="font-size:11px;color:var(--muted)">Friends who haven't finished their main-card picks for the next card show under "Next up" with their progress (e.g. 3/6). Tap a name to send them a callout push — it's signed with your name. Max 3 nudges per person per day, resets at midnight.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚡ Activity</div>
-    <div style="font-size:11px;color:var(--muted)">The Activity strip on the home screen shows pick lock-ins, hot streaks, belt changes, and challenges as they happen — spoiler-free.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">Buttons</div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">🔥</span><div><div style="font-size:12px;font-weight:600">Trash Talk</div><div style="font-size:11px;color:var(--muted)">AI smack talk, sent as a push</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">⚔️</span><div><div style="font-size:12px;font-weight:600">Challenges</div><div style="font-size:11px;color:var(--muted)">Your inbox — incoming, live and settled</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">🎡</span><div><div style="font-size:12px;font-weight:600">Wheel</div><div style="font-size:11px;color:var(--muted)">Random forfeit picker for losers</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">✏️</span><div><div style="font-size:12px;font-weight:600">Profile</div><div style="font-size:11px;color:var(--muted)">Change your name & emoji</div></div></div>
+    <details class="lb-info-more"><summary>Underdogs</summary><p>The bonus pays when your pick wins. The moneyline on the card sets it: the closing line once the fight is done. Under +150 scores as a normal pick, and so does a bout with no line on record.</p></details>
+    <details class="lb-info-more"><summary>Locks</summary><p>Set up to 2 per card. You can move one until that bout locks, when the fight before it ends.</p><p>A lock adds to everything else the pick earns. A cancelled bout or a no contest leaves it at 0.</p></details>
+    <details class="lb-info-more"><summary>The belt</summary><p>Top scorer of each card takes it, and the champ defends it at every card. A challenger has to <b>beat</b> the champ's score: a tie keeps the belt where it is. If the champ skips a card, anyone who scores can take it.</p><p>If the champ is out of it and challengers finish level, it goes to the better <b>career accuracy</b> (the % on your row), then to whoever has made more picks. Level on both, the belt is vacated. Title History, at the bottom of the board, has every change.</p></details>
+    <details class="lb-info-more"><summary>Rooms</summary><p>Only people who share a room with you see your name, picks and record. Tap 👥 at the top of League to switch between all your friends and one room. Each room has its own belt.</p><p>Start one and share the link, or join with a code. Rooms need an email account, so you stay in them on any phone.</p></details>
+    <details class="lb-info-more"><summary>Challenges</summary><p>Tap ⚔️ on a friend's row to call them out on one fight or the whole card, for bragging rights, never money: a wheel spin, a walkout song or your own forfeit.</p><p>They settle on their own when the fights finish. No pick on that fight is a forfeit, and a tie is a push. Lose a wheel challenge and your spin waits under Challenges.</p></details>
+    <details class="lb-info-more"><summary>Nudges</summary><p>Friends who haven't finished their main-card picks show under Next up. Tap a name to send them a push signed by you: 3 a day each at most.</p></details>
+    <button class="ai-event-btn lb-info-bot" onclick="openBot('League')">🤖 Ask FightBot</button>
   </div>
   <div class="lb-ctl">
     <div class="lb-ctl-row">
@@ -22390,8 +22822,10 @@ document.addEventListener("DOMContentLoaded",function(){
     </div>
     <div class="rc-ev" id="rc-ev"></div>
     <div class="rc-body" id="rc-body"></div>
-    <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
-    <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+    <div class="rc-foot">
+      <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
+      <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+    </div>
   </div>
 </div>
 <!-- 🎲 The Fight Sim. User-opened from a bout's model row, so the X, Escape

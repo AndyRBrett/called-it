@@ -118,6 +118,37 @@ def event_date(event_id):
         return None
 
 
+# A last reading this far (points of win chance, margin taken out) from the one
+# before it, on fight day and within this many hours, was taken mid-fight, not a
+# line move. scrape.py stops storing those since 2026-12-22 (hold_started_lines);
+# the log still holds a few from before (Angela Hill +238 to -3478), and each
+# read as a huge closing-line win or loss for everyone who picked that bout.
+IN_FIGHT_JUMP = 20
+IN_FIGHT_HOURS = 12
+
+
+def _win_chance(p):
+    def raw(o):
+        return -o / (-o + 100) if o < 0 else 100 / (o + 100)
+    a, b = raw(p["f1_odds"]), raw(p["f2_odds"])
+    return 100 * a / (a + b)
+
+
+def drop_in_fight(series, ed):
+    """`series` without a last point that was read while the bout was on."""
+    if ed is None or len(series) < 2:
+        return series
+    prev, last = series[-2], series[-1]
+    try:
+        t0, t1 = (datetime.fromisoformat(p["at"].replace("Z", "+00:00")) for p in (prev, last))
+        jump = abs(_win_chance(last) - _win_chance(prev))
+    except (ValueError, TypeError, ZeroDivisionError):
+        return series
+    if t1.date() >= ed and (t1 - t0).total_seconds() <= IN_FIGHT_HOURS * 3600 and jump >= IN_FIGHT_JUMP:
+        return series[:-1]
+    return series
+
+
 def closing_line(bout, concluded):
     """Open, close and closing-line value for a bout.
 
@@ -157,6 +188,9 @@ def build_series(history, today):
         concluded = ed is not None and ed < today
         bouts_out = []
         for bout in build_bout_series(history[event_id]):
+            if concluded:
+                s = drop_in_fight(bout["series"], ed)
+                bout = {**bout, "series": s, "points": len(s)}
             open_, close, clv = closing_line(bout, concluded)
             entry = {**bout, "open": open_, "close": close, "clv": clv}
             bouts_out.append(entry)

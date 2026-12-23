@@ -30,7 +30,7 @@ for (const m of menu.replace(themes, "").matchAll(/<h2 class="btn-more-label"[^>
   if (m[1]) group = m[1]; else (got[group] ||= []).push(m[3]);
 }
 check("five groups, in order, each row in its own", JSON.stringify(got) === JSON.stringify(ORDER), JSON.stringify(got, null, 1));
-check("every group is a section named by its heading", [...menu.matchAll(/<section class="drawer-sec" aria-labelledby="(\w+)">\s*<h2 class="btn-more-label" id="(\w+)"/g)].filter((m) => m[1] === m[2]).length === Object.keys(ORDER).length - 1);
+check("every group is a section named by its heading", [...menu.matchAll(/<section class="drawer-sec(?: drawer-two)?" aria-labelledby="(\w+)">\s*<h2 class="btn-more-label" id="(\w+)"/g)].filter((m) => m[1] === m[2]).length === Object.keys(ORDER).length - 1);
 check("the themes are folded under one row, closed to start", /<div id="themeList"[^>]* hidden>/.test(menu) && /id="themeToggle"[^>]*aria-expanded="false" aria-controls="themeList"/.test(menu)
   && (themes.match(/class="btn-more-item theme-item"/g) || []).length >= 6 && (menu.match(/theme-item/g) || []).length === (themes.match(/theme-item/g) || []).length);
 const guide = read("supabase/functions/ai-breakdown/index.ts"), top = guide.split("\n").find((l) => l.startsWith("- Top bar:")) || "";

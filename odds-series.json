@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T16:51:34Z",
+  "generated_at": "2026-12-22T22:47:31Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -10090,7 +10090,7 @@
           "f1": "Rodolfo Vieira",
           "f2": "Robert Bryczek",
           "lbl": "Prelim",
-          "points": 23,
+          "points": 22,
           "series": [
             {
               "at": "2026-09-18T00:53:46Z",
@@ -10201,11 +10201,6 @@
               "at": "2026-09-26T20:35:00Z",
               "f1_odds": -169,
               "f2_odds": 141
-            },
-            {
-              "at": "2026-09-26T23:38:32Z",
-              "f1_odds": -682,
-              "f2_odds": 403
             }
           ],
           "open": {
@@ -10214,13 +10209,13 @@
             "f2_odds": -108
           },
           "close": {
-            "at": "2026-09-26T23:38:32Z",
-            "f1_odds": -682,
-            "f2_odds": 403
+            "at": "2026-09-26T20:35:00Z",
+            "f1_odds": -169,
+            "f2_odds": 141
           },
           "clv": {
-            "f1_odds": -574,
-            "f2_odds": 511
+            "f1_odds": -61,
+            "f2_odds": 249
           }
         },
         {
@@ -14086,7 +14081,7 @@
           "f1": "Francisco Prado",
           "f2": "Ismael Bonfim",
           "lbl": "Prelim",
-          "points": 20,
+          "points": 19,
           "series": [
             {
               "at": "2026-10-01T20:38:19Z",
@@ -14182,11 +14177,6 @@
               "at": "2026-10-10T20:05:40Z",
               "f1_odds": -155,
               "f2_odds": 128
-            },
-            {
-              "at": "2026-10-10T23:15:57Z",
-              "f1_odds": -603,
-              "f2_odds": 366
             }
           ],
           "open": {
@@ -14195,13 +14185,13 @@
             "f2_odds": -135
           },
           "close": {
-            "at": "2026-10-10T23:15:57Z",
-            "f1_odds": -603,
-            "f2_odds": 366
+            "at": "2026-10-10T20:05:40Z",
+            "f1_odds": -155,
+            "f2_odds": 128
           },
           "clv": {
-            "f1_odds": -718,
-            "f2_odds": 501
+            "f1_odds": -270,
+            "f2_odds": 263
           }
         },
         {
@@ -17844,7 +17834,7 @@
           "f1": "Yana Santos",
           "f2": "Luana Santos",
           "lbl": "Main Card",
-          "points": 23,
+          "points": 21,
           "series": [
             {
               "at": "2026-10-23T12:40:39Z",
@@ -17917,47 +17907,37 @@
               "f2_odds": -295
             },
             {
-              "at": "2026-10-29T19:10:36Z",
-              "f1_odds": -295,
-              "f2_odds": 228
-            },
-            {
               "at": "2026-10-29T22:00:44Z",
-              "f1_odds": -315,
-              "f2_odds": 240
+              "f1_odds": 240,
+              "f2_odds": -315
             },
             {
               "at": "2026-10-30T02:15:37Z",
-              "f1_odds": -320,
-              "f2_odds": 247
+              "f1_odds": 247,
+              "f2_odds": -320
             },
             {
               "at": "2026-10-30T13:40:38Z",
-              "f1_odds": -317,
-              "f2_odds": 245
+              "f1_odds": 245,
+              "f2_odds": -317
             },
             {
               "at": "2026-10-31T01:50:37Z",
-              "f1_odds": -312,
-              "f2_odds": 245
+              "f1_odds": 245,
+              "f2_odds": -312
             },
             {
               "at": "2026-10-31T04:50:38Z",
-              "f1_odds": -327,
-              "f2_odds": 257
+              "f1_odds": 257,
+              "f2_odds": -327
             },
             {
               "at": "2026-10-31T13:56:26Z",
-              "f1_odds": -332,
-              "f2_odds": 260
+              "f1_odds": 260,
+              "f2_odds": -332
             },
             {
               "at": "2026-10-31T23:06:14Z",
-              "f1_odds": -338,
-              "f2_odds": 265
-            },
-            {
-              "at": "2026-11-01T01:31:21Z",
               "f1_odds": 265,
               "f2_odds": -338
             }
@@ -17968,7 +17948,7 @@
             "f2_odds": -210
           },
           "close": {
-            "at": "2026-11-01T01:31:21Z",
+            "at": "2026-10-31T23:06:14Z",
             "f1_odds": 265,
             "f2_odds": -338
           },
@@ -27677,7 +27657,7 @@
           "f1": "Angela Hill",
           "f2": "Shanelle Dyer",
           "lbl": "Early Prelim",
-          "points": 12,
+          "points": 11,
           "series": [
             {
               "at": "2026-12-08T04:05:56Z",
@@ -27733,11 +27713,6 @@
               "at": "2026-12-12T17:05:48Z",
               "f1_odds": 238,
               "f2_odds": -301
-            },
-            {
-              "at": "2026-12-12T23:15:51Z",
-              "f1_odds": -3478,
-              "f2_odds": 1067
             }
           ],
           "open": {
@@ -27746,13 +27721,13 @@
             "f2_odds": -258
           },
           "close": {
-            "at": "2026-12-12T23:15:51Z",
-            "f1_odds": -3478,
-            "f2_odds": 1067
+            "at": "2026-12-12T17:05:48Z",
+            "f1_odds": 238,
+            "f2_odds": -301
           },
           "clv": {
-            "f1_odds": -3680,
-            "f2_odds": 1325
+            "f1_odds": 36,
+            "f2_odds": -43
           }
         },
         {
@@ -28551,10 +28526,10 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Shanelle Dyer",
         "side": "f1",
-        "points": 12,
+        "points": 11,
         "open": 202,
-        "close": -3478,
-        "clv": -3680
+        "close": 238,
+        "clv": 36
       }
     ],
     "Xiong Jingnan": [
@@ -29708,7 +29683,7 @@
         "event_id": "2026-10-31:ufc-fight-night-moicano-vs-nolan",
         "opponent": "Yana Santos",
         "side": "f2",
-        "points": 23,
+        "points": 21,
         "open": -210,
         "close": -338,
         "clv": -128
@@ -32056,10 +32031,10 @@
         "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
         "opponent": "Angela Hill",
         "side": "f2",
-        "points": 12,
+        "points": 11,
         "open": -258,
-        "close": 1067,
-        "clv": 1325
+        "close": -301,
+        "clv": -43
       }
     ],
     "Elise Reed": [
@@ -33224,10 +33199,10 @@
         "event_id": "2026-09-26:ufc-fight-night-rosas-jr-vs-barcelos",
         "opponent": "Robert Bryczek",
         "side": "f1",
-        "points": 23,
+        "points": 22,
         "open": -108,
-        "close": -682,
-        "clv": -574
+        "close": -169,
+        "clv": -61
       }
     ],
     "Robert Bryczek": [
@@ -33235,10 +33210,10 @@
         "event_id": "2026-09-26:ufc-fight-night-rosas-jr-vs-barcelos",
         "opponent": "Rodolfo Vieira",
         "side": "f2",
-        "points": 23,
+        "points": 22,
         "open": -108,
-        "close": 403,
-        "clv": 511
+        "close": 141,
+        "clv": 249
       },
       {
         "event_id": "2026-12-05:ufc-fight-night-295",
@@ -33852,10 +33827,10 @@
         "event_id": "2026-10-10:ufc-fight-night-allen-vs-duncan",
         "opponent": "Ismael Bonfim",
         "side": "f1",
-        "points": 20,
+        "points": 19,
         "open": 115,
-        "close": -603,
-        "clv": -718
+        "close": -155,
+        "clv": -270
       }
     ],
     "Ismael Bonfim": [
@@ -33863,10 +33838,10 @@
         "event_id": "2026-10-10:ufc-fight-night-allen-vs-duncan",
         "opponent": "Francisco Prado",
         "side": "f2",
-        "points": 20,
+        "points": 19,
         "open": -135,
-        "close": 366,
-        "clv": 501
+        "close": 128,
+        "clv": 263
       }
     ],
     "Allen Frye Jr.": [
@@ -34499,7 +34474,7 @@
         "event_id": "2026-10-31:ufc-fight-night-moicano-vs-nolan",
         "opponent": "Luana Santos",
         "side": "f1",
-        "points": 23,
+        "points": 21,
         "open": 180,
         "close": 265,
         "clv": 85

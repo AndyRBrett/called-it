@@ -1,4 +1,4 @@
-// check:recap — a room's AI recap of a finished card (room-recap edge function,
+// check:roomrecap — a room's AI recap of a finished card (room-recap edge function,
 // migration 0027, the Card Recap's `// room-recap:start … :end` block).
 //
 // It spends on the paid Anthropic API, so the gate is mostly about what must
@@ -267,7 +267,7 @@ const privacy = readFileSync(join(ROOT, "privacy.html"), "utf8");
 check("the privacy policy lists room recaps", /room recap/i.test(privacy));
 check("the deploy workflow deploys room-recap and gates it on this test",
   /deploy room-recap/.test(readFileSync(join(ROOT, ".github/workflows/deploy-functions.yml"), "utf8")) &&
-  /check:recap/.test(readFileSync(join(ROOT, ".github/workflows/deploy-functions.yml"), "utf8")));
+  /check:roomrecap/.test(readFileSync(join(ROOT, ".github/workflows/deploy-functions.yml"), "utf8")));
 
-if (failures) { console.error(`\ncheck:recap — ${failures} failure(s)`); process.exit(1); }
-console.log("\ncheck:recap — off until switched on, capped, server-side facts, members only.");
+if (failures) { console.error(`\ncheck:roomrecap — ${failures} failure(s)`); process.exit(1); }
+console.log("\ncheck:roomrecap — off until switched on, capped, server-side facts, members only.");
