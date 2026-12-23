@@ -110,6 +110,12 @@ check("a bout with a fighter missing is skipped", ctx.wifiResyncList([{ date: "x
     check("app start: a change pending here goes through the resync plan (sent when the row is the one it was based on)", names(p.send).startsWith("A"));
     p = ctx.startupSyncPlan(two, [row("B", T1)], { [K]: { at: T0, base: TOLD } }, mineS, {});
     check("app start: a change pending here loses to a newer one from another device", names(p.keep) === "A" && !names(p.send).includes("A"));
+    const fresh = (rows, was, base, mine = mineS) => names(ctx.pickReadFresh(two, rows, was, base, mine));
+    check("a pick changed and stored here while the stored picks were being read: the older answer can't put the old pick back, or clear it",
+      fresh([row("B", TOLD)], { [K]: TOLD }, { [K]: T1 }) === "C,G" && fresh([], { [K]: TOLD }, { [K]: T1 }) === "C,G" && fresh([], {}, { [K]: T1 }) === "C,G");
+    check("...nor bring back a pick cleared here meanwhile", fresh([row("A", TOLD)], { [K]: TOLD }, {}, { "2026-12-12|C|D": "C" }) === "C");
+    check("...an answer at least as new still counts, and so does any answer for a pick untouched since",
+      fresh([row("B", T1)], { [K]: TOLD }, { [K]: T1 }) === "A,C,G" && fresh([row("B", T0)], { [K]: T1 }, { [K]: T1 }) === "A,C,G" && fresh([], { [K]: TOLD }, { [K]: TOLD }) === "A,C,G" && fresh([], {}, {}) === "A,C,G");
   }
   check("a corner flip in the stored row is the same bout", plan([{ event_date: "2026-12-12", f1: "B", f2: "A", pick: "B", updated_at: T1 }], { at: T0, base: TOLD }) === "keep");
 }
@@ -268,7 +274,7 @@ check("syncPick notes each upload as an unsent change stamped with when it was m
   /var stamp=\(opts&&opts\.resend===true&&pickUnsent\(key\)\)\|\|pickEdited\(key\);/.test(fn("syncPick")) &&
   /updated_at:stamp\|\|new Date\(\)\.toISOString\(\)/.test(fn("syncPick")) && /pickStored\(key,stamp,got\?rows\[0\]:null\);/.test(fn("syncPick")));
 check("the app-start sync reads the account's stored picks first and sends only the plan's picks, never blind",
-  /fetchMyPickRows\(dates\)/.test(fn("syncAllPicks")) && /startupSyncPlan\(items,rows,_unsentMap\(\),preds,_baseMap\(\)\)/.test(fn("syncAllPicks")) &&
+  /fetchMyPickRows\(dates\)/.test(fn("syncAllPicks")) && /startupSyncPlan\(items,rows,_unsentMap\(\),preds,_baseMap\(\)\)/.test(fn("syncAllPicks")) && /was=Object\.assign\(\{\},_baseMap\(\)\);\s*return Promise\.resolve\(fetchMyPickRows/.test(fn("syncAllPicks")) && /items=pickReadFresh\(items,rows,was,_baseMap\(\),preds\);/.test(fn("syncAllPicks")) && /list=pickReadFresh\(list,rows,was,_baseMap\(\),preds\);/.test(fn("wifiResync")) &&
   /if\(!Array\.isArray\(rows\)\)\{console\.warn\([^)]*\);return;\}/.test(fn("syncAllPicks")) &&
   (fn("syncAllPicks").match(/syncPick\(/g) || []).length === 1 && /plan\.send\.map\(function\(x\)\{return syncPick\(/.test(fn("syncAllPicks")));
 check("the method repair doesn't put a pick back over a different stored one", /if\(row&&row\.pick&&!nmEq\(row\.pick,preds\[key\]\)&&!pickUnsent\(key\)\)return;/.test(fn("_reconcileMyMethods")));
