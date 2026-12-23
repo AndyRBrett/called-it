@@ -84,6 +84,7 @@ other.
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
 | `npm run check:history` | FightBot / Ask Claude losing a fighter's cached opponent history, citing nothing for a searched answer, or punting to "check UFCStats" instead of searching |
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
+| `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
 | `npm run check:guide` | FightBot's app guide stating a scoring rule scoring.js doesn't, sending people to a button that's gone, drifting onto Grok, or taking unbounded input |
@@ -1588,6 +1589,19 @@ Calls live on the device (`ufc_finish_calls`) and, for an email account, in
 has rung in any room the player is in. `room_finish_calls(room, date)` returns
 members' calls plus the room's bells (null user_id, call `bell`), re-read every
 15 seconds while the panel is up. No spend.
+
+## Fill the rest, and the question of the day (no backend)
+
+`// pick-rest:start … :end`: once a card has a pick of yours, `restSay` offers
+"Fill the other N with favorites" on the Picks tab and the Quick Pick summary.
+`restSide` is the shorter line, else the model, else nothing. It never changes
+a pick, sets a method or spends a lock, and only the last upload may notify
+friends. Undo keeps any it added that you've since changed, locked or given a
+method. `check:pickflow` holds it.
+
+`// daily-q:start … :end`: one trivia question a day (`tqQuestions`, without the
+betting one) about the next card, on the home screen until its first bell, the
+same on every phone. Kept in `ufc_daily`; no points, no server. `check:home`.
 
 ## Sim Showdown (0037, 0038)
 

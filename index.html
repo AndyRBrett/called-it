@@ -366,6 +366,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .start-card[hidden]{display:none}
 .room-strip{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:2px 14px 14px;margin:0 var(--gut) var(--sec)}
 .room-strip[hidden]{display:none}
+.daily{padding:12px 14px 14px}
+.dq-hd{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted)}
+.dq-q{font-size:15px;font-weight:600;line-height:1.3;margin:5px 0 10px}
+.dq-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dq-b{min-height:46px;min-width:0;padding:6px 8px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font:600 14px/1.2 var(--font-body);overflow-wrap:anywhere;cursor:pointer}
+.dq-b small{display:block;font-size:12px;font-weight:500;color:var(--muted2);margin-top:2px}
+.dq-b:disabled{opacity:1;cursor:default}
+.dq-b.right{border-color:var(--green-border);background:var(--green-dim)}.dq-b.wrong{border-color:var(--loss-border);background:var(--loss-dim)}
+.dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .rst-top{display:flex;align-items:center;gap:8px}
 .rst-nm{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rst-go{background:none;border:none;color:var(--text);font-size:13px;font-weight:600;min-height:44px;padding:0 0 0 12px;cursor:pointer;flex-shrink:0}
@@ -1399,7 +1408,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .ps-st.todo{color:var(--red);width:auto}
 .ps-st.win{color:var(--green)}
 .ps-st.loss{color:var(--loss)}
-.ps-cta[hidden]{display:none}
+.ps-cta[hidden],.ps-rest[hidden]{display:none}.ps-rest{margin-top:-6px}
 .ps-foot{display:flex;justify-content:center;gap:18px}
 .ps-all{min-height:44px;background:none;border:none;color:var(--muted2);font:500 14px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px;align-self:center}
 /* Keep the 30px visual circle but extend the touch target to ~44px (WCAG/Apple min) */
@@ -2132,7 +2141,7 @@ body.tv-on .tabbar{display:none}
 .search-more[hidden]{display:none}
 /* Results start right under the box: with the countdown above them, a phone's
    keyboard covered the only match. */
-body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
+body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .daily,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
 .search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
 .search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
 h2+.search-hit{border-top:0}
@@ -2623,6 +2632,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 .szn-intro{padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
 .toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 14px);max-width:calc(100vw - 32px);white-space:normal;text-align:center;opacity:0;transition:transform .25s ease,opacity .2s ease}
 .toast.show{opacity:1}
+.toast button{margin:-6px -8px -6px 12px;min-height:40px;padding:0 10px;background:none;border:0;color:var(--red);font:700 13px var(--font-body);cursor:pointer;pointer-events:none}.toast.show button{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -3197,6 +3207,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="chat-modal-header"><div><div class="chat-ev-name" id="psTitle">Your Picks</div><div class="ps-when" id="psWhen"></div></div><button type="button" class="modal-xbtn" onclick="closePicksSheet()" aria-label="Close">✕</button></div>
     <div class="ps-sum" id="psSum"></div>
     <button class="cd-cta ps-cta" id="psCta" hidden></button>
+    <button class="ps-all ps-rest" id="psRest" type="button" hidden></button>
     <div class="ps-list" id="psList"></div>
     <div class="ps-foot"><button class="ps-all" onclick="closePicksSheet();_openPicksHistory()">See all past picks</button><button class="ps-all" id="psShare" onclick="closePicksSheet();openShare()">Share picks</button></div>
   </div>
@@ -3406,6 +3417,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </section>
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
 <section class="room-strip" id="roomStrip" aria-label="Your room" hidden></section>
+<section class="start-card daily" id="dailyQ" aria-label="Question of the day" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
   <div class="stat"><div class="sv" id="sti">-</div><div class="sl">Titles</div></div>
@@ -5500,7 +5512,7 @@ function _heroPicks(ev,live){
   var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
-  startCardSync();roomStripSync();
+  startCardSync();roomStripSync();dqSync();
   document.getElementById("cd-picks-n").textContent=picked+" of "+total+(drafts?" ("+drafts+(drafts===1?" draft)":" drafts)"):"");
   document.getElementById("cd-bar-fill").style.width=Math.round(picked/total*100)+"%";
   // Method and 🔒 beside the picks, so a finished card reads finished at a glance.
@@ -5576,11 +5588,14 @@ function _psResult(st,p,res){
   return ok;
 }
 function renderPicksSheet(){
+  // Shared with the other sports' sheet, which has no favorites to fill in.
+  var rest=document.getElementById("psRest");rest.hidden=true;rest.onclick=null;
   if(document.body.classList.contains("sport-other")&&typeof renderSportPicksSheet==="function"){renderSportPicksSheet();return;}
   var ev=_picksCard(),list=document.getElementById("psList"),sum=document.getElementById("psSum");
   var when=document.getElementById("psWhen"),cta=document.getElementById("psCta"),title=document.getElementById("psTitle");
   list.textContent="";cta.hidden=true;
   if(!ev){title.textContent="Your Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
+  rest.textContent=restSay(ev);rest.hidden=!rest.textContent;rest.onclick=function(){restFill(ev,renderPicksSheet);};
   title.textContent=ev.name;
   when.textContent=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+(ev.time?" · Main card "+localClock(ev,ev.time):"");
   var picked=0,open=0,right=0,done=0,firstOpen=null,firstHow=null;
@@ -6432,11 +6447,13 @@ setInterval(function(){
 // Up top wherever the bottom of the screen holds the buttons. Each message gets
 // its own full time: an earlier one's timer used to cut the next one short.
 var _toastT=null;
-function toast(msg){
-  var t=document.getElementById("toast");t.textContent=msg;
+// act: {label, go}, one button in the toast (Undo). It waits longer for a tap.
+function toast(msg,act){
+  var t=document.getElementById("toast");t.textContent=msg;t.classList.toggle("has-act",!!act);
+  if(act){var b=document.createElement("button");b.type="button";b.textContent=act.label;b.onclick=function(){t.classList.remove("show");act.go();};t.appendChild(b);}
   t.classList.toggle("top",!!document.querySelector(".lb-trash-sheet.open,.lb-wheel-sheet.open,#fcg-overlay.open,.fn-mode.open:not(.fn-mode-live)"));
   t.classList.add("show");clearTimeout(_toastT);
-  _toastT=setTimeout(function(){t.classList.remove("show");},Math.max(2500,String(msg).length*60));
+  _toastT=setTimeout(function(){t.classList.remove("show");},Math.max(act?6000:2500,String(msg).length*60));
 }
 // What the pick screen already shows (the outline, the lit method, the gold
 // lock) isn't said again over its buttons.
@@ -7496,7 +7513,7 @@ function _prefsApply(p){
 // kinds are send-push's notifKind names; check:prefs holds the two in step.
 var NOTIF_KINDS=[
   {k:"start",g:"Fight night",t:"Card starting",d:"When the prelims and the main card are about to start"},
-  {k:"result",g:"Fight night",t:"Fight results",d:"When a fight you picked ends"},
+  {k:"result",g:"Fight night",t:"Fight results",d:"When a fight you picked ends, and your night the morning after"},
   {k:"swap",g:"Fight night",t:"Fight changes",d:"When a fight you picked is changed or cancelled"},
   {k:"brief",g:"Fight night",t:"Friday Fight Week Brief",d:"The Fight Lab's preview, the Friday before a card"},
   {k:"roast",g:"From other players",t:"Trash talk",d:"Roasts other players send you (they still show in the app)"},
@@ -8552,6 +8569,7 @@ function _fnDoneDraw(focus){
   if(s.dog)box.appendChild(mk("p","fnd-line","🐺 Boldest call: "+s.dog.n+", "+fmtOdds(s.dog.odds)+" underdog"));
   var rows=mk("div","fnd-rows");
   var row=function(em,txt,side,go){var b=mk("button","fnd-row");b.type="button";var i=mk("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(mk("span",null,txt));if(side)b.appendChild(mk("em",null,side));b.onclick=go;rows.appendChild(b);};
+  if(restSay(fnEv))row("⚡",restSay(fnEv),"1 tap",function(){restFill(fnEv,function(){_fnDoneDraw();});});
   if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
   if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
     row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
@@ -8571,6 +8589,49 @@ function _fnDoneDraw(focus){
   var fm=document.getElementById("fnMode");if(focus&&fm){fm.scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
 }
 // pick-flow:end
+// pick-rest:start
+// "Fill the rest with favorites": once you've made a call of your own, one tap
+// picks the favorite in every fight still open and unpicked. The favorite is
+// the shorter line on the card, or the app's own model where there is no line;
+// a fight with neither is left for you. It never touches a pick you made, sets
+// a method or spends a lock, and the toast's Undo takes back just what it added.
+function restSide(f){
+  var o=f.odds||{},a=Number(o.f1),b=Number(o.f2);
+  if(a&&b)return a===b?"":a<b?f.f1.n:f.f2.n;
+  var e=null;try{e=modelEdge(f);}catch(_){}
+  return !e||e.model.p1===.5?"":e.model.p1>.5?f.f1.n:f.f2.n;
+}
+function restFights(ev){return ev.fights.filter(function(f){return !_myPickKey(ev,f)&&!boutDecided(f)&&!fightLocked(ev,f)&&!!restSide(f);});}
+// The words on the button, or "" when it shouldn't show: nothing picked yet
+// (your calls come first), or one fight left, which is one tap anyway.
+function restSay(ev){
+  var n=restFights(ev).length;
+  return n>1&&ev.fights.some(function(f){return _myPickKey(ev,f);})?"Fill the other "+n+" with favorites":"";
+}
+function restFill(ev,after){
+  checkName(function(){
+    var added=restFights(ev).map(function(f){var n=restSide(f);preds[pk(ev,f)]=n;_cpDelta(ev,f,null,n);return {f:f,n:n};});
+    if(!added.length)return;
+    save();
+    // One "locked in" push at most, not one a fight.
+    added.forEach(function(x,i){x.up=syncPick(ev,x.f,i===added.length-1);});
+    render();updatePicksWidget();if(after)after();
+    toast(added.length+" favorites picked",{label:"Undo",go:function(){restUndo(ev,added,after);}});
+  });
+}
+// A pick you've since changed, locked or given a method is yours now, so it stays.
+// Each one leaves the server only after its own upload is through: a delete that
+// overtook it would leave the pick on the board. Picked again meanwhile, it stays.
+function restUndo(ev,added,after){
+  added.forEach(function(x){
+    var k=pk(ev,x.f);
+    if(preds[k]!==x.n||preds_method[k]||(preds_conf[k]||0)>0||fightLocked(ev,x.f))return;
+    delete preds[k];pickSentNote(k,"clear");_cpDelta(ev,x.f,x.n,null);
+    Promise.resolve(x.up).catch(function(){}).then(function(){if(!preds[k]){deleteSbPick(ev,x.f);pickSentNote(k,"clear");}});
+  });
+  save();render();updatePicksWidget();if(after)after();toast("Favorites taken back");
+}
+// pick-rest:end
 // Method of victory and the 🔒 lock for the bout on screen, the same choices
 // (and the same setters) as the card row, once a pick is in and the bout is open.
 function _fnExtras(f,myPick,closed){
@@ -10934,6 +10995,8 @@ var WHATS_NEW=[
    desc:"From the Jan 16 card, your Bonus Pick earns a point when that fighter wins Fight of the Night or Performance of the Night. Set it at the end of Quick Pick or at the bottom of the card. The point lands once the winners are posted, often the next day."}
   ,{id:"2026-12-23-three-into-one",emoji:"🧩",title:"Fewer places to look",
    desc:"Compare Fighters now opens Fight Lab's Matchup right over the card, with the win chance and a play it out button. In Live, 📣 at each end of the reactions cheers a corner, and your one hedge a fight sits with Finish calls. Points work as before."}
+  ,{id:"2026-12-23-three-more",emoji:"⚡",title:"A question a day",
+   desc:"One quick question about the next card's fighters, every day on the home screen, with a streak to keep. Made your big calls? One tap fills the rest of the card with the favorites. And the morning after a card, a notification tells you how you did and who won your matchup."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -17635,6 +17698,77 @@ function tqRender(f){
   el.appendChild(box);
 }
 // trivia:end
+// daily-q:start
+// The question of the day, on the home screen until the card is under way: two
+// fighters from the next card and one fact about them, so a tap a day is
+// homework for your picks. Answering shows both numbers, then leads to picking
+// that fight. A streak counts the days in a row you answered, right or wrong.
+// Everyone gets the same one (the date and the card pick it). It lives on this
+// phone, scores nothing and asks the server nothing.
+var DQ_KEY="ufc_daily",DQ_ORDER=["reach","wins","older","slpm","taller","td","stance"];
+function _dqLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(DQ_KEY)||"null");}catch(e){}return d&&typeof d==="object"?d:{};}
+// Today on the player's own clock, as a day number.
+function _dqDay(now){var d=new Date(now);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY_MS);}
+// What each fighter's side of the answer says.
+function _dqVal(id,s){
+  if(id==="reach")return s.rch;
+  if(id==="taller")return s.ht;
+  if(id==="wins")return s.rec;
+  if(id==="older"){var a=_ageFromDob(s.dob);return a==null?"":a+" years old";}
+  if(id==="slpm")return s.slpm+" a minute";
+  if(id==="td")return s.td+" per 15 min";
+  return s.stn;
+}
+// Fight by fight down the card, one kind of question a lap, so a month between
+// cards never asks the same thing twice.
+function dqQuestion(ev,day){
+  var fs=ev?ev.fights.filter(function(f){return !boutDecided(f);}):[];
+  for(var i=0;i<fs.length;i++){
+    var at=day+i,f=fs[at%fs.length],lap=Math.floor(at/fs.length)+at%fs.length,all=tqQuestions(f,ev.date);
+    var ids=DQ_ORDER.filter(function(id){return all[id]&&_dqVal(id,stOf(f.f1)||{})&&_dqVal(id,stOf(f.f2)||{});});
+    if(!ids.length)continue;
+    var q=all[ids[lap%ids.length]];
+    return {day:day,date:ev.date,f1:f.f1.n,f2:f.f2.n,q:q.q,ans:q.ans,vals:[_dqVal(q.id,stOf(f.f1)),_dqVal(q.id,stOf(f.f2))]};
+  }
+  return null;
+}
+function dqStreak(d,day){return d.last===day||d.last===day-1?d.streak||0:0;}
+function dqAnswer(q,name,now){
+  var d=_dqLoad(),day=_dqDay(now||Date.now());
+  if(d.last===day)return;
+  d={last:day,streak:dqStreak(d,day)+1,said:name,q:q};
+  try{localStorage.setItem(DQ_KEY,JSON.stringify(d));}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  dqSync();
+}
+function dqSync(){
+  var box=document.getElementById("dailyQ");if(!box)return;
+  var now=Date.now(),day=_dqDay(now),ev=currentEvent(now),d=_dqLoad(),said=d.last===day&&d.q?d.said:"";
+  // Fight night has its own trivia, and another sport's page its own fighters.
+  var off=!ev||evConcluded(ev)||ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})||document.body.classList.contains("sport-other");
+  var q=off?null:said?d.q:dqQuestion(ev,day);
+  if(!q){box.hidden=true;box._sig="";return;}
+  var f=said?ev.fights.filter(function(x){return q.date===ev.date&&nmBout(x,q.f1,q.f2);})[0]:null,todo=!!f&&!_myPickKey(ev,f);
+  var sig=JSON.stringify([q,said,todo]);
+  if(box._sig===sig&&!box.hidden)return;
+  box._sig=sig;box.hidden=false;box.textContent="";
+  var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
+  hd.appendChild(_htEl("span","","Question of the day"));
+  if(st>1||said)hd.appendChild(_htEl("span","","🔥 "+st+(st===1?" day":" days")+" in a row"));
+  box.appendChild(hd);
+  box.appendChild(_htEl("div","dq-q",q.q));
+  var row=_htEl("div","dq-row");
+  [q.f1,q.f2].forEach(function(n,i){
+    var b=_htEl("button","dq-b"+(!said?"":n===q.ans?" right":n===said?" wrong":""),(said&&n===q.ans?"✓ ":said===n?"✗ ":"")+n);b.type="button";
+    if(said){b.disabled=true;b.appendChild(_htEl("small","",q.vals[i]));}else b.onclick=function(){dqAnswer(q,n);};
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+  if(todo){var go=_htEl("button","dq-go","Now pick this fight ›");go.type="button";go.onclick=function(){_fnJumpTo(ev,f);};box.appendChild(go);}
+}
+// Left open overnight, it's a new question in the morning.
+document.addEventListener("visibilitychange",function(){if(!document.hidden)dqSync();});
+// daily-q:end
 // bold-calls:start
 // Bold call receipts: before the card starts, each member of the room
 // selected on Ranks locks one bold call for the night in their own words.
@@ -19526,7 +19660,7 @@ function setSport(id){
   try{localStorage.setItem("ufc_sport",SPORT);}catch(e){}
   renderSportBar();
   renderSportView();
-  roomStripSync();
+  roomStripSync();dqSync();
   if(typeof _lbPanelOpen==="function"&&_lbPanelOpen())loadLeaderboard();
 }
 // Card names and fighters are feed data: textContent only.

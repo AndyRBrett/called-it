@@ -51,6 +51,7 @@
 #   check:lab       — the Fight Lab scores exactly like the board, never leaks a result, and boots
 #   check:fightbot  — the FightBot MCP server speaks clean JSON-RPC and answers with the board's numbers
 #   check:brief     — the Friday Fight Week Brief push goes out once, Friday 7pm ET, linking to the Lab
+#   check:night     — the morning-after push goes out once, with the board's own numbers and no fighter named
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
 #   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
 #   check:pickflow  — a mistapped pick can be changed, Picks is lit while picking, and the last fight ends on a true summary
@@ -304,6 +305,9 @@ jobs:
       - name: Friday brief push test
         if: inputs.scope != 'data'
         run: npm run check:brief
+      - name: Your night, the morning after
+        if: inputs.scope != 'data'
+        run: npm run check:night
       - name: Replaced-bout alert test
         if: inputs.scope != 'data'
         run: npm run check:swap

@@ -127,6 +127,56 @@ export function briefDue(ev: Ev, now: number): boolean {
   return first === null || now < first;
 }
 
+// ── Your night, the morning after ───────────────────────────────────────────
+// 11:00 ET the day after a card (its results read through), each player who
+// picked it gets one push: how many they got right, their points, their place
+// in the room and how their matchup went. The numbers are the board's own
+// (boardStandings and userPts from the bundled scoring code). It never names a
+// fighter or a result, so it goes to people with spoilers off as well, and it
+// sits under the Fight results switch. One push a player a card: notif_log
+// holds `night-<user id>`, and `night-done` once a card's are all handed over,
+// so later runs stop at one read.
+export const NIGHT_HOUR_ET = 11;
+export const NIGHT_WINDOW_MS = 9 * 60 * 60 * 1000;
+export function nightDue(date: string, now: number): boolean {
+  const d = new Date(date + "T12:00:00Z");
+  if (isNaN(d.getTime())) return false;
+  const t = phaseUtc(new Date(d.getTime() + 864e5).toISOString().slice(0, 10), `${NIGHT_HOUR_ET}:00`);
+  return t !== null && now >= t && now < t + NIGHT_WINDOW_MS;
+}
+const nightPts = (n: number) => String(Math.round(n * 10) / 10).replace("-", "−");
+const nightTxt = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
+const nth = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
+// `k` is the bundled kernel over data.js; `rows` everyone's picks on the card.
+// null while the card still has a result to come.
+export function nightNotes(k: any, date: string, rows: any[], rooms: { id: string; name: string }[],
+  members: { room_id: string; user_id: string }[], mus: { room_id: string; user_a: string; user_b: string | null }[]):
+  { uid: string; title: string; body: string }[] | null {
+  if (!k._eventFinished(date)) return null;
+  const board: any[] = k.boardStandings(rows, { date }).filter((u: any) => u.user_id && u.decided > 0);
+  const by = new Map(board.map((u) => [u.user_id, u]));
+  return board.map((u) => {
+    const pts = k.userPts(u);
+    // The room they had most company in that night, if any.
+    const mine = members.filter((m) => m.user_id === u.user_id)
+      .map((m) => ({ room: rooms.find((r) => r.id === m.room_id), in: members.filter((x) => x.room_id === m.room_id && by.has(x.user_id)).map((x) => by.get(x.user_id)) }))
+      .filter((x) => x.room && x.in.length > 1).sort((a, b) => b.in.length - a.in.length || (a.room!.id < b.room!.id ? -1 : 1))[0];
+    const say: string[] = [];
+    if (mine) {
+      const place = 1 + mine.in.filter((x) => k.userPts(x) > pts).length, level = mine.in.filter((x) => k.userPts(x) === pts).length > 1;
+      say.push(`${place === 1 ? (level ? "Level on top" : "You won the night") : `${level ? "Level " : ""}${nth(place)} of ${mine.in.length}`} in ${nightTxt(mine.room!.name, 40)}.`);
+      const mu = mus.find((m) => m.room_id === mine.room!.id && (m.user_a === u.user_id || m.user_b === u.user_id));
+      const foe = mu && by.get(mu.user_a === u.user_id ? mu.user_b : mu.user_a);
+      if (foe) {
+        const who = nightTxt(k.splitNick(foe.nickname).name, 24) || "your opponent", fp = k.userPts(foe);
+        say.push(pts === fp ? `You and ${who} drew at ${nightPts(pts)}.` : pts > fp ? `You beat ${who} ${nightPts(pts)} to ${nightPts(fp)}.` : `${who} beat you ${nightPts(fp)} to ${nightPts(pts)}.`);
+      }
+    }
+    say.push("Your recap is ready.");
+    return { uid: u.user_id, title: `🌅 Your night: ${u.correct} of ${u.decided}, ${nightPts(pts)} ${Math.abs(pts) === 1 ? "point" : "points"}`, body: say.join(" ") };
+  });
+}
+
 function to12(t: string): string {
   const [h, m] = t.split(":").map(Number);
   if (isNaN(h)) return t;
@@ -646,6 +696,59 @@ Deno.serve(async (req) => {
     } catch (_e) { /* best-effort; the next run retries and notif_log dedups */ }
   }
 
+  // Your night, the morning after (see nightDue). Best-effort like the swaps.
+  let night: unknown = null;
+  const past = events.find((ev) => nightDue(ev.date, now));
+  if (past && SB_SERVICE_ROLE_KEY) {
+    try {
+      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` };
+      const all = async (path: string): Promise<any[]> => {
+        const out: any[] = [];
+        for (let from = 0, PAGE = 1000; from < 50 * PAGE; from += PAGE) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { ...h, Range: `${from}-${from + PAGE - 1}` } });
+          if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
+          const page: any[] = await r.json();
+          out.push(...page);
+          if (page.length < PAGE) break;
+        }
+        return out;
+      };
+      const d = past.date, log = new Set((await all(`notif_log?select=type&event_date=eq.${d}&type=like.night-*&order=type`)).map((x) => x.type));
+      if (!log.has("night-done")) {
+        const dj: Record<string, any> = parseDataJs(js);
+        const k = bundledKernel({ EVENTS: dj.EVENTS || [], RESULTS_ARCHIVE: dj.RESULTS_ARCHIVE || {}, FIGHTER_ALIASES: dj.FIGHTER_ALIASES || {} });
+        const [rows, rooms, members, mus] = await Promise.all([
+          // picks-read: paged by `all` above.
+          all(`picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,bonus_pick,promotion&event_date=eq.${d}&promotion=eq.ufc&order=id`),
+          all("rooms?select=id,name&order=id"),
+          all("room_members?select=room_id,user_id&order=room_id,user_id"),
+          all(`room_matchups?select=room_id,user_a,user_b&event_date=eq.${d}&order=room_id,user_a`).catch(() => []),
+        ]);
+        const notes = nightNotes(k, d, rows, rooms, members, mus);
+        let ok = !!notes, told = 0;
+        for (const x of notes || []) {
+          if (log.has("night-" + x.uid)) continue;
+          fired++;
+          const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, {
+            method: "POST",
+            headers: pushHeaders,
+            body: JSON.stringify({ event_date: d, type: "night-" + x.uid, title: x.title, body: x.body, include_user_ids: [x.uid], url: "./" }),
+          }).catch(() => null);
+          const j = r && r.ok ? await r.json().catch(() => null) : null;
+          if (!j || typeof j.sent !== "number") { ok = false; continue; }   // the next run tries this one again
+          sent += j.sent; told++;
+        }
+        if (ok) {
+          await fetch(`${SUPABASE_URL}/rest/v1/notif_log`, { method: "POST",
+            headers: { ...h, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ event_date: d, type: "night-done" }) });
+        }
+        night = { event_date: d, finished: !!notes, told, done: ok };
+      }
+    } catch (e) {
+      console.warn("[night] skipped this run:", (e as Error).message);
+    }
+  }
+
   // Replaced-bout alerts (see findSwaps). Best-effort end to end: nothing here
   // may stop the reminders or the brief above from having gone out.
   const swaps: unknown[] = [];
@@ -732,7 +835,7 @@ Deno.serve(async (req) => {
   }
 
   return new Response(
-    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, swaps, locks, sportLocks }),
+    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, swaps, locks, sportLocks }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 });
