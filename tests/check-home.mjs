@@ -126,6 +126,19 @@ try {
   });
   check("search lists a fighter once, with their latest numbers, whichever way the stats spell them", find.garry === "18-2-0,5-0-0" && find.kay === "2-0-0" && find.twice.length === 0, JSON.stringify(find));
   check("switching to another promotion closes the search and its results", find.up && !find.over && !find.left && !find.back, JSON.stringify(find));
+  const near = await page.evaluate(() => {
+    const vis = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; };
+    window.scrollTo(0, 900); focusSearch(); const i = document.getElementById("fighterSearch"); i.value = "prochazka"; setSearch("prochazka");
+    const r = document.querySelector("#searchMore .search-hit").getBoundingClientRect(), out = { bottom: r.bottom, hero: vis(".hero") };
+    goTab("cards"); return { ...out, back: vis(".hero"), box: vis("#fighterSearch"), left: i.value, y: scrollY };
+  });
+  check("a search shows its match near the top, clear of the keyboard, and Cards brings the home screen back",
+    near.bottom < 330 && !near.hero && near.back && !near.box && !near.left, JSON.stringify(near));
+  await page.evaluate(() => { document.body.style.minHeight = ""; toggleMoreMenu(); }); await page.waitForTimeout(350);
+  const mn = await page.evaluate(() => { const e = document.querySelector(".drawer-scroll"), b = [...document.querySelectorAll("#moreMenu .btn-more-item")].filter((x) => x.getClientRects().length); const o = { over: e.scrollHeight - e.clientHeight, small: b.filter((x) => x.offsetHeight < 44 || x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent.trim()) }; closeMoreMenu(); return o; });
+  check("the whole menu shows without scrolling, every row still full size", mn.over <= 0 && !mn.small.length, JSON.stringify(mn));
+  const info = await page.evaluate(() => { document.getElementById("lbPanel").classList.add("open"); const m = document.getElementById("lbInfoModal"); m.classList.add("open"); const o = { over: m.scrollHeight - m.clientHeight, pts: [...m.querySelectorAll(".lb-info-pts")].map((x) => x.textContent).join(), shut: m.querySelectorAll("details:not([open])").length }; m.classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); return o; });
+  check("League's points guide fits the screen, with the fine print folded", info.over <= 0 && info.pts === "1 pt,+0.5 pt,+0.5 pt,+1 pt,+1 pt,+1 pt,−1 pt" && info.shut === 6, JSON.stringify(info));
   check("no page errors", errors.length === 0, errors.join("\n"));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck:home — ${failures} failure(s)`); process.exit(1); }

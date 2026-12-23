@@ -598,11 +598,19 @@ button.mc-row{cursor:pointer}
 .lb-retry .nm-btn{width:auto;min-width:150px;min-height:44px;margin-top:14px}
 .lb-loading{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px}
 .lb-info-btn{background:var(--btn-bg);border:1px solid var(--border2);color:var(--muted2);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.lb-info-modal{display:none;position:absolute;top:56px;right:12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;width:260px;max-height:70vh;overflow-y:auto;z-index:400;box-shadow:var(--shadow-el)}
+.lb-info-modal{display:none;position:absolute;top:56px;right:12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:14px 16px;width:min(340px,calc(100vw - 24px));max-height:78vh;overflow-y:auto;z-index:400;box-shadow:var(--shadow-el)}
 .lb-info-modal.open{display:block}
 .lb-info-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;color:var(--text)}
-.lb-info-row+.lb-info-row{border-top:1px solid var(--border)}
-.lb-info-pts{font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--gold)}
+.lb-info-row+.lb-info-row,.lb-info-more{border-top:1px solid var(--border)}
+.lb-info-h{font:600 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.lb-info-more summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font:600 14px var(--font-body);color:var(--text);cursor:pointer;list-style:none}
+.lb-info-more summary::-webkit-details-marker{display:none}
+.lb-info-more summary::after{content:"";width:7px;height:7px;margin-right:4px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.lb-info-more[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.lb-info-more p{font-size:13px;line-height:1.45;color:var(--muted2);margin:0 0 10px}
+.lb-info-bot{width:100%;margin-top:10px}
+.lb-info-row span:first-child{padding-right:12px}
+.lb-info-pts{white-space:nowrap;font-family:var(--font-display);text-transform:uppercase;font-size:16px;color:var(--gold)}
 .lb-streak{font-size:11px;font-weight:700;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);border-radius:10px;padding:2px 7px;white-space:nowrap;flex-shrink:0}
 .lb-streak.lb-streak-0{background:var(--pill-bg);color:var(--muted);border-color:var(--border)}
 .lb-belt-chip{font-size:11px;font-weight:700;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);border-radius:10px;padding:1px 6px;white-space:nowrap;flex-shrink:0;letter-spacing:.02em}
@@ -670,14 +678,14 @@ button.mc-row{cursor:pointer}
 .lb-trash-targets{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .lb-trash-target-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px}
 .lb-trash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.lb-trash-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--muted);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none;opacity:.45}
+.lb-trash-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none}
 .lb-trash-chip.selected{background:var(--red);border-color:var(--red);color:var(--on-accent);opacity:1}
 .lb-trash-send{width:100%;padding:11px;background:var(--red);color:var(--on-accent);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em;transition:opacity .15s}
 .lb-trash-send:disabled{opacity:.4;cursor:not-allowed}
 .lb-trash-hint-section{margin-bottom:2px}
 .lb-trash-audience{margin-top:12px}
 .lb-trash-aud-chips{display:flex;gap:6px}
-.lb-trash-aud-chip{flex:1;font-size:12px;font-weight:600;padding:7px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--muted);cursor:pointer;text-align:center;user-select:none;-webkit-user-select:none;opacity:.5;transition:all .2s}
+.lb-trash-aud-chip{flex:1;font-size:12px;font-weight:600;padding:7px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;text-align:center;user-select:none;-webkit-user-select:none;transition:all .2s}
 .lb-trash-aud-chip.selected{background:var(--gold);border-color:var(--gold);color:var(--on-gold);opacity:1}
 .lb-trash-aud-note{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.4}
 .lb-trash-input{width:100%;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:9px 12px;font-size:16px;color:var(--text);font-family:inherit;box-sizing:border-box;outline:none;margin-bottom:9px}
@@ -785,7 +793,15 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 #themeToggle[aria-expanded="true"] .menu-chev{transform:rotate(225deg) translate(-2px,-2px)}
 .theme-list[hidden]{display:none}
 .theme-list{padding-left:12px}
-.drawer-legal{font-size:12px;line-height:1.45;color:var(--muted);padding:14px 12px 0;margin:0}
+.drawer-legal{font-size:12px;line-height:1.45;color:var(--muted);padding:10px 12px 0;margin:0}
+/* Short names go two to a row, so the whole menu shows without scrolling. */
+.drawer-acct{display:flex;flex-wrap:wrap}
+.drawer-acct .btn-more-item{flex:1 1 40%;width:auto}
+.drawer-two{display:grid;grid-template-columns:1fr 1fr}
+.drawer-two .btn-more-label{grid-column:1/-1}
+.drawer-two .btn-more-item,.drawer-acct .btn-more-item{gap:9px;padding:10px 6px 10px 12px;font-size:15px;min-width:0}
+.drawer-sec .btn-more-label{padding-top:6px}
+@media(max-width:360px){.drawer-two .btn-more-item,.drawer-acct .btn-more-item{gap:7px;padding-left:8px;font-size:14px}}
 .drawer-legal a,.acct-legal a,.acct-agree a{color:inherit;text-decoration:underline}
 .acct-legal{font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0 0;text-align:center}
 .acct-agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);margin:2px 0 12px;text-align:left;cursor:pointer}
@@ -887,6 +903,7 @@ body.sport-other .ps-all{display:none}
 .sport-hero{padding:var(--sec) var(--gut)}
 .sport-hero .cd-wrap{display:flex}
 /* Ranks: sport + room on one row, the UFC-only period tabs beneath it. */
+.lb-ctl[hidden]{display:none}
 .lb-ctl{padding:10px 12px 2px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
 .lb-ctl-row{display:flex;align-items:center;gap:8px}
 .lb-ctl-row .sport-bar{flex:1;min-width:0}
@@ -1360,7 +1377,7 @@ body.sport-other .ps-all{display:none}
 .modal-bg.open{display:flex}
 .modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:22px 18px 28px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow-el)}
 .modal-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
-.modal-xbtn{background:var(--btn-bg);border:none;color:var(--muted2);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.modal-xbtn{flex-shrink:0;background:var(--btn-bg);border:none;color:var(--muted2);cursor:pointer;font-size:16px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
 .modal-xbtn:hover{background:rgba(255,255,255,.12)}
 .ps-box{display:flex;flex-direction:column;gap:10px}
 .ps-box .chat-modal-header{margin-bottom:0}
@@ -2039,8 +2056,9 @@ body.tv-on .tabbar{display:none}
 .ai-consent h3{margin:0;font-family:var(--font-body);text-transform:none;font-size:22px;font-weight:700}
 .ai-consent p{margin:0;font-size:14px;color:var(--muted2)}
 .ai-consent p strong{color:var(--text)}
-.ai-consent-ic{width:52px;height:52px;border-radius:14px;background:var(--red-dim);color:var(--red);display:flex;align-items:center;justify-content:center}
+.ai-consent-ic{flex-shrink:0;width:52px;height:52px;border-radius:14px;background:var(--red-dim);color:var(--red);display:flex;align-items:center;justify-content:center}
 .ai-consent-ic svg{width:28px;height:28px}
+@media(max-height:640px){.ai-consent-ic{display:none}.ai-consent{gap:8px}.ai-consent p,.ai-consent-list{font-size:13px}.ai-consent-list{line-height:1.45}}
 .ai-consent-list{margin:0;padding-left:20px;font-size:14px;line-height:1.6;color:var(--text)}
 .ai-consent .nm-btn{min-height:48px;font-size:16px}
 .ai-consent-link{text-align:center;font-size:13px;color:var(--muted2);padding:6px 0}
@@ -2101,6 +2119,9 @@ body.tv-on .tabbar{display:none}
 .filter-wrap.searching>.search-x{display:block}
 .search-more{margin:0 var(--gut) var(--sec);background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px 4px}
 .search-more[hidden]{display:none}
+/* Results start right under the box: with the countdown above them, a phone's
+   keyboard covered the only match. */
+body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
 .search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
 .search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
 h2+.search-hit{border-top:0}
@@ -3212,7 +3233,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span>Edit Profile</span>
         </button>
         </div>
-        <section class="drawer-sec" aria-labelledby="mnFriends">
+        <section class="drawer-sec drawer-two" aria-labelledby="mnFriends">
         <h2 class="btn-more-label" id="mnFriends">Play with friends</h2>
         <button class="btn-more-item" id="roomsMenuBtn" onclick="closeMoreMenu();openRoomSheet()" title="Watch Party rooms: your group's own board">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -3227,7 +3248,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span>Challenges</span>
         </button>
         </section>
-        <section class="drawer-sec" aria-labelledby="mnYou">
+        <section class="drawer-sec drawer-two" aria-labelledby="mnYou">
         <h2 class="btn-more-label" id="mnYou">Your game</h2>
         <button class="btn-more-item" id="myCardsBtn" onclick="closeMoreMenu();openMyCards()" title="Your record, card by card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
@@ -3249,7 +3270,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <span>Room Playback</span>
         </button>
         </section>
-        <section class="drawer-sec" aria-labelledby="mnHelp">
+        <section class="drawer-sec drawer-two" aria-labelledby="mnHelp">
         <h2 class="btn-more-label" id="mnHelp">Help</h2>
         <button class="btn-more-item" id="howtoBtn" onclick="closeMoreMenu();openHowTo(false)" title="How picks, points, locks and rooms work">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4M12 17h.01"/></svg>
@@ -4400,10 +4421,9 @@ function renderParlayBuilder(ev){
 // ── Parlay Suggester ────────────────────────────────────────────
 var _parlayCache={},_parlayFetching={};
 function openParlay(ev,ei){
-  document.getElementById("parlayEvName").textContent=ev.name+" — Parlay Picks";
+  document.getElementById("parlayEvName").textContent="Parlay Picks: "+_wrShort(ev.name);
   var content=document.getElementById("parlayContent");
-  document.getElementById("parlayModal").classList.add("open");
-  lockScroll();
+  if(!_isOpen("parlayModal")){document.getElementById("parlayModal").classList.add("open");lockScroll();}
   // The calculator is local and instant; the AI suggestions below it are a
   // network round-trip, so it renders first and never waits on them (#90).
   renderParlayBuilder(ev);
@@ -4425,7 +4445,8 @@ function openParlay(ev,ei){
     renderParlays(content,text);
   }).catch(function(){
     delete _parlayFetching[cacheKey];
-    content.innerHTML="<div class='ai-err'>Couldn't load suggestions. Try again.</div>";
+    content.innerHTML="";
+    content.appendChild(retryEl("Couldn't load suggestions.",function(){openParlay(ev,ei);}));
   });
 }
 function renderParlays(content,text){
@@ -4498,7 +4519,7 @@ var fnFights=[],fnIdx=0,fnEv=null,fnPickedAny=false;
 var fnLive=false,fnAutoFollow=true,_fnReactCbs=[],_fnPicksByFight={},_fnPicksAllBouts={},_fnStandSnapshot={},_fnRevealed={};
 var notifActive=false;
 var _openMore={};var _collapsed={};
-var _lbSorted=[];
+var _lbSorted=[],_lbShown=null;   // _lbShown: the Season tab's rows as on screen
 var _trashText="",_trashPersona="",_trashMe=null,_trashOpponents=[],_trashMyRank=0,_selectedTargets=new Set();
 // Who the roast is ABOUT (_selectedTargets) and who RECEIVES it are separate
 // questions: "roast JPeso, but let the whole group watch" was impossible while
@@ -5328,7 +5349,7 @@ function goTab(t){
   if(_isOpen("fnMode")&&(t!=="live"||!(fnLive||_fnWaiting)))closeFN();
   _tabPicks=t==="picks";
   var smooth=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
-  if(t==="cards")window.scrollTo({top:0,behavior:smooth});
+  if(t==="cards"){if(document.body.classList.contains("search-on"))closeSearch();window.scrollTo({top:0,behavior:smooth});}
   // Every promotion gets the same sheet: renderPicksSheet hands another
   // promotion's view to renderSportPicksSheet.
   else if(t==="picks")openPicksSheet();
@@ -5352,8 +5373,7 @@ function focusSearch(){
   var i=document.getElementById("fighterSearch");if(!i)return;
   // Focus inside the tap itself: iOS only brings the keyboard up then.
   searchOpen(true);i.focus({preventScroll:true});
-  var top=i.closest(".filter-wrap").getBoundingClientRect().top+window.scrollY,hd=document.querySelector("header");
-  window.scrollTo({top:Math.max(0,top-(hd?hd.getBoundingClientRect().height:60)-4),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  window.scrollTo(0,0);
 }
 // The hero's "Your picks" row and its button, for the card the countdown shows.
 // Your night so far, once a card is under way: how many you've got right, the
@@ -6466,10 +6486,15 @@ function matchFilter(f){
   return _nmFold(f.f1.n).indexOf(curSearch)>-1||_nmFold(f.f2.n).indexOf(curSearch)>-1;
 }
 function setSearch(v){curSearch=_nmFold(v.trim());_animRender=true;render();searchMore();}
-function searchOpen(on){var w=document.querySelector(".filter-wrap");if(w)w.classList.toggle("searching",!!on);}
+function searchOpen(on){
+  var w=document.querySelector(".filter-wrap");if(w)w.classList.toggle("searching",!!on);
+  document.body.classList.toggle("search-on",!!on);
+}
 function closeSearch(){
   var i=document.getElementById("fighterSearch");if(!i)return;
+  var was=document.body.classList.contains("search-on");
   i.value="";i.blur();searchOpen(false);if(curSearch)setSearch("");else searchMore();
+  if(was)window.scrollTo(0,0);
 }
 // Fighters whose name matches, best first: a name that starts with what was
 // typed (first name or last) before one that only contains it, then by rank.
@@ -10737,9 +10762,11 @@ var WHATS_NEW=[
    desc:"Later cards are one short row each, League fits five players on the first screen, and My Cards opens on your cards. Tap a player on League to see where their points came from. Weight classes now open from the magnifier, and your full pick history from the Picks tab."}
   ,{id:"2026-12-23-live-fit",emoji:"🔴",title:"Live and Quick Pick fit your phone",
    desc:"On fight night, tonight's standings sit right under the fight, and Finish calls, Scorecard, Trivia, Hedges and Cheer take turns on one tap each. In Quick Pick, How and Lock it now show above the button on every phone size, with nothing to scroll."}
+  ,{id:"2026-12-23-quick-reach",emoji:"🧭",title:"Everything in reach",
+   desc:"The whole menu fits on one screen, search results show right under the box, and ℹ on League is a short points list with the details one tap down. Trash Talk works between seasons again."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
-var WHATS_NEW_MAX=5;
+var WHATS_NEW_MAX=3;
 // Which entries to show, given the checkpoint this browser last saw.
 //
 // `seen===null` is deliberately NOT "show nothing, just baseline silently" —
@@ -12334,6 +12361,15 @@ function _trashPool(eventSorted,eventAll,allSorted,cutoffDate){
   });
   return out;
 }
+// The Season tab. Between seasons _lbSorted is already next season's, with
+// nobody on it but whoever picked early, so the roast reads the board on
+// screen; and a season nobody has scored in yet falls back to all-time.
+function _trashSeasonPool(live){
+  var others=function(l){return (l||[]).some(function(u){return !u.isMe;});};
+  if(others(_lbShown))return _lbShown;
+  if(others(live))return live;
+  return boardStandings(_lbRows,typeof roomScope==="function"?roomScope({}):{});
+}
 // Ranks on another sport: the roast is about the board on screen. Players come
 // from that board (renderSportBoard keeps it in _sportBoardCache), shaped like
 // the UFC board's users so _trashFacts / _trashRecord read them unchanged.
@@ -12410,6 +12446,7 @@ function openTrashTalk(){
   }else{
     if(!_lbRows){toast("Load the leaderboard first!");return;}
     pool=_lbSorted||[];
+    if(lbMode==="season")pool=_trashSeasonPool(pool);
     if(lbMode==="current"){
       var cutoff=new Date(Date.now()-TRASH_ACTIVE_DAYS*DAY_MS).toISOString().slice(0,10);
       // A room on screen keeps the wider pool inside the room: "Everyone"
@@ -20641,11 +20678,14 @@ function retryEl(msg,again){
   b.onclick=function(){b.disabled=true;b.textContent="Trying…";again();};
   d.appendChild(b);return d;
 }
+// Signed out there's no board yet, so its filters have nothing to filter.
+function lbCtl(hide){var c=document.querySelector("#lbPanel .lb-ctl");if(c)c.hidden=!!hide;}
 function loadLeaderboard(isLive){
   var _gen=++_lbGen;
   // Another sport selected: its own board (sports block), never the UFC one.
   if(typeof curSport==="function"&&curSport()!=="ufc"){renderSportBoard(_gen);return;}
   var body=document.getElementById("lbBody");
+  if(_sessEmail()||curSport()!=="ufc")lbCtl(false);
   if(!isLive)body.innerHTML='<div class="lb-loading">Loading picks...</div>';
   var _nextEv0=_lbNextEvent(Date.now());
   Promise.all([
@@ -20658,7 +20698,7 @@ function loadLeaderboard(isLive){
     if(!Array.isArray(rows)||(rows.length===0&&!_hidden.length)){
       body.innerHTML="";
       var _pv0=boardPrivateEl();
-      if(_pv0){body.appendChild(_pv0);return;}
+      if(_pv0){body.appendChild(_pv0);lbCtl(!_sessEmail());return;}
       body.innerHTML='<div class="lb-empty">No picks submitted yet.<br>Make some picks to appear here!</div>';
       return;
     }
@@ -20728,6 +20768,7 @@ function loadLeaderboard(isLive){
       _liveSorted=boardStandings(seasonRows(_boardRows,_ls),roomScope({date:null,mainCard:lbScope==="main"}));
       if(_bgRuleLb&&typeof roomBingoApply==="function"){try{_liveSorted=roomBingoApply(_liveSorted,_boardRows,_room,_bgRuleLb,{start:_ls.start,end:_ls.end});}catch(e){console.warn("[bingo pts]",e);}}
     }
+    _lbShown=_season?sorted:null;
     _fnPicksByFight=_fnIndexPicks(_liveSorted);
     // The watch-party ticker follows the whole card, so with Main Card picked
     // on Ranks it gets its own index with the prelims kept (same room).
@@ -22424,33 +22465,21 @@ document.addEventListener("DOMContentLoaded",function(){
     <button class="lb-action" onclick="openEditName()"><span class="lb-action-ico">✏️</span><span class="lb-action-lbl">Profile</span></button>
   </div>
   <div class="lb-info-modal" id="lbInfoModal">
-    <button class="ai-event-btn" style="width:100%;margin-bottom:12px" onclick="openBot('League')">🤖 Questions? Ask FightBot</button>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">How Points Work</div>
+    <h3 class="lb-info-h">How points work</h3>
     <div class="lb-info-row"><span>Pick the winner</span><span class="lb-info-pts">1 pt</span></div>
-    <div class="lb-info-row"><span>Correct finish method</span><span class="lb-info-pts">+0.5 pt</span></div>
+    <div class="lb-info-row"><span>Right method: KO/TKO, submission or decision</span><span class="lb-info-pts">+0.5 pt</span></div>
     <div class="lb-info-row"><span>Underdog +150 to +249</span><span class="lb-info-pts">+0.5 pt</span></div>
     <div class="lb-info-row"><span>Underdog +250 or longer</span><span class="lb-info-pts">+1 pt</span></div>
-    <div class="lb-info-row"><span>Bonus pick (POTN/FOTN)</span><span class="lb-info-pts">+1 pt</span></div>
+    <div class="lb-info-row"><span>Bonus pick wins a post-fight bonus</span><span class="lb-info-pts">+1 pt</span></div>
     <div class="lb-info-row"><span>🔒 Lock hits</span><span class="lb-info-pts">+1 pt</span></div>
     <div class="lb-info-row"><span>🔒 Lock misses</span><span class="lb-info-pts">−1 pt</span></div>
-    <div style="font-size:11px;color:var(--muted);margin-top:10px">Methods: KO/TKO · Submission · Decision</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:8px">Underdog bonuses only pay on a <b>correct</b> pick, and use the moneyline shown on the card (the closing line once the fight is done). Anything under +150 is priced as a coin flip, so it scores as a normal pick. A bout with no line on record pays no bonus.</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:8px"><b>Locks:</b> up to 2 per card, set on a pick until that bout locks (when the fight before it ends). A lock is on top of everything else the pick earns — a locked underdog that hits by the right method stacks all of it. A cancelled bout or no contest leaves a lock at 0.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">🏆 The Belt</div>
-    <div style="font-size:11px;color:var(--muted)">Top scorer of each card takes the belt. The champ defends every event — skip a card and anyone who scores can steal it. A challenger has to <b>beat</b> the champ's score, not match it: a tie involving the champ is a successful defence.<br><br>If the champ is out of it and challengers finish level, the belt goes to the highest <b>career accuracy</b> (the % on your row), then to whoever has made the most picks. If two are identical on both, the belt is vacated. Tap Title History at the bottom of the board for the full lineage — a belt won on a tiebreak says so.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">👥 Rooms</div>
-    <div style="font-size:11px;color:var(--muted)">Boards are private: you and the people you share a room with see each other's names, picks and records, and nobody else does. Tap 👥 at the top of Ranks to switch between all your friends and one room, scored exactly the same way, with its own 🏆 belt. Create one and share the invite link, or join with a code. Rooms need an email account so you stay in them on any phone.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚔️ Challenges</div>
-    <div style="font-size:11px;color:var(--muted)">Tap ⚔️ on a rival's row to call them out on one fight or the whole card, for bragging rights (a wheel spin, a walkout song, or your own forfeit; never money). They accept or decline; results settle automatically when fights finish. No pick on the contested fight = forfeit. A tie is a push: nobody owes a forfeit. The loser of a wheel challenge gets a "Time to spin" button in the inbox.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⏰ Nudges</div>
-    <div style="font-size:11px;color:var(--muted)">Friends who haven't finished their main-card picks for the next card show under "Next up" with their progress (e.g. 3/6). Tap a name to send them a callout push — it's signed with your name. Max 3 nudges per person per day, resets at midnight.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">⚡ Activity</div>
-    <div style="font-size:11px;color:var(--muted)">The Activity strip on the home screen shows pick lock-ins, hot streaks, belt changes, and challenges as they happen — spoiler-free.</div>
-    <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 8px">Buttons</div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">🔥</span><div><div style="font-size:12px;font-weight:600">Trash Talk</div><div style="font-size:11px;color:var(--muted)">AI smack talk, sent as a push</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">⚔️</span><div><div style="font-size:12px;font-weight:600">Challenges</div><div style="font-size:11px;color:var(--muted)">Your inbox — incoming, live and settled</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">🎡</span><div><div style="font-size:12px;font-weight:600">Wheel</div><div style="font-size:11px;color:var(--muted)">Random forfeit picker for losers</div></div></div>
-    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--border)"><span style="font-size:16px;width:22px;text-align:center;flex-shrink:0">✏️</span><div><div style="font-size:12px;font-weight:600">Profile</div><div style="font-size:11px;color:var(--muted)">Change your name & emoji</div></div></div>
+    <details class="lb-info-more"><summary>Underdogs</summary><p>The bonus pays when your pick wins. The moneyline on the card sets it: the closing line once the fight is done. Under +150 scores as a normal pick, and so does a bout with no line on record.</p></details>
+    <details class="lb-info-more"><summary>Locks</summary><p>Set up to 2 per card. You can move one until that bout locks, when the fight before it ends.</p><p>A lock adds to everything else the pick earns. A cancelled bout or a no contest leaves it at 0.</p></details>
+    <details class="lb-info-more"><summary>The belt</summary><p>Top scorer of each card takes it, and the champ defends it at every card. A challenger has to <b>beat</b> the champ's score: a tie keeps the belt where it is. If the champ skips a card, anyone who scores can take it.</p><p>If the champ is out of it and challengers finish level, it goes to the better <b>career accuracy</b> (the % on your row), then to whoever has made more picks. Level on both, the belt is vacated. Title History, at the bottom of the board, has every change.</p></details>
+    <details class="lb-info-more"><summary>Rooms</summary><p>Only people who share a room with you see your name, picks and record. Tap 👥 at the top of League to switch between all your friends and one room. Each room has its own belt.</p><p>Start one and share the link, or join with a code. Rooms need an email account, so you stay in them on any phone.</p></details>
+    <details class="lb-info-more"><summary>Challenges</summary><p>Tap ⚔️ on a friend's row to call them out on one fight or the whole card, for bragging rights, never money: a wheel spin, a walkout song or your own forfeit.</p><p>They settle on their own when the fights finish. No pick on that fight is a forfeit, and a tie is a push. Lose a wheel challenge and your spin waits under Challenges.</p></details>
+    <details class="lb-info-more"><summary>Nudges</summary><p>Friends who haven't finished their main-card picks show under Next up. Tap a name to send them a push signed by you: 3 a day each at most.</p></details>
+    <button class="ai-event-btn lb-info-bot" onclick="openBot('League')">🤖 Ask FightBot</button>
   </div>
   <div class="lb-ctl">
     <div class="lb-ctl-row">

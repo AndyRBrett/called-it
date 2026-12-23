@@ -112,9 +112,9 @@ try {
     for (const id of ["startCard", "roomStrip"]) document.getElementById(id).hidden = true;
     const box = (s) => document.querySelector(s).getBoundingClientRect(), gap = (a, b) => Math.round(box(b).top - box(a).bottom);
     const shut = gap(".hero-sub", "#app .ev-band"); searchOpen(true);
-    const open = [gap(".hero-sub", ".filter-wrap"), gap(".filter-wrap", "#app .ev-band")]; searchOpen(false); return [shut, ...open];
+    const open = [gap(".filter-wrap", "#app .ev-band")]; searchOpen(false); return [shut, ...open];
   });
-  check("the gaps hold for a player with no room, activity or picks", bare.join() === "12,12,12", bare.join());
+  check("the gaps hold for a player with no room, activity or picks", bare.join() === "12,12", bare.join());
   await page.reload({ waitUntil: "load" });
   const other = await page.evaluate(async () => {
     const tab = document.querySelectorAll("#sportBar button")[1]; if (!tab) return "no other sport on";
