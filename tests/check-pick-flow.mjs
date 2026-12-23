@@ -130,6 +130,19 @@ else {
       return { onFight, pre, said, seen, host, pool, gone };
     });
     check("the bold call and survivor pick wait on the summary, not under every fight", !more.onFight && more.pre === 0 && more.seen && more.said === "🎯 Your bold call: “Two knockouts”" && more.host && more.pool === "🛡️ Survivor · pick one fighter to win" && more.gone, JSON.stringify(more));
+    const sim = await page.evaluate(() => {
+      const keep = [modelEdge, openSim], went = []; openSim = (f, e) => went.push(f.f1.n + e.id); openFN(window.__ev);
+      modelEdge = () => null; updateFN(); const none = !document.querySelector("#fn-tape .fn-sim"); modelEdge = () => ({ model: { p1: 0.5 } }); updateFN();
+      const b = document.querySelector("#fn-tape .fn-sim"), h = b ? b.getBoundingClientRect().height : 0; if (b) b.click(); closeFN(); [modelEdge, openSim] = keep; return { none, h, went };
+    });
+    check("Fight Sim opens for the fight you're picking, when there's enough on both to run it", sim.none && sim.h >= 44 && sim.went.join() === "Ana Cruzpf", JSON.stringify(sim));
+    const swap = await page.evaluate(() => {
+      const ev = window.__ev, f = ev.fights[0], had = preds[pk(ev, f)], k = ev.date + "|" + f.f1.n + "|Marco Silva"; delete preds[pk(ev, f)];
+      const plain = _fnSwap(ev, f); preds[k] = f.f1.n; const said = _fnSwap(ev, f), other = _fnSwap(ev, ev.fights[1]); preds[ev.date + "|Joe Smith|Al Jones"] = "Joe Smith"; delete preds[k]; const gone = _fnSwap(ev, f);
+      delete preds[ev.date + "|Joe Smith|Al Jones"]; if (had) preds[pk(ev, f)] = had;
+      return { plain, said, other, gone, want: "New opponent: " + shortNm(f.f2.n) + " is in for " + shortNm("Marco Silva") + ". You had " + shortNm(f.f1.n) + "." };
+    });
+    check("A picked fight with a new opponent says who is in and who you had; a scrapped or untouched fight says nothing", swap.plain === "" && swap.said === swap.want && swap.other === "" && swap.gone === "", JSON.stringify(swap));
     // Fill the gaps, not the whole card: Next goes from one missing pick to the
     // next, then to the summary. A bar goes back to one fight at a time.
     const gap = await page.evaluate(() => {
@@ -154,7 +167,7 @@ else {
     const auto = await page.evaluate(async () => {
       const keep = [preds, preds_method, FN_AUTO_MS, window.matchMedia], nx = document.getElementById("fn-next"), wait = (n) => new Promise((r) => setTimeout(r, n)), how = () => document.querySelector("#fn-extras .fn-ex-btn").click();
       preds = {}; preds_method = {}; FN_AUTO_MS = 60; openFN(window.__ev); fnPick(0); how(); const calm = nx.classList.contains("auto"); await wait(120); const stay = fnIdx;
-      window.matchMedia = () => ({ matches: false, addEventListener() {} }); preds_method = {}; updateFN(); how(); const on = nx.classList.contains("auto"); await wait(120); const moved = fnIdx;
+      window.matchMedia = () => ({ matches: false, addEventListener() {} }); preds_method = {}; updateFN(); how(); const on = nx.classList.contains("auto"); for (let i = 0; i < 100 && fnIdx === 0; i++) await wait(30); const moved = fnIdx;
       fnPick(0); how(); document.getElementById("fn-extras").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); await wait(120); const held = fnIdx;
       [preds, preds_method, FN_AUTO_MS, window.matchMedia] = keep; closeFN(); return { calm, stay, on, moved, held };
     });
@@ -169,6 +182,12 @@ else {
         const r = [Math.round(e.height), Math.round(n.top - e.bottom), Math.round(x.left - t.right)]; closeFN(); return r; }));
     }
     check("after a pick, How and Lock it show above the button on every phone size, and the card's name clears the buttons", fit.every(([h, gap, side]) => h > 80 && gap >= 0 && side >= 0), JSON.stringify(fit));
+    await page.evaluate(() => openFN(window.__ev)); await page.context().setOffline(true); await page.waitForSelector("#offlineStrip");
+    const off = await page.evaluate(() => { const s = document.getElementById("offlineStrip").getBoundingClientRect(), fn = document.querySelector(".fn-mode").getBoundingClientRect(); _botGiveBack("who wins?"); const back = document.getElementById("botInput").value; _botGiveBack("other"); const kept = document.getElementById("botInput").value; document.getElementById("botInput").value = ""; return { fn: Math.round(fn.bottom), s: Math.round(s.top), h: s.height, back, kept }; });
+    await page.context().setOffline(false); await page.waitForSelector("#offlineStrip", { state: "detached" });
+    check("The offline line sits under Quick Pick, never over its buttons, and goes when the signal is back", off.fn <= off.s && off.h <= 30 && !(await page.evaluate(() => document.body.classList.contains("is-offline"))), JSON.stringify(off));
+    check("A question FightBot couldn't answer goes back in the box, unless you've typed another", off.back === "who wins?" && off.kept === "who wins?", JSON.stringify(off));
+    await page.evaluate(() => closeFN());
     // Live: one game on screen at a time, all of them in reach, the choice kept.
     const play = await page.evaluate(async () => {
       const ids = FNL_PLAY.map((x) => x[0]), el = (i) => document.getElementById(i), bar = el("fnl-play");
