@@ -121,6 +121,35 @@ else {
     check("Live from the pick screen goes to Live", s.tab === "tabLive" && /fn-mode-wait/.test(s.cls), JSON.stringify([s.tab, s.cls]));
     await page.evaluate(() => closeFN());
     check("closing resets it for the next open", await page.evaluate(() => { openFN(window.__ev); const c = document.getElementById("fnMode").className; closeFN(); return !/fn-mode-(done|wait)/.test(c); }));
+    // Fill the gaps, not the whole card: Next goes from one missing pick to the
+    // next, then to the summary. A bar goes back to one fight at a time.
+    const gap = await page.evaluate(() => {
+      const keep = [preds, preds_method], [a, b, c] = fnEv.fights.slice().reverse().map((f) => [pk(fnEv, f), f.f1.n]);
+      preds = { [b[0]]: b[1] }; preds_method = {}; openFN(window.__ev); const o = [fnIdx]; fnPick(0); fnNext(); o.push(fnIdx); fnPick(0);
+      const last = document.getElementById("fn-next").textContent; fnNext(); const done = document.getElementById("fnMode").classList.contains("fn-mode-done");
+      preds_method = { [b[0]]: "Dec" }; _fnGo("method"); const m = [fnIdx]; fnNext(); m.push(fnIdx);
+      document.querySelectorAll("#fn-prog .fn-seg")[0].click(); fnNext(); const by = fnIdx;
+      delete preds[a[0]]; openPicksSheet(); const cta = document.getElementById("psCta").textContent; preds[a[0]] = a[1]; renderPicksSheet(); const cta2 = document.getElementById("psCta").textContent, how = [...document.querySelectorAll("#psList .ps-st")].map((e) => e.textContent);
+      preds_method = {}; renderPicksSheet(); document.getElementById("psCta").click(); const from = fnIdx; openPicksSheet(); preds_method = { [b[0]]: "Dec" };
+      fnEv.fights[0].winner = "Rosa Vega"; fnEv.fights[0].method = "KO/TKO"; preds_method[c[0]] = "KO/TKO"; renderPicksSheet(); const paid = document.querySelector("#psList .ps-st").textContent;
+      const send = pickSendState; pickSendState = (k) => k === c[0] ? "missed" : ""; renderPicksSheet(); const late = document.querySelector("#psList .ps-st").textContent, sum = document.getElementById("psSum").textContent; pickSendState = send;
+      const want = pickPts({ pick: "Rosa Vega", method: "KO/TKO", confidence: preds_conf[c[0]] || 0, event_date: fnEv.date }, { winner: "Rosa Vega", method: "KO/TKO", odds: fnEv.fights[0].odds, f1n: "Rosa Vega", f2n: "Mia Stone" });
+      fnEv.fights[0].winner = ""; fnEv.fights[0].method = ""; closePicksSheet(); [preds, preds_method] = keep; closeFN(); return { o, last, done, m, by, cta, cta2, how, paid, want, from, late, sum };
+    });
+    check("Next goes from missing pick to missing pick, then to the summary", gap.o.join() === "0,2" && gap.last === "Finish" && gap.done, JSON.stringify(gap));
+    check("...the same for missing methods, and a tapped bar goes one by one again", gap.m.join() === "0,2" && gap.by === 1, JSON.stringify(gap));
+    check("the Picks tab says which picks still need a method, and what a finished fight paid", gap.cta === "Finish your picks" && gap.cta2 === "Finish your methods" && gap.from === 0 && gap.how.join() === "+ How ›,,+ How ›" && gap.paid === "✓ +" + gap.want, JSON.stringify(gap));
+    check("...and a pick that missed its lock paid nothing", gap.late === "Didn't count" && !/right/.test(gap.sum), JSON.stringify([gap.late, gap.sum]));
+    // Choosing how it ends moves on by itself; touching anything stops it, and a
+    // phone set to less motion never does it.
+    const auto = await page.evaluate(async () => {
+      const keep = [preds, preds_method, FN_AUTO_MS, window.matchMedia], nx = document.getElementById("fn-next"), wait = (n) => new Promise((r) => setTimeout(r, n)), how = () => document.querySelector("#fn-extras .fn-ex-btn").click();
+      preds = {}; preds_method = {}; FN_AUTO_MS = 60; openFN(window.__ev); fnPick(0); how(); const calm = nx.classList.contains("auto"); await wait(120); const stay = fnIdx;
+      window.matchMedia = () => ({ matches: false, addEventListener() {} }); preds_method = {}; updateFN(); how(); const on = nx.classList.contains("auto"); await wait(120); const moved = fnIdx;
+      fnPick(0); how(); document.getElementById("fn-extras").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); await wait(120); const held = fnIdx;
+      [preds, preds_method, FN_AUTO_MS, window.matchMedia] = keep; closeFN(); return { calm, stay, on, moved, held };
+    });
+    check("choosing the method moves on by itself, a touch stops it, and less motion turns it off", !auto.calm && auto.stay === 0 && auto.on && auto.moved === 1 && auto.held === 1, JSON.stringify(auto));
     // How and Lock it are the reason to stay on a fight after picking: on every
     // phone size they sit above the button, with nothing to scroll.
     const fit = [];

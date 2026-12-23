@@ -813,6 +813,8 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .acct-agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);margin:2px 0 12px;text-align:left;cursor:pointer}
 .acct-agree input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
 .acct-agree a{color:inherit;text-decoration:underline}
+.code-step #acctEmail,.code-step .acct-agree,.code-step #acctSendBtn{display:none!important}
+.acct-alt{display:flex;gap:8px}.acct-alt .nm-del-link{min-height:44px;margin-top:6px}
 /* Header: avatar (menu) on the left, search on the right. */
 .hdr-avatar{position:relative;width:44px;height:44px;border:none;background:none;padding:0;margin-left:-4px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text)}
 .hdr-avatar::before{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--card2);border:1px solid var(--border2)}
@@ -1399,12 +1401,13 @@ button.ps-row{cursor:pointer}
 button.ps-row:hover{background:var(--btn-bg)}
 .ps-left{flex:1;min-width:0;display:flex;flex-direction:column}
 .ps-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.ps-bout{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-bout{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .ps-pick{font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
 .ps-pick.none{color:var(--muted);font-weight:500}
 .ps-pick.todo{color:var(--red)}
 .ps-st:empty{width:0}
 .ps-st{font-size:12px;color:var(--muted);width:78px;text-align:right;flex-shrink:0}
+.ps-st.todo{color:var(--red);width:auto}
 .ps-st.win{color:var(--green)}
 .ps-st.loss{color:var(--loss)}
 .ps-cta[hidden]{display:none}
@@ -1528,6 +1531,9 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-nb.fn-prev{flex:0 0 52px;padding:0;font-size:18px}
 .fn-nb.fn-prev:disabled{opacity:.35;cursor:default}
 .fn-nb.fn-next{flex:1;max-width:320px}
+.fn-nb.fn-next{position:relative;overflow:hidden}
+.fn-nb.fn-next.auto::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:currentColor;opacity:.75;transform-origin:left;animation:fnauto 1.1s linear both}
+@keyframes fnauto{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .fn-nb.fn-next.go{background:var(--red);border-color:var(--red);color:var(--on-accent);font-weight:700}
 .fn-review{background:none;border:none;color:#fff;font:600 12px var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;padding:0 6px}
 .fn-review[hidden]{display:none}
@@ -3045,7 +3051,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <p id="acctDesc">Make picks, join rooms and keep your stats on any phone.</p>
     <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b>
       <button type="button" class="acct-out" id="acctOutBtn" onclick="acctSignOut()">Sign out</button></div>
-    <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()">
+    <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()" onkeydown="if(event.key==='Enter'&&!_acctIsReview(this.value))acctSend()">
     <div class="nm-err" id="acctErr"></div>
     <label class="acct-agree"><input type="checkbox" id="acctAgree" onchange="document.getElementById('acctErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
     <button class="nm-btn" id="acctSendBtn" onclick="acctSend()">Email me a code</button>
@@ -3054,9 +3060,9 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <button class="nm-btn" id="acctPassBtn" onclick="acctPassSignIn()">Sign in</button>
     </div>
     <div id="acctCodeWrap" style="display:none">
-      <input class="nm-input" id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from email" maxlength="10" aria-label="Verification code from email" style="margin-top:12px" oninput="document.getElementById('acctErr').style.display='none'">
+      <input class="nm-input" id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from email" maxlength="10" aria-label="Verification code from email" style="margin-top:12px" oninput="document.getElementById('acctErr').style.display='none';acctCodeIn(event)" onkeydown="if(event.key==='Enter')acctVerify()">
       <button class="nm-btn" id="acctVerifyBtn" onclick="acctVerify()">Verify code</button>
-      <button class="nm-del-link" onclick="acctSend()">Resend code</button>
+      <div class="acct-alt"><button type="button" class="nm-del-link" id="acctResend" onclick="acctSend()">Send a new code</button><button type="button" class="nm-del-link" onclick="acctOtherEmail()">Use another email</button></div>
     </div>
   </div>
 </div>
@@ -3634,6 +3640,7 @@ try{
 var _authReady=_ensureAuth().catch(function(){var id=null;try{id=localStorage.getItem("ufc_uid");}catch(e){}if(!id){id=(typeof crypto!=="undefined"&&crypto.randomUUID)?crypto.randomUUID():"u"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("ufc_uid",id);}catch(e){}}USER_ID=id;_sbToken=null;return USER_ID;});
 _authReady.then(function(){if(_hashSignIn&&typeof _postSignIn==="function")_postSignIn(_hashPrevId,null);});
 _authReady.then(function(){if(!_hashSignIn&&typeof _checkTerms==="function")_checkTerms();});
+_authReady.then(function(){if(!_hashSignIn&&typeof _otpResume==="function")setTimeout(_otpResume,400);});
 var VAPID_PUBLIC_KEY="BDsk51TS3jHISYUwDIyiAayIq5-W1U8RqZsBdAbIZ45aKurpDIwIsCjImxF8g5zUQnIhn2kIIWTYf6BbNA_swGU";
 var userEmoji="🥊";
 try{userEmoji=localStorage.getItem("ufc_emoji")||"🥊";}catch(e){}
@@ -4569,7 +4576,7 @@ function fmtUpdated(s){
   if(isNaN(d))return s;
   var now=new Date(),diff=now-d,mins=Math.floor(diff/MIN_MS),hrs=Math.floor(diff/HOUR_MS),days=Math.floor(diff/DAY_MS);
   var t=d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
-  if(mins<2)return"Just now";
+  if(mins<2)return"just now";
   if(mins<60)return mins+" min ago";
   if(hrs<2)return"1 hr ago";
   if(hrs<24)return hrs+" hrs ago";
@@ -5468,18 +5475,10 @@ function heroCta(){
     var run=ev.fights.slice().reverse();
     for(var j=0;j<run.length;j++){
       var mf=run[j],mk=pk(ev,mf);
-      if(!mf.winner&&!fightLocked(ev,mf)&&preds[mk]&&!preds_method[mk]){_fnJumpTo(ev,mf);return;}
+      if(!mf.winner&&!fightLocked(ev,mf)&&preds[mk]&&!preds_method[mk]){_fnJumpTo(ev,mf,"method");return;}
     }
   }
-  openFN(ev);
-  // FN Mode opens on the card's first bout; jump to the first one still open
-  // and unpicked, so "Finish your picks" lands where the work is.
-  if(act==="pick"&&!fnLive){
-    for(var i=0;i<fnFights.length;i++){
-      var f=fnFights[i];
-      if(!f.winner&&!preds[pk(ev,f)]&&!fightLocked(ev,f)){fnIdx=i;updateFN();break;}
-    }
-  }
+  openFN(ev);   // lands on the first fight still open and unpicked
 }
 // ---- The Picks tab's sheet ----
 // The card it shows: the next one not over (or the one running now); with no
@@ -5495,10 +5494,11 @@ function _myPickKey(ev,f){var k=pk(ev,f),kr=ev.date+"|"+f.f2.n+"|"+f.f1.n;return
 // FN Mode's pick view on one bout of a card. On a live card openFN shows the
 // watch-along view, which follows the fight in progress and can't pick, so
 // switch to the pick view for the bout the user tapped.
-function _fnJumpTo(ev,f){
+function _fnJumpTo(ev,f,want){
   openFN(ev);
   if(fnLive){fnLive=false;fnAutoFollow=true;document.getElementById("fnMode").classList.remove("fn-mode-live");}
   for(var i=0;i<fnFights.length;i++){if(fnFights[i]===f){fnIdx=i;break;}}
+  _fnGap=_fnNeeds("pick",f)?"pick":want||null;
   updateFN();
 }
 function openPicksSheet(){
@@ -5509,6 +5509,13 @@ function closePicksSheet(){
   var m=document.getElementById("picksSheet");if(m)m.classList.remove("open");
   _tabPicks=false;_syncTabs();
 }
+// What a finished fight paid, by the board's own rule, and whether it was right.
+function _psResult(st,p,res){
+  var ok=nmEq(res.winner,p.pick),pts=pickPts(p,res);
+  st.textContent=(ok?"✓ ":"✗ ")+(pts>0?"+":pts<0?"−":"")+Math.abs(pts);st.classList.add(ok?"win":"loss");
+  st.setAttribute("aria-label",(ok?"Right, ":"Wrong, ")+pts+(Math.abs(pts)===1?" point":" points"));
+  return ok;
+}
 function renderPicksSheet(){
   if(document.body.classList.contains("sport-other")&&typeof renderSportPicksSheet==="function"){renderSportPicksSheet();return;}
   var ev=_picksCard(),list=document.getElementById("psList"),sum=document.getElementById("psSum");
@@ -5517,11 +5524,11 @@ function renderPicksSheet(){
   if(!ev){title.textContent="Your Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
   title.textContent=ev.name;
   when.textContent=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+(ev.time?" · Main card "+localClock(ev,ev.time):"");
-  var picked=0,open=0,right=0,done=0,firstOpen=null;
+  var picked=0,open=0,right=0,done=0,firstOpen=null,firstHow=null;
   ev.fights.forEach(function(f){
     var ak=_myPickKey(ev,f),mine=ak?preds[ak]:"",decided=boutDecided(f),locked=!decided&&fightLocked(ev,f);
     if(mine)picked++;
-    if(!mine&&!decided&&!locked){open++;if(!firstOpen)firstOpen=f;}
+    if(!mine&&!decided&&!locked){open++;firstOpen=f;}   // main event first, so the last one found fights first
     var row=document.createElement(!decided&&!locked?"button":"div");row.className="ps-row";
     var lbl=document.createElement("span");lbl.className="ps-lbl";
     lbl.textContent=f.lbl==="Main Event"?"Main Event":f.lbl==="Co-Main"?"Co-Main":(f.wc||"");
@@ -5537,11 +5544,13 @@ function renderPicksSheet(){
     var st=document.createElement("span");st.className="ps-st";
     if(decided){
       if(!f.winner){st.textContent=_noWinnerLbl(f);}
-      else if(mine){var ok=nmEq(f.winner,mine);done++;if(ok)right++;st.textContent=ok?"✓ Correct":"✗ Wrong";st.classList.add(ok?"win":"loss");}
+      else if(mine&&pickSendState(ak)==="missed"){st.textContent="Didn't count";}
+      else if(mine){done++;if(_psResult(st,{pick:mine,method:preds_method[ak]||"",confidence:preds_conf[ak]||0,event_date:ev.date},{winner:f.winner,method:f.method,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
+    else if(mine&&ak&&!preds_method[ak]){st.textContent="+ How ›";st.classList.add("todo");firstHow=f;}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
-    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent);row.onclick=function(){closePicksSheet();_fnJumpTo(ev,f);};}
+    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();_fnJumpTo(ev,f);};}
     list.appendChild(row);
   });
   var used=locksOn(ev.date)?cardLocksUsed(ev):0;
@@ -5553,6 +5562,9 @@ function renderPicksSheet(){
   if(open&&firstOpen){
     cta.hidden=false;cta.textContent=picked?"Finish your picks":"Make your picks";
     cta.onclick=function(){closePicksSheet();_fnJumpTo(ev,firstOpen);};
+  }else if(firstHow){
+    cta.hidden=false;cta.textContent="Finish your methods";
+    cta.onclick=function(){closePicksSheet();_fnJumpTo(ev,firstHow,"method");};
   }
 }
 // The full My Picks panel on the home screen (every card, past included).
@@ -6359,7 +6371,18 @@ setInterval(function(){
   s.addEventListener("animationend",function(){s.remove();});
   wrap.appendChild(s);
 },2600);
-function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.toggle("top",!!document.querySelector(".lb-trash-sheet.open,.lb-wheel-sheet.open"));t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2500);}
+// Up top wherever the bottom of the screen holds the buttons. Each message gets
+// its own full time: an earlier one's timer used to cut the next one short.
+var _toastT=null;
+function toast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;
+  t.classList.toggle("top",!!document.querySelector(".lb-trash-sheet.open,.lb-wheel-sheet.open,#fcg-overlay.open,.fn-mode.open:not(.fn-mode-live)"));
+  t.classList.add("show");clearTimeout(_toastT);
+  _toastT=setTimeout(function(){t.classList.remove("show");},Math.max(2500,String(msg).length*60));
+}
+// What the pick screen already shows (the outline, the lit method, the gold
+// lock) isn't said again over its buttons.
+function _pickToast(msg){if(typeof fnModeOpen==="function"&&fnModeOpen()&&!fnLive)return;if(document.querySelector("#fcg-overlay.open"))return;toast(msg);}
 
 // An event is over when its MAIN EVENT has a winner (fights[0] — cards are
 // main-event-first). Results are authoritative over the clock: start times for
@@ -6707,11 +6730,11 @@ function _pickNeedsAccount(cb){
   openAcct();
   if(_lostEmail()){document.getElementById("acctTitle").textContent="Sign Back In to Pick";document.getElementById("acctDesc").textContent=LOST_LINE;return true;}
   document.getElementById("acctTitle").textContent="Sign In to Pick";
-  document.getElementById("acctDesc").textContent="Picks are for email accounts. Enter your email and we'll send a one-time code. Your picks and your spot on the board follow you to any phone.";
+  document.getElementById("acctDesc").textContent="Enter your email and we'll send a one-time code. No password, and your picks follow you to any phone.";
   return true;
 }
 function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName){cb();return;}
-  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
+  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display=_sessEmail()?"none":"";
   // Pre-select current emoji if set
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
   document.getElementById("nmBg").classList.add("open");document.getElementById("nmInput").focus();window._pp=cb;}
@@ -6896,8 +6919,49 @@ function openAcct(why){
   document.getElementById("acctPass").value="";_acctReviewSync();
   document.getElementById("acctCode").value="";
   document.getElementById("acctAgree").checked=false;
+  _acctStep(false);
   _signOutSure=false;var ob=document.getElementById("acctOutBtn");if(ob){ob.disabled=false;ob.textContent="Sign out";}
   document.getElementById("acctBg").classList.add("open");
+  if(!em&&_otpWaiting())_acctStep(true);
+}
+// One step at a time: once a code is on its way, the email, the Terms box and
+// their red button make room for the code. The address stays on the phone for
+// ten minutes, because going to read the email can close the app: the sheet
+// comes back at the code instead of asking for a second one.
+var OTP_WAIT_MS=10*60*1000;
+function _otpSave(p){try{if(p)localStorage.setItem("ufc_otp",JSON.stringify({email:p.email,type:p.type,at:Date.now()}));else localStorage.removeItem("ufc_otp");}catch(e){}}
+function _otpWaiting(){
+  if(_acctPending)return true;
+  try{var o=JSON.parse(localStorage.getItem("ufc_otp")||"null");
+    if(o&&o.email&&o.type&&Date.now()-o.at>=0&&Date.now()-o.at<OTP_WAIT_MS){_acctPending={email:o.email,type:o.type};return true;}
+    if(o)localStorage.removeItem("ufc_otp");
+  }catch(e){}
+  return false;
+}
+function _acctStep(on){
+  document.getElementById("acctBg").classList.toggle("code-step",!!on);
+  document.getElementById("acctCodeWrap").style.display=on?"block":"none";
+  _acctCodeLen=String(document.getElementById("acctCode").value||"").trim().length;
+  if(!on)return;
+  document.getElementById("acctEmail").value=_acctPending.email;
+  document.getElementById("acctAgree").checked=true;   // no code goes out without the tick
+  document.getElementById("acctDesc").textContent="We emailed a code to "+_acctPending.email+". It can take a minute, and it may land in junk.";
+}
+// Back from the email app after the phone closed this one: pick up at the code.
+function _otpResume(){if(!_sessEmail()&&_otpWaiting()&&!(typeof _anyOverlayOpen==="function"&&_anyOverlayOpen()))openAcct();}
+function acctOtherEmail(){
+  _acctPending=null;_otpSave(null);_acctStep(false);
+  var vb=document.getElementById("acctVerifyBtn");vb.disabled=false;vb.textContent="Verify code";
+  document.getElementById("acctErr").style.display="none";
+  document.getElementById("acctDesc").textContent="Enter your email and we'll send a one-time code. No password.";
+  var e=document.getElementById("acctEmail");e.value="";e.focus();
+}
+// A code pasted in, or filled from the email by the phone, lands all at once:
+// check it straight away. Typed codes wait for the button (or Enter).
+var _acctCodeLen=0;
+function acctCodeIn(e){
+  var n=String(e.target.value||"").trim().length,jump=n-_acctCodeLen;_acctCodeLen=n;
+  if(jump>=6&&/^\d+$/.test(e.target.value.trim()))acctVerify();
 }
 function closeAcct(){document.getElementById("acctBg").classList.remove("open");if(_acctHoldsPick){_acctHoldsPick=false;window._pp=null;}}
 function acctSend(){
@@ -6910,13 +6974,13 @@ function acctSend(){
   if(_acctIsReview(email)){_acctReviewSync();return;}   // the App Review account signs in with its password
   var btn=document.getElementById("acctSendBtn");btn.disabled=true;btn.textContent="Sending…";
   var done=function(type){
-    _acctPending={email:email,type:type};
+    _acctPending={email:email,type:type};_otpSave(_acctPending);
     btn.disabled=false;btn.textContent="Email me a code";
-    document.getElementById("acctCodeWrap").style.display="block";
+    _acctStep(true);_acctCodeLen=0;document.getElementById("acctCode").value="";
     document.getElementById("acctCode").focus();
-    toast("Code sent — check your email");
+    toast("Code sent. Check your email");
   };
-  var fail=function(){btn.disabled=false;btn.textContent="Email me a code";errEl.textContent="Couldn't send the code — try again in a minute";errEl.style.display="block";};
+  var fail=function(){btn.disabled=false;btn.textContent="Email me a code";errEl.textContent="Couldn't send the code. Try again in a minute.";errEl.style.display="block";};
   if(_acctMode==="link"&&_sbToken){
     // Attach the email to the current anonymous user (uid unchanged). If the
     // email already has an account, fall back to signing in to that account.
@@ -6990,7 +7054,7 @@ function _acctReviewSync(){
   var pw=document.getElementById("acctPassWrap"),sb=document.getElementById("acctSendBtn");
   if(pw)pw.style.display=on?"block":"none";
   if(sb)sb.style.display=on?"none":"";
-  if(on)document.getElementById("acctCodeWrap").style.display="none";
+  if(on)_acctStep(false);
 }
 function acctPassSignIn(){
   var email=(document.getElementById("acctEmail").value||"").trim().toLowerCase();
@@ -7021,22 +7085,27 @@ function acctVerify(){
   if(!_acctPending)return;
   var code=(document.getElementById("acctCode").value||"").trim();
   var errEl=document.getElementById("acctErr");errEl.style.display="none";
-  if(!code)return;
-  var btn=document.getElementById("acctVerifyBtn");btn.disabled=true;btn.textContent="Verifying…";
+  var btn=document.getElementById("acctVerifyBtn");
+  if(!code||btn.disabled)return;
+  btn.disabled=true;btn.textContent="Verifying…";
   var hdrs={apikey:SUPABASE_ANON,"Content-Type":"application/json"};
   if(_acctPending.type==="email_change")hdrs.Authorization=_authBearer();
-  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:hdrs,body:JSON.stringify({type:_acctPending.type,email:_acctPending.email,token:code,gotrue_meta_security:{}})})
+  // Held here: "Use another email" can clear _acctPending while this is out.
+  // The answer is then for a sign-in they walked away from, so it's dropped.
+  var ask=_acctPending;
+  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:hdrs,body:JSON.stringify({type:ask.type,email:ask.email,token:code,gotrue_meta_security:{}})})
     .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.msg||j.error_description))||"verify "+r.status);return j;});})
     .then(function(raw){
-      var prevId=USER_ID,email=_acctPending.email;
+      if(_acctPending!==ask)return;
+      var prevId=USER_ID,email=ask.email;
       if(raw.access_token)_adoptSession(raw,null);
       btn.disabled=false;btn.textContent="Verify code";
-      _acctPending=null;
+      _acctPending=null;_otpSave(null);
       _acctHoldsPick=false;   // verified: the held pick goes through in _postSignIn
       closeAcct();
       _postSignIn(prevId,email);
     })
-    .catch(function(){btn.disabled=false;btn.textContent="Verify code";errEl.textContent="Wrong or expired code — try again";errEl.style.display="block";});
+    .catch(function(){if(_acctPending!==ask)return;btn.disabled=false;btn.textContent="Verify code";errEl.textContent="That code is wrong or has expired. Check it, or send a new one.";errEl.style.display="block";});
 }
 // Which Terms the account agreed to, and when: kept on this device and on the
 // account's own login (Supabase user metadata, owner-only, erased with the
@@ -7094,6 +7163,7 @@ function _postSignIn(prevId,email){
   // After the email is saved: _claimInvite needs _sessEmail() to be true.
   if(typeof _claimInvite==="function")_claimInvite();   // finish an invite link that arrived before the email
   var changed=(prevId&&USER_ID&&prevId!==USER_ID)||(!userName&&!!USER_ID);
+  var newbie=!userName;   // stays true when the account has no name of its own either
   // Cleared HERE rather than in finish(): a different account is a different
   // set of answers, and finish() does not run until the profile fetch settles.
   // The account modal has already closed by then, so a toggle during a slow
@@ -7129,7 +7199,7 @@ function _postSignIn(prevId,email){
     fetchCommunityPicks();
     var lbPanel=document.getElementById("lbPanel");
     if(lbPanel&&lbPanel.classList.contains("open"))loadLeaderboard(false);
-    toast(changed?"Signed in — picks restored!":"Email linked — picks protected!");
+    toast(newbie?"You're in!":changed?"Signed in, and your picks are back":"Email linked, so your picks are safe");
   };
   if(changed){
     // Signed into a different identity: restore its name + avatar from its picks
@@ -7137,7 +7207,7 @@ function _postSignIn(prevId,email){
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){
         if(rows&&rows[0]&&rows[0].nickname){
-          userName=rows[0].nickname;
+          userName=rows[0].nickname;newbie=false;
           try{localStorage.setItem("ufc_name",userName);}catch(e){}if(typeof _syncProfile==="function")_syncProfile();
           var _e=splitNick(userName).emoji;
           if(_e){userEmoji=_e;try{localStorage.setItem("ufc_emoji",userEmoji);}catch(e){}}
@@ -7692,7 +7762,7 @@ function pick(idx,side){
     var old=preds[key]||null;
     preds[key]=f.n;
     _cpDelta(item.ev,item.fight,old,f.n);
-    save();render();updatePicksWidget();updateFN();toast("Picked: "+shortNm(f.n));syncPick(item.ev,item.fight,true);
+    save();render();updatePicksWidget();updateFN();_pickToast("Picked: "+shortNm(f.n));syncPick(item.ev,item.fight,true);
   });
 }
 
@@ -7705,7 +7775,7 @@ function setPickMethod(ev,fight,mv){
   if(!preds[k]||_pickNeedsAccount(null))return;
   preds_method[k]=preds_method[k]===mv?"":mv;
   saveMethod();render();updatePicksWidget();
-  toast(preds_method[k]?"Method: "+mv:"Method cleared");
+  _pickToast(preds_method[k]?"Method: "+mv:"Method cleared");
   syncPick(ev,fight);
 }
 // Locks in play on this card: picked bouts carrying a lock (see LOCKS_PER_CARD).
@@ -7721,11 +7791,11 @@ function toggleLock(ev,fight){
   if(_pickNeedsAccount(null))return;
   if((preds_conf[k]||0)>0){preds_conf[k]=0;}
   else{
-    if(cardLocksUsed(ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card — unlock one first");return;}
+    if(cardLocksUsed(ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
     preds_conf[k]=1;
   }
   saveConf();render();
-  toast(preds_conf[k]?"🔒 Locked: "+shortNm(preds[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")":"Lock removed");
+  _pickToast(preds_conf[k]?"🔒 Locked: "+shortNm(preds[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")":"Lock removed");
   syncPick(ev,fight);
 }
 
@@ -7867,11 +7937,13 @@ function openFN(evArg){
   // Show the card in chronological order (opener first, main event last) so the live
   // counter reads "1 of N" at the first fight. Copy before reversing — ev.fights is the
   // source of truth for the main card view and must stay main-event-first.
-  fnFights=ev.fights.slice().reverse();fnEv=ev;fnPickedAny=false;
+  fnFights=ev.fights.slice().reverse();fnEv=ev;fnPickedAny=false;_fnGap=null;_fnAuto(false);
   fnLive=fnIsLive(ev);fnAutoFollow=true;fnWait(false);fnDone(false);
   // Treat fights already resolved when the screen opens as "seen" — don't replay points badges for them.
   _fnRevealed={};fnFights.forEach(function(f){if(f.winner)_fnRevealed[pk(ev,f)]=true;});
   fnIdx=fnLive?Math.max(0,_liveFightIdx(fnFights)):0;
+  // Straight to the first fight without a pick, whichever button opened it.
+  if(!fnLive)for(var gi=0;gi<fnFights.length;gi++)if(_fnNeeds("pick",fnFights[gi])){fnIdx=gi;_fnGap="pick";break;}
   var m=document.getElementById("fnMode");
   m.classList.toggle("fn-mode-live",fnLive);
   if(fnLive){loadLeaderboard(true);}  // populate _lbSorted + _fnPicksByFight for the live view
@@ -7911,11 +7983,11 @@ function closeFN(){
   if(typeof tvToggle==="function")tvToggle(false);
   if(typeof anStop==="function")anStop();
   m.classList.remove("open");m.classList.remove("fn-mode-live");unlockScroll();
-  fnLive=false;fnAutoFollow=true;_fnPreShown=null;
+  fnLive=false;fnAutoFollow=true;_fnPreShown=null;_fnAuto(false);
   var fl=document.getElementById("fnl-floats");if(fl)fl.innerHTML="";
   if(fnPickedAny){render();updatePicksWidget();}
 }
-function fnNav(dir){fnDone(false);fnIdx=Math.max(0,Math.min(fnFights.length-1,fnIdx+dir));updateFN();}
+function fnNav(dir){_fnGap=null;fnDone(false);fnIdx=Math.max(0,Math.min(fnFights.length-1,fnIdx+dir));updateFN();}
 function fnPick(side){
   if(!fnFights.length)return;
   var f=fnFights[fnIdx];if(f.winner)return;
@@ -8304,7 +8376,7 @@ function fnFlowRender(f){
       b.setAttribute("aria-label","Fight "+(i+1)+" of "+n+", "+shortNm(x.f1.n)+" vs "+shortNm(x.f2.n)+": "+(p?"picked "+shortNm(p)+(lk?", locked":""):shut?"closed":"no pick yet"));
       if(i===fnIdx)b.setAttribute("aria-current","step");
       b.appendChild(document.createElement("i"));
-      b.onclick=function(){fnIdx=i;updateFN();};
+      b.onclick=function(){_fnAuto(false);_fnGap=null;fnIdx=i;updateFN();};
       box.appendChild(b);
     });
     if(had&&box.children[fnIdx])box.children[fnIdx].focus({preventScroll:true});
@@ -8313,11 +8385,44 @@ function fnFlowRender(f){
   document.getElementById("fn-ctr").textContent="Fight "+(fnIdx+1)+" of "+n+" · "+picked+" picked";
   document.getElementById("fn-prev").disabled=fnIdx===0;
   var nx=document.getElementById("fn-next");
+  if(_fnGap)last=_fnNextGap()<0;
   nx.textContent=last?(picked?"Finish":"Back to the cards"):mine||shutNow?"Next fight →":"Skip this one →";
   nx.classList.toggle("go",mine||shutNow||last&&picked>0);
   document.getElementById("fn-review").hidden=!picked||last;
 }
+// Filling gaps ("Finish your picks", "3 picks have no method"): Next skips the
+// fights that already have what you came for, and the last gap leads to the
+// summary. A bar or the back arrow is browsing, so it goes one by one again.
+var _fnGap=null;
+function _fnNeeds(want,f){
+  var k=pk(fnEv,f);
+  if(f.winner||fightLocked(fnEv,f))return false;
+  return want==="pick"?!preds[k]:want==="method"?!!preds[k]&&!preds_method[k]:!!preds[k]&&!((preds_conf[k]||0)>0);
+}
+function _fnNextGap(){
+  if(!_fnGap||_fnGap==="lock"&&cardLocksUsed(fnEv)>=LOCKS_PER_CARD)return -1;
+  for(var i=fnIdx+1;i<fnFights.length;i++)if(_fnNeeds(_fnGap,fnFights[i]))return i;
+  return -1;
+}
+// The method is the last thing most picks need, so choosing one moves on by
+// itself. The button fills while it waits, and any touch (Lock it, the other
+// fighter, a bar) stops it. Off for anyone who asked their phone for less motion.
+var FN_AUTO_MS=1100,_fnAutoT=null;
+function _fnAuto(on){
+  clearTimeout(_fnAutoT);_fnAutoT=null;
+  var nx=document.getElementById("fn-next");nx.classList.remove("auto");
+  if(!on||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  void nx.offsetWidth;nx.classList.add("auto");
+  _fnAutoT=setTimeout(function(){_fnAuto(false);if(fnModeOpen()&&!fnLive&&!_fnDoneOn)fnNext();},FN_AUTO_MS);
+}
+document.getElementById("fnMode").addEventListener("pointerdown",function(){if(_fnAutoT)_fnAuto(false);},true);
 function fnNext(){
+  _fnAuto(false);
+  if(_fnGap){
+    var g=_fnNextGap(),w=_fnGap;
+    if(g<0){fnDone(true);return;}
+    fnNav(g-fnIdx);_fnGap=w;updateFN();return;
+  }
   if(fnIdx<fnFights.length-1){fnNav(1);return;}
   if(fnFights.some(function(f){return preds[pk(fnEv,f)];}))fnDone(true);else closeFN();
 }
@@ -8329,11 +8434,7 @@ function fnDone(on){
 }
 // Go to the first bout on this card that still needs something.
 function _fnGo(want){
-  for(var i=0;i<fnFights.length;i++){
-    var f=fnFights[i],k=pk(fnEv,f);
-    if(f.winner||fightLocked(fnEv,f))continue;
-    if(want==="pick"?!preds[k]:want==="method"?preds[k]&&!preds_method[k]:preds[k]&&!((preds_conf[k]||0)>0)){fnDone(false);fnIdx=i;updateFN();return;}
-  }
+  for(var i=0;i<fnFights.length;i++)if(_fnNeeds(want,fnFights[i])){fnDone(false);fnIdx=i;_fnGap=want;updateFN();return;}
 }
 function _fnDoneDraw(focus){
   var box=document.getElementById("fnDoneBody");if(!box)return;
@@ -8381,7 +8482,7 @@ function _fnExtras(f,myPick,closed){
   PICK_METHODS.forEach(function(m){
     var b=document.createElement("button");b.className="fn-ex-btn"+(myM===m?" on":"");b.textContent=m;
     b.setAttribute("aria-pressed",myM===m?"true":"false");
-    b.onclick=function(){setPickMethod(fnEv,f,m);updateFN();};
+    b.onclick=function(){var first=!preds_method[k];setPickMethod(fnEv,f,m);updateFN();if(first&&preds_method[k])_fnAuto(true);};
     mr.appendChild(b);
   });
   box.appendChild(mr);
@@ -10781,6 +10882,8 @@ var WHATS_NEW=[
    desc:"The whole menu fits on one screen, search results show right under the box, and ℹ on League is a short points list with the details one tap down. Trash Talk works between seasons again."}
   ,{id:"2026-12-23-quick-recap",emoji:"📋",title:"Recap, sim and rooms in a glance",
    desc:"The card recap opens on your night: how many you got right, your points and your place. Fight Sim shows how each fighter wins side by side, and a room's settings fold away until you need them."}
+  ,{id:"2026-12-23-quicker-picks",emoji:"⚡",title:"A full card in fewer taps",
+   desc:"Choose how a fight ends and Quick Pick moves on by itself (tap anything to stay). Finish your picks now jumps only to the fights still missing something, and the Picks tab shows what each finished fight paid you."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -11416,7 +11519,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   if(locksOn(ev.date)&&(isFeat||cardLocksUsed(ev))){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD;blk.title="Locks used";blk.setAttribute("aria-label",cardLocksUsed(ev)+" of "+LOCKS_PER_CARD+" locks used");blk.setAttribute("role","img");badges.appendChild(blk);}
   var qpBtn=document.createElement("button");qpBtn.className="ev-qp";qpBtn.textContent="Quick Pick";
   (function(evRef){qpBtn.onclick=function(e){e.stopPropagation();openFN(evRef);};})(ev);
-  badges.appendChild(qpBtn);
+  // The next card's own button is the big one in the countdown, right above.
+  if(!isFeat)badges.appendChild(qpBtn);
   band.appendChild(badges);var colBtn=document.createElement("div");colBtn.className="ev-collapse-btn";var colSvg=document.createElementNS("http://www.w3.org/2000/svg","svg");colSvg.setAttribute("viewBox","0 0 24 24");colSvg.setAttribute("fill","none");colSvg.setAttribute("stroke","currentColor");colSvg.setAttribute("stroke-width","2.5");colSvg.style.cssText="width:18px;height:18px";var colPoly=document.createElementNS("http://www.w3.org/2000/svg","polyline");colPoly.setAttribute("points","6 9 12 15 18 9");colSvg.appendChild(colPoly);colBtn.appendChild(colSvg);band.appendChild(colBtn);frag.appendChild(band);
   var fw=document.createElement("div");fw.className="fights-wrap";
   if(_animRender){fw.classList.add("ev-reveal");fw.style.animationDelay=Math.min(evNum,6)*70+"ms";}
@@ -11507,6 +11611,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   evFs.forEach(function(fn){var o=document.createElement("option");o.value=fn;o.textContent=shortNm(fn);if(fn===fotPick)o.selected=true;fotSel.appendChild(o);});
   (function(fk,fevt){fotSel.onchange=function(){if(_pickNeedsAccount(null)){fotSel.value=preds_fotn[fk]||"";return;}preds_fotn[fk]=fotSel.value;saveFOTN();if(userName)fevt.fights.forEach(function(fight){if(preds[pk(fevt,fight)])syncPick(fevt,fight);});if(fotSel.value)toast("Bonus: "+shortNm(fotSel.value));};})(fotKey,ev);
   fotSel.setAttribute("aria-label","Bonus Pick: who wins a post-fight bonus on this card, worth 1 point");
+  // It freezes at the first bell (the database refuses a later change), so say so.
+  if(picksLocked(ev)){fotSel.disabled=true;if(!fotPick)dOpt.textContent="Closed at the first bell";}
   fotRow.appendChild(fotSel);
   var fotPt=document.createElement("span");fotPt.className="fotn-pt";fotPt.textContent="+1 point";fotRow.appendChild(fotPt);
   fw.appendChild(fotRow);
@@ -14946,7 +15052,7 @@ function _startMethod(){
     var run=EVENTS[i].fights.slice().reverse();
     for(var j=0;j<run.length;j++){
       var k=pk(EVENTS[i],run[j]);
-      if(preds[k]&&!preds_method[k]&&!boutDecided(run[j])&&!fightLocked(EVENTS[i],run[j])){_fnJumpTo(EVENTS[i],run[j]);return;}
+      if(preds[k]&&!preds_method[k]&&!boutDecided(run[j])&&!fightLocked(EVENTS[i],run[j])){_fnJumpTo(EVENTS[i],run[j],"method");return;}
     }
   }
   if(currentEvent(Date.now()))openFirstCardGuide("");
@@ -19545,11 +19651,12 @@ function renderSportPicksSheet(){
     var st=_spEl("span","ps-st");
     if(decided){
       if(!b.winner)st.textContent=/draw/i.test(b.method||"")?"Draw":"No contest";
-      else if(mine){var ok=nmEq(b.winner,mine);done++;if(ok)right++;st.textContent=ok?"✓ Correct":"✗ Wrong";st.classList.add(ok?"win":"loss");}
+      else if(mine){var sm=_sportMetaOf(k);done++;if(_psResult(st,{pick:mine,method:sm.m||"",confidence:sm.l?1:0,event_date:ev.date},{winner:b.winner,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
+    else if(mine&&!_sportMetaOf(k).m){st.textContent="+ How ›";st.classList.add("todo");}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
-    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent);row.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,b);};}
+    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,b);};}
     list.appendChild(row);
   });
   var parts=[picked+" of "+ev.bouts.length+" picked"];
@@ -19577,7 +19684,7 @@ function sportLock(promo,ev,b){
   if(_pickNeedsAccount(null))return;
   if(!_sportPicks[k]||!locksOn(ev.date))return;
   var cur=_sportMetaOf(k);
-  if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card — unlock one first");return;}
+  if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
   _sportMeta[k]={m:cur.m,l:cur.l?0:1};_sportMetaSave();renderSportView();
   toast(cur.l?"Lock removed":"🔒 Locked: "+shortNm(_sportPicks[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")");
   _sportSync(promo,ev,b,_sportPicks[k]);
