@@ -4924,8 +4924,10 @@ function syncAllPicks(){
     var items=[],dates=[];
     EVENTS.forEach(function(ev){ev.fights.forEach(function(fight){if(fight&&fight.f1&&fight.f2&&preds[pk(ev,fight)]&&ev.date>=PICKS_CUTOFF){items.push({ev:ev,f:fight});if(dates.indexOf(ev.date)<0)dates.push(ev.date);}});});
     if(!items.length)return;
+    var was=Object.assign({},_baseMap());
     return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
     if(!Array.isArray(rows)){console.warn("syncAllPicks: couldn't read stored picks; nothing sent");return;}
+    if(pickReadAgain(items,items=pickReadFresh(items,rows,was,_baseMap(),preds),preds,_unsentMap()).length)_wifiLater(1000);
     var plan=startupSyncPlan(items,rows,_unsentMap(),preds,_baseMap()),kept=0;
     plan.done.forEach(function(x){var k=pk(x.ev,x.f);pickStored(k,pickUnsent(k),null);pickSentNote(k,true,preds[k]);});
     plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
@@ -23434,6 +23436,22 @@ function startupSyncPlan(items,rows,unsent,mine,base){
   });
   return out;
 }
+// A pick changed here while the account's picks were being read, and already
+// stored, is newer than that answer: an old row (or none) says nothing about
+// it. Nor does it bring back a pick cleared here meanwhile. `was` is the known
+// stamps from before the read.
+function pickReadFresh(items,rows,was,base,mine){
+  return items.filter(function(x){
+    var k=pk(x.ev,x.f),r=null;if(!mine[k])return false;if(!base[k]||base[k]===was[k])return true;
+    (rows||[]).forEach(function(p){if(!r&&p&&p.event_date===x.ev.date&&nmBout(x.f,p.f1,p.f2))r=p;});
+    return !!r&&!(Date.parse(r.updated_at)<Date.parse(base[k]));
+  });
+}
+// Of the bouts that answer was too old for, the ones whose latest change still
+// hasn't gone up: they need another read, not an "up to date".
+function pickReadAgain(all,fresh,mine,unsent){
+  return all.filter(function(x){var k=pk(x.ev,x.f);return fresh.indexOf(x)<0&&!!mine[k]&&!!unsent[k];});
+}
 // Copy another device's newer pick onto this phone (row null: it removed the
 // pick). Returns false when the stored pick names neither fighter.
 function wifiKeepNewer(ev,f,row){
@@ -23472,14 +23490,17 @@ function wifiResync(now){
   var dates=[];list.forEach(function(x){if(dates.indexOf(x.ev.date)<0)dates.push(x.ev.date);});
   // Read what the account has stored first. If that read fails nothing is
   // sent blind (it could be older than another device's pick): retry later.
+  var was=Object.assign({},_baseMap());
   return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
   if(!Array.isArray(rows))return list.map(function(){return {ok:false,status:0};});
+  var again=pickReadAgain(list,list=pickReadFresh(list,rows,was,_baseMap(),preds),preds,_unsentMap());
   var plan=wifiResyncPlan(list,rows,_unsentMap()),kept=0;
   plan.done.forEach(function(x){var k=pk(x.ev,x.f),u=pickUnsent(k);pickStored(k,u,null);pickSentNote(k,true,preds[k]);});
   plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
   if(kept){save();saveMethod();saveConf();render();if(typeof updatePicksWidget==="function")updatePicksWidget();}
   _wifiKept+=kept;
-  return Promise.all(plan.send.map(function(x){return syncPick(x.ev,x.f,false,{resend:true}).catch(function(){return {ok:false,status:0};});}));
+  return Promise.all(plan.send.map(function(x){return syncPick(x.ev,x.f,false,{resend:true}).catch(function(){return {ok:false,status:0};});}))
+    .then(function(res){return res.concat(again.map(function(){return {ok:false,status:0};}));});
   })
     .then(function(res){
       var bad=wifiFailed(res);
