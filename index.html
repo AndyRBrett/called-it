@@ -1602,6 +1602,9 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnd-rows{margin:12px 0 0;display:flex;flex-direction:column;gap:8px}
 .fnd-row{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:600 14px var(--font-body);text-align:left;cursor:pointer}
 .fnd-row span{flex:1}
+.fnd-bonus{cursor:default}
+.fnd-bonus span{flex:none}
+.fnd-bonus .fotn-sel{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.28);color:#fff;max-width:none}
 .fnd-row em{font-style:normal;font-weight:500;color:rgba(255,255,255,.72);font-size:13px}
 #fnDoneBody .cd-cta{width:100%;margin-top:14px}
 .fnd-close{background:none;border:none;color:rgba(255,255,255,.86);font:600 14px var(--font-body);min-height:44px;width:100%;margin-top:4px;cursor:pointer}
@@ -2190,6 +2193,8 @@ h2+.search-hit{border-top:0}
 .fotn-row{background:var(--card2);border-top:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:10px}
 .fotn-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;flex-shrink:0;font-weight:500}
 .fotn-sel{background:var(--card);border:1px solid var(--border2);color:var(--text);padding:5px 10px;border-radius:8px;min-height:44px;font:500 12px var(--font-body);flex:1;min-width:0;max-width:320px}
+.fotn-said{font-size:13px;line-height:1.4;color:var(--text);min-width:0}
+.fotn-said.hit{color:var(--green);font-weight:600}
 .fotn-pt{font-size:12px;color:var(--muted2);white-space:nowrap}
 .streak-badge{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
 .arch-hdr{display:flex;align-items:center;gap:10px;padding:18px 16px 0;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;cursor:pointer;user-select:none;font-weight:500}
@@ -3488,7 +3493,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-12-21-1"></script>
+<script src="scoring.js?v=2026-12-23-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -3513,7 +3518,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-12-21-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-23-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
@@ -4988,6 +4993,39 @@ function _rtBroadcastReaction(emoji){
     ref:String(++_rtRef),join_ref:_rtJoinRef}));
 }
 function saveFOTN(){_saveJSON("ufc_fotn",preds_fotn);}
+// bonus-pick:start
+// Bonus Pick: the fighter you think wins Fight of the Night or Performance of
+// the Night. One dropdown, on the card and in Quick Pick's summary. It rides on
+// the card's pick rows, so with no fight picked there is nothing to carry it.
+function bonusSelect(ev){
+  var k="fotn_"+ev.date,sel=document.createElement("select");sel.className="fotn-sel";
+  var opt=function(v,t){var o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o);};
+  // It freezes at the first bell (the database refuses a later change), so say so.
+  var shut=picksLocked(ev);
+  opt("",shut&&!preds_fotn[k]?"Closed at the first bell":"Who wins a bonus?");
+  ev.fights.forEach(function(f){[f.f1.n,f.f2.n].forEach(function(n){opt(n,shortNm(n));});});
+  sel.value=preds_fotn[k]||"";if(sel.selectedIndex<0)sel.value="";
+  sel.disabled=shut;
+  sel.setAttribute("aria-label","Bonus Pick: who wins Fight of the Night or Performance of the Night, worth 1 point");
+  sel.onchange=function(){
+    if(_pickNeedsAccount(null)){sel.value=preds_fotn[k]||"";return;}
+    preds_fotn[k]=sel.value;saveFOTN();
+    var picked=ev.fights.filter(function(f){return preds[pk(ev,f)];});
+    if(userName)picked.forEach(function(f){syncPick(ev,f);});
+    if(sel.value)toast("Bonus Pick: "+shortNm(sel.value)+(picked.length?"":". Pick a fight on this card too, so it counts."));
+  };
+  return sel;
+}
+// How a finished card's Bonus Pick came out, or null while there is nothing to
+// say: the card isn't over, or it is one from before the pick paid.
+function bonusSaid(date,mine){
+  var won=bonusWinners(date);
+  if(!won.length)return mine&&date>=BONUS_FROM&&_eventFinished(date)?{hit:false,text:shortNm(mine)+": winners aren't posted yet"}:null;
+  if(mine&&bonusHit(date,mine))return {hit:true,text:shortNm(mine)+" won one: +1 point"};
+  var names=won.map(shortNm);names=names.length>1?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names[0];
+  return {hit:false,text:(mine?shortNm(mine)+" missed out. ":"")+"Won by "+names};
+}
+// bonus-pick:end
 // picks-restore:start
 // ===== Picks come back DOWN from the account, not just up to it =====
 //
@@ -8405,6 +8443,8 @@ function fnCardSum(ev){
     if(dogPtsFor(odds)&&(!o.dog||odds>o.dog.odds))o.dog={n:shortNm(p),odds:odds,pts:dogPtsFor(odds)};
     o.best+=pickPts({pick:p,method:m,confidence:lk?1:0,event_date:ev.date},{winner:p,method:m,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
   });
+  // The Bonus Pick rides on the card's pick rows, so it needs one of them.
+  if(o.picked&&preds_fotn["fotn_"+ev.date])o.best+=userPts({correct:0,methods:0,fotn:1});
   if(decided||o.drafts)o.best=null;
   return o;
 }
@@ -8535,6 +8575,10 @@ function _fnDoneDraw(focus){
   if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
   if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
     row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
+  if(!picksLocked(fnEv)){
+    var br=mk("div","fnd-row fnd-bonus");var bi=mk("i",null,"🎁");bi.style.fontStyle="normal";bi.setAttribute("aria-hidden","true");br.appendChild(bi);
+    br.appendChild(mk("span",null,"Bonus Pick"));br.appendChild(bonusSelect(fnEv));br.appendChild(mk("em",null,"+1"));rows.appendChild(br);
+  }
   if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
   if(!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
   // One main button: the picks still to make while there are any, then sharing.
@@ -10978,6 +11022,8 @@ var WHATS_NEW=[
    desc:"Call anyone out from ⚔️ Challenges and run it back with Rematch. Pick a fight still to come right from Live. The recap says how your room matchup went, and your bold call and the survivor pool now wait at the end of your picks."}
   ,{id:"2026-12-23-ready-for-anything",emoji:"📶",title:"Ready for bad signal",
    desc:"With no signal, a slim line says your picks are saved, and nothing covers the buttons. When a fighter you picked gets a new opponent, Quick Pick says who is in and who you had. 🎲 Sim it is there too, and a question FightBot couldn't answer goes back in the box."}
+  ,{id:"2026-12-23-the-bonus-pays",emoji:"🎁",title:"Bonus Pick pays",
+   desc:"From the Jan 16 card, your Bonus Pick earns a point when that fighter wins Fight of the Night or Performance of the Night. Set it at the end of Quick Pick or at the bottom of the card. The point lands once the winners are posted, often the next day."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -11697,19 +11743,14 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
     fw.appendChild(moreBody);
   }
   }
-  var fotKey="fotn_"+ev.date;var fotPick=preds_fotn[fotKey]||"";
   var fotRow=document.createElement("div");fotRow.className="fotn-row";
   var fotLbl=document.createElement("span");fotLbl.className="fotn-lbl";fotLbl.textContent="Bonus Pick";fotRow.appendChild(fotLbl);
-  var fotSel=document.createElement("select");fotSel.className="fotn-sel";
-  var dOpt=document.createElement("option");dOpt.value="";dOpt.textContent="Who wins a bonus?";fotSel.appendChild(dOpt);
-  var evFs=[];ev.fights.forEach(function(f){evFs.push(f.f1.n,f.f2.n);});
-  evFs.forEach(function(fn){var o=document.createElement("option");o.value=fn;o.textContent=shortNm(fn);if(fn===fotPick)o.selected=true;fotSel.appendChild(o);});
-  (function(fk,fevt){fotSel.onchange=function(){if(_pickNeedsAccount(null)){fotSel.value=preds_fotn[fk]||"";return;}preds_fotn[fk]=fotSel.value;saveFOTN();if(userName)fevt.fights.forEach(function(fight){if(preds[pk(fevt,fight)])syncPick(fevt,fight);});if(fotSel.value)toast("Bonus: "+shortNm(fotSel.value));};})(fotKey,ev);
-  fotSel.setAttribute("aria-label","Bonus Pick: who wins a post-fight bonus on this card, worth 1 point");
-  // It freezes at the first bell (the database refuses a later change), so say so.
-  if(picksLocked(ev)){fotSel.disabled=true;if(!fotPick)dOpt.textContent="Closed at the first bell";}
-  fotRow.appendChild(fotSel);
-  var fotPt=document.createElement("span");fotPt.className="fotn-pt";fotPt.textContent="+1 point";fotRow.appendChild(fotPt);
+  var fotSaid=bonusSaid(ev.date,preds_fotn["fotn_"+ev.date]);
+  if(fotSaid){var fotOut=document.createElement("span");fotOut.className="fotn-said"+(fotSaid.hit?" hit":"");fotOut.textContent=fotSaid.text;fotRow.appendChild(fotOut);}
+  else{
+    fotRow.appendChild(bonusSelect(ev));
+    var fotPt=document.createElement("span");fotPt.className="fotn-pt";fotPt.textContent="+1 point";fotRow.appendChild(fotPt);
+  }
   fw.appendChild(fotRow);
   var shut=_evShut(_collapsed[ei],isFeat,du,curFilter!=="all"||!!curSearch);
   if(shut){fw.style.display="none";band.classList.add("ev-collapsed");}
@@ -13139,6 +13180,9 @@ function recapStories(card,ev,ordered,date,standings){
     if(n>mBest){mBest=n;mWho=[u];}else if(n===mBest&&n>0)mWho.push(u);
   });
   if(mBest>=2)out.push({em:"🎯",text:_rcNames(mWho)+" nailed "+mBest+" methods"});
+  // 🎁 Bonus Pick: who called one of the night's bonus winners.
+  var gift=card.filter(function(u){return u.fotn>0;});
+  if(gift.length)out.push({em:"🎁",text:_rcNames(gift)+" called a bonus winner"});
   if(bust)out.push({em:"😬",text:bust.wrong+" of "+bust.of+" had "+bust.loser+". "+bust.winner+" had other ideas."});
   // 🔥 Longest live streak after the card, among tonight's pickers (the board's own count).
   var here=Object.create(null);card.forEach(function(u){here[_lbBaseName(u.nickname)]=true;});
@@ -13266,6 +13310,7 @@ function renderCardRecap(rc){
       _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
     }
     var mb=_rcEl("div");mb.id="rc-mu";you.appendChild(mb);_rcMuSync(rc.date,mb);
+    if(rc.bonus)_rcStat(you,"Bonus Pick",rc.bonus.text,rc.bonus.hit?"rc-up":"");
     if(m.upset)_rcStat(you,"Best upset",m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp);
   }
   body.appendChild(you);
@@ -13316,6 +13361,7 @@ function openCardRecap(date){
   if(!rows)return;
   var rc=computeCardRecap(rows,date||latestRecapDate(rows),userName?_lbBaseName(userName):"");
   if(!rc)return;
+  rc.bonus=preds_fotn["fotn_"+rc.date]?bonusSaid(rc.date,preds_fotn["fotn_"+rc.date]):null;
   try{rc.stories=cardStories(rows,rc.date,rc.standings);}catch(e){console.warn("[recap stories]",e);rc.stories=[];}
   renderCardRecap(rc);
 }
@@ -13439,9 +13485,7 @@ function _wrNailedBeats(c,n){
 }
 function _wrFotnHit(u,date){
   var bp=u.bonusPicks&&u.bonusPicks[date];
-  if(!bp)return false;
-  for(var i=0;i<EVENTS.length;i++)if(EVENTS[i].date===date)return !!EVENTS[i].fotn&&bp===EVENTS[i].fotn;
-  return false;
+  return !!bp&&bonusHit(date,bp);
 }
 // The one-line pick personality. First rule that fits wins, so the rarer and
 // more flattering reads sit at the top.
@@ -14189,7 +14233,7 @@ function renderMyCards(h){
   // the board adds them up. Missed locks can take the locks line below zero.
   if(h.played&&h.pts>0){
     body.appendChild(_mcEl("div","rc-sec","Where your "+_mcNum(h.pts)+" points came from"));
-    var P=h.parts,src=[["win","Winners",P.winners],["met","Right method",P.method],["dog","Underdogs",P.dogs],["lock","Locks",P.locks],["fotn","Bonus picks",P.bonus]]
+    var P=h.parts,src=[["win","Winners",P.winners],["met","Right method",P.method],["dog","Underdogs",P.dogs],["lock","Locks",P.locks],["fotn","Bonus Picks",P.bonus]]
       .filter(function(x){return x[2]!==0||x[0]==="met"||x[0]==="dog"||x[0]==="lock";});
     var sb=_mcEl("div","mc-src"),bar=_mcEl("div","mc-src-bar");bar.setAttribute("aria-hidden","true");
     src.forEach(function(x){if(x[2]>0){var g=_mcEl("i","mc-src-"+x[0]);g.style.flexGrow=String(x[2]);bar.appendChild(g);}});
@@ -22802,7 +22846,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="lb-info-row"><span>Right method: KO/TKO, submission or decision</span><span class="lb-info-pts">+0.5 pt</span></div>
     <div class="lb-info-row"><span>Underdog +150 to +249</span><span class="lb-info-pts">+0.5 pt</span></div>
     <div class="lb-info-row"><span>Underdog +250 or longer</span><span class="lb-info-pts">+1 pt</span></div>
-    <div class="lb-info-row"><span>Bonus pick wins a post-fight bonus</span><span class="lb-info-pts">+1 pt</span></div>
+    <div class="lb-info-row"><span>Bonus Pick wins Fight or Performance of the Night</span><span class="lb-info-pts">+1 pt</span></div>
     <div class="lb-info-row"><span>🔒 Lock hits</span><span class="lb-info-pts">+1 pt</span></div>
     <div class="lb-info-row"><span>🔒 Lock misses</span><span class="lb-info-pts">−1 pt</span></div>
     <details class="lb-info-more"><summary>Underdogs</summary><p>The bonus pays when your pick wins. The moneyline on the card sets it: the closing line once the fight is done. Under +150 scores as a normal pick, and so does a bout with no line on record.</p></details>

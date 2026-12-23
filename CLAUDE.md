@@ -788,6 +788,26 @@ matter (no rows yet means the fallback; a function deployed first just gets a 40
 the new tables and reports it in `sportLocks`), but **the migration is applied to
 Supabase by hand and the function needs a Supabase deploy**, not just a push.
 
+## The Bonus Pick pays once the page lists the winners
+
+From the 2027-01-16 card on (`BONUS_FROM`, in `scrape.py` and `scoring.js`), a
+right `bonus_pick` is +1. `scrape.parse_bonuses` reads the Fight of the Night
+and Performance of the Night lines under "Bonus awards" on the same event page
+the results come from (nothing new is fetched or paid for), and
+`inject_bonuses` writes them to the event as `fotn`, a list of names spelled as
+the card spells them. `update_results_archive` keeps the list, so the point
+outlives the card's 30 days in `EVENTS`.
+
+- **No list means not posted yet, never "wrong".** A card is asked for up to
+  `BONUS_WAIT_DAYS`; an empty reading never clears a known one.
+- A name that fits nobody on the card, or two fighters, is left out with a
+  warning. The finish bonuses and a sponsor's one-off award don't count.
+- **`bonusWinners` / `bonusHit` in `scoring.js` are the only comparison**: the
+  board, Wrapped, season awards, the recap and (through the engine's
+  `bonusHit`) Fight IQ all read it. The belt scores fights only.
+- A card before `BONUS_FROM` is never filled in: its standings were settled
+  without the point.
+
 ## A refused renewal signs an account out; it never replaces it
 
 `_ensureAuth` used to answer any 4xx on a token refresh by minting a fresh
