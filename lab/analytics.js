@@ -123,13 +123,14 @@
   }
 
   // Card bonus (Fight of the Night), once per card, the way _lbScoreUsers
-  // adds it: the player's bonus_pick for that date against the event's fotn.
+  // adds it: the player's bonus_pick for that date against the event's fotn
+  // (the engine marks each pick's bonusHit).
   // Rows come in the board's order and the last one seen for a date wins,
   // exactly as the board's bonusPicks[date] assignment does.
   function cardBonuses(mine) {
-    var by = {}, evBy = {};
-    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) { by[p.date] = p.raw.bonus_pick; if (p.event) evBy[p.date] = p.event; } });
-    return Object.keys(by).filter(function (d) { var ev = evBy[d]; return ev && ev.fotn && by[d] === ev.fotn; }).length;
+    var by = {};
+    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) by[p.date] = !!p.bonusHit; });
+    return Object.keys(by).filter(function (d) { return by[d]; }).length;
   }
 
   // --------------------------------------------------------------- Fight IQ --

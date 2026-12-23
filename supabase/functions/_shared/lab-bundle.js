@@ -168,7 +168,7 @@ export function engineInto(globalThis) {
           out.push({
             id: id, promotion: "ufc", name: a.name || ("UFC — " + date), date: date, venue: "", location: "",
             broadcast: "", segments: [{ id: "main", name: "Main Card", time: null }], source: "archive",
-            fotn: null, slug: "",
+            fotn: a.fotn || null, slug: "",
             bouts: (a.fights || []).map(function (f, i) {
               return makeBout(id, i, {
                 label: f.lbl || (i < 5 ? "Main Card" : "Prelim"), division: f.wc || "", winner: f.winner,
@@ -191,7 +191,7 @@ export function engineInto(globalThis) {
           if ((same(f.f1, a) && same(f.f2, b)) || (same(f.f1, b) && same(f.f2, a))) {
             var id = "ufc:" + date + ":archive";
             var ev = { id: id, promotion: "ufc", name: arc.name || ("UFC — " + date), date: date, venue: "", location: "",
-              broadcast: "", segments: [{ id: "main", name: "Main Card", time: null }], source: "archive", fotn: null, slug: "", bouts: [] };
+              broadcast: "", segments: [{ id: "main", name: "Main Card", time: null }], source: "archive", fotn: arc.fotn || null, slug: "", bouts: [] };
             var bt = makeBout(id, k, {
               label: f.lbl || (k < 5 ? "Main Card" : "Prelim"), division: f.wc || "", winner: f.winner,
               method: f.method, state: f.winner ? "post" : "pre", raw: f,
@@ -341,6 +341,16 @@ export function engineInto(globalThis) {
       return null;
     }
 
+    // The Bonus Pick belongs to the card, not the bout its row sits on: a bout
+    // that was cancelled or a no contest never reaches the archive, and the
+    // board still pays the bonus. So it is read by date.
+    function bonusHit(promo, r, rules) {
+      return !!r.bonus_pick && events.some(function (ev) {
+        return ev.promotion === promo && ev.date === r.event_date &&
+          [].concat(ev.fotn || []).some(function (n) { return rules.same(n, r.bonus_pick); });
+      });
+    }
+
     // Picks rows (the Supabase `picks` table) → normalized, resolved picks.
     // Identity is user_id, falling back to nickname — the board's own key.
     function resolvePicks(rows, promo) {
@@ -358,6 +368,7 @@ export function engineInto(globalThis) {
           date: r.event_date, pick: r.pick, method: r.method || "", locked: !!rules.isLock(r),
           updatedAt: r.updated_at || null, event: hit ? hit.event : null, bout: bout || null, side: mine,
           decided: decided, correct: decided ? rules.same(res.winner, r.pick) : null,
+          bonusHit: bonusHit(promo, r, rules),
           points: decided ? rules.score({ raw: r, pick: r.pick, method: r.method }, bout) : 0,
           raw: r
         });
@@ -546,13 +557,14 @@ export function analyticsInto(globalThis) {
   }
 
   // Card bonus (Fight of the Night), once per card, the way _lbScoreUsers
-  // adds it: the player's bonus_pick for that date against the event's fotn.
+  // adds it: the player's bonus_pick for that date against the event's fotn
+  // (the engine marks each pick's bonusHit).
   // Rows come in the board's order and the last one seen for a date wins,
   // exactly as the board's bonusPicks[date] assignment does.
   function cardBonuses(mine) {
-    var by = {}, evBy = {};
-    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) { by[p.date] = p.raw.bonus_pick; if (p.event) evBy[p.date] = p.event; } });
-    return Object.keys(by).filter(function (d) { var ev = evBy[d]; return ev && ev.fotn && by[d] === ev.fotn; }).length;
+    var by = {};
+    mine.forEach(function (p) { if (p.raw && p.raw.bonus_pick) by[p.date] = !!p.bonusHit; });
+    return Object.keys(by).filter(function (d) { return by[d]; }).length;
   }
 
   // --------------------------------------------------------------- Fight IQ --
@@ -1464,7 +1476,7 @@ export function kernelFactory(EVENTS, RESULTS_ARCHIVE, FIGHTER_STATS, RANKINGS, 
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-21-1";
+var SCORING_VERSION="2026-12-23-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -1653,6 +1665,19 @@ function dogPtsForPick(odds,f1n,f2n,pickName){
   if(nmEq(pickName,f2n))return dogPtsFor(odds.f2);
   return 0;
 }
+// Bonus Pick: who won a card's main post-fight bonuses (Fight of the Night, both
+// fighters, and Performance of the Night), from the live card or, once it has
+// aged out, the results archive. scrape.py writes them as a list of names once
+// they're posted, from the Jan 16 2027 card on; an empty list means not posted
+// (or a card from before that), so nothing is right or wrong yet.
+var BONUS_FROM="2027-01-16";
+function bonusWinners(date){
+  var w=null;
+  for(var i=0;i<EVENTS.length&&!w;i++)if(EVENTS[i].date===date)w=EVENTS[i].fotn;
+  if(!w&&typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE&&RESULTS_ARCHIVE[date])w=RESULTS_ARCHIVE[date].fotn;
+  return !w?[]:Array.isArray(w)?w:[w];
+}
+function bonusHit(date,name){return bonusWinners(date).some(function(w){return nmEq(w,name);});}
 // Total points for a leaderboard user row — the one formula every board, badge
 // and projection reads, so they can't drift apart. bingoPts is a room's Fight
 // Night Bingo bonus (0035): only a room board whose host switched it on sets
@@ -1918,12 +1943,7 @@ function _lbScoreUsers(rows,keep){
   });
   // Score bonus picks (FOTN/POTN)
   Object.values(users).forEach(function(u){
-    u.fotn=0;
-    Object.keys(u.bonusPicks).forEach(function(evDate){
-      var ev=null;
-      for(var i=0;i<EVENTS.length;i++){if(EVENTS[i].date===evDate){ev=EVENTS[i];break;}}
-      if(ev&&ev.fotn&&u.bonusPicks[evDate]===ev.fotn)u.fotn++;
-    });
+    u.fotn=Object.keys(u.bonusPicks).filter(function(d){return bonusHit(d,u.bonusPicks[d]);}).length;
   });
   return Object.values(users).sort(function(a,b){
     var pa=userPts(a),pb=userPts(b);

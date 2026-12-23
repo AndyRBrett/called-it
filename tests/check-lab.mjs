@@ -129,6 +129,31 @@ board.forEach((u) => {
   const sum = res.filter((p) => p.player === u.user_id).reduce((s, p) => s + p.points, 0) + (u.fotn || 0);
   check(`${u.nickname}: engine points ${sum} == board userPts ${K.userPts(u)}`, Math.abs(sum - K.userPts(u)) < 1e-9);
 });
+// 1a. The Bonus Pick against a list of winners, as scrape.py writes it: any of
+//     them is right once, spelled either way, and it still is once the card has
+//     moved to the archive. No list yet, nothing scored, nothing wrong.
+{
+  const bonusRows = [
+    pick("Ann", C1, "A1", "B1", "B1", { bonus_pick: "Émile A2" }), pick("Ann", C1, "A2", "B2", "A2", { bonus_pick: "Émile A2" }),
+    pick("Bo", C1, "A1", "B1", "B1", { bonus_pick: "B3" }),
+    pick("Cy", "2026-06-06", "Z1", "Y1", "Y1", { bonus_pick: "Y1" }),
+    pick("Di", "2026-06-06", "No", "Contest", "No", { bonus_pick: "Y1" }),   // its bout never reached the archive
+  ];
+  const score = (fotn, arc) => {
+    const e = { ...env, EVENTS: [{ ...EVENTS[0], fotn }, EVENTS[1]], RESULTS_ARCHIVE: { "2026-06-06": { ...ARCHIVE["2026-06-06"], ...(arc ? { fotn: arc } : {}) } } };
+    const k = PE.loadKernel(KERNEL, e, undefined, SCORING), en = PE.createEngine({ adapters: [PE.ufcAdapter(e)], rules: { ufc: PE.ufcRules(k) } });
+    const lab = en.resolvePicks(bonusRows), out = {};
+    k._lbScoreUsers(bonusRows).forEach((u) => {
+      const mine = lab.filter((p) => p.player === u.user_id);
+      check(`bonus: ${u.nickname} has the same points in Fight IQ and on the board`, FL.fightIQ(mine, { stats: {}, group: lab }).points === k.userPts(u));
+      out[u.user_id.slice(2)] = u.fotn;
+    });
+    return JSON.stringify([out.Ann, out.Bo, out.Cy, out.Di]);
+  };
+  check("bonus: one of several winners pays once, however the name is accented", score(["A1", "Emile A2"]) === "[1,0,0,0]");
+  check("bonus: winners not posted yet pay nobody", score(undefined) === "[0,0,0,0]");
+  check("bonus: an archived card still pays", score(["B3"], ["Z1", "Y1"]) === "[0,1,1,1]");
+}
 const andyLocks = res.filter((p) => p.player === "u-Andy" && p.locked);
 check("a lock on/after LOCKS_START is a lock; a pre-LOCKS_START star is not",
   andyLocks.length === 3 && !res.find((p) => p.player === "u-Tristin" && p.raw.confidence === 3).locked);
@@ -336,7 +361,7 @@ check("lock skid orders same-card locks by when the result landed", skid.lockSki
     const sl = FL.sinceLast(nightly, nightly, { stats: {} });
     check("since the last card: its record, its XP (3 upsets x30, the card 25, a perfect night 50) and the ratings it moved",
       sl.date === "2026-08-10" && sl.rec.w === 3 && sl.rec.n === 3 && sl.xp === 165 && sl.badges.some((b) => b.key === "perfect") && sl.traits.every((x) => x.from !== x.to), JSON.stringify(sl));
-    const bonus = nightly.map((p) => p.date === sl.date ? Object.assign({}, p, { event: Object.assign({}, p.event, { fotn: "X" }), raw: Object.assign({}, p.raw, { bonus_pick: "X" }) }) : p);
+    const bonus = nightly.map((p) => p.date === sl.date ? Object.assign({}, p, { event: Object.assign({}, p.event, { fotn: "X" }), raw: Object.assign({}, p.raw, { bonus_pick: "X" }), bonusHit: true }) : p);
     check("...and a right bonus pick counts once in that card's points, as on the board", FL.sinceLast(bonus, bonus, { stats: {} }).points === sl.points + 1 && FL.fightIQ(bonus, { stats: {} }).points === FL.fightIQ(nightly, { stats: {} }).points + 1);
     check("...and nothing to say after a first card", FL.sinceLast(nightly.slice(-3), nightly, { stats: {} }) === null);
     const nb = FL.nextBadges(qc.xp, 3);

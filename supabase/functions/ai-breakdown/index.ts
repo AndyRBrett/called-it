@@ -1118,7 +1118,7 @@ export const APP_GUIDE = `APP: "Called It! MMA Picks" (Called It! for short), a 
 
 HOME SCREEN
 - Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open or locked, and what it paid once it is over; + How marks a pick with no method yet; tap a bout to pick it; See all past picks opens the full My Picks list, with every card; Share picks makes an image), Live (the fight-night view; between cards it says what is next and when), League (the leaderboard) and FightBot.
-- Top bar: your avatar on the left opens the Menu, in this order: your account (Sign In / Link Email, Edit Profile); Play with friends (Rooms, Invite friends, Challenges); Your game (My Cards, Fight Lab with Fight IQ, Year Wrapped in December); Help (How to play, Ask FightBot); Settings (Notifications with Result Spoilers inside it, Theme, Privacy & Safety, Add to Home Screen, Sign Out); the magnifier on the right jumps to fighter search.
+- Top bar: your avatar on the left opens the Menu, in this order: your account (Sign In / Link Email, Edit Profile); Play with friends (Rooms, Invite friends, Challenges); Your game (My Cards, Fight Lab with Fight IQ, Year Wrapped in December); Help (How to play, Ask FightBot); Settings (Notifications with Result spoilers inside it, Theme, Privacy & Safety, Add to Home Screen, Sign Out); the magnifier on the right jumps to fighter search.
 - The Next Event card counts down to the next main card and shows how many of its bouts you have picked, how many have a method, and how many of your 2 🔒 locks you have used; its button (Finish your picks) opens the pick view on the first bout you still need to pick.
 - AI features ask once before the first request is sent (what goes to Anthropic or xAI, and that your email and account ID never do). Turn them off or back on in Menu → Privacy & Safety.
 - The countdown shows the next main card. The magnifier opens fighter search and the weight-class filters, with results right under the box; All clears a filter, Cancel or the Cards tab closes it. A card more than a week away is one short row with Quick Pick; tap it to open it.
@@ -1130,7 +1130,7 @@ HOME SCREEN
 - 📝 Your scorecard: on fight night, tap Scorecard on the Live tab to score the bout in progress. Tap a fighter's name to give them the round 10-9, tap again for 10-8, a third time to clear; Even is 10-10. Main events and title fights have 5 rounds, others 3. When the result is in the card locks and says whether you agreed with the judges (a KO or submission has no scorecards); with a room selected on League it also lists the cards that room's members kept (email accounts only). It is just for fun: no points.
 - Watch-party ticker: on the Live tab, a running feed above the reaction buttons lists each fight's result as it ends, who called it and who missed, and the reactions people send (🔥 😱 👏 💀 🤣). With a room selected on League it shows only that room's members. It starts from when you open the live view.
 - Per bout: tap a fighter to pick him or her. After picking, "How:" sets the method (KO/TKO, Sub, Dec). More about this fight, under each bout, opens ⚡ AI (a short AI breakdown), Compare Fighters (the two side by side) and 🎲 Sim it (the fight played out 5,000 times). Once a bout locks, a bar shows how the group split.
-- Bonus Pick: one per card, choose the fighter you think wins a Performance/Fight of the Night bonus.
+- Bonus Pick: one per card, choose the fighter you think wins Fight of the Night or Performance of the Night. The dropdown is at the bottom of the card and on the Quick Pick summary, and it needs at least one fight picked on that card to count.
 
 MAKING PICKS AND WHEN THEY CLOSE
 - Picks close one fight at a time. The first bout of each segment (early prelims, prelims, main card) locks when that segment starts; every other bout locks when the fight before it has its result, so you can pick a fight further down the card while earlier ones run. If results are slow, a bout also locks 45 minutes after the one before it locked, and every bout locks when the next segment starts. After a bout locks its pick can't be added, changed or deleted, and the server enforces it too.
@@ -1143,7 +1143,7 @@ SCORING (the ℹ button on League shows this too)
 - Correct winner: 1 point.
 - Correct method on a correct pick: +0.5.
 - Underdog bonus on a correct pick: +0.5 for +150 to +249, +1 for +250 or longer, using the moneyline shown on the card (the closing line once the fight is done). Under +150 scores as a normal pick. A bout with no line pays no bonus.
-- Correct Bonus Pick: +1.
+- Correct Bonus Pick: +1, from the January 16, 2027 card on (older cards never paid it). Fight of the Night (either fighter) and Performance of the Night count; the smaller bonuses for other finishes do not. The point lands once the winners are posted, which can be the day after the card. It does not count toward the belt.
 - 🔒 Locks: tap 🔓 Lock it on up to 2 picks per card. A lock that hits is +1 on top of everything else the pick earns; a lock that misses is −1. Locks close with the bout. A cancelled bout or no contest leaves a lock at 0. Locks count from the Sep 26, 2026 card on; older cards never had them.
 - A cancelled bout or no contest scores nothing.
 
@@ -1174,7 +1174,7 @@ OTHER PROMOTIONS: PFL, RIZIN, CONTENDER SERIES (DWCS)
 MENU (tap your avatar, top left)
 - Your account is at the top: tap your name (or Edit Profile, once signed in) to change your name and emoji, where Delete my account also is; Sign In / Link Email is right above it.
 - Notifications (the 🔔 bell) opens a sheet: a Push notifications switch for this device, then one switch per kind, each on until you turn it off. Fight night: Card starting, Fight results, Fight changes, Friday Fight Week Brief. From other players: Trash talk, Challenges, Nudges, Friends' picks. The switches follow your account to other phones. Turning Trash talk off stops the notification, but roasts still show in the app. On iPhone, notifications only work from the home-screen app.
-- Result Spoilers (in the Notifications sheet, under Fight results): on shows the winner in result notifications; off keeps them spoiler-free.
+- Result spoilers (in the Notifications sheet, under Fight results): on shows the winner in result notifications; off keeps them spoiler-free.
 - Privacy & Safety: the privacy policy, the AI features switch, the players you've blocked (with Unblock), and 📸 Photo credits (who took each fighter photo from Wikimedia Commons, its license and a link to its page).
 - Challenges and Rooms: shortcuts to your challenge inbox and your Watch Party rooms.
 - Invite friends: your own invite link (email accounts only). It shows how many people joined through it and how many are playing (picks on 2 cards); never names. Someone new who opens it and signs up counts as yours.
@@ -1212,7 +1212,7 @@ export const GUIDE_UI_LABELS = [
   "Cards", "Picks", "Live", "League", "Menu", "Finish your picks", "Quick Pick", "More about this fight", "Compare Fighters", "🤖 Ask FightBot", "🎰 Parlay Picks", "⚡ AI",
   "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap",
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 All friends",
-  "Notifications", "Result Spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Fight Lab", "Year Wrapped",
+  "Notifications", "Result spoilers", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Fight Lab", "Year Wrapped",
   "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Dream match", "Play this fight out", "Full card", "Results", "Watch Party", "Schedule",
   "🤖 FightBot's call", "🖼️ Share poster", "🖼️ Share recap", "Privacy & Safety", "📸 Photo credits", "🚩 Report", "🚫 Block", "Invite friends", "🚪 Leave room", "🗑️ Delete room", "Manage", "Picks before lock", "Join a room", "Start a room",
   "🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents", "📝 Your scorecard",

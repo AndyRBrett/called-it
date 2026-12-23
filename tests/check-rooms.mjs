@@ -634,15 +634,15 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
     /if\(!room\|\|!ev\|\|!ev\.fights\|\|!ev\.fights\.length\)return null;/.test(te) && !/if\(!room[^\n]*state===/.test(te) && /catch\(e\)\{console\.warn\("\[tape\]"/.test(te));
   // Codex: the empty "nobody in the room has picked this card" board returned
   // before the tape, which is exactly when a pre-card tape matters most.
-  const early = lb.slice(lb.indexOf("if(_room){var _re"), lb.indexOf("if(_room){var _re") + 700);
+  const early = lb.slice(lb.indexOf("if(_room&&lbScope"), lb.indexOf("if(_room&&lbScope") + 700);
   check("the tape also shows when nobody in the room has picked the card yet (the early-return path)",
     /roomTapeEl\(rows,_room,belt,nextEv\)[\s\S]*?return;/.test(early) && (lb.match(/roomTapeEl\(rows,_room,belt,nextEv\)/g) || []).length === 2);
   check("the tape reaches the page as text (nicknames are other people's input)", !/innerHTML/.test(fn("taleEl")) && /_rmEl\(/.test(fn("taleEl")));
   check("the tape scores nothing itself: boardStandings and the belt only", !/_lbScoreUsers\(|pickPts\(/.test(fn("taleOfTheTape")) && /boardStandings\(rows,\{users:members\}\)/.test(fn("taleOfTheTape")));
   const rs = fn("renderRoomSheet");
   check("room names reach the page as text, never HTML", !/innerHTML\s*=\s*[^"'\s]/.test(rs) && /textContent/.test(fn("_rmEl")) && !/innerHTML/.test(fn("_syncRoomBtn")));
-  const empty = lb.slice(lb.indexOf("if(_room){var _re"), lb.indexOf("if(_room){var _re") + 400);
-  check("the empty-room message uses text nodes", /createTextNode\("Nobody in "\+_room\.name/.test(empty) && !/innerHTML[^=]*=[^"]*_room\.name/.test(empty));
+  const empty = lb.slice(lb.indexOf("if(_room&&lbScope"), lb.indexOf("if(_room&&lbScope") + 400);
+  check("the empty-room message uses text nodes", /_le\.firstChild\.nodeValue="Nobody in "\+_room\.name/.test(empty) && !/innerHTML[^=]*=[^"]*_room\.name/.test(empty));
   check("nudges on a room's board list (and push) members only", /var _inRoom=_room\?roomHas\(_room\):null;\s*var slackers=_slackersFor\(nextEv,(?:rows|_slRows)\)\.filter\(function\(u\)\{return u\.user_id&&\(!_inRoom\|\|_inRoom\(u\.user_id\)\);\}\)/.test(lb));
   check("every board render re-reads the room's roster (throttled)", /roomsRefreshForBoard\(\);/.test(lb));
   // "Delete forever" is one RPC (0014's delete_my_account); it must clear
