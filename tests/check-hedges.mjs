@@ -26,8 +26,7 @@ const block = name => {
 };
 const hg = block("hedges"), fc = block("finish-calls"), rs = block("round-score");
 check("text only (no innerHTML)", !/innerHTML/.test(hg));
-check("live view calls hgRender", /hgRender\(f\)/.test(html.slice(html.indexOf("function updateFNLive"), html.indexOf("function fnLiveNav"))));
-check("live view has the hedge panel", /id="fnl-hedge"/.test(html));
+check("hedges are drawn in the Finish calls panel, with no panel of their own", /hgView\(f\)/.test(fc) && !/id="fnl-hedge"/.test(html));
 check("never writes a pick", !/preds\[[^\]]+\]\s*=|savePick|_pickPush|upsert_pick/.test(hg));
 
 const store = {};
@@ -47,7 +46,7 @@ const ctx = vm.createContext({
   document: { getElementById: id => els[id] || (els[id] = mkEl(id)), createElement: t => mkEl(t) },
   navigator: {}, Date, Math, Number, String, Object, JSON, Promise,
   boutDecided: f => !!(f && (f.winner || f.state === "post")),
-  picksLocked: () => true, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
+  picksLocked: () => true, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""), shortNm: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => null, toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
   _espnLive: { okAt: 0, comps: [] }, ESPN_LIVE_STALE_MS: 90000, _espnLiveSurname: n => String(n || "").trim().split(/\s+/).pop().toLowerCase(),
   _curRoom: () => null, fnLive: false, fnModeOpen: () => false,
@@ -120,14 +119,34 @@ check("board ranks by points", board[0].name === "Jordan" && board[0].t.pts === 
 // The panel.
 ctx.fnFights = [winA]; ctx.fnIdx = 0;
 ctx._hgSetLocal(DATE, winA, { round: 2, side: "Bea Cole" });
-ctx.hgRender(winA);
+ctx.fcRender(winA);
 const flat = e => [e._t || ""].concat((e.children || []).flatMap(flat));
-let txt = flat(els["fnl-hedge"]).join(" | ");
-check("panel shows the locked hedge and its score", !els["fnl-hedge"].hidden && /You hedged to Cole before R2 · -1/.test(txt));
+let txt = flat(els["fnl-calls"]).join(" | ");
+check("panel shows the locked hedge and its score", !els["fnl-calls"].hidden && /You hedged to Cole before R2 · −1/.test(txt));
+// One panel, two scores: neither is ever added to the other.
+{
+  const c = store.ufc_finish_calls; store.ufc_finish_calls = JSON.stringify({ [DATE]: { [ctx._rsBoutKey("Ana Ruiz", "Bea Cole")]: { 2: "finish" } } }); ctx._fc.calls = null;
+  ctx._curRoom = () => ({ id: "R", owner_id: "me" }); ctx._sessEmail = () => "a@b.c";
+  ctx._fc.room = { key: "R|" + DATE, state: "ok", at: Date.now(), rows: [{ user_id: "u1", nickname: "🦁 Jordan", f1: "Ana Ruiz", f2: "Bea Cole", round: 1, call: "finish" }] };
+  ctx._hg.room = { key: "R|" + DATE, state: "ok", at: Date.now(), rows: [{ user_id: "u1", nickname: "🦁 Jordan", f1: "Ana Ruiz", f2: "Bea Cole", round: 2, side: "Ana Ruiz" }, { user_id: "u2", nickname: "🐻 Sam", f1: "Ana Ruiz", f2: "Bea Cole", round: 2, side: "Bea Cole" }] };
+  ctx.fcRender(winA); const t = flat(els["fnl-calls"]).filter(Boolean).join(" | ");
+  check("the title line keeps finish calls and hedges apart", /3 pts tonight · 1 of 1 hit · 🔀 −1/.test(t));
+  check("one board: ranked by finish calls, hedge points beside them, someone who only hedged last", /🏆 You \| 3 pts · 1\/1 · 🔀 −1 \| Jordan \| 0 pts · 0\/1 · 🔀 \+2 \| Sam \| 0 pts · 0\/0 · 🔀 −1/.test(t), t);
+  check("the room's hedges on this fight are named", /Room hedges: Jordan → Ruiz \(R2\) \+2 · Sam → Cole \(R2\) −1/.test(t));
+  ctx._curRoom = () => null; ctx._sessEmail = () => null; ctx._fc.room = { key: "", rows: null, state: "", at: 0 }; ctx._hg.room = { key: "", rows: null, state: "", at: 0 };
+  if (c === undefined) delete store.ufc_finish_calls; else store.ufc_finish_calls = c; ctx._fc.calls = null;
+}
 ctx._hgSetLocal(DATE, winA, null);
 ctx.fnFights = [three({ f1: { n: "Cara Dunn" }, f2: { n: "Dee Fox" } })];
-ctx.hgRender(ctx.fnFights[0]);
-check("panel hidden before the bout with nothing to show", els["fnl-hedge"].hidden);
+ctx.fcRender(ctx.fnFights[0]);
+check("no hedge is offered before round 1", !/[Hh]edge/.test(flat(els["fnl-calls"]).join(" ")));
+ctx.fcRing(1);
+const texts = () => flat(els["fnl-calls"]).filter(Boolean).join(" | ");
+check("with no pick, either corner can be hedged to", /🔀 Hedge to Dunn \| 🔀 Hedge to Fox/.test(texts()));
+preds[DATE + "|Cara Dunn|Dee Fox"] = "Cara Dunn"; ctx.fcRender(ctx.fnFights[0]);
+check("with a pick, only the other one, with what it pays", /🔀 Hedge to Fox: \+2, or −1/.test(texts()) && !/Hedge to Dunn/.test(texts()) && /Your pick stays/.test(texts()));
+ctx.hgTap("Dee Fox");
+check("a tap shows it's made, and how to take it back", /✓ Hedged to Fox/.test(texts()) && /take it back/.test(texts()));
 
 // Room writes.
 {
