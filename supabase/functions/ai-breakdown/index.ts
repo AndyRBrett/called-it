@@ -1130,7 +1130,7 @@ HOME SCREEN
 - 📝 Your scorecard: on fight night, tap Scorecard on the Live tab to score the bout in progress. Tap a fighter's name to give them the round 10-9, tap again for 10-8, a third time to clear; Even is 10-10. Main events and title fights have 5 rounds, others 3. When the result is in the card locks and says whether you agreed with the judges (a KO or submission has no scorecards); with a room selected on League it also lists the cards that room's members kept (email accounts only). It is just for fun: no points.
 - Watch-party ticker: on the Live tab, a running feed above the reaction buttons lists each fight's result as it ends, who called it and who missed, and the reactions people send (🔥 😱 👏 💀 🤣). With a room selected on League it shows only that room's members. It starts from when you open the live view.
 - Per bout: tap a fighter to pick him or her. After picking, "How:" sets the method (KO/TKO, Sub, Dec). More about this fight, under each bout, opens ⚡ AI (a short AI breakdown), Compare Fighters (the two side by side) and 🎲 Sim it (the fight played out 5,000 times). Once a bout locks, a bar shows how the group split.
-- Bonus Pick: one per card, choose the fighter you think wins a Performance/Fight of the Night bonus.
+- Bonus Pick: one per card, choose the fighter you think wins Fight of the Night or Performance of the Night. The dropdown is at the bottom of the card and on the Quick Pick summary, and it needs at least one fight picked on that card to count.
 
 MAKING PICKS AND WHEN THEY CLOSE
 - Picks close one fight at a time. The first bout of each segment (early prelims, prelims, main card) locks when that segment starts; every other bout locks when the fight before it has its result, so you can pick a fight further down the card while earlier ones run. If results are slow, a bout also locks 45 minutes after the one before it locked, and every bout locks when the next segment starts. After a bout locks its pick can't be added, changed or deleted, and the server enforces it too.
@@ -1143,7 +1143,7 @@ SCORING (the ℹ button on League shows this too)
 - Correct winner: 1 point.
 - Correct method on a correct pick: +0.5.
 - Underdog bonus on a correct pick: +0.5 for +150 to +249, +1 for +250 or longer, using the moneyline shown on the card (the closing line once the fight is done). Under +150 scores as a normal pick. A bout with no line pays no bonus.
-- Correct Bonus Pick: +1.
+- Correct Bonus Pick: +1, from the January 16, 2027 card on (older cards never paid it). Fight of the Night (either fighter) and Performance of the Night count; the smaller bonuses for other finishes do not. The point lands once the winners are posted, which can be the day after the card. It does not count toward the belt.
 - 🔒 Locks: tap 🔓 Lock it on up to 2 picks per card. A lock that hits is +1 on top of everything else the pick earns; a lock that misses is −1. Locks close with the bout. A cancelled bout or no contest leaves a lock at 0. Locks count from the Sep 26, 2026 card on; older cards never had them.
 - A cancelled bout or no contest scores nothing.
 

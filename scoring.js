@@ -215,6 +215,19 @@ function dogPtsForPick(odds,f1n,f2n,pickName){
   if(nmEq(pickName,f2n))return dogPtsFor(odds.f2);
   return 0;
 }
+// Bonus Pick: who won a card's main post-fight bonuses (Fight of the Night, both
+// fighters, and Performance of the Night), from the live card or, once it has
+// aged out, the results archive. scrape.py writes them as a list of names once
+// they're posted, from the Jan 16 2027 card on; an empty list means not posted
+// (or a card from before that), so nothing is right or wrong yet.
+var BONUS_FROM="2027-01-16";
+function bonusWinners(date){
+  var w=null;
+  for(var i=0;i<EVENTS.length&&!w;i++)if(EVENTS[i].date===date)w=EVENTS[i].fotn;
+  if(!w&&typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE&&RESULTS_ARCHIVE[date])w=RESULTS_ARCHIVE[date].fotn;
+  return !w?[]:Array.isArray(w)?w:[w];
+}
+function bonusHit(date,name){return bonusWinners(date).some(function(w){return nmEq(w,name);});}
 // Total points for a leaderboard user row — the one formula every board, badge
 // and projection reads, so they can't drift apart. bingoPts is a room's Fight
 // Night Bingo bonus (0035): only a room board whose host switched it on sets
@@ -480,12 +493,7 @@ function _lbScoreUsers(rows,keep){
   });
   // Score bonus picks (FOTN/POTN)
   Object.values(users).forEach(function(u){
-    u.fotn=0;
-    Object.keys(u.bonusPicks).forEach(function(evDate){
-      var ev=null;
-      for(var i=0;i<EVENTS.length;i++){if(EVENTS[i].date===evDate){ev=EVENTS[i];break;}}
-      if(ev&&ev.fotn&&u.bonusPicks[evDate]===ev.fotn)u.fotn++;
-    });
+    u.fotn=Object.keys(u.bonusPicks).filter(function(d){return bonusHit(d,u.bonusPicks[d]);}).length;
   });
   return Object.values(users).sort(function(a,b){
     var pa=userPts(a),pb=userPts(b);

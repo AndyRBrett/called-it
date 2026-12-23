@@ -486,7 +486,7 @@ check("app: lock, method, bonus and sport lock/method are gated too",
   // Method goes through one setter (card row and FN Mode alike), gated before it writes.
   /function setPickMethod\(ev,fight,mv\)\{[\s\S]{0,160}?if\(!preds\[k\]\|\|_pickNeedsAccount\(null\)\)return;\s*preds_method\[k\]=/.test(html) &&
   /mb\.onclick=function\(\)\{setPickMethod\(/.test(html) && /b\.onclick=function\(\)\{var first=!preds_method\[k\];setPickMethod\(fnEv,f,m\)/.test(html) &&
-  /fotSel\.onchange=function\(\)\{if\(_pickNeedsAccount\(null\)\)/.test(html) &&
+  /function bonusSelect\(ev\)\{[^]*?sel\.onchange=function\(\)\{\s*if\(_pickNeedsAccount\(null\)\)/.test(html) &&
   (html.match(/function sport(Method|Lock)\(promo,ev,b[^]*?_pickNeedsAccount\(null\)/g) || []).length === 2);
 check("app: pick writes refresh a token minted before the email was linked",
   /_authReady\.then\(_accountToken\)\.then\(function\(\)\{\s*var hdrs/.test(html) && /function _sportSync\(promo,ev,b,name\)\{\s*return _authReady\.then\(_accountToken\)/.test(html));

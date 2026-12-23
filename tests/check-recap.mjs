@@ -336,6 +336,13 @@ check("closing checkpoints the card so it never auto-repeats",
   check("stories: the crowd bust (most of the room on the loser)", has(/^😬 3 of 4 had H1\. G1 had other ideas\.$/));
   check("stories: the longest live streak, by the board's own count", has(/^🔥 Eve has hit 6 picks in a row$/));
   check("stories: most notable first (upset, then perfect card)", /^💣/.test(st[0]) && /^💯/.test(st[1]));
+  check("stories: nobody called a bonus until the winners are posted", !has(/^🎁/));
+  {
+    const ev = ctx.EVENTS.find((e) => e.date === C4); ev.fotn = ["G3", "H1"];
+    const withBonus = stories(rows.map((r) => r.event_date === C4 && /Ann|Dee/.test(r.nickname) ? { ...r, bonus_pick: /Ann/.test(r.nickname) ? "H1" : "G2" } : r), C4);
+    check("stories: ...then whoever called one is named", withBonus.some((x) => x.em === "🎁" && x.text === "Ann called a bonus winner"), JSON.stringify(withBonus));
+    delete ev.fotn;
+  }
   check("stories: capped at RECAP_STORIES_MAX", st.length <= ctx.RECAP_STORIES_MAX);
   // When the biggest upset is ALSO a lone call, it isn't told twice: the lone
   // call goes to the next one (Ann alone on H2 at +300, Dee alone on G1).
