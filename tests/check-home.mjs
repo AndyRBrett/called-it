@@ -145,6 +145,18 @@ try {
     setSport("ufc"); return { off, on };
   });
   check("the board's controls come back for another promotion after the signed-out UFC board hid them", !ctl.off && ctl.on, JSON.stringify(ctl));
+  const rc = await page.evaluate(() => {
+    renderCardRecap({ date: "2026-12-12", evName: "UFC Fight Night: Vega vs. Stone", title: { holder: "Vic", changed: true, pts: 9 }, stories: [{ em: "🔥", text: "A story" }],
+      me: { correct: 8, total: 12, pts: 9.5, cardRank: 2, of: 5, rankBefore: 3, rankAfter: 2, upset: null }, standings: [{ base: "vic", name: "Vic", rank: 1, pts: 10, correct: 9, total: 12 }] });
+    const t = document.getElementById("rc-body").innerText, g = document.getElementById("rc-gotit-btn").getBoundingClientRect(); closeCardRecap();
+    return { order: [/your night/i, /8\/12/, /9\.5/, /#2\s*of 5/, /stories/i, /standings/i].map((r) => t.search(r)), upset: /Best upset/.test(t), h: g.height };
+  });
+  check("the card recap leads with your night, and leaves out an upset you didn't have", rc.order.every((x, i) => x >= 0 && (!i || x > rc.order[i - 1])) && !rc.upset && rc.h >= 44, JSON.stringify(rc));
+  const sm = await page.evaluate(() => {
+    renderSim({ f1: { n: "Rosa Vega" }, f2: { n: "Mia Stone" } }, { runs: 5000, rounds: 3, win: [60, 40], top: { side: 0, method: "ko", round: 1, pct: 22 }, how: [{ ko: 30, sub: 6, dec: 24 }, { ko: 10, sub: 0, dec: 30 }], finishRound: [0, 20, 15, 11], distance: 54, story: ["R1: x"] });
+    return { rows: [...document.querySelectorAll("#sim-body .sim-duo")].map((r) => [...r.children].map((c) => c.textContent).join("|")), folded: !document.querySelector("#sim-body .sim-when").open };
+  });
+  check("Fight Sim sets each fighter's ways to win side by side, as a share of their own wins", sm.rows.join() === "50%|KO/TKO|25%,10%|Submission|0%,40%|Decision|75%" && sm.folded, JSON.stringify(sm));
   check("no page errors", errors.length === 0, errors.join("\n"));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck:home — ${failures} failure(s)`); process.exit(1); }
