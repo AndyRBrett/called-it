@@ -1494,9 +1494,9 @@ button.ps-row:hover{background:var(--btn-bg)}
    just when you want to move on; sticky keeps it under the thumb, and it settles
    back in place once the page is short enough to show it anyway. The bar
    reaches the overlay's 24px side padding so the tape scrolls behind it. */
-.fn-foot{position:sticky;bottom:-24px;z-index:2;margin:24px -24px -24px;padding:12px 24px calc(14px + 24px);background:linear-gradient(to top,#000 72%,rgba(0,0,0,0))}
+.fn-foot{position:sticky;bottom:-24px;z-index:2;margin:24px -24px -24px;padding:12px 24px 10px;background:linear-gradient(to top,#000 72%,rgba(0,0,0,0))}
 .fn-foot .fn-nav{margin-top:0}
-.fn-foot .fn-ctr{margin-top:4px;color:rgba(255,255,255,.66);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
+.fn-foot .fn-ctr{margin-top:2px;color:rgba(255,255,255,.66);font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:32px}
 .fn-foot .fn-nb{min-height:48px;justify-content:center;font-size:15px;color:#fff}
 .fn-nb.fn-prev{flex:0 0 52px;padding:0;font-size:18px}
 .fn-nb.fn-prev:disabled{opacity:.35;cursor:default}
@@ -1515,7 +1515,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-seg.cur i{height:9px;border-radius:5px;box-shadow:0 0 0 2px #0a000a,0 0 0 3.5px #fff}
 .fn-seg:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:6px}
 #fnPreBody .fn-wc{margin-bottom:8px}
-#fnPreBody .fn-ev{font-size:16px;letter-spacing:.07em}
+/* The card's name shares the buttons' row instead of starting under it. */
+#fnPreBody .fn-ev{font-size:16px;letter-spacing:.07em;line-height:44px;margin:0 104px 2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fnPreBody .fn-pick-hint{margin-top:10px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.66)}
 #fnPreBody .fn-picked-lbl{margin-top:10px}
 .fn-ph{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 18px var(--font-display);color:rgba(255,255,255,.72);background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16)}
@@ -1527,7 +1528,10 @@ button.ps-row:hover{background:var(--btn-bg)}
 #fnPreBody .fn-ft.fnr{text-align:center}
 #fnPreBody #fn-f2-wrap .fn-nm::before{margin:0 auto 12px}
 #fnPreBody .fnr .form-strip.fn-form{justify-content:center}
-@media (max-height:700px){.fn-ph{width:48px;height:48px;font-size:15px}#fnPreBody .fn-vs{margin-top:16px}}
+@media (max-height:700px){#fnPreBody .fn-wc{margin-bottom:0}#fnPreBody .fn-mu{margin-top:4px}#fnPreBody .fn-ft{padding:8px}.fn-extras{margin-top:8px;gap:8px}.fn-ph{width:48px;height:48px;font-size:15px}#fnPreBody .fn-vs{margin-top:16px}}
+/* Shorter still (an iPhone SE of the first kind): the photos make room for How
+   and Lock it, which used to be under the button. */
+@media (max-height:600px){#fnPreBody .fn-ph{display:none}#fnPreBody .fn-vs{margin-top:6px}}
 /* The end of the pick flow: what you called, what's left, what to do next. */
 #fnDoneBody{display:none;margin:auto 0;width:100%;max-width:420px}
 .fn-mode-done #fnDoneBody{display:block}
@@ -1599,6 +1603,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-tvpre{position:fixed;z-index:19;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 64px);transform:translateZ(0);touch-action:manipulation;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
 .fn-mode-live .fn-tvpre{display:none}
 @media (max-width:700px){.fn-mode:not(.fn-mode-live){padding-top:calc(env(safe-area-inset-top,0px) + 64px)}}
+.fn-mode:not(.fn-mode-live):not(.fn-mode-done):not(.fn-mode-wait){padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
 .fnl-floats{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
 .fnl-float{position:absolute;bottom:88px;font-size:34px;animation:fnFloat 2.6s ease-out forwards;will-change:transform,opacity}
 .fnl-float small{display:block;font-size:11px;color:rgba(255,255,255,.6);text-align:center;margin-top:-2px;font-family:var(--font-body)}
@@ -1791,6 +1796,18 @@ path.lb-race-l{fill:none}
 .fnl-split-bar{display:flex;height:5px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.06)}
 .fnl-split-bar .s1{background:var(--red);transition:width .4s}
 .fnl-split-bar .s2{background:var(--gold);transition:width .4s}
+.fnl-play{display:flex;gap:4px;margin:2px 16px 8px;padding:4px;background:rgba(255,255,255,.05);border-radius:12px}
+.fnl-play[hidden]{display:none}
+.fnl-panel-hd .fnl-checked{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.55)}
+.fnl-panel-hd .fnl-checked:not(:empty)::before{content:"· "}
+.fnl-play button{flex:1 1 auto;min-width:0;min-height:44px;padding:0 4px;background:none;border:0;border-radius:9px;color:rgba(255,255,255,.72);font:600 12px var(--font-body);white-space:nowrap;cursor:pointer}
+.fnl-play button[aria-pressed="true"]{background:rgba(255,255,255,.13);color:#fff}
+.fn-mode:not(.fn-tv) .fnl-off{display:none!important}
+.fn-tv .fnl-play{display:none}
+/* On the big screen the crowd meter stays right under the fight. */
+.fn-tv .fnl-nav,.fn-tv .fnl-jump,.fn-tv .fnl-mu,.fn-tv .fnl-result{order:-2}
+.fn-tv .fnl-crowd{order:-1}
+@media (max-width:350px){.fnl-play{margin-inline:10px;gap:2px}.fnl-play button{font-size:11px;padding:0 2px}}
 .fnl-split-odds{color:rgba(255,255,255,.6)}
 /* The league panel: tonight's board as a strip, then what this fight could do
    to your rank. It used to be pinned under the scroll area, squeezing the
@@ -2846,7 +2863,6 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fnl-hdr">
       <span class="fnl-live-dot">LIVE</span>
       <div class="fnl-hdr-ev" id="fnl-ev"></div>
-      <span class="fnl-checked" id="fnlChecked"></span>
       <button type="button" class="fnl-tvbtn" id="fnl-anbtn" onclick="anTap()" aria-pressed="false" title="Announce this fight" aria-label="Announce this fight">🎤</button>
       <button type="button" class="fnl-tvbtn" id="fnl-wkbtn" onclick="wkTap()" title="Walkout intro" aria-label="Play the walkout intro for this fight">🎬</button>
       <button type="button" class="fnl-tvbtn" id="fnl-tvbtn" onclick="tvToggle()" aria-pressed="false" title="TV party mode" aria-label="TV party mode">📺</button>
@@ -2866,21 +2882,24 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-side" id="fnl-s2"><div class="fnl-side-nm" id="fnl-n2"></div><div class="fnl-side-rc" id="fnl-r2"></div><div class="fnl-fans" id="fnl-fans2"></div></div>
       </div>
       <div class="fnl-result" id="fnl-result"></div>
-      <div class="fnl-calls fnl-crowd" id="fnl-crowd" hidden></div>
       <div class="fnl-split" id="fnl-split"></div>
-      <div class="fnl-score" id="fnl-score" hidden></div>
-      <div class="fnl-calls" id="fnl-calls" hidden></div>
-      <div class="fnl-calls fnl-hedge" id="fnl-hedge" hidden></div>
-      <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <div class="fnl-panel">
         <div class="fnl-belt" id="fnl-belt" hidden></div>
         <div class="fnl-mm" id="fnl-mm" hidden></div>
-        <div class="fnl-panel-hd">League tonight</div>
+        <div class="fnl-panel-hd">League tonight <span class="fnl-checked" id="fnlChecked"></span></div>
         <div class="fnl-stand" id="fnl-stand"></div>
         <section class="fnl-lead" id="fnl-lead" aria-label="Room Lead Watch" hidden></section>
         <div class="fnl-stakes" id="fnl-stakes"></div>
         <section class="fnl-szn" id="fnl-szn" aria-label="Season standings" hidden></section>
       </div>
+      <!-- One thing to play at a time, picked here (fnlPlaySync). They used to
+           stack four deep between the fight and the standings. -->
+      <div class="fnl-play" id="fnl-play" role="group" aria-label="Play along" hidden></div>
+      <div class="fnl-calls fnl-crowd" id="fnl-crowd" hidden></div>
+      <div class="fnl-score" id="fnl-score" hidden></div>
+      <div class="fnl-calls" id="fnl-calls" hidden></div>
+      <div class="fnl-calls fnl-hedge" id="fnl-hedge" hidden></div>
+      <div class="fnl-calls fnl-trivia" id="fnl-trivia" hidden></div>
       <details class="fnl-more fnl-bingo" id="fnl-bingo"><summary id="fnl-bingo-sum">🎱 Fight Night Bingo</summary><div class="bg-body" id="fnl-bingo-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-bold" hidden><summary id="fnl-bold-sum">🎯 Bold calls</summary><div class="bc-body" id="fnl-bold-body"></div></details>
       <details class="fnl-more fnl-boldbox" id="fnl-survivor" hidden><summary id="fnl-survivor-sum">🛡️ Survivor pool</summary><div class="bc-body" id="fnl-survivor-body"></div></details>
@@ -7879,7 +7898,7 @@ function updateFNPre(){
   // same bout (a pick, a method, a lock) keeps where the user scrolled to.
   var shownKey=fnEv?pk(fnEv,f):null;
   if(shownKey!==_fnPreShown){_fnPreShown=shownKey;var fm=document.getElementById("fnMode");if(fm)fm.scrollTop=0;}
-  document.getElementById("fn-ev").textContent=fnEv?fnEv.name:"";
+  document.getElementById("fn-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night: /,""):"";
   var wc=document.getElementById("fn-wc");wc.innerHTML="";
   wc.appendChild(document.createTextNode(f.lbl+" · "+wcLabel(f.wc)));
   if(f.title||f.belt){var tt=document.createElement("span");tt.className="fn-tag fn-tag-title";tt.textContent=f.belt?String(f.belt).toUpperCase():"TITLE";wc.appendChild(tt);}
@@ -7895,8 +7914,10 @@ function updateFNPre(){
   if(myPick){
     w1.className="fn-ft"+(myPick===f.f1.n?" fn-picked":" fn-not-picked");
     w2.className="fn-ft fnr"+(myPick===f.f2.n?" fn-picked":" fn-not-picked");
-    hint.style.display=fnLocked||f.winner?"none":"";hint.textContent="Changed your mind? Tap the other fighter.";
-    lbl.textContent=(fnLocked?"🔒 Locked: ":"You picked: ")+shortNm(myPick);
+    // The outlined side is the pick, so the space goes to How and Lock it: two
+    // lines saying it again pushed those under the button on a small phone.
+    hint.style.display="none";
+    lbl.textContent=fnLocked?"🔒 Locked: "+shortNm(myPick):"";
   } else {
     w1.className="fn-ft";w2.className="fn-ft fnr";
     hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":"Tap a fighter to pick · Swipe to pick";
@@ -8575,6 +8596,7 @@ function updateFNLive(){
   if(typeof tqRender==="function")try{tqRender(f);}catch(e){console.warn("[trivia]",e);}
   if(typeof tkSync==="function")try{tkSync(fnEv,fnFights);tkRender();}catch(e){}
   if(typeof cmRender==="function")try{cmRender(f);}catch(e){console.warn("[crowd]",e);}
+  fnlPlaySync();
   if(typeof bingoRender==="function")try{bingoRender(fnEv,fnFights);}catch(e){console.warn("[bingo]",e);}
   if(typeof bcRender==="function")try{bcRender();}catch(e){console.warn("[bold]",e);}
   if(typeof svRenderLive==="function")try{svRenderLive();}catch(e){console.warn("[survivor]",e);}
@@ -8585,6 +8607,33 @@ function updateFNLive(){
   if(typeof tvRenderSeason==="function")try{tvRenderSeason();}catch(e){console.warn("[tv season]",e);}
   // Midsection panels last, so a hiccup here can never blank the core live view.
   fnRenderSplit(f);fnRenderStakes(f);fnRenderTape(f);
+}
+// The live games, one on screen at a time. Each panel still decides for itself
+// whether it has anything to say (its own `hidden`); this only picks which of
+// the ones that do is showing, and keeps your choice for the night. TV mode has
+// the room to show them all, so it ignores the choice.
+var FNL_PLAY=[["fnl-calls","Finish calls"],["fnl-score","Scorecard"],["fnl-trivia","Trivia"],["fnl-hedge","Hedges"],["fnl-crowd","Cheer"]],_fnlPlay="";
+function fnlPlaySync(){
+  var bar=document.getElementById("fnl-play");if(!bar)return;
+  // A panel can turn up between redraws, when a room's calls load.
+  if(!bar._mo&&"MutationObserver" in window){
+    bar._mo=new MutationObserver(fnlPlaySync);
+    FNL_PLAY.forEach(function(x){var e=document.getElementById(x[0]);if(e)bar._mo.observe(e,{attributes:true,attributeFilter:["hidden"]});});
+  }
+  var on=FNL_PLAY.filter(function(x){var e=document.getElementById(x[0]);return e&&!e.hidden;});
+  var cur=on.some(function(x){return x[0]===_fnlPlay;})?_fnlPlay:on.length?on[0][0]:"";
+  FNL_PLAY.forEach(function(x){var e=document.getElementById(x[0]);if(e)e.classList.toggle("fnl-off",x[0]!==cur);});
+  bar.hidden=on.length<2;
+  // Redrawn only when the choices change: a rebuild mid-tap would eat the tap.
+  var sig=on.map(function(x){return x[0];}).join();
+  if(bar.dataset.sig!==sig){
+    bar.dataset.sig=sig;bar.textContent="";
+    on.forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.dataset.p=x[0];b.textContent=x[1];
+      b.onclick=function(){_fnlPlay=x[0];fnlPlaySync();};bar.appendChild(b);
+    });
+  }
+  [].forEach.call(bar.children,function(b){b.setAttribute("aria-pressed",b.dataset.p===cur?"true":"false");});
 }
 function fnLiveNav(dir){
   fnAutoFollow=false;
@@ -10686,6 +10735,8 @@ var WHATS_NEW=[
    desc:"Tap a fighter, or search for any of more than 600, to see how their UFC wins and losses came and their last five fights. And once a card is live, the top of the home screen shows how your night is going."}
   ,{id:"2026-12-22-zzzzzzzzzzshort",emoji:"📱",title:"Less scrolling",
    desc:"Later cards are one short row each, League fits five players on the first screen, and My Cards opens on your cards. Tap a player on League to see where their points came from. Weight classes now open from the magnifier, and your full pick history from the Picks tab."}
+  ,{id:"2026-12-23-live-fit",emoji:"🔴",title:"Live and Quick Pick fit your phone",
+   desc:"On fight night, tonight's standings sit right under the fight, and Finish calls, Scorecard, Trivia, Hedges and Cheer take turns on one tap each. In Quick Pick, How and Lock it now show above the button on every phone size, with nothing to scroll."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=5;

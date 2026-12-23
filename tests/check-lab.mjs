@@ -577,6 +577,10 @@ else {
       setTab("dream"); const d = L.tab === "matchup" && !!document.querySelector("#main .dm-pick");
       setTab("hub"); const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent));
       const ok = d && L.tab === "week" && !!s && s.open && s.querySelectorAll(".sch").length > 0; return ok; }));
+    check("with no UFC card coming, Fight Week still lists the other promotions' cards", await page.evaluate(() => {
+      const next = L.engine.nextEvent; L.engine.nextEvent = () => null; setTab("hub");
+      const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent)), ok = /No upcoming UFC card/.test(document.getElementById("main").textContent) && !!s && s.open && s.querySelectorAll(".sch").length > 0;
+      L.engine.nextEvent = next; return ok; }));
     check("a fight to study opens that fight in Matchup, even after a dream match", await page.evaluate(() => {
       setTab("dream"); setTab("week"); const row = document.querySelector("#main button.study"); if (!row) return false;
       const want = row.querySelector("strong").textContent; row.click();
