@@ -271,7 +271,7 @@ setEvents([card1, card2]);
   const a = html.indexOf('<div id="recap-overlay"'), b = html.indexOf("</div>\n</div>", a);
   const markup = html.slice(a, b);
   check("exactly two controls close it: the X and \"Got it\"",
-    (markup.match(/closeCardRecap\(\)/g) || []).length === 2 &&
+    (markup.match(/onclick="(closeCardRecap|rcGo)\(\)"/g) || []).length === 2 && /closeCardRecap\(\);\n\}/.test(fn("rcGo")) &&
     /id="rc-close-btn"/.test(markup) && /id="rc-gotit-btn"[^>]*>Got it</.test(markup));
   check("focus moves to \"Got it\" on open", /rc-gotit-btn"\)\.focus\(\)/.test(fn("renderCardRecap")));
   check("Tab is trapped between the X and \"Got it\"",

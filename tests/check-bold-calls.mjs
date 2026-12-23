@@ -100,7 +100,7 @@ check("picker shows my call before the card", !els["fn-bold"].hidden && /Pereira
 ctx._bc.draft = "";
 ctx.bcRenderPick();
 pick = flat(els["fn-bold"]).join(" | ");
-check("change it shows the box and Lock it in", /Lock it in/.test(pick) && /Cancel/.test(pick));
+check("change it shows the box and Call it", /Call it/.test(pick) && /Cancel/.test(pick));
 ctx._bc.draft = null;
 toasts.length = 0;
 check("too short is refused before any write", (await ctx.bcSave("no")) === false && /3 to 140/.test(toasts[0]));

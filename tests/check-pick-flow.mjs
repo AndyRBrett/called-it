@@ -42,12 +42,21 @@ else {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    // The database stores what it's sent and answers every read with nothing.
+    // The database stores what it's sent. The player's own picks read back as
+    // stored (nothing there would mean another device cleared them); every other
+    // read finds nothing.
+    const stored = new Map();
     await page.route((u) => !u.href.startsWith(base), (r) => {
       const q = r.request(), headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
       if (!/\.supabase\.co\/rest\//.test(q.url())) return r.abort();
       if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
       const sent = q.method() === "POST" ? JSON.parse(q.postData() || "[]") : [];
+      if (/\/picks\?/.test(q.url())) {
+        const at = (p) => [p.event_date, p.f1, p.f2].join("|"), u = new URL(q.url()), eq = (k) => (u.searchParams.get(k) || "").slice(3);
+        for (const p of [].concat(sent)) stored.set(at(p), p);
+        if (q.method() === "DELETE") stored.delete([eq("event_date"), eq("f1"), eq("f2")].join("|"));
+        if (q.method() === "GET" && /event_date=in\./.test(q.url())) sent.push(...stored.values());
+      }
       return r.fulfill({ status: q.method() === "POST" ? 201 : 200, headers, contentType: "application/json", body: JSON.stringify([].concat(sent)) });
     });
     await page.addInitScript((terms) => {
@@ -121,6 +130,57 @@ else {
     check("Live from the pick screen goes to Live", s.tab === "tabLive" && /fn-mode-wait/.test(s.cls), JSON.stringify([s.tab, s.cls]));
     await page.evaluate(() => closeFN());
     check("closing resets it for the next open", await page.evaluate(() => { openFN(window.__ev); const c = document.getElementById("fnMode").className; closeFN(); return !/fn-mode-(done|wait)/.test(c); }));
+    // Card-wide games wait on the summary, folded, and leave the fights alone.
+    const more = await page.evaluate(async () => {
+      const b = document.getElementById("fn-bold"), v = document.getElementById("fn-survivor"), d = document.getElementById("fnd-bold"), e = document.getElementById("fnd-survivor"), tick = () => new Promise((r) => setTimeout(r, 20));
+      openFN(window.__ev); const onFight = document.getElementById("fnPreBody").contains(b); b.hidden = v.hidden = false; b.innerHTML = '<div class="bc-said">“Two knockouts”</div><button>Change it</button>'; v.innerHTML = '<div class="bc-note">Your host starts a season.</div>'; await tick();
+      const pre = d.getClientRects().length; fnDone(true); const said = d.querySelector("summary").textContent, seen = d.getClientRects().length > 0 && !d.open, host = e.hidden;
+      v.innerHTML = '<select class="sv-sel"><option>Pick a fighter to win</option></select>'; await tick(); const pool = e.querySelector("summary").textContent; b.hidden = v.hidden = true; await tick(); const gone = d.hidden && e.hidden; b.textContent = v.textContent = ""; closeFN();
+      return { onFight, pre, said, seen, host, pool, gone };
+    });
+    check("the bold call and survivor pick wait on the summary, not under every fight", !more.onFight && more.pre === 0 && more.seen && more.said === "🎯 Your bold call: “Two knockouts”" && more.host && more.pool === "🛡️ Survivor · pick one fighter to win" && more.gone, JSON.stringify(more));
+    const sim = await page.evaluate(() => {
+      const keep = [modelEdge, openSim], went = []; openSim = (f, e) => went.push(f.f1.n + e.id); openFN(window.__ev);
+      modelEdge = () => null; updateFN(); const none = !document.querySelector("#fn-tape .fn-sim"); modelEdge = () => ({ model: { p1: 0.5 } }); updateFN();
+      const b = document.querySelector("#fn-tape .fn-sim"), h = b ? b.getBoundingClientRect().height : 0; if (b) b.click(); closeFN(); [modelEdge, openSim] = keep; return { none, h, went };
+    });
+    check("Fight Sim opens for the fight you're picking, when there's enough on both to run it", sim.none && sim.h >= 44 && sim.went.join() === "Ana Cruzpf", JSON.stringify(sim));
+    const swap = await page.evaluate(() => {
+      const ev = window.__ev, f = ev.fights[0], had = preds[pk(ev, f)], k = ev.date + "|" + f.f1.n + "|Marco Silva"; delete preds[pk(ev, f)];
+      const plain = _fnSwap(ev, f); preds[k] = f.f1.n; const said = _fnSwap(ev, f), other = _fnSwap(ev, ev.fights[1]); preds[ev.date + "|Joe Smith|Al Jones"] = "Joe Smith"; delete preds[k]; const gone = _fnSwap(ev, f);
+      delete preds[ev.date + "|Joe Smith|Al Jones"]; if (had) preds[pk(ev, f)] = had;
+      return { plain, said, other, gone, want: "New opponent: " + shortNm(f.f2.n) + " is in for " + shortNm("Marco Silva") + ". You had " + shortNm(f.f1.n) + "." };
+    });
+    check("A picked fight with a new opponent says who is in and who you had; a scrapped or untouched fight says nothing", swap.plain === "" && swap.said === swap.want && swap.other === "" && swap.gone === "", JSON.stringify(swap));
+    // Fill the gaps, not the whole card: Next goes from one missing pick to the
+    // next, then to the summary. A bar goes back to one fight at a time.
+    const gap = await page.evaluate(() => {
+      const keep = [preds, preds_method], [a, b, c] = fnEv.fights.slice().reverse().map((f) => [pk(fnEv, f), f.f1.n]);
+      preds = { [b[0]]: b[1] }; preds_method = {}; openFN(window.__ev); const o = [fnIdx]; fnPick(0); fnNext(); o.push(fnIdx); fnPick(0);
+      const last = document.getElementById("fn-next").textContent; fnNext(); const done = document.getElementById("fnMode").classList.contains("fn-mode-done");
+      preds_method = { [b[0]]: "Dec" }; _fnGo("method"); const m = [fnIdx]; fnNext(); m.push(fnIdx);
+      document.querySelectorAll("#fn-prog .fn-seg")[0].click(); fnNext(); const by = fnIdx;
+      delete preds[a[0]]; openPicksSheet(); const cta = document.getElementById("psCta").textContent; preds[a[0]] = a[1]; renderPicksSheet(); const cta2 = document.getElementById("psCta").textContent, how = [...document.querySelectorAll("#psList .ps-st")].map((e) => e.textContent);
+      preds_method = {}; renderPicksSheet(); document.getElementById("psCta").click(); const from = fnIdx; openPicksSheet(); preds_method = { [b[0]]: "Dec" };
+      fnEv.fights[0].winner = "Rosa Vega"; fnEv.fights[0].method = "KO/TKO"; preds_method[c[0]] = "KO/TKO"; renderPicksSheet(); const paid = document.querySelector("#psList .ps-st").textContent;
+      const send = pickSendState; pickSendState = (k) => k === c[0] ? "missed" : ""; renderPicksSheet(); const late = document.querySelector("#psList .ps-st").textContent, sum = document.getElementById("psSum").textContent; pickSendState = send;
+      const want = pickPts({ pick: "Rosa Vega", method: "KO/TKO", confidence: preds_conf[c[0]] || 0, event_date: fnEv.date }, { winner: "Rosa Vega", method: "KO/TKO", odds: fnEv.fights[0].odds, f1n: "Rosa Vega", f2n: "Mia Stone" });
+      fnEv.fights[0].winner = ""; fnEv.fights[0].method = ""; closePicksSheet(); [preds, preds_method] = keep; closeFN(); return { o, last, done, m, by, cta, cta2, how, paid, want, from, late, sum };
+    });
+    check("Next goes from missing pick to missing pick, then to the summary", gap.o.join() === "0,2" && gap.last === "Finish" && gap.done, JSON.stringify(gap));
+    check("...the same for missing methods, and a tapped bar goes one by one again", gap.m.join() === "0,2" && gap.by === 1, JSON.stringify(gap));
+    check("the Picks tab says which picks still need a method, and what a finished fight paid", gap.cta === "Finish your picks" && gap.cta2 === "Finish your methods" && gap.from === 0 && gap.how.join() === "+ How ›,,+ How ›" && gap.paid === "✓ +" + gap.want, JSON.stringify(gap));
+    check("...and a pick that missed its lock paid nothing", gap.late === "Didn't count" && !/right/.test(gap.sum), JSON.stringify([gap.late, gap.sum]));
+    // Choosing how it ends moves on by itself; touching anything stops it, and a
+    // phone set to less motion never does it.
+    const auto = await page.evaluate(async () => {
+      const keep = [preds, preds_method, FN_AUTO_MS, window.matchMedia], nx = document.getElementById("fn-next"), wait = (n) => new Promise((r) => setTimeout(r, n)), how = () => document.querySelector("#fn-extras .fn-ex-btn").click();
+      preds = {}; preds_method = {}; FN_AUTO_MS = 60; openFN(window.__ev); fnPick(0); how(); const calm = nx.classList.contains("auto"); await wait(120); const stay = fnIdx;
+      window.matchMedia = () => ({ matches: false, addEventListener() {} }); preds_method = {}; updateFN(); how(); const on = nx.classList.contains("auto"); for (let i = 0; i < 100 && fnIdx === 0; i++) await wait(30); const moved = fnIdx;
+      fnPick(0); how(); document.getElementById("fn-extras").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); await wait(120); const held = fnIdx;
+      [preds, preds_method, FN_AUTO_MS, window.matchMedia] = keep; closeFN(); return { calm, stay, on, moved, held };
+    });
+    check("choosing the method moves on by itself, a touch stops it, and less motion turns it off", !auto.calm && auto.stay === 0 && auto.on && auto.moved === 1 && auto.held === 1, JSON.stringify(auto));
     // How and Lock it are the reason to stay on a fight after picking: on every
     // phone size they sit above the button, with nothing to scroll.
     const fit = [];
@@ -131,6 +191,12 @@ else {
         const r = [Math.round(e.height), Math.round(n.top - e.bottom), Math.round(x.left - t.right)]; closeFN(); return r; }));
     }
     check("after a pick, How and Lock it show above the button on every phone size, and the card's name clears the buttons", fit.every(([h, gap, side]) => h > 80 && gap >= 0 && side >= 0), JSON.stringify(fit));
+    await page.evaluate(() => openFN(window.__ev)); await page.context().setOffline(true); await page.waitForSelector("#offlineStrip");
+    const off = await page.evaluate(() => { const s = document.getElementById("offlineStrip").getBoundingClientRect(), fn = document.querySelector(".fn-mode").getBoundingClientRect(); _botGiveBack("who wins?"); const back = document.getElementById("botInput").value; _botGiveBack("other"); const kept = document.getElementById("botInput").value; document.getElementById("botInput").value = ""; return { fn: Math.round(fn.bottom), s: Math.round(s.top), h: s.height, back, kept }; });
+    await page.context().setOffline(false); await page.waitForSelector("#offlineStrip", { state: "detached" });
+    check("The offline line sits under Quick Pick, never over its buttons, and goes when the signal is back", off.fn <= off.s && off.h <= 30 && !(await page.evaluate(() => document.body.classList.contains("is-offline"))), JSON.stringify(off));
+    check("A question FightBot couldn't answer goes back in the box, unless you've typed another", off.back === "who wins?" && off.kept === "who wins?", JSON.stringify(off));
+    await page.evaluate(() => closeFN());
     // Live: one game on screen at a time, all of them in reach, the choice kept.
     const play = await page.evaluate(async () => {
       const ids = FNL_PLAY.map((x) => x[0]), el = (i) => document.getElementById(i), bar = el("fnl-play");
@@ -146,6 +212,21 @@ else {
     check("Live shows one game at a time with a button for each, and keeps the one you chose when another turns up",
       play.first[0].join() === "fnl-calls" && play.first[1].join() === "Finish calls,Scorecard,Trivia,Cheer" && !play.first[2] && play.picked.join() === "fnl-score" && play.later[0].join() === "fnl-score" && play.later[1], JSON.stringify(play));
     check("a single game needs no buttons, and tonight's standings sit above the games", play.one[0].join() === "fnl-crowd" && play.one[1] && play.up, JSON.stringify(play));
+    // Fight night: a fight still to come is picked from Live, and closing the
+    // pick screen lands back on Live. The strip opens on your own place.
+    const lv = await page.evaluate(async () => {
+      const keep = [fnIsLive, fightLocked, preds, preds_method, _lbSorted], ev = window.__ev, first = ev.fights[2];
+      fnIsLive = (e) => e === ev; fightLocked = (e, f) => f === first; preds = {}; preds_method = {};
+      _lbSorted = ["Ann Longname", "Bea Longname", "Cat Longname", "Dee Longname", "Me"].map((n, i) => ({ nickname: "🥊 " + n, user_id: "u" + i, isMe: i === 4, correct: 9 - i, methods: 0, fotn: 0 }));
+      openFN(ev); const from = fnLive, none = document.querySelector("#fnl-result .fnl-pickbtn") === null; fnIdx = 1; updateFN();
+      const say = () => document.querySelector("#fnl-result .fnl-pickbtn").textContent, one = say(), st = document.getElementById("fnl-stand"), me = st.querySelector(".me").getBoundingClientRect(), box = st.getBoundingClientRect();
+      const mine = me.right <= box.right + 1 && me.left >= box.left - 1;
+      document.querySelector("#fnl-result .fnl-pickbtn").click(); const pickView = !fnLive && fnIdx === 1; fnPick(0); document.querySelector("#fnMode .fn-close").click();
+      const back = fnLive && fnModeOpen(); fnIdx = 1; updateFN(); const two = say(); closeFN(); const shut = !fnModeOpen();
+      [fnIsLive, fightLocked, preds, preds_method, _lbSorted] = keep; return { from, none, one, two, pickView, back, shut, mine };
+    });
+    check("on fight night a later fight is picked from Live, and closing that lands back on Live", lv.from && lv.none && lv.one === "Make your pick" && lv.pickView && lv.back && lv.two === "Add how it ends" && lv.shut, JSON.stringify(lv));
+    check("tonight's standings open on your own place", lv.mine, JSON.stringify(lv));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }

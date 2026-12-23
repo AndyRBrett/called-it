@@ -448,6 +448,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .rr-note:empty{display:none}.rr-note{margin-top:6px}
 .rc-sec{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
 .rc-stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text);padding:5px 0;border-bottom:1px solid var(--border)}
+.lb-invite{display:block;margin:14px auto 0;width:auto;padding:0 24px}
 .rc-stat span:last-child{font-weight:600;text-align:right}
 .rc-up{color:#3fb950}.rc-down{color:var(--red)}
 .rc-row{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:5px 2px;border-bottom:1px solid var(--border)}
@@ -684,7 +685,7 @@ button.mc-row{cursor:pointer}
 .lb-trash-targets{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
 .lb-trash-target-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px}
 .lb-trash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.lb-trash-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none}
+.lb-trash-chip{display:inline-flex;align-items:center;min-height:40px;font-family:inherit;font-size:13px;font-weight:600;padding:5px 13px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none}
 .lb-trash-chip.selected{background:var(--red);border-color:var(--red);color:var(--on-accent);opacity:1}
 .lb-trash-send{width:100%;padding:11px;background:var(--red);color:var(--on-accent);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em;transition:opacity .15s}
 .lb-trash-send:disabled{opacity:.4;cursor:not-allowed}
@@ -813,6 +814,8 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .acct-agree{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--muted);margin:2px 0 12px;text-align:left;cursor:pointer}
 .acct-agree input{flex:0 0 auto;width:20px;height:20px;margin:1px 0 0;accent-color:var(--red)}
 .acct-agree a{color:inherit;text-decoration:underline}
+.code-step #acctEmail,.code-step .acct-agree,.code-step #acctSendBtn{display:none!important}
+.acct-alt{display:flex;gap:8px}.acct-alt .nm-del-link{min-height:44px;margin-top:6px}
 /* Header: avatar (menu) on the left, search on the right. */
 .hdr-avatar{position:relative;width:44px;height:44px;border:none;background:none;padding:0;margin-left:-4px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text)}
 .hdr-avatar::before{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--card2);border:1px solid var(--border2)}
@@ -842,6 +845,13 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
    covered the whole bar: a tap on another tab landed on it, closed the sheet
    at best and never switched, so the bar read as frozen (UFC 333). They stop
    above it like the two views above, and the box fits what's left. */
+/* Offline notice: a strip on top of the tab bar. The screens that end there move
+   up by its height, so it never covers a button. */
+#offlineStrip{position:fixed;left:0;right:0;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));height:26px;line-height:26px;z-index:361;background:var(--card2);color:var(--text);border-top:1px solid var(--border2);font-size:12px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}
+body.is-offline{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 50px)}
+body.is-offline .fn-mode,body.is-offline .lb-panel{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 26px)!important}
+body.is-offline #picksSheet,body.is-offline #botModal{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px) + 26px)}
+body.is-offline .toast{bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h) + 40px)}
 #picksSheet,#botModal{bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px))}
 #picksSheet .modal,#botModal .modal{max-height:min(85vh,100%)}
 .theme-swatch{width:16px;height:16px;border-radius:50%;border:1px solid var(--border2);flex-shrink:0}
@@ -1399,12 +1409,13 @@ button.ps-row{cursor:pointer}
 button.ps-row:hover{background:var(--btn-bg)}
 .ps-left{flex:1;min-width:0;display:flex;flex-direction:column}
 .ps-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.ps-bout{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-bout{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .ps-pick{font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
 .ps-pick.none{color:var(--muted);font-weight:500}
 .ps-pick.todo{color:var(--red)}
 .ps-st:empty{width:0}
 .ps-st{font-size:12px;color:var(--muted);width:78px;text-align:right;flex-shrink:0}
+.ps-st.todo{color:var(--red);width:auto}
 .ps-st.win{color:var(--green)}
 .ps-st.loss{color:var(--loss)}
 .ps-cta[hidden]{display:none}
@@ -1528,6 +1539,9 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-nb.fn-prev{flex:0 0 52px;padding:0;font-size:18px}
 .fn-nb.fn-prev:disabled{opacity:.35;cursor:default}
 .fn-nb.fn-next{flex:1;max-width:320px}
+.fn-nb.fn-next{position:relative;overflow:hidden}
+.fn-nb.fn-next.auto::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:currentColor;opacity:.75;transform-origin:left;animation:fnauto 1.1s linear both}
+@keyframes fnauto{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .fn-nb.fn-next.go{background:var(--red);border-color:var(--red);color:var(--on-accent);font-weight:700}
 .fn-review{background:none;border:none;color:#fff;font:600 12px var(--font-body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px;padding:0 6px}
 .fn-review[hidden]{display:none}
@@ -1561,7 +1575,17 @@ button.ps-row:hover{background:var(--btn-bg)}
 @media (max-height:600px){#fnPreBody .fn-ph{display:none}#fnPreBody .fn-vs{margin-top:6px}}
 /* The end of the pick flow: what you called, what's left, what to do next. */
 #fnDoneBody{display:none;margin:auto 0;width:100%;max-width:420px}
-.fn-mode-done #fnDoneBody{display:block}
+.fn-mode-done #fnDoneBody{display:block;margin-bottom:0}
+#fnDoneMore{display:none;width:100%;max-width:420px;margin:6px 0 auto}
+.fn-mode-done #fnDoneMore{display:block}
+.fnd-more[hidden]{display:none}
+.fnd-more>summary{display:flex;align-items:center;min-height:48px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:600 14px var(--font-body);cursor:pointer;list-style:none;text-align:left}
+.fnd-more>summary::-webkit-details-marker{display:none}
+.fnd-more>summary::after{content:"▾";margin-left:auto;padding-left:10px;opacity:.7}
+.fnd-more[open]>summary::after{content:"▴"}
+.fnd-more+.fnd-more{margin-top:8px}
+.fnd-more{scroll-margin-bottom:24px}
+.fnd-more .fn-bold{margin:6px 0 0;text-align:left}
 .fn-mode-done #fnPreBody,.fn-mode-done .fn-tvpre{display:none}
 .fnd-stamp{display:inline-block;font:700 32px/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--red);border:3px solid var(--red);border-radius:10px;padding:10px 16px 8px;transform:rotate(-4deg);margin:0 0 18px;outline:none;animation:fndStamp .32s cubic-bezier(.2,1.3,.4,1)}
 .fnd-stamp.part{color:#fff;border-color:rgba(255,255,255,.4);transform:none;animation:none;font-size:26px}
@@ -1679,7 +1703,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .wk-bar b{display:block;height:100%;transition:width 1.2s cubic-bezier(.2,.8,.2,1) 2.7s}
 .wk-bar b:first-child{background:#e5383b}.wk-bar b:last-child{background:#4b8df8}
 .wk-mine{color:var(--gold);font-weight:700}
-.wk-skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.8);font:600 13px var(--font-body,inherit);cursor:pointer}
+.wk-skip{position:absolute;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabbar-h,0px) + 16px);min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:rgba(255,255,255,.8);font:600 13px var(--font-body,inherit);cursor:pointer}
 .fn-tv .wk-skip{display:none}
 @keyframes wkInL{from{opacity:0;transform:translateX(-60vw) skewX(-14deg)}to{opacity:1;transform:none}}
 @keyframes wkInR{from{opacity:0;transform:translateX(60vw) skewX(14deg)}to{opacity:1;transform:none}}
@@ -1805,6 +1829,9 @@ path.lb-race-l{fill:none}
 .fnl-chip-more{color:rgba(255,255,255,.4);font-size:11px;align-self:center}
 .fnl-result{text-align:center;padding:2px 16px 10px;color:rgba(255,255,255,.6);font-size:12px;min-height:16px;flex-shrink:0}
 .fnl-result b{color:#fff}
+.fnl-pickbtn{min-height:44px;margin-left:8px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:600 13px var(--font-body);cursor:pointer}
+.fnl-pickbtn.todo{background:var(--red);border-color:var(--red);color:var(--on-accent)}
+.fn-tv .fnl-pickbtn{display:none}
 .fnl-ptbadge{position:fixed;left:50%;top:42%;transform:translateX(-50%);font:800 22px Bebas Neue,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(40,180,99,.92);padding:8px 18px;border-radius:30px;z-index:6;pointer-events:none;animation:fnPt 2.2s ease-out forwards}
 .fnl-ptbadge.miss{background:rgba(220,53,69,.92)}
 @keyframes fnPt{0%{transform:translate(-50%,10px) scale(.7);opacity:0}12%{transform:translate(-50%,0) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-40px) scale(1);opacity:0}}
@@ -2192,6 +2219,8 @@ h2+.search-hit{border-top:0}
 .model-val.mr{text-align:right}
 .model-val.mlean{color:var(--text)}
 .sim-btn{display:block;margin:4px auto 0;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:3px 9px;font:600 11px var(--font-body);letter-spacing:0;text-transform:none;cursor:pointer}
+.fn-tape-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.fn-sim{min-height:44px;padding:0 4px;background:none;border:none;color:#fff;font:600 13px var(--font-body);cursor:pointer}
 #sim-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #sim-overlay.open{display:flex}
 #sim-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:85vh;display:flex;flex-direction:column}
@@ -2871,13 +2900,14 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   </div>
 </div>
 <div class="fn-mode" id="fnMode">
-  <button type="button" class="fn-close" onclick="closeFN()" aria-label="Close">✕</button>
+  <button type="button" class="fn-close" onclick="fnClose()" aria-label="Close">✕</button>
   <button type="button" class="fn-tvpre" id="fn-tvpre" onclick="fnPreTv()" title="TV party mode" aria-label="TV party mode">📺</button>
   <div id="fnWaitBody"><div class="fnw-dot" aria-hidden="true"></div><h2 class="fnw-h">Nothing is live right now</h2>
     <p class="fnw-next" id="fnw-next"></p><p class="fnw-cd" id="fnw-cd"></p>
     <p class="fnw-hd">On fight night, here:</p>
     <ul class="fnw-list"><li>Results as each fight ends, and the points they earned you</li><li>Who in your room called it, and the standings as they move</li><li>Your scorecard, round calls, bingo and reactions</li><li>TV mode, for the big screen</li></ul>
-    <button class="cd-cta" id="fnw-picks" type="button" onclick="fnWaitPicks()">Make my picks</button></div>
+    <button class="cd-cta" id="fnw-picks" type="button" onclick="fnWaitPicks()">Make my picks</button>
+    <button class="fnd-close" id="fnw-other" type="button" hidden></button></div>
   <div id="fnPreBody">
     <div class="fn-ev" id="fn-ev"></div>
     <div class="fn-prog" id="fn-prog" role="group" aria-label="Fights on this card"></div>
@@ -2888,14 +2918,17 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fn-picked-lbl" id="fn-picked-lbl"></div>
     <div class="fn-extras" id="fn-extras"></div>
     <div class="fn-info" id="fn-tape"></div>
-    <div class="fn-bold" id="fn-bold" hidden></div>
-    <div class="fn-bold fn-survivor" id="fn-survivor" hidden></div>
     <div class="fn-foot">
       <div class="fn-nav"><button type="button" class="fn-nb fn-prev" id="fn-prev" onclick="fnNav(-1)" aria-label="Previous fight">←</button><button type="button" class="fn-nb fn-next" id="fn-next" onclick="fnNext()">Next fight →</button></div>
       <div class="fn-ctr"><span id="fn-ctr"></span><button type="button" class="fn-review" id="fn-review" onclick="fnDone(true)" hidden>Review my card</button></div>
     </div>
   </div>
   <div id="fnDoneBody"></div>
+  <!-- One per card, not per fight, so they wait here once you're done picking. -->
+  <div id="fnDoneMore">
+    <details class="fnd-more" id="fnd-bold" hidden><summary></summary><div class="fn-bold" id="fn-bold" hidden></div></details>
+    <details class="fnd-more" id="fnd-survivor" hidden><summary></summary><div class="fn-bold fn-survivor" id="fn-survivor" hidden></div></details>
+  </div>
   <div id="fnLiveBody">
     <div class="fnl-hdr">
       <span class="fnl-live-dot">LIVE</span>
@@ -3045,7 +3078,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <p id="acctDesc">Make picks, join rooms and keep your stats on any phone.</p>
     <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b>
       <button type="button" class="acct-out" id="acctOutBtn" onclick="acctSignOut()">Sign out</button></div>
-    <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()">
+    <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()" onkeydown="if(event.key==='Enter'&&!_acctIsReview(this.value))acctSend()">
     <div class="nm-err" id="acctErr"></div>
     <label class="acct-agree"><input type="checkbox" id="acctAgree" onchange="document.getElementById('acctErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
     <button class="nm-btn" id="acctSendBtn" onclick="acctSend()">Email me a code</button>
@@ -3054,9 +3087,9 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <button class="nm-btn" id="acctPassBtn" onclick="acctPassSignIn()">Sign in</button>
     </div>
     <div id="acctCodeWrap" style="display:none">
-      <input class="nm-input" id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from email" maxlength="10" aria-label="Verification code from email" style="margin-top:12px" oninput="document.getElementById('acctErr').style.display='none'">
+      <input class="nm-input" id="acctCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from email" maxlength="10" aria-label="Verification code from email" style="margin-top:12px" oninput="document.getElementById('acctErr').style.display='none';acctCodeIn(event)" onkeydown="if(event.key==='Enter')acctVerify()">
       <button class="nm-btn" id="acctVerifyBtn" onclick="acctVerify()">Verify code</button>
-      <button class="nm-del-link" onclick="acctSend()">Resend code</button>
+      <div class="acct-alt"><button type="button" class="nm-del-link" id="acctResend" onclick="acctSend()">Send a new code</button><button type="button" class="nm-del-link" onclick="acctOtherEmail()">Use another email</button></div>
     </div>
   </div>
 </div>
@@ -3096,9 +3129,9 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     </div>
     <div id="roomForms" style="display:none">
       <div class="rm-sec"><h4 class="rm-sec-h" id="roomJoinH">Join a room</h4>
-        <div class="room-form"><input class="nm-input" id="roomJoinCode" placeholder="Code or password" maxlength="14" autocapitalize="characters" autocomplete="off" aria-labelledby="roomJoinH"><button class="nm-btn" onclick="roomJoinSubmit()">Join</button></div></div>
+        <div class="room-form"><input class="nm-input" id="roomJoinCode" placeholder="Code or password" maxlength="14" autocapitalize="characters" autocomplete="off" aria-labelledby="roomJoinH" onkeydown="if(event.key==='Enter')roomJoinSubmit()"><button class="nm-btn" onclick="roomJoinSubmit()">Join</button></div></div>
       <div class="rm-sec"><h4 class="rm-sec-h" id="roomNewH">Start a room</h4>
-        <div class="room-form"><input class="nm-input" id="roomNewName" placeholder="Room name" maxlength="40" autocomplete="off" aria-labelledby="roomNewH"><button class="nm-btn" onclick="roomCreateSubmit()">Create</button></div></div>
+        <div class="room-form"><input class="nm-input" id="roomNewName" placeholder="Room name" maxlength="40" autocomplete="off" aria-labelledby="roomNewH" onkeydown="if(event.key==='Enter')roomCreateSubmit()"><button class="nm-btn" onclick="roomCreateSubmit()">Create</button></div></div>
     </div>
   </div>
 </div>
@@ -3634,6 +3667,7 @@ try{
 var _authReady=_ensureAuth().catch(function(){var id=null;try{id=localStorage.getItem("ufc_uid");}catch(e){}if(!id){id=(typeof crypto!=="undefined"&&crypto.randomUUID)?crypto.randomUUID():"u"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("ufc_uid",id);}catch(e){}}USER_ID=id;_sbToken=null;return USER_ID;});
 _authReady.then(function(){if(_hashSignIn&&typeof _postSignIn==="function")_postSignIn(_hashPrevId,null);});
 _authReady.then(function(){if(!_hashSignIn&&typeof _checkTerms==="function")_checkTerms();});
+_authReady.then(function(){if(!_hashSignIn&&typeof _otpResume==="function")setTimeout(_otpResume,400);});
 var VAPID_PUBLIC_KEY="BDsk51TS3jHISYUwDIyiAayIq5-W1U8RqZsBdAbIZ45aKurpDIwIsCjImxF8g5zUQnIhn2kIIWTYf6BbNA_swGU";
 var userEmoji="🥊";
 try{userEmoji=localStorage.getItem("ufc_emoji")||"🥊";}catch(e){}
@@ -4113,6 +4147,8 @@ function _botLeague(rows){
 function _botContext(){
   return _botHist.slice(-BOT_TURNS).map(function(h){return {role:h.role,text:String(h.text).slice(0,BOT_TURN_MAX)};});
 }
+// A question that got no answer goes back in the box, so trying again is one tap.
+function _botGiveBack(q){var i=document.getElementById("botInput");if(i&&!i.value)i.value=q;}
 function sendBot(){
   if(_botBusy)return;
   var input=document.getElementById("botInput");
@@ -4143,14 +4179,15 @@ function sendBot(){
       if(res.status===401)msg="Sign-in expired. Reopen the app and try again.";
       if(res.status===502&&res.data&&res.data.code==="unverified-answer")msg="I couldn’t verify the details in that answer against the card data. Please try again.";
       else if(res.status===502&&res.data&&res.data.error==="overloaded")msg="The AI service is busy right now. Try again in a moment.";
-      wait.classList.remove("loading");wait.textContent=msg;return;
+      wait.classList.remove("loading");wait.textContent=msg;_botGiveBack(q);return;
     }
     wait.classList.remove("loading");wait.textContent=text;_aiSourceLinks(wait,res.data.sources);
     _botHist.push({role:"user",text:q},{role:"bot",text:text,sources:res.data.sources||[]});
   }).catch(function(err){
     if(requestId!==_botRequestId)return;
     wait.classList.remove("loading");
-    wait.textContent=(err&&err.name==="AiConsentError")?"AI features are off. Turn them on to ask FightBot.":(err&&err.name==="AbortError")?"That took too long. Try again.":"Sorry, I couldn't answer that just now. Try again.";
+    wait.textContent=(err&&err.name==="AiConsentError")?"AI features are off. Turn them on to ask FightBot.":navigator.onLine===false?"You're offline. Ask again once you're back.":(err&&err.name==="AbortError")?"That took too long. Try again.":"Sorry, I couldn't answer that just now. Try again.";
+    _botGiveBack(q);
   }).finally(function(){
     clearTimeout(to);
     if(requestId!==_botRequestId)return;
@@ -4416,7 +4453,7 @@ function renderParlayBuilder(ev){
   var sum=document.createElement("div");sum.className="pl-sum";
   if(!legs.length){
     var e=document.createElement("div");e.className="pl-empty";
-    e.textContent="Pick two or more corners to see the combined odds.";
+    e.textContent="Pick two or more fighters to see the combined odds.";
     sum.appendChild(e);host.appendChild(sum);return;
   }
   var c=parlayCombine(legs);
@@ -4569,7 +4606,7 @@ function fmtUpdated(s){
   if(isNaN(d))return s;
   var now=new Date(),diff=now-d,mins=Math.floor(diff/MIN_MS),hrs=Math.floor(diff/HOUR_MS),days=Math.floor(diff/DAY_MS);
   var t=d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
-  if(mins<2)return"Just now";
+  if(mins<2)return"just now";
   if(mins<60)return mins+" min ago";
   if(hrs<2)return"1 hr ago";
   if(hrs<24)return hrs+" hrs ago";
@@ -4711,6 +4748,21 @@ function _reconcilePickOrder(){
   if(moved)save();if(movedM)saveMethod();if(movedC)saveConf();
 }
 // pick-reconcile:end
+// A pick on a bout that got a new opponent stays under the old pairing, so the
+// new bout just looks unpicked. This says why: the line for Quick Pick, or "".
+function _fnSwap(ev,f){
+  var out="";
+  Object.keys(preds).some(function(k){
+    var p=k.split("|");if(p.length!==3||p[0]!==ev.date)return false;
+    var a=nmEq(p[1],f.f1.n)||nmEq(p[1],f.f2.n),b=nmEq(p[2],f.f1.n)||nmEq(p[2],f.f2.n);
+    if(a===b)return false;
+    var gone=a?p[2]:p[1],kept=a?p[1]:p[2],now=nmEq(kept,f.f1.n)?f.f2.n:f.f1.n;
+    // A one-night tournament can book a fighter twice: not a change of opponent.
+    if(ev.fights.some(function(x){return pk(ev,x)===k;}))return false;
+    out="New opponent: "+shortNm(now)+" is in for "+shortNm(gone)+". You had "+shortNm(preds[k])+".";return true;
+  });
+  return out;
+}
 
 function _sbHeaders(){return{apikey:SUPABASE_ANON,Authorization:_authBearer(),"Content-Type":"application/json"};}
 // Every UFC read/delete of `picks` carries this: the table also holds other
@@ -4861,8 +4913,10 @@ function syncAllPicks(){
     var items=[],dates=[];
     EVENTS.forEach(function(ev){ev.fights.forEach(function(fight){if(fight&&fight.f1&&fight.f2&&preds[pk(ev,fight)]&&ev.date>=PICKS_CUTOFF){items.push({ev:ev,f:fight});if(dates.indexOf(ev.date)<0)dates.push(ev.date);}});});
     if(!items.length)return;
+    var was=Object.assign({},_baseMap());
     return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
     if(!Array.isArray(rows)){console.warn("syncAllPicks: couldn't read stored picks; nothing sent");return;}
+    if(pickReadAgain(items,items=pickReadFresh(items,rows,was,_baseMap(),preds),preds,_unsentMap()).length)_wifiLater(1000);
     var plan=startupSyncPlan(items,rows,_unsentMap(),preds,_baseMap()),kept=0;
     plan.done.forEach(function(x){var k=pk(x.ev,x.f);pickStored(k,pickUnsent(k),null);pickSentNote(k,true,preds[k]);});
     plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
@@ -5468,18 +5522,10 @@ function heroCta(){
     var run=ev.fights.slice().reverse();
     for(var j=0;j<run.length;j++){
       var mf=run[j],mk=pk(ev,mf);
-      if(!mf.winner&&!fightLocked(ev,mf)&&preds[mk]&&!preds_method[mk]){_fnJumpTo(ev,mf);return;}
+      if(!mf.winner&&!fightLocked(ev,mf)&&preds[mk]&&!preds_method[mk]){_fnJumpTo(ev,mf,"method");return;}
     }
   }
-  openFN(ev);
-  // FN Mode opens on the card's first bout; jump to the first one still open
-  // and unpicked, so "Finish your picks" lands where the work is.
-  if(act==="pick"&&!fnLive){
-    for(var i=0;i<fnFights.length;i++){
-      var f=fnFights[i];
-      if(!f.winner&&!preds[pk(ev,f)]&&!fightLocked(ev,f)){fnIdx=i;updateFN();break;}
-    }
-  }
+  openFN(ev);   // lands on the first fight still open and unpicked
 }
 // ---- The Picks tab's sheet ----
 // The card it shows: the next one not over (or the one running now); with no
@@ -5495,10 +5541,11 @@ function _myPickKey(ev,f){var k=pk(ev,f),kr=ev.date+"|"+f.f2.n+"|"+f.f1.n;return
 // FN Mode's pick view on one bout of a card. On a live card openFN shows the
 // watch-along view, which follows the fight in progress and can't pick, so
 // switch to the pick view for the bout the user tapped.
-function _fnJumpTo(ev,f){
+function _fnJumpTo(ev,f,want){
   openFN(ev);
   if(fnLive){fnLive=false;fnAutoFollow=true;document.getElementById("fnMode").classList.remove("fn-mode-live");}
   for(var i=0;i<fnFights.length;i++){if(fnFights[i]===f){fnIdx=i;break;}}
+  _fnGap=_fnNeeds("pick",f)?"pick":want||null;
   updateFN();
 }
 function openPicksSheet(){
@@ -5509,6 +5556,13 @@ function closePicksSheet(){
   var m=document.getElementById("picksSheet");if(m)m.classList.remove("open");
   _tabPicks=false;_syncTabs();
 }
+// What a finished fight paid, by the board's own rule, and whether it was right.
+function _psResult(st,p,res){
+  var ok=nmEq(res.winner,p.pick),pts=pickPts(p,res);
+  st.textContent=(ok?"✓ ":"✗ ")+(pts>0?"+":pts<0?"−":"")+Math.abs(pts);st.classList.add(ok?"win":"loss");
+  st.setAttribute("aria-label",(ok?"Right, ":"Wrong, ")+pts+(Math.abs(pts)===1?" point":" points"));
+  return ok;
+}
 function renderPicksSheet(){
   if(document.body.classList.contains("sport-other")&&typeof renderSportPicksSheet==="function"){renderSportPicksSheet();return;}
   var ev=_picksCard(),list=document.getElementById("psList"),sum=document.getElementById("psSum");
@@ -5517,11 +5571,11 @@ function renderPicksSheet(){
   if(!ev){title.textContent="Your Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
   title.textContent=ev.name;
   when.textContent=new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+(ev.time?" · Main card "+localClock(ev,ev.time):"");
-  var picked=0,open=0,right=0,done=0,firstOpen=null;
+  var picked=0,open=0,right=0,done=0,firstOpen=null,firstHow=null;
   ev.fights.forEach(function(f){
     var ak=_myPickKey(ev,f),mine=ak?preds[ak]:"",decided=boutDecided(f),locked=!decided&&fightLocked(ev,f);
     if(mine)picked++;
-    if(!mine&&!decided&&!locked){open++;if(!firstOpen)firstOpen=f;}
+    if(!mine&&!decided&&!locked){open++;firstOpen=f;}   // main event first, so the last one found fights first
     var row=document.createElement(!decided&&!locked?"button":"div");row.className="ps-row";
     var lbl=document.createElement("span");lbl.className="ps-lbl";
     lbl.textContent=f.lbl==="Main Event"?"Main Event":f.lbl==="Co-Main"?"Co-Main":(f.wc||"");
@@ -5537,11 +5591,13 @@ function renderPicksSheet(){
     var st=document.createElement("span");st.className="ps-st";
     if(decided){
       if(!f.winner){st.textContent=_noWinnerLbl(f);}
-      else if(mine){var ok=nmEq(f.winner,mine);done++;if(ok)right++;st.textContent=ok?"✓ Correct":"✗ Wrong";st.classList.add(ok?"win":"loss");}
+      else if(mine&&pickSendState(ak)==="missed"){st.textContent="Didn't count";}
+      else if(mine){done++;if(_psResult(st,{pick:mine,method:preds_method[ak]||"",confidence:preds_conf[ak]||0,event_date:ev.date},{winner:f.winner,method:f.method,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
+    else if(mine&&ak&&!preds_method[ak]){st.textContent="+ How ›";st.classList.add("todo");firstHow=f;}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
-    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent);row.onclick=function(){closePicksSheet();_fnJumpTo(ev,f);};}
+    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();_fnJumpTo(ev,f);};}
     list.appendChild(row);
   });
   var used=locksOn(ev.date)?cardLocksUsed(ev):0;
@@ -5553,6 +5609,9 @@ function renderPicksSheet(){
   if(open&&firstOpen){
     cta.hidden=false;cta.textContent=picked?"Finish your picks":"Make your picks";
     cta.onclick=function(){closePicksSheet();_fnJumpTo(ev,firstOpen);};
+  }else if(firstHow){
+    cta.hidden=false;cta.textContent="Finish your methods";
+    cta.onclick=function(){closePicksSheet();_fnJumpTo(ev,firstHow,"method");};
   }
 }
 // The full My Picks panel on the home screen (every card, past included).
@@ -6359,7 +6418,18 @@ setInterval(function(){
   s.addEventListener("animationend",function(){s.remove();});
   wrap.appendChild(s);
 },2600);
-function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.toggle("top",!!document.querySelector(".lb-trash-sheet.open,.lb-wheel-sheet.open"));t.classList.add("show");setTimeout(function(){t.classList.remove("show");},2500);}
+// Up top wherever the bottom of the screen holds the buttons. Each message gets
+// its own full time: an earlier one's timer used to cut the next one short.
+var _toastT=null;
+function toast(msg){
+  var t=document.getElementById("toast");t.textContent=msg;
+  t.classList.toggle("top",!!document.querySelector(".lb-trash-sheet.open,.lb-wheel-sheet.open,#fcg-overlay.open,.fn-mode.open:not(.fn-mode-live)"));
+  t.classList.add("show");clearTimeout(_toastT);
+  _toastT=setTimeout(function(){t.classList.remove("show");},Math.max(2500,String(msg).length*60));
+}
+// What the pick screen already shows (the outline, the lit method, the gold
+// lock) isn't said again over its buttons.
+function _pickToast(msg){if(typeof fnModeOpen==="function"&&fnModeOpen()&&!fnLive)return;if(document.querySelector("#fcg-overlay.open"))return;toast(msg);}
 
 // An event is over when its MAIN EVENT has a winner (fights[0] — cards are
 // main-event-first). Results are authoritative over the clock: start times for
@@ -6707,11 +6777,11 @@ function _pickNeedsAccount(cb){
   openAcct();
   if(_lostEmail()){document.getElementById("acctTitle").textContent="Sign Back In to Pick";document.getElementById("acctDesc").textContent=LOST_LINE;return true;}
   document.getElementById("acctTitle").textContent="Sign In to Pick";
-  document.getElementById("acctDesc").textContent="Picks are for email accounts. Enter your email and we'll send a one-time code. Your picks and your spot on the board follow you to any phone.";
+  document.getElementById("acctDesc").textContent="Enter your email and we'll send a one-time code. No password, and your picks follow you to any phone.";
   return true;
 }
 function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName){cb();return;}
-  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
+  document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display=_sessEmail()?"none":"";
   // Pre-select current emoji if set
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
   document.getElementById("nmBg").classList.add("open");document.getElementById("nmInput").focus();window._pp=cb;}
@@ -6896,8 +6966,49 @@ function openAcct(why){
   document.getElementById("acctPass").value="";_acctReviewSync();
   document.getElementById("acctCode").value="";
   document.getElementById("acctAgree").checked=false;
+  _acctStep(false);
   _signOutSure=false;var ob=document.getElementById("acctOutBtn");if(ob){ob.disabled=false;ob.textContent="Sign out";}
   document.getElementById("acctBg").classList.add("open");
+  if(!em&&_otpWaiting())_acctStep(true);
+}
+// One step at a time: once a code is on its way, the email, the Terms box and
+// their red button make room for the code. The address stays on the phone for
+// ten minutes, because going to read the email can close the app: the sheet
+// comes back at the code instead of asking for a second one.
+var OTP_WAIT_MS=10*60*1000;
+function _otpSave(p){try{if(p)localStorage.setItem("ufc_otp",JSON.stringify({email:p.email,type:p.type,at:Date.now()}));else localStorage.removeItem("ufc_otp");}catch(e){}}
+function _otpWaiting(){
+  if(_acctPending)return true;
+  try{var o=JSON.parse(localStorage.getItem("ufc_otp")||"null");
+    if(o&&o.email&&o.type&&Date.now()-o.at>=0&&Date.now()-o.at<OTP_WAIT_MS){_acctPending={email:o.email,type:o.type};return true;}
+    if(o)localStorage.removeItem("ufc_otp");
+  }catch(e){}
+  return false;
+}
+function _acctStep(on){
+  document.getElementById("acctBg").classList.toggle("code-step",!!on);
+  document.getElementById("acctCodeWrap").style.display=on?"block":"none";
+  _acctCodeLen=String(document.getElementById("acctCode").value||"").trim().length;
+  if(!on)return;
+  document.getElementById("acctEmail").value=_acctPending.email;
+  document.getElementById("acctAgree").checked=true;   // no code goes out without the tick
+  document.getElementById("acctDesc").textContent="We emailed a code to "+_acctPending.email+". It can take a minute, and it may land in junk.";
+}
+// Back from the email app after the phone closed this one: pick up at the code.
+function _otpResume(){if(!_sessEmail()&&_otpWaiting()&&!(typeof _anyOverlayOpen==="function"&&_anyOverlayOpen()))openAcct();}
+function acctOtherEmail(){
+  _acctPending=null;_otpSave(null);_acctStep(false);
+  var vb=document.getElementById("acctVerifyBtn");vb.disabled=false;vb.textContent="Verify code";
+  document.getElementById("acctErr").style.display="none";
+  document.getElementById("acctDesc").textContent="Enter your email and we'll send a one-time code. No password.";
+  var e=document.getElementById("acctEmail");e.value="";e.focus();
+}
+// A code pasted in, or filled from the email by the phone, lands all at once:
+// check it straight away. Typed codes wait for the button (or Enter).
+var _acctCodeLen=0;
+function acctCodeIn(e){
+  var n=String(e.target.value||"").trim().length,jump=n-_acctCodeLen;_acctCodeLen=n;
+  if(jump>=6&&/^\d+$/.test(e.target.value.trim()))acctVerify();
 }
 function closeAcct(){document.getElementById("acctBg").classList.remove("open");if(_acctHoldsPick){_acctHoldsPick=false;window._pp=null;}}
 function acctSend(){
@@ -6910,13 +7021,13 @@ function acctSend(){
   if(_acctIsReview(email)){_acctReviewSync();return;}   // the App Review account signs in with its password
   var btn=document.getElementById("acctSendBtn");btn.disabled=true;btn.textContent="Sending…";
   var done=function(type){
-    _acctPending={email:email,type:type};
+    _acctPending={email:email,type:type};_otpSave(_acctPending);
     btn.disabled=false;btn.textContent="Email me a code";
-    document.getElementById("acctCodeWrap").style.display="block";
+    _acctStep(true);_acctCodeLen=0;document.getElementById("acctCode").value="";
     document.getElementById("acctCode").focus();
-    toast("Code sent — check your email");
+    toast("Code sent. Check your email");
   };
-  var fail=function(){btn.disabled=false;btn.textContent="Email me a code";errEl.textContent="Couldn't send the code — try again in a minute";errEl.style.display="block";};
+  var fail=function(){btn.disabled=false;btn.textContent="Email me a code";errEl.textContent="Couldn't send the code. Try again in a minute.";errEl.style.display="block";};
   if(_acctMode==="link"&&_sbToken){
     // Attach the email to the current anonymous user (uid unchanged). If the
     // email already has an account, fall back to signing in to that account.
@@ -6990,7 +7101,7 @@ function _acctReviewSync(){
   var pw=document.getElementById("acctPassWrap"),sb=document.getElementById("acctSendBtn");
   if(pw)pw.style.display=on?"block":"none";
   if(sb)sb.style.display=on?"none":"";
-  if(on)document.getElementById("acctCodeWrap").style.display="none";
+  if(on)_acctStep(false);
 }
 function acctPassSignIn(){
   var email=(document.getElementById("acctEmail").value||"").trim().toLowerCase();
@@ -7021,22 +7132,27 @@ function acctVerify(){
   if(!_acctPending)return;
   var code=(document.getElementById("acctCode").value||"").trim();
   var errEl=document.getElementById("acctErr");errEl.style.display="none";
-  if(!code)return;
-  var btn=document.getElementById("acctVerifyBtn");btn.disabled=true;btn.textContent="Verifying…";
+  var btn=document.getElementById("acctVerifyBtn");
+  if(!code||btn.disabled)return;
+  btn.disabled=true;btn.textContent="Verifying…";
   var hdrs={apikey:SUPABASE_ANON,"Content-Type":"application/json"};
   if(_acctPending.type==="email_change")hdrs.Authorization=_authBearer();
-  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:hdrs,body:JSON.stringify({type:_acctPending.type,email:_acctPending.email,token:code,gotrue_meta_security:{}})})
+  // Held here: "Use another email" can clear _acctPending while this is out.
+  // The answer is then for a sign-in they walked away from, so it's dropped.
+  var ask=_acctPending;
+  fetch(SUPABASE_URL+"/auth/v1/verify",{method:"POST",headers:hdrs,body:JSON.stringify({type:ask.type,email:ask.email,token:code,gotrue_meta_security:{}})})
     .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&(j.msg||j.error_description))||"verify "+r.status);return j;});})
     .then(function(raw){
-      var prevId=USER_ID,email=_acctPending.email;
+      if(_acctPending!==ask)return;
+      var prevId=USER_ID,email=ask.email;
       if(raw.access_token)_adoptSession(raw,null);
       btn.disabled=false;btn.textContent="Verify code";
-      _acctPending=null;
+      _acctPending=null;_otpSave(null);
       _acctHoldsPick=false;   // verified: the held pick goes through in _postSignIn
       closeAcct();
       _postSignIn(prevId,email);
     })
-    .catch(function(){btn.disabled=false;btn.textContent="Verify code";errEl.textContent="Wrong or expired code — try again";errEl.style.display="block";});
+    .catch(function(){if(_acctPending!==ask)return;btn.disabled=false;btn.textContent="Verify code";errEl.textContent="That code is wrong or has expired. Check it, or send a new one.";errEl.style.display="block";});
 }
 // Which Terms the account agreed to, and when: kept on this device and on the
 // account's own login (Supabase user metadata, owner-only, erased with the
@@ -7094,6 +7210,7 @@ function _postSignIn(prevId,email){
   // After the email is saved: _claimInvite needs _sessEmail() to be true.
   if(typeof _claimInvite==="function")_claimInvite();   // finish an invite link that arrived before the email
   var changed=(prevId&&USER_ID&&prevId!==USER_ID)||(!userName&&!!USER_ID);
+  var newbie=!userName;   // stays true when the account has no name of its own either
   // Cleared HERE rather than in finish(): a different account is a different
   // set of answers, and finish() does not run until the profile fetch settles.
   // The account modal has already closed by then, so a toggle during a slow
@@ -7129,7 +7246,7 @@ function _postSignIn(prevId,email){
     fetchCommunityPicks();
     var lbPanel=document.getElementById("lbPanel");
     if(lbPanel&&lbPanel.classList.contains("open"))loadLeaderboard(false);
-    toast(changed?"Signed in — picks restored!":"Email linked — picks protected!");
+    toast(newbie?"You're in!":changed?"Signed in, and your picks are back":"Email linked, so your picks are safe");
   };
   if(changed){
     // Signed into a different identity: restore its name + avatar from its picks
@@ -7137,7 +7254,7 @@ function _postSignIn(prevId,email){
       .then(function(r){return r.ok?r.json():[];})
       .then(function(rows){
         if(rows&&rows[0]&&rows[0].nickname){
-          userName=rows[0].nickname;
+          userName=rows[0].nickname;newbie=false;
           try{localStorage.setItem("ufc_name",userName);}catch(e){}if(typeof _syncProfile==="function")_syncProfile();
           var _e=splitNick(userName).emoji;
           if(_e){userEmoji=_e;try{localStorage.setItem("ufc_emoji",userEmoji);}catch(e){}}
@@ -7692,7 +7809,7 @@ function pick(idx,side){
     var old=preds[key]||null;
     preds[key]=f.n;
     _cpDelta(item.ev,item.fight,old,f.n);
-    save();render();updatePicksWidget();updateFN();toast("Picked: "+shortNm(f.n));syncPick(item.ev,item.fight,true);
+    save();render();updatePicksWidget();updateFN();_pickToast("Picked: "+shortNm(f.n));syncPick(item.ev,item.fight,true);
   });
 }
 
@@ -7705,7 +7822,7 @@ function setPickMethod(ev,fight,mv){
   if(!preds[k]||_pickNeedsAccount(null))return;
   preds_method[k]=preds_method[k]===mv?"":mv;
   saveMethod();render();updatePicksWidget();
-  toast(preds_method[k]?"Method: "+mv:"Method cleared");
+  _pickToast(preds_method[k]?"Method: "+mv:"Method cleared");
   syncPick(ev,fight);
 }
 // Locks in play on this card: picked bouts carrying a lock (see LOCKS_PER_CARD).
@@ -7721,11 +7838,11 @@ function toggleLock(ev,fight){
   if(_pickNeedsAccount(null))return;
   if((preds_conf[k]||0)>0){preds_conf[k]=0;}
   else{
-    if(cardLocksUsed(ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card — unlock one first");return;}
+    if(cardLocksUsed(ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
     preds_conf[k]=1;
   }
   saveConf();render();
-  toast(preds_conf[k]?"🔒 Locked: "+shortNm(preds[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")":"Lock removed");
+  _pickToast(preds_conf[k]?"🔒 Locked: "+shortNm(preds[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")":"Lock removed");
   syncPick(ev,fight);
 }
 
@@ -7867,11 +7984,13 @@ function openFN(evArg){
   // Show the card in chronological order (opener first, main event last) so the live
   // counter reads "1 of N" at the first fight. Copy before reversing — ev.fights is the
   // source of truth for the main card view and must stay main-event-first.
-  fnFights=ev.fights.slice().reverse();fnEv=ev;fnPickedAny=false;
+  fnFights=ev.fights.slice().reverse();fnEv=ev;fnPickedAny=false;_fnGap=null;_fnAuto(false);
   fnLive=fnIsLive(ev);fnAutoFollow=true;fnWait(false);fnDone(false);
   // Treat fights already resolved when the screen opens as "seen" — don't replay points badges for them.
   _fnRevealed={};fnFights.forEach(function(f){if(f.winner)_fnRevealed[pk(ev,f)]=true;});
   fnIdx=fnLive?Math.max(0,_liveFightIdx(fnFights)):0;
+  // Straight to the first fight without a pick, whichever button opened it.
+  if(!fnLive)for(var gi=0;gi<fnFights.length;gi++)if(_fnNeeds("pick",fnFights[gi])){fnIdx=gi;_fnGap="pick";break;}
   var m=document.getElementById("fnMode");
   m.classList.toggle("fn-mode-live",fnLive);
   if(fnLive){loadLeaderboard(true);}  // populate _lbSorted + _fnPicksByFight for the live view
@@ -7902,8 +8021,16 @@ function _fnWaitTick(){
   document.getElementById("fnw-cd").textContent=over?"The next one shows here once it's announced.":
     new Date(fnEv.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+(left>0?" · "+(d>1?"in "+d+" days":d===1?"tomorrow":"starts in "+(h?h+(h===1?" hour":" hours"):mi+" min")):"");
   var n=fnFights.length,done=fnFights.filter(function(f){return preds[pk(fnEv,f)];}).length,b=document.getElementById("fnw-picks");
+  // Another promotion's card can come first.
+  var so=typeof sportSooner==="function"?sportSooner():null,ob=document.getElementById("fnw-other");
+  ob.hidden=!so;
+  if(so){ob.textContent=so.name+" is up first: "+new Date(so.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" →";ob.onclick=function(){closeFN();setSport(so.id);goTab("cards");};}
   b.hidden=over;b.textContent=done>=n?"See my picks":done?"Finish my picks ("+done+" of "+n+")":"Make my picks";
 }
+// Picking a later fight from Live comes back to Live, not to the home screen.
+var _fnBack=false;
+function fnLivePick(f){_fnJumpTo(fnEv,f,"method");_fnGap=null;_fnBack=true;}
+function fnClose(){var ev=fnEv;if(_fnBack&&fnIsLive(ev)&&!fnLive){closeFN();openFN(ev);}else closeFN();}
 function fnWaitPicks(){fnWait(false);updateFN();_fnGo("pick");}
 function closeFN(){
   var m=document.getElementById("fnMode");
@@ -7911,11 +8038,11 @@ function closeFN(){
   if(typeof tvToggle==="function")tvToggle(false);
   if(typeof anStop==="function")anStop();
   m.classList.remove("open");m.classList.remove("fn-mode-live");unlockScroll();
-  fnLive=false;fnAutoFollow=true;_fnPreShown=null;
+  fnLive=false;fnAutoFollow=true;_fnPreShown=null;_fnAuto(false);_fnBack=false;
   var fl=document.getElementById("fnl-floats");if(fl)fl.innerHTML="";
   if(fnPickedAny){render();updatePicksWidget();}
 }
-function fnNav(dir){fnDone(false);fnIdx=Math.max(0,Math.min(fnFights.length-1,fnIdx+dir));updateFN();}
+function fnNav(dir){_fnGap=null;fnDone(false);fnIdx=Math.max(0,Math.min(fnFights.length-1,fnIdx+dir));updateFN();}
 function fnPick(side){
   if(!fnFights.length)return;
   var f=fnFights[fnIdx];if(f.winner)return;
@@ -7961,7 +8088,7 @@ function updateFNPre(){
     lbl.textContent=fnLocked?"🔒 Locked: "+shortNm(myPick):"";
   } else {
     w1.className="fn-ft";w2.className="fn-ft fnr";
-    hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":"Tap a fighter to pick · Swipe to pick";
+    hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":_fnSwap(fnEv,f)||"Tap a fighter to pick · Swipe to pick";
     lbl.textContent="";
   }
   _fnExtras(f,myPick,fnLocked||!!f.winner);
@@ -8094,7 +8221,10 @@ function _fnInfo(f){
   }
   var tape=mk("div","fnl-tape"),rows=_tapeRows(f,{odds:!hasOdds,model:true,age:true,form:true});
   if(rows.length){
-    tape.appendChild(mk("div","fnl-tape-hdr","Tale of the Tape"));
+    var th=mk("div","fnl-tape-hdr fn-tape-hd");th.appendChild(mk("span",null,"Tale of the Tape"));
+    // The sim is one tap from the pick it's meant to help with.
+    if(typeof modelEdge==="function"&&modelEdge(f)){var sm=mk("button","fn-sim","🎲 Sim it");sm.type="button";sm.onclick=function(){openSim(f,fnEv);};th.appendChild(sm);}
+    tape.appendChild(th);
     _tapeAppend(tape,rows);_tapeRatesNotes(tape,f,rows);tbox.appendChild(tape);
   }
   if(typeof clashInto==="function")clashInto(tbox,f);
@@ -8279,6 +8409,25 @@ function fnCardSum(ev){
   return o;
 }
 var _fnDoneOn=false;
+// The bold call and the survivor pick sat under every fight's stats, where
+// nobody found them. Their folded rows say what's in them; one with nothing to
+// offer (a pool only the host can start) stays away.
+function _fnMoreSync(){
+  [["bold","fn-bold"],["survivor","fn-survivor"]].forEach(function(x){
+    var d=document.getElementById("fnd-"+x[0]),el=document.getElementById(x[1]);if(!d||!el)return;
+    var said=el.querySelector(".bc-said"),mine=el.querySelector(".sv-sel option"),live=!!el.querySelector("button,select,.sv-list");
+    var t=x[0]==="bold"?(said?"🎯 Your bold call: "+said.textContent:"🎯 Make a bold call for your room")
+      :el.querySelector(".sv-sel")?"🛡️ Survivor · "+(/^Your pick/.test(mine.textContent)?mine.textContent:"pick one fighter to win")
+      :el.querySelector(".sv-sum")?"🛡️ Survivor pool":"🛡️ Start a survivor pool";
+    d.hidden=el.hidden||!live;d.querySelector("summary").textContent=t;
+  });
+}
+document.querySelectorAll(".fnd-more").forEach(function(d){d.addEventListener("toggle",function(){
+  if(!d.open)return;
+  document.querySelectorAll(".fnd-more").forEach(function(o){if(o!==d)o.open=false;});
+  d.scrollIntoView({block:"nearest"});
+});});
+if("MutationObserver" in window){var _fnMoreMo=new MutationObserver(_fnMoreSync);["fn-bold","fn-survivor"].forEach(function(id){_fnMoreMo.observe(document.getElementById(id),{childList:true,attributes:true,attributeFilter:["hidden"]});});}
 function _fnFace(id,n){
   var el=document.getElementById(id);if(!el||el.dataset.fn===n)return;
   el.dataset.fn=n;
@@ -8304,7 +8453,7 @@ function fnFlowRender(f){
       b.setAttribute("aria-label","Fight "+(i+1)+" of "+n+", "+shortNm(x.f1.n)+" vs "+shortNm(x.f2.n)+": "+(p?"picked "+shortNm(p)+(lk?", locked":""):shut?"closed":"no pick yet"));
       if(i===fnIdx)b.setAttribute("aria-current","step");
       b.appendChild(document.createElement("i"));
-      b.onclick=function(){fnIdx=i;updateFN();};
+      b.onclick=function(){_fnAuto(false);_fnGap=null;fnIdx=i;updateFN();};
       box.appendChild(b);
     });
     if(had&&box.children[fnIdx])box.children[fnIdx].focus({preventScroll:true});
@@ -8313,11 +8462,44 @@ function fnFlowRender(f){
   document.getElementById("fn-ctr").textContent="Fight "+(fnIdx+1)+" of "+n+" · "+picked+" picked";
   document.getElementById("fn-prev").disabled=fnIdx===0;
   var nx=document.getElementById("fn-next");
+  if(_fnGap)last=_fnNextGap()<0;
   nx.textContent=last?(picked?"Finish":"Back to the cards"):mine||shutNow?"Next fight →":"Skip this one →";
   nx.classList.toggle("go",mine||shutNow||last&&picked>0);
   document.getElementById("fn-review").hidden=!picked||last;
 }
+// Filling gaps ("Finish your picks", "3 picks have no method"): Next skips the
+// fights that already have what you came for, and the last gap leads to the
+// summary. A bar or the back arrow is browsing, so it goes one by one again.
+var _fnGap=null;
+function _fnNeeds(want,f){
+  var k=pk(fnEv,f);
+  if(f.winner||fightLocked(fnEv,f))return false;
+  return want==="pick"?!preds[k]:want==="method"?!!preds[k]&&!preds_method[k]:!!preds[k]&&!((preds_conf[k]||0)>0);
+}
+function _fnNextGap(){
+  if(!_fnGap||_fnGap==="lock"&&cardLocksUsed(fnEv)>=LOCKS_PER_CARD)return -1;
+  for(var i=fnIdx+1;i<fnFights.length;i++)if(_fnNeeds(_fnGap,fnFights[i]))return i;
+  return -1;
+}
+// The method is the last thing most picks need, so choosing one moves on by
+// itself. The button fills while it waits, and any touch (Lock it, the other
+// fighter, a bar) stops it. Off for anyone who asked their phone for less motion.
+var FN_AUTO_MS=1100,_fnAutoT=null;
+function _fnAuto(on){
+  clearTimeout(_fnAutoT);_fnAutoT=null;
+  var nx=document.getElementById("fn-next");nx.classList.remove("auto");
+  if(!on||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  void nx.offsetWidth;nx.classList.add("auto");
+  _fnAutoT=setTimeout(function(){_fnAuto(false);if(fnModeOpen()&&!fnLive&&!_fnDoneOn)fnNext();},FN_AUTO_MS);
+}
+document.getElementById("fnMode").addEventListener("pointerdown",function(){if(_fnAutoT)_fnAuto(false);},true);
 function fnNext(){
+  _fnAuto(false);
+  if(_fnGap){
+    var g=_fnNextGap(),w=_fnGap;
+    if(g<0){fnDone(true);return;}
+    fnNav(g-fnIdx);_fnGap=w;updateFN();return;
+  }
   if(fnIdx<fnFights.length-1){fnNav(1);return;}
   if(fnFights.some(function(f){return preds[pk(fnEv,f)];}))fnDone(true);else closeFN();
 }
@@ -8329,11 +8511,7 @@ function fnDone(on){
 }
 // Go to the first bout on this card that still needs something.
 function _fnGo(want){
-  for(var i=0;i<fnFights.length;i++){
-    var f=fnFights[i],k=pk(fnEv,f);
-    if(f.winner||fightLocked(fnEv,f))continue;
-    if(want==="pick"?!preds[k]:want==="method"?preds[k]&&!preds_method[k]:preds[k]&&!((preds_conf[k]||0)>0)){fnDone(false);fnIdx=i;updateFN();return;}
-  }
+  for(var i=0;i<fnFights.length;i++)if(_fnNeeds(want,fnFights[i])){fnDone(false);fnIdx=i;_fnGap=want;updateFN();return;}
 }
 function _fnDoneDraw(focus){
   var box=document.getElementById("fnDoneBody");if(!box)return;
@@ -8365,7 +8543,7 @@ function _fnDoneDraw(focus){
   if(s.open&&n)row("📤","Share what I have so far","",share);
   if(rows.children.length)box.appendChild(rows);
   box.appendChild(cta);
-  var x=mk("button","fnd-close",s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){closeFN();};box.appendChild(x);
+  var x=mk("button","fnd-close",_fnBack?"Back to Live":s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){fnClose();};box.appendChild(x);
   var fm=document.getElementById("fnMode");if(focus&&fm){fm.scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
 }
 // pick-flow:end
@@ -8381,7 +8559,7 @@ function _fnExtras(f,myPick,closed){
   PICK_METHODS.forEach(function(m){
     var b=document.createElement("button");b.className="fn-ex-btn"+(myM===m?" on":"");b.textContent=m;
     b.setAttribute("aria-pressed",myM===m?"true":"false");
-    b.onclick=function(){setPickMethod(fnEv,f,m);updateFN();};
+    b.onclick=function(){var first=!preds_method[k];setPickMethod(fnEv,f,m);updateFN();if(first&&preds_method[k])_fnAuto(true);};
     mr.appendChild(b);
   });
   box.appendChild(mr);
@@ -8417,8 +8595,8 @@ function fnRenderFans(f){
   });
 }
 function fnRenderStandings(){
-  var el=document.getElementById("fnl-stand");if(!el)return;el.innerHTML="";
-  var list=_lbSorted||[];if(!list.length){el.innerHTML='<div class="fnl-chip-more" style="padding:4px 6px">Standings update as fights resolve</div>';return;}
+  var el=document.getElementById("fnl-stand");if(!el)return;if(el.firstChild&&el.clientWidth)el._x=el.scrollLeft;el.innerHTML="";
+  var list=_lbSorted||[];if(!list.length){el.innerHTML='<div class="fnl-chip-more" style="padding:4px 6px">Pick a fight still to come and tonight\'s points show here</div>';return;}
   var meIdx=-1;for(var i=0;i<list.length;i++){if(list[i].isMe){meIdx=i;break;}}
   var show=list.slice(0,5);
   if(meIdx>=5)show.push(list[meIdx]);
@@ -8436,6 +8614,13 @@ function fnRenderStandings(){
     var ptsSpan=document.createElement("span");ptsSpan.className="fnl-stand-pts";ptsSpan.textContent=(pts%1===0?pts:pts.toFixed(1));row.appendChild(ptsSpan);
     el.appendChild(row);
   });
+  // The strip runs off a phone's edge: open it on your own place, and again when
+  // that place changes, but leave it alone while you scroll it yourself.
+  var mine=el.querySelector(".me");
+  if(mine&&el.clientWidth){
+    if(el._me!==meIdx){el._me=meIdx;el._x=Math.max(0,mine.offsetLeft+mine.offsetWidth-el.offsetLeft-el.clientWidth+12);}
+    el.scrollLeft=el._x||0;
+  }
 }
 function _fnUid(u){return u.user_id||u.nickname;}
 function _fnOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
@@ -8623,7 +8808,13 @@ function updateFNLive(){
     res.textContent=lv==="post"?"Fight over — result coming…":lv?"Live · "+lv:"In progress — waiting on result…";
     if(typeof espnLiveRefresh==="function")espnLiveRefresh(fnEv);
   }
-  else{res.textContent="Up next";}
+  else{
+    // Still open: the pick for it is made or changed from here.
+    res.textContent="Still open ";
+    var pb=document.createElement("button");pb.type="button";pb.className="fnl-pickbtn"+(myPick?"":" todo");
+    pb.textContent=!myPick?"Make your pick":preds_method[pk(fnEv,f)]?"Change my pick":"Add how it ends";
+    pb.onclick=function(){fnLivePick(f);};res.appendChild(pb);
+  }
   // Jump-to-live pill visible only when user has navigated off the live fight
   var liveIdx=_liveFightIdx(fnFights);
   var jump=document.getElementById("fnl-jump");
@@ -10781,6 +10972,12 @@ var WHATS_NEW=[
    desc:"The whole menu fits on one screen, search results show right under the box, and ℹ on League is a short points list with the details one tap down. Trash Talk works between seasons again."}
   ,{id:"2026-12-23-quick-recap",emoji:"📋",title:"Recap, sim and rooms in a glance",
    desc:"The card recap opens on your night: how many you got right, your points and your place. Fight Sim shows how each fighter wins side by side, and a room's settings fold away until you need them."}
+  ,{id:"2026-12-23-quicker-picks",emoji:"⚡",title:"A full card in fewer taps",
+   desc:"Choose how a fight ends and Quick Pick moves on by itself (tap anything to stay). Finish your picks now jumps only to the fights still missing something, and the Picks tab shows what each finished fight paid you."}
+  ,{id:"2026-12-23-quicker-with-friends",emoji:"⚔️",title:"Quicker with friends",
+   desc:"Call anyone out from ⚔️ Challenges and run it back with Rematch. Pick a fight still to come right from Live. The recap says how your room matchup went, and your bold call and the survivor pool now wait at the end of your picks."}
+  ,{id:"2026-12-23-ready-for-anything",emoji:"📶",title:"Ready for bad signal",
+   desc:"With no signal, a slim line says your picks are saved, and nothing covers the buttons. When a fighter you picked gets a new opponent, Quick Pick says who is in and who you had. 🎲 Sim it is there too, and a question FightBot couldn't answer goes back in the box."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -11406,7 +11603,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   if(ev.earlyPrelimTime){det("clk","Early prelims "+localClock(ev,ev.earlyPrelimTime));}
   band.appendChild(evrow);
   var badges=document.createElement("div");badges.className="ev-badges";
-  if(isFeat){var bn=document.createElement("span");bn.className="badge b-next";bn.textContent="Next Up";badges.appendChild(bn);}
+  // A search or filter opens its first match, which may not be the next card.
+  if(isFeat&&((curFilter==="all"&&!curSearch)||ev===currentEvent(Date.now()))){var bn=document.createElement("span");bn.className="badge b-next";bn.textContent="Next Up";badges.appendChild(bn);}
   if(titleCount>0){var bt=document.createElement("span");bt.className="badge b-title";bt.textContent=titleCount>1?titleCount+" Title Fights":"Title Fight";badges.appendChild(bt);}
   if(isPPV){var bp=document.createElement("span");bp.className="badge b-ppv";bp.textContent="PPV";badges.appendChild(bp);}
   // How much of this card is done: fights you've picked, and 🔒 locks used
@@ -11418,7 +11616,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   if(locksOn(ev.date)&&(isFeat||cardLocksUsed(ev))){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD;blk.title="Locks used";blk.setAttribute("aria-label",cardLocksUsed(ev)+" of "+LOCKS_PER_CARD+" locks used");blk.setAttribute("role","img");badges.appendChild(blk);}
   var qpBtn=document.createElement("button");qpBtn.className="ev-qp";qpBtn.textContent="Quick Pick";
   (function(evRef){qpBtn.onclick=function(e){e.stopPropagation();openFN(evRef);};})(ev);
-  badges.appendChild(qpBtn);
+  // The next card's own button is the big one in the countdown, right above.
+  if(!isFeat&&!evConcluded(ev)&&ev!==currentEvent(Date.now()))badges.appendChild(qpBtn);
   band.appendChild(badges);var colBtn=document.createElement("div");colBtn.className="ev-collapse-btn";var colSvg=document.createElementNS("http://www.w3.org/2000/svg","svg");colSvg.setAttribute("viewBox","0 0 24 24");colSvg.setAttribute("fill","none");colSvg.setAttribute("stroke","currentColor");colSvg.setAttribute("stroke-width","2.5");colSvg.style.cssText="width:18px;height:18px";var colPoly=document.createElementNS("http://www.w3.org/2000/svg","polyline");colPoly.setAttribute("points","6 9 12 15 18 9");colSvg.appendChild(colPoly);colBtn.appendChild(colSvg);band.appendChild(colBtn);frag.appendChild(band);
   var fw=document.createElement("div");fw.className="fights-wrap";
   if(_animRender){fw.classList.add("ev-reveal");fw.style.animationDelay=Math.min(evNum,6)*70+"ms";}
@@ -11509,6 +11708,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   evFs.forEach(function(fn){var o=document.createElement("option");o.value=fn;o.textContent=shortNm(fn);if(fn===fotPick)o.selected=true;fotSel.appendChild(o);});
   (function(fk,fevt){fotSel.onchange=function(){if(_pickNeedsAccount(null)){fotSel.value=preds_fotn[fk]||"";return;}preds_fotn[fk]=fotSel.value;saveFOTN();if(userName)fevt.fights.forEach(function(fight){if(preds[pk(fevt,fight)])syncPick(fevt,fight);});if(fotSel.value)toast("Bonus: "+shortNm(fotSel.value));};})(fotKey,ev);
   fotSel.setAttribute("aria-label","Bonus Pick: who wins a post-fight bonus on this card, worth 1 point");
+  // It freezes at the first bell (the database refuses a later change), so say so.
+  if(picksLocked(ev)){fotSel.disabled=true;if(!fotPick)dOpt.textContent="Closed at the first bell";}
   fotRow.appendChild(fotSel);
   var fotPt=document.createElement("span");fotPt.className="fotn-pt";fotPt.textContent="+1 point";fotRow.appendChild(fotPt);
   fw.appendChild(fotRow);
@@ -13012,6 +13213,34 @@ function _rcStat(parent,label,val,cls){
   var r=_rcEl("div","rc-stat");r.appendChild(_rcEl("span","",label));
   var v=_rcEl("span",cls||"",val);r.appendChild(v);parent.appendChild(r);
 }
+// How your room matchup came out on this card, in one line.
+function _rcMatchup(date){
+  try{
+    var room=roomStripRoom(),ev=EVENTS.filter(function(e){return e.date===date;})[0],rows=_recapRows||_lbRows||_commRows;
+    var b=room&&ev?mmBrief(room,ev,rows,mmNames(rows)):null;
+    if(!b||!b.m.res)return null;
+    var hi=b.m.me===null||b.m.them===null?"":" "+_mmPts(Math.max(b.m.me,b.m.them))+"–"+_mmPts(Math.min(b.m.me,b.m.them));
+    return {who:"🆚 vs. "+(b.m.foe?b.name:"the room"),txt:(b.m.res==="w"?"Won":b.m.res==="l"?"Lost":"Drew")+hi,cls:b.m.res==="w"?"rc-up":b.m.res==="l"?"rc-down":""};
+  }catch(e){console.warn("[recap matchup]",e);return null;}
+}
+// The recap can pop up before the room's draw has loaded: mmLoad fills it in.
+function _rcMuSync(date,el){
+  el=el||document.getElementById("rc-mu");if(!el)return;
+  var mu=_rcMatchup(date||document.getElementById("recap-overlay").getAttribute("data-date")),rm=roomStripRoom();
+  if(!mu&&rm&&!mmRowsFor(rm))mmLoad(rm,currentEvent(Date.now()));
+  el.textContent="";if(mu)_rcStat(el,mu.who,mu.txt,mu.cls);
+}
+// The recap's way on: the next card, while you haven't started it.
+function _rcNext(date){
+  var ev=currentEvent(Date.now());
+  if(!ev||ev.date<=date||ev.fights.some(function(f){return preds[pk(ev,f)];}))return null;
+  return ev.fights.some(function(f){return !boutDecided(f)&&!fightLocked(ev,f);})?ev:null;
+}
+function rcGo(){
+  var ev=_rcNext(document.getElementById("recap-overlay").getAttribute("data-date")||"");
+  if(ev&&document.getElementById("rc-gotit-btn").dataset.next==="1")openFN(ev);
+  closeCardRecap();
+}
 function renderCardRecap(rc){
   var body=document.getElementById("rc-body");
   if(!body)return false;
@@ -13038,6 +13267,7 @@ function renderCardRecap(rc){
       var mv=!m.rankBefore?"#"+m.rankAfter+" (new)":d>0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▲"+d:d<0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▼"+(-d):"#"+m.rankAfter+" (held)";
       _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
     }
+    var mb=_rcEl("div");mb.id="rc-mu";you.appendChild(mb);_rcMuSync(rc.date,mb);
     if(m.upset)_rcStat(you,"Best upset",m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp);
   }
   body.appendChild(you);
@@ -13072,6 +13302,8 @@ function renderCardRecap(rc){
     st.appendChild(r);
   });
   body.appendChild(st);
+  var gb=document.getElementById("rc-gotit-btn"),nx=_rcNext(rc.date);
+  if(gb){gb.textContent=nx?"Pick the next card":"Got it";gb.dataset.next=nx?"1":"";}
   var rr=typeof roomRecapEl==="function"?roomRecapEl(rc.date):null;
   if(rr)body.appendChild(rr);
   _rcPrepPoster();
@@ -14381,7 +14613,7 @@ function mmLoad(room,ev){
     if(_mm.key!==key)return;
     var was=JSON.stringify(_mm.rows);
     _mm.busy="";_mm.at=Date.now();_mm.rows=Array.isArray(a)?a:[];
-    if(JSON.stringify(_mm.rows)!==was){roomStripSync();if(_lbPanelOpen())loadLeaderboard(true);mmRenderLive();}
+    if(JSON.stringify(_mm.rows)!==was){roomStripSync();if(_lbPanelOpen())loadLeaderboard(true);mmRenderLive();if(typeof _rcMuSync==="function")_rcMuSync();}
   }).catch(function(e){
     if(_mm.key!==key)return;
     _mm.busy="";_mm.at=Date.now();
@@ -14948,7 +15180,7 @@ function _startMethod(){
     var run=EVENTS[i].fights.slice().reverse();
     for(var j=0;j<run.length;j++){
       var k=pk(EVENTS[i],run[j]);
-      if(preds[k]&&!preds_method[k]&&!boutDecided(run[j])&&!fightLocked(EVENTS[i],run[j])){_fnJumpTo(EVENTS[i],run[j]);return;}
+      if(preds[k]&&!preds_method[k]&&!boutDecided(run[j])&&!fightLocked(EVENTS[i],run[j])){_fnJumpTo(EVENTS[i],run[j],"method");return;}
     }
   }
   if(currentEvent(Date.now()))openFirstCardGuide("");
@@ -14984,9 +15216,9 @@ function createRoom(name){
   if(typeof textObjectionable==="function"&&textObjectionable(name)){toast(TF_MSG);return Promise.resolve(null);}
   if(!_sessEmail()){_needAccount("Sign in to start a room.");return Promise.resolve(null);}
   return _roomRpc("create_room",{p_name:name}).then(function(r){
-    return roomsLoad().then(function(){selectRoom(r.id);toast("Room created — share the invite 👥");return r;});
+    return roomsLoad().then(function(){selectRoom(r.id);return r;});
   }).catch(function(e){
-    toast(typeof tfRefused==="function"&&tfRefused(e)?TF_MSG:/room limit/i.test((e&&e.message)||"")?"You can own up to 10 rooms":"Couldn't create the room — try again");
+    toast(typeof tfRefused==="function"&&tfRefused(e)?TF_MSG:/room limit/i.test((e&&e.message)||"")?"You can own up to 10 rooms":"Couldn't create the room. Try again");
     return null;
   });
 }
@@ -15003,7 +15235,7 @@ function leaveRoom(id){
 }
 function shareRoom(id){
   var r=_roomById(id);if(!r)return;
-  var url=roomInviteUrl(r),text="Join my Called It! room “"+r.name+"” (code "+r.code+"). Using the app on your Home Screen? Open it, tap 👥 on League and type the code";
+  var url=roomInviteUrl(r),text="Think you can call fights better than me? Join “"+r.name+"” on Called It! Already have the app? Tap 👥 on League and type "+r.code;
   if(navigator.share){navigator.share({title:"Join "+r.name,text:text,url:url}).catch(function(){});return;}
   var done=function(){toast("Invite link copied");};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+": "+url).then(done,function(){prompt("Copy this invite link:",url);});
@@ -15170,6 +15402,11 @@ function renderRoomSheet(){
   var intro=document.getElementById("roomIntro");if(intro)intro.style.display=room?"none":"";
   document.getElementById("roomForms").style.display=signed&&!room?"block":"none";
   if(room){_rmDetailView(box,room);return;}
+  var fresh=_rmNew?_roomById(_rmNew):null;
+  if(fresh){
+    if(intro)intro.style.display="none";document.getElementById("roomForms").style.display="none";
+    _rmNewView(box,fresh);return;
+  }
   var row=function(id,label,sub){
     var b=_rmEl("button","room-row"+((lbRoom||null)===id||(!id&&!_curRoom())?" on":""));
     b.appendChild(_rmEl("span","room-name",label));
@@ -15177,7 +15414,7 @@ function renderRoomSheet(){
     b.onclick=function(){selectRoom(id);closeRoomSheet();};
     return b;
   };
-  box.appendChild(row(null,"👥 All friends","Everyone you share a room with"));
+  if(_rooms.length)box.appendChild(row(null,"👥 All friends","Everyone you share a room with"));
   _rooms.forEach(function(r){
     var item=_rmEl("div","rm-item");
     item.appendChild(row(r.id,"👥 "+r.name,_rmMembersLine(r)+" · code "+r.code+(r.owner_id===USER_ID?" · you run it":"")));
@@ -15186,6 +15423,18 @@ function renderRoomSheet(){
     item.appendChild(mg);
     box.appendChild(item);
   });
+}
+// A room just made is empty, so the next thing on screen is getting people in:
+// it used to close here and leave the invite three taps away.
+var _rmNew=null;
+function _rmNewView(box,r){
+  var h=_rmEl("div","rm-hero");
+  h.appendChild(_rmEl("div","rm-hero-n","👥 "+r.name+" is ready"));
+  h.appendChild(_rmEl("div","room-sub","Now get your friends in. Whoever scores most on each card takes the room's 🏆 belt."));
+  var b=_rmEl("button","nm-btn","Invite friends");b.type="button";b.onclick=function(){shareRoom(r.id);};h.appendChild(b);
+  h.appendChild(_rmEl("div","room-sub","Or tell them the code: "+r.code));
+  box.appendChild(h);
+  var d=_rmEl("button","nm-del-link","Done");d.type="button";d.style.minHeight="44px";d.onclick=closeRoomSheet;box.appendChild(d);
 }
 function _rmDetailView(box,r){
   var own=r.owner_id===USER_ID;
@@ -15276,13 +15525,13 @@ function _rmDetailView(box,r){
   box.appendChild(dz);
 }
 function openRoomSheet(){
-  _rmDetail=null;
+  _rmDetail=null;_rmNew=null;
   document.getElementById("roomBg").classList.add("open");
   renderRoomSheet();
   roomsLoad();
 }
-function closeRoomSheet(){document.getElementById("roomBg").classList.remove("open");}
-function roomCreateSubmit(){var i=document.getElementById("roomNewName");createRoom(i.value).then(function(r){if(r){i.value="";closeRoomSheet();}});}
+function closeRoomSheet(){_rmNew=null;document.getElementById("roomBg").classList.remove("open");}
+function roomCreateSubmit(){var i=document.getElementById("roomNewName");createRoom(i.value).then(function(r){if(r){i.value="";_rmNew=r.id;renderRoomSheet();}});}
 function roomJoinSubmit(){var i=document.getElementById("roomJoinCode");joinRoom(i.value).then(function(r){if(r){i.value="";closeRoomSheet();}});}
 // After a sign-in: load this account's rooms, and finish a join the invite
 // link started before there was an account to join with.
@@ -17577,12 +17826,12 @@ function bcRenderPick(){
     return;
   }
   var inp=document.createElement("input");inp.type="text";inp.className="bc-in";inp.maxLength=BC_MAX;
-  inp.placeholder="Say something bold about tonight";inp.setAttribute("aria-label","Your bold call");
+  inp.placeholder="Say something bold about this card";inp.setAttribute("aria-label","Your bold call");
   inp.value=_bc.draft||"";inp.oninput=function(){_bc.draft=inp.value;};
   inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();bcSave(inp.value);}};
   el.appendChild(inp);
   var row2=_bcMk("div","bc-row");
-  var go=_bcMk("button","bc-btn on","Lock it in");go.type="button";go.disabled=_bc.busy;go.onclick=function(){bcSave(inp.value);};
+  var go=_bcMk("button","bc-btn on","Call it");go.type="button";go.disabled=_bc.busy;go.onclick=function(){bcSave(inp.value);};
   row2.appendChild(go);
   if(mine){var cx=_bcMk("button","bc-btn","Cancel");cx.type="button";cx.onclick=function(){_bc.draft=null;bcRenderPick();};row2.appendChild(cx);}
   el.appendChild(row2);
@@ -17598,6 +17847,8 @@ function bcRender(){
   if(_bc.room.key!==r.id+"|"+fnEv.date||_bc.room.state===""){bcLoad(false);return;}
   body.textContent="";
   var rows=(_bc.room.rows||[]).slice(),n=(r.members||[]).length,started=picksLocked(fnEv);
+  // Calls close at the first bell, so with none made there's nothing to open.
+  if(!rows.length&&started&&_bc.room.state!=="error"){box.hidden=true;return;}
   var hits=0;rows.forEach(function(x){if(bcVerdict(x,n)==="hit")hits++;});
   if(sum)sum.textContent="🎯 Bold calls"+(rows.length?" · "+rows.length+(hits?" · "+hits+" hit":""):"");
   if(!rows.length){body.appendChild(_bcMk("div","bc-note",_bc.room.state==="error"?"Couldn't load your room's bold calls.":"No bold calls in your room for this card."));return;}
@@ -19553,11 +19804,12 @@ function renderSportPicksSheet(){
     var st=_spEl("span","ps-st");
     if(decided){
       if(!b.winner)st.textContent=/draw/i.test(b.method||"")?"Draw":"No contest";
-      else if(mine){var ok=nmEq(b.winner,mine);done++;if(ok)right++;st.textContent=ok?"✓ Correct":"✗ Wrong";st.classList.add(ok?"win":"loss");}
+      else if(mine){var sm=_sportMetaOf(k);done++;if(_psResult(st,{pick:mine,method:sm.m||"",confidence:sm.l?1:0,event_date:ev.date},{winner:b.winner,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
+    else if(mine&&!_sportMetaOf(k).m){st.textContent="+ How ›";st.classList.add("todo");}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
-    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent);row.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,b);};}
+    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,b);};}
     list.appendChild(row);
   });
   var parts=[picked+" of "+ev.bouts.length+" picked"];
@@ -19569,6 +19821,23 @@ function renderSportPicksSheet(){
     cta.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,firstOpen);};
   }
 }
+// As in Quick Pick: how it ends is the last thing a pick needs, so the list
+// moves on to the next fight without one. Any touch stops it, and a phone set
+// to less motion stays put.
+var _sportNextT=null;
+function _sportNextOpen(promo,ev,b){
+  clearTimeout(_sportNextT);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var need=function(x){return !sportLocked(ev,x)&&!_sportPicks[sportKey(promo,ev.date,x.a,x.b)];};
+  var to=ev.bouts.slice(ev.bouts.indexOf(b)+1).filter(need)[0];
+  if(!to)return;
+  var stop=function(){clearTimeout(_sportNextT);};
+  document.addEventListener("pointerdown",stop,{capture:true,once:true});
+  _sportNextT=setTimeout(function(){
+    document.removeEventListener("pointerdown",stop,{capture:true});
+    if(curSport()===promo&&!_anyOverlayOpen())_sportGoTo(promo,ev,to);
+  },FN_AUTO_MS);
+}
 function sportMethod(promo,ev,b,m){
   if(sportLocked(ev,b)){toast("Picks are closed for this fight");return;}
   var k=sportKey(promo,ev.date,b.a,b.b);
@@ -19577,6 +19846,7 @@ function sportMethod(promo,ev,b,m){
   var cur=_sportMetaOf(k),next=cur.m===m?"":m;
   _sportMeta[k]={m:next,l:cur.l};_sportMetaSave();renderSportView();
   toast(next?"Method: "+m:"Method cleared");
+  if(next&&!cur.m)_sportNextOpen(promo,ev,b);
   _sportSync(promo,ev,b,_sportPicks[k]);
 }
 function sportLock(promo,ev,b){
@@ -19585,7 +19855,7 @@ function sportLock(promo,ev,b){
   if(_pickNeedsAccount(null))return;
   if(!_sportPicks[k]||!locksOn(ev.date))return;
   var cur=_sportMetaOf(k);
-  if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card — unlock one first");return;}
+  if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
   _sportMeta[k]={m:cur.m,l:cur.l?0:1};_sportMetaSave();renderSportView();
   toast(cur.l?"Lock removed":"🔒 Locked: "+shortNm(_sportPicks[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")");
   _sportSync(promo,ev,b,_sportPicks[k]);
@@ -20806,7 +21076,7 @@ function loadLeaderboard(isLive){
     // The watch-party ticker follows the whole card, so with Main Card picked
     // on Ranks it gets its own index with the prelims kept (same room).
     _fnPicksAllBouts=lbScope==="main"?_fnIndexPicks(boardStandings(_boardRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:false}))):_fnPicksByFight;
-    _lbSorted=_liveSorted;
+    _lbSorted=_liveSorted;if(typeof _chalRivalSync==="function")_chalRivalSync();
     if(fnLive&&fnModeOpen())updateFNLive();
     // The season that just ended crowns its champion once on this phone.
     // A new season opens with its kickoff card, once the old one has been crowned.
@@ -20854,7 +21124,7 @@ function loadLeaderboard(isLive){
         _le.appendChild(document.createElement("br"));_le.appendChild(document.createTextNode(_season.id===_sNow.id?"Make your picks to take the lead.":"Page back for an earlier season."));}
       body.innerHTML="";if(_sBar)body.appendChild(_sBar);body.appendChild(_le);
       var _pv1=boardPrivateEl();if(_pv1)body.appendChild(_pv1);
-      if(_room){var _re=body.querySelector(".lb-empty");if(_re){_re.textContent="";_re.appendChild(document.createTextNode("Nobody in "+_room.name+" has picks here yet."));_re.appendChild(document.createElement("br"));_re.appendChild(document.createTextNode("Share the invite from 👥 to fill the room."));}}
+      if(_room){var _re=body.querySelector(".lb-empty");if(_re){_re.textContent="";_re.appendChild(document.createTextNode("Nobody in "+_room.name+" has picks here yet."));var _ri=document.createElement("button");_ri.type="button";_ri.className="nm-btn lb-invite";_ri.textContent="Invite friends";_ri.onclick=function(){shareRoom(_room.id);};_re.appendChild(_ri);}}
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
       if(_mmEl)body.appendChild(_mmEl);
@@ -20907,7 +21177,7 @@ function loadLeaderboard(isLive){
       body.appendChild(evHdr);
       if(_mmEl&&_near){body.appendChild(_mmEl);_mmEl=null;}
       // A room's Tale of the Tape: its top two, head to head, before and during the card.
-      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl){if(_near)body.appendChild(_tapeEl);else _below.push(tapeFold(_tapeEl));}
+      var _tapeEl=roomTapeEl(rows,_room,belt,nextEv);if(_tapeEl)_below.push(tapeFold(_tapeEl));   // the standings come first; the head to head is one tap under them
       // Slacker nudges — call out anyone who hasn't picked before lock-in.
       // Gated ONLY on the main-card clock. _slackersFor counts main-card bouts
       // and nothing else, so the window that matters is "can these picks still
@@ -21177,7 +21447,7 @@ function loadLeaderboard(isLive){
       body.appendChild(wrap);
     });
     _below.forEach(function(el){body.appendChild(el);});
-    _lbSorted=_liveSorted;
+    _lbSorted=_liveSorted;if(typeof _chalRivalSync==="function")_chalRivalSync();
     if(typeof _markFounders==="function")_markFounders(body);
     // Card recap — reopen the latest finished card's recap from the board.
     var _rcDate=latestRecapDate(rows);
@@ -21604,10 +21874,20 @@ function closeChalSheet(){document.getElementById("chalSheet").classList.remove(
 function renderChallengeInbox(){
   var list=document.getElementById("chalList");if(!list)return;
   list.innerHTML="";
-  var mine=_challenges.filter(_isMyChal);
+  var mine=_challenges.filter(_isMyChal),rivals=_chalRivals();_chalRivalSig=_chalRivalKey(rivals);
+  // Call someone out from here, without going back to find their row.
+  if(rivals.length){
+    var hl=document.createElement("div");hl.className="lb-trash-target-lbl";hl.textContent="Call someone out";list.appendChild(hl);
+    var rc=document.createElement("div");rc.className="lb-trash-chips chal-rivals";
+    rivals.slice(0,8).forEach(function(u){
+      var b=document.createElement("button");b.type="button";b.className="lb-trash-chip";b.textContent="⚔️ "+u.nickname;b.setAttribute("aria-label","Challenge "+u.nickname);
+      b.onclick=function(){openChallengeCompose(u);};rc.appendChild(b);
+    });
+    list.appendChild(rc);
+  }
   if(!mine.length){
-    var e=document.createElement("div");e.style.cssText="text-align:center;padding:28px 12px;color:var(--muted);font-size:13px";
-    e.textContent="No challenges yet. Hit ⚔️ on a rival's leaderboard row to throw down.";
+    var e=document.createElement("div");e.style.cssText="text-align:center;padding:"+(rivals.length?"14px":"28px")+" 12px;color:var(--muted);font-size:13px";
+    e.textContent=rivals.length?"Pick one fight or the whole card, set the stakes, and they get a push.":"No challenges yet. Once a friend is on your board, call them out here.";
     list.appendChild(e);return;
   }
   // Actionable first, then live, then history
@@ -21628,6 +21908,7 @@ function renderChallengeInbox(){
   var shown=mine.slice(0,Math.max(25,news.length));
   // Only what is on screen counts as shown.
   _markChalsSeen(shown);
+  var again={};   // one Rematch per rival
   shown.forEach(function(c){
     var r=resolveChallenge(c);
     var incoming=_chalIncoming(c);
@@ -21671,6 +21952,15 @@ function renderChallengeInbox(){
       var spin=document.createElement("button");spin.className="chal-act-btn chal-act-accept";spin.textContent="Time to spin 🎡";
       (function(cid){spin.onclick=function(){closeChalSheet();openWheelSheet();_wheelPayFor=cid;};})(c.id);
       acts2.appendChild(spin);row.appendChild(acts2);
+    }else if((r.kind==="decided"||r.kind==="push")&&!again[rival]){
+      // Settled: run it back on the next card, same stakes.
+      var foe=rivals.filter(function(u){return u.user_id===(incoming?c.challenger_id:c.target_id);})[0];
+      if(foe){
+        again[rival]=1;
+        var acts3=document.createElement("div");acts3.className="chal-row-actions";
+        var rb=document.createElement("button");rb.type="button";rb.className="chal-act-btn chal-act-decline";rb.textContent="Rematch ⚔️";
+        rb.onclick=function(){openChallengeCompose(foe,stakeText(c.stake));};acts3.appendChild(rb);row.appendChild(acts3);
+      }
     }
     list.appendChild(row);
   });
@@ -21740,24 +22030,40 @@ function respondChallenge(c,accept,accBtn,decBtn){
     toast("Could not respond — try again");
   });
 }
-function openChallengeCompose(u){
+function _chalNextEv(){
+  return EVENTS.filter(function(e){
+    return !_eventFinished(e.date)&&mainCardChallengeOpen(e)&&new Date(e.date).getTime()>Date.now()-2*DAY_MS;
+  }).sort(function(a,b){return a.date<b.date?-1:1;})[0]||null;
+}
+// Friends on the board you can call out right now, best first.
+function _chalRivals(){
+  if(!userName||!_chalNextEv())return [];
+  return (_lbShown||_lbSorted||[]).filter(function(u){return !u.isMe&&u.user_id&&!isBlocked(u.user_id)&&!isBlockedName(u.nickname);});
+}
+// The inbox can open before the board has loaded (from a notification), so the
+// board tells it when the names are in. Redrawn only when they changed.
+var _chalRivalSig="";
+function _chalRivalKey(l){return l.map(function(u){return u.user_id+u.nickname;}).join("|");}
+function _chalRivalSync(){
+  if(!document.getElementById("chalSheet").classList.contains("open")||document.getElementById("chalInboxView").style.display==="none")return;
+  if(_chalRivalKey(_chalRivals())!==_chalRivalSig)renderChallengeInbox();
+}
+function openChallengeCompose(u,stake){
   if(!userName){toast("Set your name first (✏️)");return;}
   // Restored past events can carry time:"TBD", which makes picksLocked() return
   // false — guard on date and finished-ness too so a month-old card can never
   // be selected as the challenge battleground.
-  var ev=EVENTS.filter(function(e){
-    return !_eventFinished(e.date)&&mainCardChallengeOpen(e)&&new Date(e.date).getTime()>Date.now()-2*DAY_MS;
-  }).sort(function(a,b){return a.date<b.date?-1:1;})[0];
+  var ev=_chalNextEv();
   if(!ev){toast("No upcoming card to challenge on");return;}
   if(isBlocked(u.user_id)||isBlockedName(u.nickname)){toast("You've blocked "+u.nickname+". Unblock them first.");return;}
-  _chalTarget=u;_chalEvent=ev;_chalFightSel=null;_chalStake=CHAL_STAKES[0];
+  _chalTarget=u;_chalEvent=ev;_chalFightSel=null;_chalStake=stake&&CHAL_STAKES.indexOf(stake)>=0?stake:CHAL_STAKES[0];
   document.getElementById("chalInboxView").style.display="none";
   document.getElementById("chalComposeView").style.display="block";
   document.getElementById("chalComposeTitle").textContent="⚔️ Challenge "+u.nickname;
   document.getElementById("chalComposeEv").textContent=ev.name.replace("UFC Fight Night: ","")+" · "+_evWhen(ev.date);
   var fc=document.getElementById("chalFightChips");fc.innerHTML="";
   function chip(label,sel,onpick){
-    var s=document.createElement("span");s.className="lb-trash-chip"+(sel?" selected":"");s.textContent=label;
+    var s=document.createElement("button");s.type="button";s.className="lb-trash-chip"+(sel?" selected":"");s.textContent=label;s.setAttribute("aria-pressed",sel?"true":"false");
     s.onclick=function(){onpick();renderComposeChips();};
     return s;
   }
@@ -21775,7 +22081,7 @@ function openChallengeCompose(u){
     });
   }
   renderComposeChips();
-  document.getElementById("chalStakeInput").value="";
+  document.getElementById("chalStakeInput").value=stake&&CHAL_STAKES.indexOf(stake)<0?stake:"";
   document.getElementById("chalSent").style.display="none";
   var btn=document.getElementById("chalSendBtn");btn.disabled=false;btn.style.display="";
   document.getElementById("chalSheet").classList.add("open");
@@ -21801,7 +22107,8 @@ function fireChallenge(){
       // sent:0 just means they haven't enabled push, so no instant alert fires.
       .then(function(res){if(res&&res.sent===0)toast(_displayBase(row.target_name)+" hasn't enabled push — they'll see it in their inbox");});
     _rtBroadcastChal();fetchChallenges();
-    setTimeout(closeChalSheet,1200);
+    // Not over the inbox, if that's been opened meanwhile.
+    setTimeout(function(){if(document.getElementById("chalComposeView").style.display!=="none")closeChalSheet();},1200);
   }).catch(function(e){
     btn.disabled=false;
     // 404 = the challenges table doesn't exist (migration 0003 not applied);
@@ -22689,7 +22996,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="rc-body" id="rc-body"></div>
     <div class="rc-foot">
       <button type="button" class="tape-poster-btn rc-share-btn" id="rc-share-btn" onclick="shareCardRecap()" hidden>🖼️ Share recap</button>
-      <button class="wn-btn" id="rc-gotit-btn" onclick="closeCardRecap()">Got it</button>
+      <button class="wn-btn" id="rc-gotit-btn" onclick="rcGo()">Got it</button>
     </div>
   </div>
 </div>
@@ -22796,11 +23103,12 @@ if('serviceWorker'in navigator){
   function show(){
     if(ob)return;
     ob=document.createElement('div');ob.setAttribute('role','status');
-    ob.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--card2);color:var(--text);border:1px solid var(--border2);padding:10px 18px;border-radius:24px;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap';
-    ob.textContent="⚠️ You're offline — showing saved data";
+    ob.id='offlineStrip';
+    ob.textContent="Offline. Your picks save here"+(typeof USER_ID!=="undefined"&&USER_ID?" and send when you're back.":".");
+    document.body.classList.add('is-offline');
     document.body.appendChild(ob);
   }
-  function hide(){if(ob){ob.remove();ob=null;}}
+  function hide(){document.body.classList.remove('is-offline');if(ob){ob.remove();ob=null;}}
   window.addEventListener('offline',show);
   window.addEventListener('online',hide);
   if(navigator.onLine===false)show();
@@ -22989,6 +23297,22 @@ function startupSyncPlan(items,rows,unsent,mine,base){
   });
   return out;
 }
+// A pick changed here while the account's picks were being read, and already
+// stored, is newer than that answer: an old row (or none) says nothing about
+// it. Nor does it bring back a pick cleared here meanwhile. `was` is the known
+// stamps from before the read.
+function pickReadFresh(items,rows,was,base,mine){
+  return items.filter(function(x){
+    var k=pk(x.ev,x.f),r=null;if(!mine[k])return false;if(!base[k]||base[k]===was[k])return true;
+    (rows||[]).forEach(function(p){if(!r&&p&&p.event_date===x.ev.date&&nmBout(x.f,p.f1,p.f2))r=p;});
+    return !!r&&!(Date.parse(r.updated_at)<Date.parse(base[k]));
+  });
+}
+// Of the bouts that answer was too old for, the ones whose latest change still
+// hasn't gone up: they need another read, not an "up to date".
+function pickReadAgain(all,fresh,mine,unsent){
+  return all.filter(function(x){var k=pk(x.ev,x.f);return fresh.indexOf(x)<0&&!!mine[k]&&!!unsent[k];});
+}
 // Copy another device's newer pick onto this phone (row null: it removed the
 // pick). Returns false when the stored pick names neither fighter.
 function wifiKeepNewer(ev,f,row){
@@ -23027,14 +23351,17 @@ function wifiResync(now){
   var dates=[];list.forEach(function(x){if(dates.indexOf(x.ev.date)<0)dates.push(x.ev.date);});
   // Read what the account has stored first. If that read fails nothing is
   // sent blind (it could be older than another device's pick): retry later.
+  var was=Object.assign({},_baseMap());
   return Promise.resolve(fetchMyPickRows(dates)).catch(function(){return null;}).then(function(rows){
   if(!Array.isArray(rows))return list.map(function(){return {ok:false,status:0};});
+  var again=pickReadAgain(list,list=pickReadFresh(list,rows,was,_baseMap(),preds),preds,_unsentMap());
   var plan=wifiResyncPlan(list,rows,_unsentMap()),kept=0;
   plan.done.forEach(function(x){var k=pk(x.ev,x.f),u=pickUnsent(k);pickStored(k,u,null);pickSentNote(k,true,preds[k]);});
   plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
   if(kept){save();saveMethod();saveConf();render();if(typeof updatePicksWidget==="function")updatePicksWidget();}
   _wifiKept+=kept;
-  return Promise.all(plan.send.map(function(x){return syncPick(x.ev,x.f,false,{resend:true}).catch(function(){return {ok:false,status:0};});}));
+  return Promise.all(plan.send.map(function(x){return syncPick(x.ev,x.f,false,{resend:true}).catch(function(){return {ok:false,status:0};});}))
+    .then(function(res){return res.concat(again.map(function(){return {ok:false,status:0};}));});
   })
     .then(function(res){
       var bad=wifiFailed(res);
