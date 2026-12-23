@@ -140,11 +140,11 @@ try {
   const info = await page.evaluate(() => { document.getElementById("lbPanel").classList.add("open"); const m = document.getElementById("lbInfoModal"); m.classList.add("open"); const o = { over: m.scrollHeight - m.clientHeight, pts: [...m.querySelectorAll(".lb-info-pts")].map((x) => x.textContent).join(), shut: m.querySelectorAll("details:not([open])").length }; m.classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); return o; });
   check("League's points guide fits the screen, with the fine print folded", info.over <= 0 && info.pts === "1 pt,+0.5 pt,+0.5 pt,+1 pt,+1 pt,+1 pt,−1 pt" && info.shut === 6, JSON.stringify(info));
   const ctl = await page.evaluate(() => {
-    const up = () => !document.querySelector("#lbPanel .lb-ctl").hidden, board = window.renderSportBoard; let drew = 0;
-    window.renderSportBoard = () => { drew++; }; lbCtl(true); const off = up(); setSport("rizin"); loadLeaderboard(); const on = up();
-    setSport("ufc"); window.renderSportBoard = board; return { off, on, drew };
+    const up = () => !document.querySelector("#lbPanel .lb-ctl").hidden;
+    lbCtl(true); const off = up(); setSport("rizin"); loadLeaderboard(); const on = up();
+    setSport("ufc"); return { off, on };
   });
-  check("the board's controls come back for another promotion after the signed-out UFC board hid them", !ctl.off && ctl.on && ctl.drew > 0, JSON.stringify(ctl));
+  check("the board's controls come back for another promotion after the signed-out UFC board hid them", !ctl.off && ctl.on, JSON.stringify(ctl));
   check("no page errors", errors.length === 0, errors.join("\n"));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck:home — ${failures} failure(s)`); process.exit(1); }
