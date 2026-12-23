@@ -878,7 +878,7 @@ body[data-theme="seasonal"] .logo-text{font-size:22px}
 .sport-tab{flex:1;min-width:0;background:none;border:none;border-radius:9px;color:var(--muted);padding:7px 10px 6px;font-family:var(--font-display);text-transform:uppercase;font-size:18px;letter-spacing:.1em;line-height:1.1;cursor:pointer;transition:background .15s,color .15s}
 .sport-tab:hover{color:var(--muted2)}
 .sport-tab.active{background:var(--red);color:var(--on-accent);box-shadow:0 2px 10px var(--accent-glow)}
-body.sport-other .filter-wrap,body.sport-other #picksWidget,body.sport-other #app,body.sport-other .stats,body.sport-other .hero,body.sport-other #activityFeed,body.sport-other .lb-modebar{display:none!important}
+body.sport-other .filter-wrap,body.sport-other #searchMore,body.sport-other #picksWidget,body.sport-other #app,body.sport-other .stats,body.sport-other .hero,body.sport-other #activityFeed,body.sport-other .lb-modebar{display:none!important}
 #sportApp{padding:0 0 40px}
 body.sport-other .ps-all{display:none}
 #sportApp[hidden]{display:none}
@@ -6454,10 +6454,23 @@ function closeSearch(){
 }
 // Fighters whose name matches, best first: a name that starts with what was
 // typed (first name or last) before one that only contains it, then by rank.
+//
+// FIGHTER_STATS can hold one fighter under two spellings ("Ian Machado Garry",
+// 18-2-0, and an older "ian Machado garry", 17-1-0). They are one row here: the
+// current spelling, then the numbers read last.
 function searchFighters(q,stats,max){
   if(!q||q.length<2)return [];
-  return Object.keys(stats||{}).map(function(n){
-    var k=_nmFold(n),at=k.indexOf(q);if(at<0)return null;
+  var one=Object.create(null);
+  Object.keys(stats||{}).forEach(function(n){
+    var id=_nmFold(nmKey(n)).replace(/[^\p{L}\p{N}]/gu,""),was=one[id];
+    if(was){
+      var o=_fzOldSpelling(n),wo=_fzOldSpelling(was),at=String(stats[n].fetched_at||""),wt=String(stats[was].fetched_at||"");
+      if(o!==wo?o:at<=wt)return;
+    }
+    one[id]=n;
+  });
+  return Object.keys(one).map(function(id){
+    var n=one[id],k=_nmFold(n),at=k.indexOf(q);if(at<0)return null;
     return {n:n,s:stats[n],front:at===0||k.charAt(at-1)===" "?0:1,rk:(typeof RANKINGS!=="undefined"&&RANKINGS[n])||99};
   }).filter(Boolean).sort(function(a,b){return a.front-b.front||a.rk-b.rk||(a.n<b.n?-1:1);}).slice(0,max||6);
 }
@@ -19175,6 +19188,8 @@ function renderSportBar(){
   var oct=document.querySelector(".hdr .logo-oct");if(oct)oct.textContent="C!T";
 }
 function setSport(id){
+  // Search is UFC only: leaving with it open left its results over this view.
+  if((id||"ufc")!=="ufc")closeSearch();
   SPORT=id||"ufc";
   try{localStorage.setItem("ufc_sport",SPORT);}catch(e){}
   renderSportBar();

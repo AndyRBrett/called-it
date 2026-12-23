@@ -115,6 +115,17 @@ try {
   check("weight classes open from the magnifier, stay while one is on, and go with All",
     !short.home[0] && short.open.every(Boolean) && short.kept && short.gone, JSON.stringify(short));
   check("your full pick history is off the home screen until the Picks tab opens it", !short.home[1] && short.hist && short.shut, JSON.stringify(short));
+  const find = await page.evaluate(() => {
+    const st = { "Ian Machado garry": { rec: "17-1-0", fetched_at: "2026-01-01" }, "Ian Machado Garry": { rec: "18-2-0", fetched_at: "2026-11-01" }, "Lone'er Kay": { rec: "2-0-0", fetched_at: "2026-11-01" }, "Loneer Kay": { rec: "1-0-0", fetched_at: "2026-02-01" }, "Al Garry": { rec: "5-0-0" } };
+    const real = {}; Object.keys(FIGHTER_STATS).forEach((n) => { const k = _nmFold(nmKey(n)).replace(/[^a-z]/g, ""); (real[k] = real[k] || []).push(n); });
+    const twice = Object.values(real).filter((x) => x.length > 1).filter((x) => searchFighters(_nmFold(x[0]).split(" ").pop(), FIGHTER_STATS, 99).filter((h) => x.includes(h.n)).length > 1);
+    const garry = searchFighters("garry", st, 6).map((x) => x.s.rec).sort().join(), kay = searchFighters("kay", st, 6).map((x) => x.s.rec).join();
+    const seen = (sel) => { const e = document.querySelector(sel); return !!e && e.getClientRects().length > 0; };
+    focusSearch(); const i = document.getElementById("fighterSearch"); i.value = "garry"; setSearch("garry"); const up = seen("#searchMore");
+    setSport("rizin"); const over = seen("#searchMore"), left = i.value; setSport("ufc"); return { garry, kay, twice, up, over, left, back: seen("#searchMore") };
+  });
+  check("search lists a fighter once, with their latest numbers, whichever way the stats spell them", find.garry === "18-2-0,5-0-0" && find.kay === "2-0-0" && find.twice.length === 0, JSON.stringify(find));
+  check("switching to another promotion closes the search and its results", find.up && !find.over && !find.left && !find.back, JSON.stringify(find));
   check("no page errors", errors.length === 0, errors.join("\n"));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck:home — ${failures} failure(s)`); process.exit(1); }
