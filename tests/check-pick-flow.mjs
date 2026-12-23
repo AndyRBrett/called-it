@@ -42,12 +42,21 @@ else {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce" });
     const page = await ctx.newPage(), errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    // The database stores what it's sent and answers every read with nothing.
+    // The database stores what it's sent. The player's own picks read back as
+    // stored (nothing there would mean another device cleared them); every other
+    // read finds nothing.
+    const stored = new Map();
     await page.route((u) => !u.href.startsWith(base), (r) => {
       const q = r.request(), headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
       if (!/\.supabase\.co\/rest\//.test(q.url())) return r.abort();
       if (q.method() === "OPTIONS") return r.fulfill({ status: 204, headers });
       const sent = q.method() === "POST" ? JSON.parse(q.postData() || "[]") : [];
+      if (/\/picks\?/.test(q.url())) {
+        const at = (p) => [p.event_date, p.f1, p.f2].join("|"), u = new URL(q.url()), eq = (k) => (u.searchParams.get(k) || "").slice(3);
+        for (const p of [].concat(sent)) stored.set(at(p), p);
+        if (q.method() === "DELETE") stored.delete([eq("event_date"), eq("f1"), eq("f2")].join("|"));
+        if (q.method() === "GET" && /event_date=in\./.test(q.url())) sent.push(...stored.values());
+      }
       return r.fulfill({ status: q.method() === "POST" ? 201 : 200, headers, contentType: "application/json", body: JSON.stringify([].concat(sent)) });
     });
     await page.addInitScript((terms) => {
