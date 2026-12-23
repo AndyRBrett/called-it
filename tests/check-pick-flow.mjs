@@ -121,6 +121,15 @@ else {
     check("Live from the pick screen goes to Live", s.tab === "tabLive" && /fn-mode-wait/.test(s.cls), JSON.stringify([s.tab, s.cls]));
     await page.evaluate(() => closeFN());
     check("closing resets it for the next open", await page.evaluate(() => { openFN(window.__ev); const c = document.getElementById("fnMode").className; closeFN(); return !/fn-mode-(done|wait)/.test(c); }));
+    // Card-wide games wait on the summary, folded, and leave the fights alone.
+    const more = await page.evaluate(async () => {
+      const b = document.getElementById("fn-bold"), v = document.getElementById("fn-survivor"), d = document.getElementById("fnd-bold"), e = document.getElementById("fnd-survivor"), tick = () => new Promise((r) => setTimeout(r, 20));
+      openFN(window.__ev); const onFight = document.getElementById("fnPreBody").contains(b); b.hidden = v.hidden = false; b.innerHTML = '<div class="bc-said">“Two knockouts”</div><button>Change it</button>'; v.innerHTML = '<div class="bc-note">Your host starts a season.</div>'; await tick();
+      const pre = d.getClientRects().length; fnDone(true); const said = d.querySelector("summary").textContent, seen = d.getClientRects().length > 0 && !d.open, host = e.hidden;
+      v.innerHTML = '<select class="sv-sel"><option>Pick a fighter to win</option></select>'; await tick(); const pool = e.querySelector("summary").textContent; b.hidden = v.hidden = true; await tick(); const gone = d.hidden && e.hidden; b.textContent = v.textContent = ""; closeFN();
+      return { onFight, pre, said, seen, host, pool, gone };
+    });
+    check("the bold call and survivor pick wait on the summary, not under every fight", !more.onFight && more.pre === 0 && more.seen && more.said === "🎯 Your bold call: “Two knockouts”" && more.host && more.pool === "🛡️ Survivor · pick one fighter to win" && more.gone, JSON.stringify(more));
     // Fill the gaps, not the whole card: Next goes from one missing pick to the
     // next, then to the summary. A bar goes back to one fight at a time.
     const gap = await page.evaluate(() => {
@@ -175,6 +184,21 @@ else {
     check("Live shows one game at a time with a button for each, and keeps the one you chose when another turns up",
       play.first[0].join() === "fnl-calls" && play.first[1].join() === "Finish calls,Scorecard,Trivia,Cheer" && !play.first[2] && play.picked.join() === "fnl-score" && play.later[0].join() === "fnl-score" && play.later[1], JSON.stringify(play));
     check("a single game needs no buttons, and tonight's standings sit above the games", play.one[0].join() === "fnl-crowd" && play.one[1] && play.up, JSON.stringify(play));
+    // Fight night: a fight still to come is picked from Live, and closing the
+    // pick screen lands back on Live. The strip opens on your own place.
+    const lv = await page.evaluate(async () => {
+      const keep = [fnIsLive, fightLocked, preds, preds_method, _lbSorted], ev = window.__ev, first = ev.fights[2];
+      fnIsLive = (e) => e === ev; fightLocked = (e, f) => f === first; preds = {}; preds_method = {};
+      _lbSorted = ["Ann Longname", "Bea Longname", "Cat Longname", "Dee Longname", "Me"].map((n, i) => ({ nickname: "🥊 " + n, user_id: "u" + i, isMe: i === 4, correct: 9 - i, methods: 0, fotn: 0 }));
+      openFN(ev); const from = fnLive, none = document.querySelector("#fnl-result .fnl-pickbtn") === null; fnIdx = 1; updateFN();
+      const say = () => document.querySelector("#fnl-result .fnl-pickbtn").textContent, one = say(), st = document.getElementById("fnl-stand"), me = st.querySelector(".me").getBoundingClientRect(), box = st.getBoundingClientRect();
+      const mine = me.right <= box.right + 1 && me.left >= box.left - 1;
+      document.querySelector("#fnl-result .fnl-pickbtn").click(); const pickView = !fnLive && fnIdx === 1; fnPick(0); document.querySelector("#fnMode .fn-close").click();
+      const back = fnLive && fnModeOpen(); fnIdx = 1; updateFN(); const two = say(); closeFN(); const shut = !fnModeOpen();
+      [fnIsLive, fightLocked, preds, preds_method, _lbSorted] = keep; return { from, none, one, two, pickView, back, shut, mine };
+    });
+    check("on fight night a later fight is picked from Live, and closing that lands back on Live", lv.from && lv.none && lv.one === "Make your pick" && lv.pickView && lv.back && lv.two === "Add how it ends" && lv.shut, JSON.stringify(lv));
+    check("tonight's standings open on your own place", lv.mine, JSON.stringify(lv));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }
