@@ -406,7 +406,7 @@ try {
     fd.small.event === "UFC Next" && c.startsWith("NEXT CARD: UFC Next") && /main card 9:00 PM ET, prelims 7:00 PM ET/.test(c) &&
     c.includes("[Main Event] Fighter A0 (10-0-0, champion, odds -150) vs Fighter B0 (9-1-0, #5, odds +130) · Lightweight · title fight"));
   check("fight data: UFCStats numbers under each bout, and none for a fighter with no fight data (never a claimed 0)",
-    c.includes("  Fighter A0: 3 strikes landed/min (50% acc); 1.2 TD/15min; 70% TD def; 5 KO, 2 sub wins; Orthodox; reach 72\"; last fights W KO vs Someone Else") &&
+    c.includes("  Fighter A0: 3 strikes landed/min (50% acc); 1.2 TD/15min; 70% TD def; UFC 5 KO, 2 sub wins; Orthodox; reach 72\"; last fights W KO vs Someone Else") &&
     !/Fighter B1:/.test(c));
   check("fight data: a fighter with no rank on record gets none, never 'unranked'", c.includes("Fighter A1 (10-1-0, odds -150)") && !/unranked/.test(c));
   check("fight data: the last finished card's results, and later cards", /LAST CARD \(finished\): UFC Old/.test(c) &&

@@ -234,8 +234,8 @@ function buildBreakdownPrompt(d: ReqBody): string {
   const rk = (r: string) => r === "C" ? "Champion" : r ? `#${r} ranked` : "unranked";
   const f1 = d.f1!; const f2 = d.f2!;
   const statsBlock = d.s1 && d.s2 ? `
-Stats: ${f1.n}: ${d.s1.slpm} str/min, ${d.s1.acc}% acc, ${d.s1.td} TD/15min, ${d.s1.tdd}% TDD, ${d.s1.ko} KO wins, ${d.s1.sub} sub wins, ${d.s1.stn}
-Stats: ${f2.n}: ${d.s2.slpm} str/min, ${d.s2.acc}% acc, ${d.s2.td} TD/15min, ${d.s2.tdd}% TDD, ${d.s2.ko} KO wins, ${d.s2.sub} sub wins, ${d.s2.stn}` : "";
+Stats: ${f1.n}: ${d.s1.slpm} str/min, ${d.s1.acc}% acc, ${d.s1.td} TD/15min, ${d.s1.tdd}% TDD, ${d.s1.ko} UFC KO wins, ${d.s1.sub} UFC sub wins, ${d.s1.stn}
+Stats: ${f2.n}: ${d.s2.slpm} str/min, ${d.s2.acc}% acc, ${d.s2.td} TD/15min, ${d.s2.tdd}% TDD, ${d.s2.ko} UFC KO wins, ${d.s2.sub} UFC sub wins, ${d.s2.stn}` : "";
   return `You are a concise UFC analyst writing for fans. Give a technical breakdown of this fight in exactly 3-4 sentences. Focus on: the key stylistic matchup, who has the statistical edge and where, and the most likely path to victory for each. End with one sentence naming your predicted winner and method. Be specific and punchy — no filler, no "It will be exciting", no hedging, no betting advice or money amounts.
 
 FIGHT: ${f1.n} (${f1.rec}, ${rk(f1.rk)}) vs ${f2.n} (${f2.rec}, ${rk(f2.rk)})
@@ -1117,11 +1117,11 @@ ${d.card}`;
 export const APP_GUIDE = `APP: "Called It! MMA Picks" (Called It! for short), a UFC picks game for a group of friends. It is a web app (add it to your home screen to use it like an app). Anyone can browse; making picks needs an email account (one-time code, no password), so tapping a pick without one asks for an email first.
 
 HOME SCREEN
-- Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open, locked, right or wrong; tap a bout to pick it; See all past picks opens the full My Picks list), Live (the fight-night view; between cards it says what is next and when), League (the leaderboard) and FightBot.
+- Tab bar at the bottom: Cards (this home screen), Picks (your picks for the next card at a glance: each bout with your pick, method, 🔒 and whether it is open, locked, right or wrong; tap a bout to pick it; See all past picks opens the full My Picks list, with every card; Share picks makes an image), Live (the fight-night view; between cards it says what is next and when), League (the leaderboard) and FightBot.
 - Top bar: your avatar on the left opens the Menu, in this order: your account (Sign In / Link Email, Edit Profile); Play with friends (Rooms, Invite friends, Challenges); Your game (My Cards, Fight Lab with Fight IQ, Year Wrapped in December); Help (How to play, Ask FightBot); Settings (Notifications with Result Spoilers inside it, Theme, Privacy & Safety, Add to Home Screen, Sign Out); the magnifier on the right jumps to fighter search.
 - The Next Event card counts down to the next main card and shows how many of its bouts you have picked, how many have a method, and how many of your 2 🔒 locks you have used; its button (Finish your picks) opens the pick view on the first bout you still need to pick.
 - AI features ask once before the first request is sent (what goes to Anthropic or xAI, and that your email and account ID never do). Turn them off or back on in Menu → Privacy & Safety.
-- The countdown shows the next main card. Filter tabs pick a weight class.
+- The countdown shows the next main card. The magnifier opens fighter search and the weight-class filters; All clears a filter. A card more than a week away is one short row with Quick Pick; tap it to open it.
 - Each upcoming event lists its bouts, main event first, with times for the main card, prelims and (on numbered PPVs) early prelims, shown in the player's own time zone (the card facts you are given are in Eastern time, so say ET when you quote one).
 - ⚡ Activity strip: pick lock-ins, hot streaks, belt changes and challenges as they happen, spoiler-free.
 - Per event: 🤖 Ask FightBot (the shared MMA assistant: pick recommendations, best value, who to fade, prior meetings, general MMA and app help, with source links for researched facts), 🎰 Parlay Picks (AI parlay ideas, plus a calculator that prices a parlay you build and warns about legs that aren't independent), and Quick Pick (one bout at a time for that card). In the days before a card, Fight Week Intel under the event lists curated interviews and breakdowns, linking to the source.
