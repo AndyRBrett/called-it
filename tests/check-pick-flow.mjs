@@ -197,10 +197,10 @@ else {
     check("choosing the method moves on by itself, a touch stops it, and less motion turns it off", !auto.calm && auto.stay === 0 && auto.on && auto.moved === 1 && auto.held === 1, JSON.stringify(auto));
     // Fill the rest: only after a call of your own, only the fights still empty,
     // the favorite in each, and Undo leaves anything you've touched since.
-    const rest = await page.evaluate(() => {
-      const keep = [preds, preds_method, preds_conf, syncPick, deleteSbPick, fightLocked, modelEdge], ev = window.__ev, F = ev.fights, was = F.slice(), k = (i) => pk(ev, F[i]), odds = F.map((f) => f.odds), sent = [], gone = [], r = {};
+    const rest = await page.evaluate(async () => {
+      const keep = [preds, preds_method, preds_conf, syncPick, deleteSbPick, fightLocked, modelEdge], ev = window.__ev, F = ev.fights, was = F.slice(), k = (i) => pk(ev, F[i]), odds = F.map((f) => f.odds), sent = [], gone = [], r = {}; let landed; const up = new Promise((ok) => { landed = ok; });
       [["Una Bell", "Ivy Rowe"], ["Lia Holt", "Zoe Marsh"]].forEach(([a, b]) => F.push({ ...F[2], f1: { n: a, r: "" }, f2: { n: b, r: "" } }));
-      syncPick = (e, f, tell) => { sent.push([F.indexOf(f), tell]); return Promise.resolve(null); }; deleteSbPick = (e, f) => { gone.push(F.indexOf(f)); };
+      syncPick = (e, f, tell) => { sent.push([F.indexOf(f), tell]); return up; }; deleteSbPick = (e, f) => { gone.push(F.indexOf(f)); };
       fightLocked = (e, f) => f === F[1];
       F.forEach((f) => { f.odds = { f1: -150, f2: 130 }; }); F[2].odds = { f1: 210, f2: -250 }; F[3].odds = null; F[4].odds = { f1: -110, f2: -110 };
       modelEdge = (f) => f === F[3] ? { model: { p1: .3, p2: .7, factors: [] } } : null;
@@ -209,13 +209,16 @@ else {
       r.mine = preds[k(0)] === F[0].f2.n; r.locked = !preds[k(1)]; r.dog = preds[k(2)] === F[2].f2.n; r.model = preds[k(3)] === F[3].f2.n; r.even = !preds[k(4)]; r.n = Object.keys(preds).length; r.want = F.length - 2;
       r.bare = !Object.keys(preds_method).length && !Object.keys(preds_conf).length; r.told = sent.filter((x) => x[1]).length; r.sent = sent.length; r.hid = document.getElementById("psRest").hidden;
       preds[k(2)] = F[2].f1.n; preds_method[k(3)] = "Dec"; const u = document.querySelector("#toast button"); r.undo = u.textContent; u.click();
-      r.left = Object.keys(preds).sort().join() === [k(0), k(2), k(3)].sort().join(); r.gone = gone.length === r.sent - 2;
+      r.left = Object.keys(preds).sort().join() === [k(0), k(2), k(3)].sort().join(); r.early = gone.length; landed(null); await new Promise((ok) => setTimeout(ok, 20)); r.gone = gone.length === r.sent - 2;
+      F.length = 3; renderPicksSheet(); document.body.classList.add("sport-other"); const other = window.renderSportPicksSheet; window.renderSportPicksSheet = () => {}; document.getElementById("psRest").hidden = false; renderPicksSheet(); r.sport = document.getElementById("psRest").hidden && !document.getElementById("psRest").onclick; window.renderSportPicksSheet = other; document.body.classList.remove("sport-other");
       closePicksSheet(); goTab("cards"); F.splice(0, F.length, ...was); F.forEach((f, i) => { f.odds = odds[i]; }); [preds, preds_method, preds_conf, syncPick, deleteSbPick, fightLocked, modelEdge] = keep; save(); render(); return r;
     });
     check("Fill the rest waits for your first call, then offers every fight still open", rest.none === "" && rest.say === "Fill the other " + (rest.want - 1) + " with favorites" && rest.shown, JSON.stringify(rest));
     check("...picks the favorite by the line, by the model with no line, and skips an even or closed fight", rest.mine && rest.locked && rest.dog && rest.model && rest.even && rest.n === rest.want && rest.hid, JSON.stringify(rest));
     check("...sets no method or lock, and tells friends once at most", rest.bare && rest.told === 1 && rest.sent === rest.want - 1, JSON.stringify(rest));
     check("...and Undo takes back only what it added and you haven't touched", rest.undo === "Undo" && rest.left && rest.gone, JSON.stringify(rest));
+    check("...off the server only once the upload it undoes has landed", rest.early === 0 && rest.gone, JSON.stringify(rest));
+    check("...and another sport's picks never show the UFC button", rest.sport, JSON.stringify(rest));
     // How and Lock it are the reason to stay on a fight after picking: on every
     // phone size they sit above the button, with nothing to scroll.
     const fit = [];

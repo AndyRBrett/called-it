@@ -5588,11 +5588,12 @@ function _psResult(st,p,res){
   return ok;
 }
 function renderPicksSheet(){
+  // Shared with the other sports' sheet, which has no favorites to fill in.
+  var rest=document.getElementById("psRest");rest.hidden=true;rest.onclick=null;
   if(document.body.classList.contains("sport-other")&&typeof renderSportPicksSheet==="function"){renderSportPicksSheet();return;}
   var ev=_picksCard(),list=document.getElementById("psList"),sum=document.getElementById("psSum");
   var when=document.getElementById("psWhen"),cta=document.getElementById("psCta"),title=document.getElementById("psTitle");
-  var rest=document.getElementById("psRest");
-  list.textContent="";cta.hidden=rest.hidden=true;
+  list.textContent="";cta.hidden=true;
   if(!ev){title.textContent="Your Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
   rest.textContent=restSay(ev);rest.hidden=!rest.textContent;rest.onclick=function(){restFill(ev,renderPicksSheet);};
   title.textContent=ev.name;
@@ -8613,17 +8614,20 @@ function restFill(ev,after){
     if(!added.length)return;
     save();
     // One "locked in" push at most, not one a fight.
-    added.forEach(function(x,i){syncPick(ev,x.f,i===added.length-1);});
+    added.forEach(function(x,i){x.up=syncPick(ev,x.f,i===added.length-1);});
     render();updatePicksWidget();if(after)after();
     toast(added.length+" favorites picked",{label:"Undo",go:function(){restUndo(ev,added,after);}});
   });
 }
 // A pick you've since changed, locked or given a method is yours now, so it stays.
+// Each one leaves the server only after its own upload is through: a delete that
+// overtook it would leave the pick on the board. Picked again meanwhile, it stays.
 function restUndo(ev,added,after){
   added.forEach(function(x){
     var k=pk(ev,x.f);
     if(preds[k]!==x.n||preds_method[k]||(preds_conf[k]||0)>0||fightLocked(ev,x.f))return;
-    deleteSbPick(ev,x.f);delete preds[k];pickSentNote(k,"clear");_cpDelta(ev,x.f,x.n,null);
+    delete preds[k];pickSentNote(k,"clear");_cpDelta(ev,x.f,x.n,null);
+    Promise.resolve(x.up).catch(function(){}).then(function(){if(!preds[k]){deleteSbPick(ev,x.f);pickSentNote(k,"clear");}});
   });
   save();render();updatePicksWidget();if(after)after();toast("Favorites taken back");
 }
