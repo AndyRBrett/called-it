@@ -424,6 +424,7 @@ export function sportNudge(feed: unknown, ufcDates: string[], now: number): { ev
 // A new player report (0013), pushed once to the moderators (0046) so it can be
 // looked at within a day. It shows on a lock screen, so it says what kind of
 // thing was reported and where to read it, never who or what.
+const REPORTS_PER_RUN = 20;   // counted after the ones already told, so a backlog drains
 const REPORT_WORDS: Record<string, string> = { roast: "a roast", challenge: "a challenge", nickname: "a nickname", room: "a room name" };
 export function reportNote(r: { id: number; kind: string; created_at: string }): { event_date: string; type: string; title: string; body: string } {
   return { event_date: String(r.created_at).slice(0, 10), type: "report-" + r.id, title: "🚩 New player report",
@@ -747,11 +748,11 @@ Deno.serve(async (req) => {
         if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
         return await r.json();
       };
-      const open = await get("content_reports?select=id,kind,created_at&status=eq.open&order=id.desc&limit=20");
+      const open = await get("content_reports?select=id,kind,created_at&status=eq.open&order=id&limit=1000");
       if (open.length) {
         const to = (await get("moderators?select=user_id")).map((m) => m.user_id);
         const told = new Set((await get("notif_log?select=type&type=like.report-*&order=sent_at.desc&limit=1000")).map((x) => x.type));
-        const fresh = to.length ? open.filter((x) => !told.has("report-" + x.id)) : [];
+        const fresh = to.length ? open.filter((x) => !told.has("report-" + x.id)).slice(0, REPORTS_PER_RUN) : [];
         for (const x of fresh) {
           fired++;
           const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,

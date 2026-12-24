@@ -105,6 +105,10 @@ check("...and every card on the calendar is weighed, not just this week's", /spo
   await at("2026-12-02T15:00:00Z");
   check("the report nobody was told about goes to the moderator alone", out.length === 1 && out[0][0].type === "report-8" && out[0][0].event_date === "2026-12-02" && JSON.stringify(out[0][0].include_user_ids) === '["mod-1"]' && !!out[0][1]["X-Service-Key"], JSON.stringify(out));
   check("...and says only what kind of thing it is", out.length === 1 && out[0][0].title === "🚩 New player report" && /^Someone reported a room name\. Open Supabase/.test(out[0][0].body));
+  const keep = open; open = Array.from({ length: 45 }, (_, i) => ({ id: i + 1, kind: "roast", created_at: "2026-12-02T03:00:00+00:00" })); told = []; out.length = 0;
+  for (let i = 0; i < 3; i++) { await at("2026-12-02T15:01:00Z"); told = out.map((o) => ({ type: o[0].type })); }
+  check("a backlog of 45 all gets through, 20 a run, each once", out.length === 45 && new Set(out.map((o) => o[0].type)).size === 45);
+  open = keep; told = [];
   mods = []; out.length = 0; await at("2026-12-02T15:02:00Z");
   check("no moderator, no push: never a broadcast", !out.length);
   globalThis.fetch = realF;
