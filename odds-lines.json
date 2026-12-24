@@ -2,142 +2,6 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
-   "a": "Grzegorz Kowalski",
-   "b": "Jakub Cichowicz",
-   "a_odds": -725,
-   "b_odds": 478,
-   "commence_time": "2026-12-19T17:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Kacper Sochacki",
-   "b": "Aleksander Winiarski",
-   "a_odds": 100,
-   "b_odds": -130,
-   "commence_time": "2026-12-19T17:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Karol Durszlewicz",
-   "b": "Nazariy Yuriv",
-   "a_odds": -210,
-   "b_odds": 160,
-   "commence_time": "2026-12-19T17:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Oleksii Polischuk",
-   "b": "Souheil Kaouchen",
-   "a_odds": 250,
-   "b_odds": -350,
-   "commence_time": "2026-12-19T18:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Rafa Haratyk",
-   "b": "Andi Vrtacic",
-   "a_odds": -167,
-   "b_odds": 120,
-   "commence_time": "2026-12-19T19:00:00Z",
-   "seen_at": "2026-12-18T14:48:32Z"
-  },
-  {
-   "a": "Tefan Vojcak",
-   "b": "Artur Szpilka",
-   "a_odds": -275,
-   "b_odds": 214,
-   "commence_time": "2026-12-19T19:15:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Patryk Kaczmarczyk",
-   "b": "Josef Stummer",
-   "a_odds": -492,
-   "b_odds": 352,
-   "commence_time": "2026-12-19T19:30:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Fabian Edwards",
-   "b": "Ilian Bouafia",
-   "a_odds": -228,
-   "b_odds": 188,
-   "commence_time": "2026-12-19T20:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Pawel Pawlak",
-   "b": "Piotr Kuberski",
-   "a_odds": 151,
-   "b_odds": -185,
-   "commence_time": "2026-12-19T20:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Oualy Tandia",
-   "b": "Alex Lohore",
-   "a_odds": -262,
-   "b_odds": 213,
-   "commence_time": "2026-12-19T20:15:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Abdoul Abdouraguimov",
-   "b": "Andreeas Binder",
-   "a_odds": -300,
-   "b_odds": 243,
-   "commence_time": "2026-12-19T20:30:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Boris Mbarga Atangana",
-   "b": "Bryan Battle",
-   "a_odds": -235,
-   "b_odds": 195,
-   "commence_time": "2026-12-19T20:45:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Taylor Lapilus",
-   "b": "Mitchell McKee",
-   "a_odds": -240,
-   "b_odds": 197,
-   "commence_time": "2026-12-19T21:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Aljamain Sterling",
-   "b": "Juan Archuleta",
-   "a_odds": -1100,
-   "b_odds": 709,
-   "commence_time": "2026-12-20T01:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Bo Nickal",
-   "b": "Yoel Romero",
-   "a_odds": -2500,
-   "b_odds": 1156,
-   "commence_time": "2026-12-20T01:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Jimmie Rivera",
-   "b": "Raul Rosas Jr",
-   "a_odds": 500,
-   "b_odds": -700,
-   "commence_time": "2026-12-20T01:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
-   "a": "Sean O'Malley",
-   "b": "Marlon Moraes",
-   "a_odds": -220,
-   "b_odds": 186,
-   "commence_time": "2026-12-20T01:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
-  },
-  {
    "a": "Justin Gaethje",
    "b": "Ilia Topuria",
    "a_odds": 210,
@@ -220,10 +84,10 @@
   {
    "a": "Joshua Van",
    "b": "Manel Kape",
-   "a_odds": -142,
-   "b_odds": 115,
+   "a_odds": -139,
+   "b_odds": 113,
    "commence_time": "2027-01-31T05:00:00Z",
-   "seen_at": "2026-12-22T16:50:32Z"
+   "seen_at": "2026-12-24T05:31:25Z"
   },
   {
    "a": "Bogdan Guskov",
@@ -244,10 +108,10 @@
   {
    "a": "Julianna Pena",
    "b": "Cris Cyborg",
-   "a_odds": 170,
-   "b_odds": -250,
+   "a_odds": -120,
+   "b_odds": -120,
    "commence_time": "2027-02-14T00:00:00Z",
-   "seen_at": "2026-12-22T16:50:32Z"
+   "seen_at": "2026-12-24T05:31:25Z"
   },
   {
    "a": "Jorge Masvidal",
@@ -324,10 +188,10 @@
   {
    "a": "Paddy Pimblett",
    "b": "Conor McGregor",
-   "a_odds": -160,
-   "b_odds": 140,
+   "a_odds": -170,
+   "b_odds": 145,
    "commence_time": "2027-07-11T00:00:00Z",
-   "seen_at": "2026-09-29T05:00:31Z"
+   "seen_at": "2026-12-24T05:31:25Z"
   },
   {
    "a": "Petr Yan",

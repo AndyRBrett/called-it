@@ -17,6 +17,7 @@ one is published.
     python3 scripts/site_files.py OUT_DIR    copy the site into OUT_DIR
 """
 import json
+import re
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
@@ -147,6 +148,47 @@ def write_next_card(out, root=ROOT, now=None):
     return path
 
 
+# The pages carry their reasoning in comments: a third of what a phone downloads
+# to open the app, on every open after a deploy. The published copy leaves them
+# out. Nothing is renamed, joined or reordered, and every line keeps its number,
+# so an error report still points at the right line of the committed file.
+SLIM = ("index.html", "lab.html", "scoring.js", "kernel.js", "results.js", "sw.js")
+
+
+def _slim_js(js):
+    """Drop whole-line // comments and indentation. A template literal (or a
+    string continued with a backslash) that spans lines could hold either as
+    text, so a script with one is left exactly as it is."""
+    lines = js.split("\n")
+    code = [ln for ln in lines if not ln.lstrip().startswith("//")]
+    if any(ln.count("`") % 2 or ln.rstrip().endswith("\\") for ln in code):
+        return js
+    # A comment line that opens or closes a /* */ block is not ours to judge.
+    return "\n".join("" if ln.lstrip().startswith("//") and "/*" not in ln and "*/" not in ln else ln.strip(" \t") if ln else ln
+                     for ln in lines)
+
+
+def _slim_css(css):
+    return css if re.search(r"""["'][^"'\n]*/\*""", css) else re.sub(r"/\*.*?\*/", lambda m: "\n" * m[0].count("\n"), css, flags=re.S)
+
+
+def _slim_html(html):
+    return re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), html, flags=re.S)
+
+
+def slim(name, text):
+    if name.endswith(".js"):
+        return _slim_js(text)
+    parts = re.split(r"(<script\b[^>]*>.*?</script>|<style\b[^>]*>.*?</style>)", text, flags=re.S)
+    for i, part in enumerate(parts):
+        if i % 2 == 0:
+            parts[i] = _slim_html(part)
+            continue
+        head, body, tail = re.fullmatch(r"(<[^>]*>)(.*)(</\w+>)", part, flags=re.S).groups()
+        parts[i] = head + (_slim_css if part.startswith("<style") else _slim_js)(body) + tail
+    return "".join(parts)
+
+
 def copy_site(out):
     out = Path(out)
     if out.exists():
@@ -164,6 +206,9 @@ def copy_site(out):
             shutil.copytree(src, out / name, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
         else:
             shutil.copy2(src, out / name)
+    for name in SLIM:
+        path = out / name
+        path.write_text(slim(name, path.read_text(encoding="utf-8")), encoding="utf-8")
     return out
 
 

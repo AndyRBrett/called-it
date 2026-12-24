@@ -53,6 +53,7 @@
 #   check:brief     — the Friday Fight Week Brief push goes out once, Friday 7pm ET, linking to the Lab
 #   check:night     — the morning-after push goes out once, with the board's own numbers and no fighter named; and one reminder for another promotion's card between UFC ones
 #   check:mystery   — one mystery fighter a day, the same on every phone, and season calls sealed until the first card
+#   check:sheets    — every sheet holds the page behind it, takes and gives back focus; pick buttons are thumb-sized
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
 #   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
 #   check:pickflow  — a mistapped pick can be changed, Picks is lit while picking, and the last fight ends on a true summary
@@ -316,6 +317,9 @@ jobs:
       - name: Mystery fighter and season calls
         if: inputs.scope != 'data'
         run: npm run check:mystery
+      - name: Sheets hold the page and focus
+        if: inputs.scope != 'data'
+        run: npm run check:sheets
       - name: Replaced-bout alert test
         if: inputs.scope != 'data'
         run: npm run check:swap
