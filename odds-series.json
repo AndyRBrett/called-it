@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T16:29:09Z",
+  "generated_at": "2026-12-24T05:31:53Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27905,7 +27905,7 @@
           "f1": "Joshua Van",
           "f2": "Manel Kape",
           "lbl": "Main Event",
-          "points": 7,
+          "points": 8,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -27941,6 +27941,11 @@
               "at": "2026-12-22T16:51:34Z",
               "f1_odds": -142,
               "f2_odds": 115
+            },
+            {
+              "at": "2026-12-24T05:31:53Z",
+              "f1_odds": -139,
+              "f2_odds": 113
             }
           ],
           "open": {
@@ -29273,7 +29278,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Joshua Van",
         "side": "f2",
-        "points": 7,
+        "points": 8,
         "open": -103,
         "close": null,
         "clv": null
@@ -32960,7 +32965,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Manel Kape",
         "side": "f1",
-        "points": 7,
+        "points": 8,
         "open": -123,
         "close": null,
         "clv": null
