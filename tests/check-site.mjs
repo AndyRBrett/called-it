@@ -13,6 +13,7 @@ import { readFileSync, existsSync, statSync, mkdtempSync, rmSync } from "node:fs
 import { join, dirname, extname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { launchChromium } from "./lib/browser.mjs";
 
 let chromium;
@@ -27,6 +28,24 @@ const check = (name, cond) => cond ? console.log("  ✓ " + name) : fail(name);
 const work = mkdtempSync(join(tmpdir(), "site-"));
 const SITE = join(work, "_site");
 execFileSync("python3", [join(ROOT, "scripts/site_files.py"), SITE], { stdio: "inherit" });
+
+// The published copy drops comments (slim in site_files.py) and nothing else:
+// each line is the committed line without its indentation, or was a comment on a
+// line of its own, and no line has moved. A script with a template literal that
+// spans lines ships as it is. The styles are compared further down, as Chrome
+// reads them.
+const blocks = (f, s, tag) => f.endsWith(".js") ? (tag === "script" ? [s] : []) : [...s.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]);
+const SLIM = ["index.html", "lab.html", "scoring.js", "kernel.js", "results.js", "sw.js"];
+const pair = (f) => [readFileSync(join(ROOT, f), "utf8"), readFileSync(join(SITE, f), "utf8")];
+for (const f of SLIM) {
+  const [a, b] = pair(f), x = blocks(f, a, "script"), y = blocks(f, b, "script");
+  const same = x.length > 0 && x.length === y.length && a.split("\n").length === b.split("\n").length && x.every((s, i) => {
+    if (s === y[i]) return true;
+    const p = s.split("\n"), q = y[i].split("\n");
+    return p.length === q.length && p.every((l, n) => { const c = l.trim(); return q[n].trim() === c ? c.startsWith("//") || (c.split("`").length % 2 === 1 && !c.endsWith("\\")) : q[n] === "" && c.startsWith("//") && !c.includes("*/"); });
+  });
+  check(`${f}: the published copy is the same code, line for line (${Math.round(gzipSync(a).length / 1024)} KB down to ${Math.round(gzipSync(b).length / 1024)} KB)`, same);
+}
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json",
   ".mp3": "audio/mpeg", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
@@ -52,6 +71,11 @@ try {
   await page.waitForTimeout(1500);
   check("the published app boots (EVENTS and FIGHTER_STATS defined)",
     await page.evaluate("typeof EVENTS !== 'undefined' && typeof FIGHTER_STATS !== 'undefined'"));
+  for (const f of SLIM.filter((x) => x.endsWith(".html"))) {
+    const read = (s) => page.evaluate((css) => css.map((c) => { const sh = new CSSStyleSheet(); sh.replaceSync(c); return [...sh.cssRules].map((r) => r.cssText).join("\n"); }).join("\n"), blocks(f, s, "style"));
+    const [a, b] = pair(f), want = await read(a);
+    check(`${f}: its styles read the same`, want.length > 10000 && want === await read(b));
+  }
   // The service worker's install precaches its core list: every entry must exist.
   await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 20000 }).catch(() => {});
   for (const theme of ["usa", "noche", "seasonal"]) await page.evaluate(`applyTheme(${JSON.stringify(theme)})`);
