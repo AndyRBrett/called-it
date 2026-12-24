@@ -26,15 +26,17 @@ function corsHeaders(req: Request): Record<string, string> {
   };
 }
 
-// Best-effort client IP for rate limiting. X-Forwarded-For is a hop-by-hop list
-// where each proxy *appends* the address it received the request from, so the
-// left-most entry is whatever the caller itself claims (trivially spoofable —
-// a caller can send a fresh fake value on every request to dodge the per-IP
-// limiter entirely). The right-most entry is the one appended by the hop
-// closest to us (Supabase's own edge gateway), which the caller cannot forge.
+// Who a request comes from, for the per-network limits. Cloudflare fronts the
+// project: it sets cf-connecting-ip itself, whatever the caller sent, and adds
+// the same address to X-Forwarded-For. The hops after it are Supabase's own
+// load balancers, so the right-most entry alone is a machine many callers
+// share. The two have to agree; if they don't, the right-most hop is used (the
+// left-most is whatever the caller claims). The same in every function that
+// has it: check:pushauth.
 function clientIp(req: Request): string {
-  const parts = (req.headers.get("x-forwarded-for") ?? "")
-    .split(",").map((p) => p.trim()).filter(Boolean);
+  const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (cf && parts.includes(cf)) return cf;
   return parts.length ? parts[parts.length - 1] : "unknown";
 }
 

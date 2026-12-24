@@ -138,9 +138,10 @@ for the authoritative policy definitions. Keep RLS in version control: run
 - **Edge functions:** CORS allowlist and per-IP + global rate limiting on
   `ai-breakdown` and `send-push`; who a caller is comes from its session JWT or
   service key (below), never from the anon key. The per-IP key is
-  read from the right-most (gateway-appended) entry of `X-Forwarded-For`, not
-  the left-most caller-supplied one, so a caller can't dodge the limiter by
-  spoofing a fresh fake IP on every request; the global limit is a backstop
+  the address Cloudflare saw (`cf-connecting-ip`, which it sets itself), and
+  only when `X-Forwarded-For` carries it too; otherwise the right-most
+  `X-Forwarded-For` entry. It is never the left-most, caller-supplied one, so a
+  caller can't dodge the limiter by sending a fresh fake IP on every request; the global limit is a backstop
   that caps total volume even if IP identification is defeated some other way.
   `ai-breakdown` also caps the length of caller-supplied prompt fields
   (question/card/persona/nicknames/hint), since `max_tokens` only bounds Claude's

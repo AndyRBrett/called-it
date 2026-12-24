@@ -51,8 +51,17 @@ function corsHeaders(req: Request): Record<string, string> {
     "Content-Type": "application/json",
   };
 }
+// Who a request comes from, for the per-network limits. Cloudflare fronts the
+// project: it sets cf-connecting-ip itself, whatever the caller sent, and adds
+// the same address to X-Forwarded-For. The hops after it are Supabase's own
+// load balancers, so the right-most entry alone is a machine many callers
+// share. The two have to agree; if they don't, the right-most hop is used (the
+// left-most is whatever the caller claims). The same in every function that
+// has it: check:pushauth.
 function clientIp(req: Request): string {
   const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (cf && parts.includes(cf)) return cf;
   return parts.length ? parts[parts.length - 1] : "unknown";
 }
 // The app's existing players have no personal daily limit (Andy, 2026-12-21),
