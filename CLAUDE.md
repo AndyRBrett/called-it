@@ -966,9 +966,10 @@ expired token). `check:pushauth` runs the real handler and holds all of it.
 ## Every push has a switch, and send-push honours it
 
 ⋯ More → Notifications lists one switch per kind of push (`NOTIF_KINDS` in
-`index.html`'s `// notif-kinds:start … :end` block): card starting, results,
-fight changes, the Friday brief, trash talk, challenges, nudges, friends'
-picks. Each is on until switched off. The account's list of kinds switched OFF
+`index.html`'s `// notif-kinds:start … :end` block), in the order they reach
+you: before a card (card starting, fight changes, the Friday brief), during and
+after (results), from friends (nudges, friends' picks, challenges, trash talk).
+Each is on until switched off. The account's list of kinds switched OFF
 lives in `user_prefs.notif_off` (`0019_notif_categories.sql`, applied by hand),
 so a new kind starts on for everyone. A switch changes **one kind** through the
 `set_notif_kind` RPC (same migration), never the whole list, so a phone that

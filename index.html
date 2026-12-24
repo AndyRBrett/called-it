@@ -2048,19 +2048,23 @@ body.tv-on .tabbar{display:none}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .nm-bg.open{display:flex}
-.notif-box{max-width:400px;max-height:86vh;overflow-y:auto;padding:22px 18px}
-.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 4px}
-.notif-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 2px;background:none;border:none;border-top:1px solid var(--border);color:var(--text);text-align:left;cursor:pointer;font:inherit}
-.notif-row.master{border-top:none;padding-top:2px}
-.notif-row.sub{padding-left:18px;min-height:46px}
-.notif-row.dim .notif-txt{opacity:.5}
+.notif-box{max-width:400px;max-height:92vh;overflow-y:auto;padding:16px 18px}
+.notif-box .nm-top{margin-bottom:10px}
+.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:13px 2px 2px}
+.notif-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:6px 2px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.notif-row+.notif-row{border-top:1px solid var(--border)}
+.notif-row.master{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:9px 12px}
+.notif-row.sub{padding-left:37px;border-top:none!important;min-height:44px;padding-top:2px}
+.notif-row.dim>*{opacity:.5}
+.notif-i{flex:0 0 24px;font-size:17px;line-height:1;text-align:center}
 .notif-txt{flex:1;min-width:0}
 .notif-t{display:block;font:600 14px var(--font-body)}
-.notif-d{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.notif-d{display:block;font-size:12px;color:var(--muted);margin-top:1px;line-height:1.3}
 .notif-sw{flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--border2);position:relative;transition:background .15s}
 .notif-sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
 .notif-row[aria-checked="true"] .notif-sw{background:var(--red);border-color:var(--red)}
 .notif-row[aria-checked="true"] .notif-sw::after{transform:translateX(18px)}
+.notif-row.dim .notif-sw{background:var(--card2);border-color:var(--border2)}
 @media (prefers-reduced-motion:reduce){.notif-sw,.notif-sw::after{transition:none}}
 .nm-box{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:26px 22px;width:100%;max-width:320px;box-shadow:var(--shadow-el)}
 .nm-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
@@ -7533,15 +7537,18 @@ function _prefsApply(p){
 // account in user_prefs.notif_off (0019) and send-push honours it for every
 // sender, the server's own included: the app only stores the choice. The
 // kinds are send-push's notifKind names; check:prefs holds the two in step.
+// Listed in the order they reach you: before a card, during and after it, then
+// whatever friends send. Moving or rewording a row never moves a choice: the
+// kind key (k) is what's stored.
 var NOTIF_KINDS=[
-  {k:"start",g:"Fight night",t:"Card starting",d:"When the prelims and the main card are about to start, or another promotion's picks close between UFC cards"},
-  {k:"result",g:"Fight night",t:"Fight results",d:"When a fight you picked ends, and your night the morning after"},
-  {k:"swap",g:"Fight night",t:"Fight changes",d:"When a fight you picked is changed or cancelled"},
-  {k:"brief",g:"Fight night",t:"Friday Fight Week Brief",d:"The Fight Lab's preview, the Friday before a card"},
-  {k:"roast",g:"From other players",t:"Trash talk",d:"Roasts other players send you (they still show in the app)"},
-  {k:"challenge",g:"From other players",t:"Challenges",d:"New challenges and answers to yours"},
-  {k:"nudge",g:"From other players",t:"Nudges",d:"A friend reminding you to make your picks"},
-  {k:"pick",g:"From other players",t:"Friends' picks",d:"When someone starts or finishes their picks"}
+  {k:"start",g:"Before a card",i:"⏰",t:"Card starting",d:"Last call to pick, UFC and RIZIN"},
+  {k:"swap",g:"Before a card",i:"🔄",t:"Fight changes",d:"A fight you picked has changed"},
+  {k:"brief",g:"Before a card",i:"📰",t:"Friday brief",d:"A quick preview of the card"},
+  {k:"result",g:"During and after",i:"🏁",t:"Fight results",d:"Fights you picked, your score the morning after"},
+  {k:"nudge",g:"From friends",i:"👉",t:"Nudges",d:"Reminders to make your picks"},
+  {k:"pick",g:"From friends",i:"✅",t:"Friends' picks",d:"When they start or finish"},
+  {k:"challenge",g:"From friends",i:"⚔️",t:"Challenges",d:"New ones, and answers to yours"},
+  {k:"roast",g:"From friends",i:"🔥",t:"Trash talk",d:"Roasts, also kept in the app"}
 ];
 function _notifOff(){try{var a=JSON.parse(localStorage.getItem("ufc_notif_off")||"[]");return Array.isArray(a)?a.filter(function(k){return typeof k==="string";}):[];}catch(e){return [];}}
 function _notifOn(k){return _notifOff().indexOf(k)<0;}
@@ -7591,9 +7598,10 @@ function _notifOffLoad(){
 }
 function openNotifSheet(){_renderNotifSheet(true);document.getElementById("notifBg").classList.add("open");}
 function closeNotifSheet(){var b=document.getElementById("notifBg");if(b)b.classList.remove("open");}
-function _notifRow(cls,title,desc,on,onclick){
+function _notifRow(cls,title,desc,on,onclick,icon){
   var b=document.createElement("button");b.type="button";b.className="notif-row"+(cls?" "+cls:"");
   b.setAttribute("role","switch");b.setAttribute("aria-checked",on?"true":"false");
+  if(icon){var ic=document.createElement("span");ic.className="notif-i";ic.setAttribute("aria-hidden","true");ic.textContent=icon;b.appendChild(ic);}
   var tx=document.createElement("span");tx.className="notif-txt";
   var t=document.createElement("span");t.className="notif-t";t.textContent=title;tx.appendChild(t);
   if(desc){var d=document.createElement("span");d.className="notif-d";d.textContent=desc;tx.appendChild(d);}
@@ -7606,15 +7614,15 @@ function _renderNotifSheet(force){
   if(!bg||!list||(!force&&!bg.classList.contains("open")))return;
   list.textContent="";
   var push=_pushOn();
-  list.appendChild(_notifRow("master","Push notifications",push?"On for this device. Choose what you get below.":"Off. Turn on to get any of the notifications below.",push,function(){togglePush();}));
+  list.appendChild(_notifRow("master","Push notifications",push?"On for this device":"Off, so none of these reach this device.",push,function(){togglePush();}));
   var grp=null;
   NOTIF_KINDS.forEach(function(kd){
     if(kd.g!==grp){grp=kd.g;var h=document.createElement("div");h.className="notif-grp";h.textContent=grp;list.appendChild(h);}
     var on=_notifOn(kd.k);
-    list.appendChild(_notifRow(push?"":"dim",kd.t,kd.d,on,function(){flipNotifKind(kd.k);}));
+    list.appendChild(_notifRow(push?"":"dim",kd.t,kd.d,on,function(){flipNotifKind(kd.k);},kd.i));
     if(kd.k==="result"){
       var live=_liveResultsOn();
-      list.appendChild(_notifRow("sub"+(push&&on?"":" dim"),"Result spoilers",live?"Result alerts name the winner":"Result alerts stay spoiler-free",live,function(){toggleLiveResults();}));
+      list.appendChild(_notifRow("sub"+(push&&on?"":" dim"),"Result spoilers",live?"On: the alert says who won":"Off: the alert doesn't say who won",live,function(){toggleLiveResults();}));
     }
   });
 }
@@ -11020,7 +11028,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-23-three-more",emoji:"⚡",title:"A question a day",
    desc:"One quick question about the next card's fighters, every day on the home screen, with a streak to keep. Made your big calls? One tap fills the rest of the card with the favorites. And the morning after a card, a notification tells you how you did and who won your matchup."}
   ,{id:"2026-12-24-between-cards",emoji:"🕵️",title:"Mystery fighter",
-   desc:"Name the day's fighter in as few clues as you can, then share it and see how your friends did. It's on the home screen, a new one every day. In a room? Call who wins Season 1 and who comes last. Everyone's calls stay sealed until the first card."}
+   desc:"Name the day's fighter in as few clues as you can, then share it and see how your friends did. It's on the home screen, a new one every day. In a room? Call who wins Season 1 and who comes last. Everyone's calls stay sealed until the first card. And Menu → Notifications is sorted now: before a card, during and after, and from friends."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
