@@ -85,6 +85,7 @@ other.
 | `npm run check:history` | FightBot / Ask Claude losing a fighter's cached opponent history, citing nothing for a searched answer, or punting to "check UFCStats" instead of searching |
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
 | `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
+| `npm run check:mystery` | two phones getting different mystery fighters, a puzzle changing halfway, a clue naming the answer, a score sent twice or read by a stranger, or a season call read or made after it should be |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
 | `npm run check:guide` | FightBot's app guide stating a scoring rule scoring.js doesn't, sending people to a button that's gone, drifting onto Grok, or taking unbounded input |
@@ -1603,6 +1604,24 @@ method. `check:pickflow` holds it.
 betting one) about the next card, on the home screen until its first bell, the
 same on every phone. Kept in `ufc_daily`; no points, no server. `check:home`.
 
+## Mystery fighter and season calls (0043)
+
+`// mystery:start … :end`: one ranked fighter a day, eight names from one
+weight class, up to five clues, all from `FIGHTER_STATS` and `RANKINGS`. No
+server makes the puzzle: `mfPuzzle(day)` hashes each name with the date and
+takes the lowest, so every phone agrees and a ranking change moves almost no
+day. It is frozen in `ufc_mystery` once opened. `save_mystery` keeps an
+account's first score for its own local day (0 is a miss), `circle_mystery`
+returns a week of them for `my_circle()` only. Its scores never touch the board.
+
+`// season-calls:start … :end`: a room's members call the winner and last place
+of the season about to start (`scTarget`: this season until its first bell, or
+the next once this one has no cards left). `room_season_calls` keeps everyone
+else's call null until a card in that season has begun (`card_bells`), and
+`call_season` refuses changes from then. On League under the season bar until
+you've called, in with the race after that. No points. `check:mystery` holds
+both. In 0014's lists and `privacy.html` (re-apply 0014 with 0043). No spend.
+
 ## Sim Showdown (0037, 0038)
 
 `// sim-guess:start … :end` in index.html, `sgAttach` from the Fight Sim sheet
@@ -2029,6 +2048,7 @@ select m, ok from (values
   ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
   ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable')),
   ('0041 room matchups',           exists(select 1 from pg_proc where proname='room_matchups')),
+  ('0043 between cards',           exists(select 1 from pg_proc where proname='call_season') and exists(select 1 from pg_proc where proname='save_mystery')),
   ('0040 friends-only board',      exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual='false') and exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select_auth' and qual like '%my_circle%'))
 ) t(m, ok);
 ```

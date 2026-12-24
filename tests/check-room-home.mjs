@@ -95,10 +95,10 @@ try {
     await page.setViewportSize({ width, height: 900 });
     const g = await page.evaluate(() => {
       const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, r: innerWidth - r.right, t: r.top, b: r.bottom }; };
-      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#activityFeed", "#app .ev-band"].map(box);
+      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#dailyQ", "#activityFeed", "#app .ev-band"].map(box);
       const gap = (a, b) => Math.round(box(b).t - box(a).b), ring = box(".rst-av").l, who = document.querySelector(".rst-who");
       return { sides: cards.filter((c) => Math.abs(c.l - 12) > .6 || Math.abs(c.r - 12) > .6).map((c) => c.s + " " + c.l + "/" + c.r),
-        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
+        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#dailyQ"), gap("#dailyQ", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
         ring: Math.abs(ring - box(".rst-nm").l), spill: who.scrollWidth - who.clientWidth, snap: getComputedStyle(who).scrollSnapType };
     });
     check(width + "px wide: every section has the same side margin", g.sides.length === 0, g.sides.join("\n      "));
@@ -109,7 +109,7 @@ try {
   // and no My Picks, and the gaps have to hold without them.
   const bare = await page.evaluate(() => {
     for (const id of ["activityFeed"]) document.getElementById(id).style.display = "none";
-    for (const id of ["startCard", "roomStrip"]) document.getElementById(id).hidden = true;
+    for (const id of ["startCard", "roomStrip", "dailyQ"]) document.getElementById(id).hidden = true;
     const box = (s) => document.querySelector(s).getBoundingClientRect(), gap = (a, b) => Math.round(box(b).top - box(a).bottom);
     const shut = gap(".hero-sub", "#app .ev-band"); searchOpen(true);
     const open = [gap(".filter-wrap", "#app .ev-band")]; searchOpen(false); return [shut, ...open];
