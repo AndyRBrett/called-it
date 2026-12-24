@@ -538,6 +538,14 @@ check("anon holds no grant on user_prefs",
       check("notif kinds: the sheet has the push switch, one switch per kind and Result spoilers, as accessible switches",
         sheet.roles && sheet.rows.length === 10 && /^Push notifications=/.test(sheet.rows[0]) && sheet.rows.includes("Nudges=false") &&
         sheet.rows.includes("Trash talk=true") && sheet.rows.some((r) => /^Result spoilers=/.test(r)));
+      check("notif kinds: grouped by when they reach you, every kind in one group, Result spoilers right under Fight results",
+        await page.evaluate(() => [...document.getElementById("notifList").children].map((e) => e.className === "notif-grp" ? "# " + e.textContent : e.querySelector(".notif-t").textContent).join("|") ===
+          "Push notifications|# Before a card|Card starting|Fight changes|Friday brief|# During and after|Fight results|Result spoilers|# From friends|Nudges|Friends' picks|Challenges|Trash talk"));
+      const fit = async (w, h) => { await page.setViewportSize({ width: w, height: h }); return page.evaluate(() => { const b = document.querySelector(".notif-box"); return { over: b.scrollHeight - b.clientHeight, wide: b.scrollWidth - b.clientWidth, low: Math.min(...[...b.querySelectorAll(".notif-row")].map((x) => x.getBoundingClientRect().height)) }; }); };
+      const was = page.viewportSize(), big = await fit(390, 760), small = await fit(320, 568);
+      if (was) await page.setViewportSize(was);
+      check("notif kinds: the whole sheet fits a phone without scrolling, and every switch is thumb-sized (" + JSON.stringify([big, small]) + ")",
+        big.over <= 0 && big.wide <= 0 && small.wide <= 0 && big.low >= 44 && small.low >= 44);
       writes.length = 0;
       rpcReply = ["nudge", "brief", "roast"];   // another phone switched the brief off meanwhile
       await page.click('#notifList .notif-row:has(.notif-t:text-is("Trash talk"))');

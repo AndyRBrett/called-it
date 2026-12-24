@@ -402,6 +402,25 @@ export function sportLockRows(feed: unknown, now: number) {
   return { bouts, cards };
 }
 
+// Another promotion's card gets one reminder, the afternoon before its picks
+// close, and only in a gap: no UFC card within a week either side. On a UFC
+// week it would be noise; between cards it's the only thing to pick.
+const SPORT_NUDGE_LEAD_MS = 7 * 3600e3, SPORT_NUDGE_STOP_MS = 3600e3, SPORT_NUDGE_GAP_MS = 7 * 864e5, SPORT_NUDGE_MIN_BOUTS = 5;
+export function sportNudge(feed: unknown, ufcDates: string[], now: number): { event_date: string; type: string; title: string; body: string } | null {
+  const root: Record<string, any> = {};
+  engineInto(root);
+  for (const e of root.PickEngine.validateFeed(feed).events as any[]) {
+    const at = sportLockAt(e), open = e.bouts.filter((b: any) => !b.winner), day = Date.parse(e.date + "T00:00:00Z");
+    if (open.length < SPORT_NUDGE_MIN_BOUTS || now < at - SPORT_NUDGE_LEAD_MS || now > at - SPORT_NUDGE_STOP_MS) continue;
+    if (ufcDates.some((d) => Math.abs(Date.parse(d + "T00:00:00Z") - day) <= SPORT_NUDGE_GAP_MS)) continue;
+    const when = new Date(at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }).replace(":00", "").replace(/\s/g, " ");
+    const belts = open.filter((b: any) => b.title).length, where = nightTxt(e.location, 30);
+    return { event_date: e.date, type: "sport-" + e.promotion, title: `🥊 ${nightTxt(e.name, 60)}: picks close at ${when} ET`,
+      body: `${open.length} fights${where ? " in " + where : ""}${belts ? `, ${belts} for a title` : ""}. Get your picks in before they lock.` };
+  }
+  return null;
+}
+
 // ── Replaced-bout alerts ────────────────────────────────────────────────────
 // Picks are stored by fighter name, so when a fighter withdraws and the card
 // changes, the old pick simply stops matching any bout: it never scores, and
@@ -628,12 +647,13 @@ Deno.serve(async (req) => {
   // The same for the other sports (0012): their own tables, their own failure,
   // so a bad feed never costs UFC its lock times. Best-effort like the above:
   // until the rows exist the trigger locks a card from midnight ET after its date.
-  let sportLocks: unknown = null;
+  let sportLocks: unknown = null, extra: ReturnType<typeof sportNudge> = null;
   if (SB_SERVICE_ROLE_KEY) {
     try {
       const fr = await fetch(`${PAGES_BASE}events-extra.json?t=${now}`);
       if (!fr.ok) throw new Error(`events-extra.json HTTP ${fr.status}`);
-      const { bouts, cards } = sportLockRows(await fr.json(), now);
+      const feed = await fr.json(), { bouts, cards } = sportLockRows(feed, now);
+      extra = sportNudge(feed, parseEvents(js).map((ev) => ev.date), now);
       const h = { "Content-Type": "application/json", apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}`,
                   Prefer: "resolution=merge-duplicates,return=minimal" };
       const stamp = new Date(now).toISOString();
@@ -676,6 +696,17 @@ Deno.serve(async (req) => {
         out.push({ event_date: ev.date, type, result: j });
       } catch (_e) { /* best-effort; cron retries next run, notif_log dedups */ }
     }
+  }
+
+  // Another promotion's card, in a gap between UFC ones (see sportNudge).
+  if (extra) {
+    fired++;
+    try {
+      const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders, body: JSON.stringify(extra) });
+      const j = await r.json().catch(() => ({}));
+      if (j && typeof j.sent === "number") sent += j.sent;
+      out.push({ event_date: extra.event_date, type: extra.type, result: j });
+    } catch (_e) { /* best-effort; the next run retries and notif_log dedups */ }
   }
 
   // The Fight Week Brief (see briefDue). At most one card is due at a time.
