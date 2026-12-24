@@ -86,6 +86,7 @@ other.
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
 | `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
 | `npm run check:mystery` | two phones getting different mystery fighters, a puzzle changing halfway, a clue naming the answer, a score sent twice or read by a stranger, or a season call read or made after it should be |
+| `npm run check:rehearsal` | the pieces each passing alone but not together: a pick, lock, reminder, result push, dropped bout or morning-after score going wrong somewhere in one whole card |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
