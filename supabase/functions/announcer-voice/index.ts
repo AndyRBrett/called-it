@@ -35,6 +35,8 @@ export const INSTRUCTIONS = "You are a legendary combat sports ring announcer in
 const STYLE_VERSION = "v2";   // v2: no promotion name in the intro
 const MAX_CHARS = 1200;
 const KEEP_DAYS = 30;
+// The most paid AI calls the whole app makes in a day; the same in ai-breakdown.
+const AI_GLOBAL_MAX = 300;
 const num = (k: string, d: number) => {
   const n = Number(Deno.env.get(k) ?? "");
   return Number.isFinite(n) && n >= 1 ? Math.floor(n) : d;
@@ -51,8 +53,17 @@ function corsHeaders(req: Request): Record<string, string> {
     "Content-Type": "application/json",
   };
 }
+// Who a request comes from, for the per-network limits. Cloudflare fronts the
+// project: it sets cf-connecting-ip itself, whatever the caller sent, and adds
+// the same address to X-Forwarded-For. The hops after it are Supabase's own
+// load balancers, so the right-most entry alone is a machine many callers
+// share. The two have to agree; if they don't, the right-most hop is used (the
+// left-most is whatever the caller claims). The same in every function that
+// has it: check:pushauth.
 function clientIp(req: Request): string {
   const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (cf && parts.includes(cf)) return cf;
   return parts.length ? parts[parts.length - 1] : "unknown";
 }
 // The app's existing players have no personal daily limit (Andy, 2026-12-21),
@@ -179,7 +190,7 @@ Deno.serve(async (req) => {
         ["ip:" + clientIp(req), "announcer", cap * 3, "daily-cap"],
       ] as [string, string, number, string][]),
       ["*", "announcer", num("ANNOUNCER_DAILY_CAP", 120), "busy"],
-      ["*", "global", num("AI_GLOBAL_DAILY_CAP", 1500), "busy"],
+      ["*", "global", Math.min(num("AI_GLOBAL_DAILY_CAP", AI_GLOBAL_MAX), AI_GLOBAL_MAX), "busy"],
     ];
     for (const [u, bucket, c, err] of budgets) {
       const took = await quotaTake(SB, SVC, u, bucket, c);

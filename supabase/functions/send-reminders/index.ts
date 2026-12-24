@@ -421,6 +421,16 @@ export function sportNudge(feed: unknown, ufcDates: string[], now: number): { ev
   return null;
 }
 
+// A new player report (0013), pushed once to the moderators (0046) so it can be
+// looked at within a day. It shows on a lock screen, so it says what kind of
+// thing was reported and where to read it, never who or what.
+const REPORTS_PER_RUN = 20;   // counted after the ones already told, so a backlog drains
+const REPORT_WORDS: Record<string, string> = { roast: "a roast", challenge: "a challenge", nickname: "a nickname", room: "a room name" };
+export function reportNote(r: { id: number; kind: string; created_at: string }): { event_date: string; type: string; title: string; body: string } {
+  return { event_date: String(r.created_at).slice(0, 10), type: "report-" + r.id, title: "🚩 New player report",
+    body: `Someone reported ${REPORT_WORDS[r.kind] || "something in the app"}. Open Supabase, Table Editor, content_reports to review it.` };
+}
+
 // ── Replaced-bout alerts ────────────────────────────────────────────────────
 // Picks are stored by fighter name, so when a fighter withdraws and the card
 // changes, the old pick simply stops matching any bout: it never scores, and
@@ -727,6 +737,36 @@ Deno.serve(async (req) => {
     } catch (_e) { /* best-effort; the next run retries and notif_log dedups */ }
   }
 
+  // New player reports, to the moderators only (see reportNote). An empty list
+  // must never go out: send-push reads a push with no audience as a broadcast.
+  let reports: unknown = null;
+  if (SB_SERVICE_ROLE_KEY) {
+    try {
+      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` };
+      const get = async (path: string): Promise<any[]> => {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: h });
+        if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
+        return await r.json();
+      };
+      const open = await get("content_reports?select=id,kind,created_at&status=eq.open&order=id&limit=1000");
+      if (open.length) {
+        const to = (await get("moderators?select=user_id")).map((m) => m.user_id);
+        const told = new Set((await get("notif_log?select=type&type=like.report-*&order=sent_at.desc&limit=1000")).map((x) => x.type));
+        const fresh = to.length ? open.filter((x) => !told.has("report-" + x.id)).slice(0, REPORTS_PER_RUN) : [];
+        for (const x of fresh) {
+          fired++;
+          const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
+            body: JSON.stringify({ ...reportNote(x), include_user_ids: to, url: "./" }) }).catch(() => null);
+          const j = r && r.ok ? await r.json().catch(() => null) : null;
+          if (j && typeof j.sent === "number") sent += j.sent;
+        }
+        reports = { open: open.length, told: fresh.length, moderators: to.length };
+      }
+    } catch (e) {
+      console.warn("[reports] skipped this run:", (e as Error).message);
+    }
+  }
+
   // Your night, the morning after (see nightDue). Best-effort like the swaps.
   let night: unknown = null;
   const past = events.find((ev) => nightDue(ev.date, now));
@@ -866,7 +906,7 @@ Deno.serve(async (req) => {
   }
 
   return new Response(
-    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, swaps, locks, sportLocks }),
+    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, reports, swaps, locks, sportLocks }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 });
