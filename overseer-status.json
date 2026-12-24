@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T16:51:34Z",
+  "generated_at": "2026-12-23T16:29:09Z",
   "events_tracked": 8,
   "stale_events": 3,
   "parse_failure_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 10,
+    "resets_in_days": 9,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -37,21 +37,21 @@
       "target_alert_rate": 0.35,
       "source": "calibrated",
       "observed_p": 55,
-      "persistence_at_default": 0.801,
-      "persistence_at_threshold": 0.894,
-      "persistence_samples": 398,
-      "persistence_samples_at_default": 1454
+      "persistence_at_default": 0.811,
+      "persistence_at_threshold": 0.934,
+      "persistence_samples": 394,
+      "persistence_samples_at_default": 1450
     },
     {
       "tier": "prelim",
       "bouts": 184,
       "target_alert_rate": 0.2,
       "source": "calibrated",
-      "observed_p": 112,
-      "persistence_at_default": 0.819,
-      "persistence_at_threshold": 0.852,
-      "persistence_samples": 304,
-      "persistence_samples_at_default": 2270
+      "observed_p": 110,
+      "persistence_at_default": 0.824,
+      "persistence_at_threshold": 0.85,
+      "persistence_samples": 301,
+      "persistence_samples_at_default": 2264
     }
   ],
   "movement_alert_low_confidence_tiers": [],
@@ -69,7 +69,7 @@
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
       "status": "ok",
-      "last_changed_at": "2026-12-13T06:10:44Z",
+      "last_changed_at": "2026-12-23T16:29:09Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 13,
@@ -119,7 +119,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-22T16:51:34Z",
+      "last_changed_at": "2026-12-23T16:29:09Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 8,
@@ -138,22 +138,6 @@
     }
   ],
   "alerts": [
-    {
-      "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
-      "f1": "Angela Hill",
-      "f2": "Shanelle Dyer",
-      "f1_movement": -3680,
-      "f2_movement": 1325,
-      "magnitude": 3680,
-      "main_event": false,
-      "tier": "prelim",
-      "threshold": 110,
-      "low_confidence": false,
-      "wc": "Women's Strawweight",
-      "f1_prob_shift": 64.1,
-      "f2_prob_shift": -63.5,
-      "priority": 3680.0
-    },
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "f1": "Joshua Van",

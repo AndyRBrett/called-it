@@ -58,7 +58,8 @@ try {
   const dq = await page.evaluate(() => {
     const ev = EVENTS[0], box = document.getElementById("dailyQ"), r = {}, set = (d) => { localStorage.setItem("ufc_daily", JSON.stringify(d)); dqSync(); }, day = _dqDay(Date.now());
     const stat = (rch, ht, rec) => ({ rch, ht, rec, dob: "Jan 1, 1995", stn: "Orthodox", form: [{ r: "W", m: "Dec" }] });
-    r.bare = (localStorage.removeItem("ufc_daily"), [ev.fights[0].f1, ev.fights[0].f2, ev.fights[1].f1, ev.fights[1].f2].forEach((x) => { x.s = null; delete FIGHTER_STATS[x.n]; }), dqSync(), box.hidden);
+    r.bare = (localStorage.removeItem("ufc_daily"), [ev.fights[0].f1, ev.fights[0].f2, ev.fights[1].f1, ev.fights[1].f2].forEach((x) => { x.s = null; delete FIGHTER_STATS[x.n]; }), dqSync(), !box.querySelector(".dq-b") && !!box.querySelector(".dq-mf.solo"));
+    const rk = RANKINGS; RANKINGS = {}; _mf.qDay = -1; dqSync(); r.none = box.hidden; RANKINGS = rk; _mf.qDay = -1;
     ev.fights[0].f1.s = stat('70"', "5' 8\"", "9-1-0"); ev.fights[0].f2.s = stat('74"', "5' 8\"", "8-2-0"); ev.fights[1].f1.s = stat('66"', "5' 5\"", "9-1-0"); ev.fights[1].f2.s = stat('64"', "5' 4\"", "8-2-0");
     dqSync(); r.shown = !box.hidden && box.querySelectorAll(".dq-b").length === 2; r.tall = Math.round(box.getBoundingClientRect().height);
     const seen = new Set(), ask = [...Array(4).keys()].map((i) => dqQuestion(ev, day + i)); ask.forEach((q) => seen.add(q.f1 + q.q)); r.fresh = seen.size === 4; r.same = JSON.stringify(dqQuestion(ev, day)) === JSON.stringify(ask[0]);
@@ -70,9 +71,11 @@ try {
     set({ last: day - 1, streak: 4, said: "x", q }); r.kept = /4 days in a row/.test(box.textContent) && !box.querySelector(".dq-b").disabled; box.querySelector(".dq-b").click(); r.five = /5 days in a row/.test(box.textContent);
     set({ last: day - 2, streak: 4, said: "x", q }); r.lost = !/in a row/.test(box.textContent);
     const was = fightLocked; fightLocked = () => true; dqSync(); r.live = box.hidden; fightLocked = was;
+    dqSync(); box.querySelector(".dq-mf").click(); r.mf = document.getElementById("mfBg").classList.contains("open") && document.querySelectorAll("#mfBody .dq-b").length === 8 && [...document.querySelectorAll("#mfBody button")].every((b) => b.getBoundingClientRect().height >= 44); mfTry(""); mfClose(); r.back = /Clue 2 of 5/.test(box.textContent); localStorage.removeItem("ufc_mystery");
     localStorage.removeItem("ufc_daily"); ev.fights.forEach((f) => { f.f1.s = f.f2.s = undefined; }); dqSync(); return r;
   });
-  check("the question of the day shows in a small box, and not at all without the numbers for one", dq.bare && dq.shown && dq.tall < 170, JSON.stringify(dq));
+  check("the question of the day shows in a small box, and not at all without the numbers for one", dq.bare && dq.none && dq.shown && dq.tall < 215, JSON.stringify(dq));
+  check("the mystery fighter opens from the same box, and it says where you got to", dq.mf && dq.back, JSON.stringify(dq));
   check("...it's the same for everyone, true to the numbers, and doesn't repeat day to day", dq.same && dq.fresh && dq.true, JSON.stringify(dq));
   check("...one answer a day, then both numbers and a way to pick that fight", dq.told && dq.once && dq.went, JSON.stringify(dq));
   check("...the streak counts days in a row, and a missed day ends it", dq.one && dq.kept && dq.five && dq.lost, JSON.stringify(dq));

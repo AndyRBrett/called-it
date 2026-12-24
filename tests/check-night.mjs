@@ -80,5 +80,15 @@ const sp = readFileSync(join(ROOT, "supabase/functions/send-push/index.ts"), "ut
 const re = (n) => new RegExp(new RegExp("const " + n + " = /(.+)/;").exec(sp)[1]);
 check("send-push knows the type, and only our own functions may send it", re("TYPE_RE").test("night-0b1c-2d") && re("SERVICE_ONLY").test("night-0b1c-2d") && !re("SOCIAL").test("night-0b1c-2d") && !re("REBUILT").test("night-0b1c-2d"));
 check("the Fight results switch turns it off", /\/\^\(result:\|night-\)\/\.test\(type\)\) return "result"/.test(sp) && /k:"result"[^}]*the morning after/.test(readFileSync(join(ROOT, "index.html"), "utf8")));
+// Another promotion's card, in a gap between UFC ones.
+const bouts = (n) => Array.from({ length: n }, (_, i) => ({ a: `Ann Alpha${String.fromCharCode(65 + i)}`, b: `Bea Bravo${String.fromCharCode(65 + i)}`, label: "", division: "Flyweight", title: i < 2, odds: null, winner: "", method: "", round: null }));
+const feed = (n = 6, date = "2026-12-31") => ({ ...JSON.parse(readFileSync(join(ROOT, "events-extra.json"), "utf8")), events: [{ promotion: "rizin", name: "Super Rizin 6", date, venue: "Dome", location: "Nagoya", broadcast: "", bouts: bouts(n) }] });
+const nudge = (iso, ufc = ["2026-12-12", "2027-01-16"], f = feed()) => mod.sportNudge(f, ufc, RealDate.parse(iso));
+const one = nudge("2026-12-30T19:01:00Z");
+check("a RIZIN card with no UFC near it: one reminder the afternoon before it locks", one && one.type === "sport-rizin" && one.event_date === "2026-12-31" && one.title === "🥊 Super Rizin 6: picks close at 9 PM ET" && one.body === "6 fights in Nagoya, 2 for a title. Get your picks in before they lock.", JSON.stringify(one));
+check("...never earlier, never in the last hour, never after", !nudge("2026-12-30T18:59:00Z") && !nudge("2026-12-31T01:01:00Z") && !nudge("2026-12-31T03:00:00Z"));
+check("...not with a UFC card within a week, nor for a handful of fights", !nudge("2026-12-30T20:00:00Z", ["2027-01-07"]) && !nudge("2026-12-30T20:00:00Z", ["2026-12-26"]) && !nudge("2026-12-30T20:00:00Z", [], feed(4)));
+check("...only our own functions may send it, and Card starting turns it off", re("TYPE_RE").test("sport-rizin") && re("SERVICE_ONLY").test("sport-rizin") && !re("REBUILT").test("sport-rizin") && /\|sport-\.\+\)\$\/\.test\(type\)\) return "start"/.test(sp));
+check("...and every card on the calendar is weighed, not just this week's", /sportNudge\(feed, parseEvents\(js\)/.test(readFileSync(join(ROOT, "supabase/functions/send-reminders/index.ts"), "utf8")));
 if (failures) { console.error(`\ncheck-night: ${failures} failed`); process.exit(1); }
 console.log("\ncheck-night: your night, once, the morning after.");

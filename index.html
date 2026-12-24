@@ -374,6 +374,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .dq-b small{display:block;font-size:12px;font-weight:500;color:var(--muted2);margin-top:2px}
 .dq-b:disabled{opacity:1;cursor:default}
 .dq-b.right{border-color:var(--green-border);background:var(--green-dim)}.dq-b.wrong{border-color:var(--loss-border);background:var(--loss-dim)}
+.dq-mf{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin:8px 0 -8px;padding:0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:400 13px/1.3 var(--font-body);text-align:left;cursor:pointer}
+.dq-mf.solo{margin-top:-6px;border-top:0}.dq-mf b{font-size:14px;font-weight:600;white-space:nowrap}.dq-mf span{color:var(--muted);text-align:right}
+.mf-how{margin:0 0 10px;font-size:14px;color:var(--text)}
+.mf-clues{margin:0 0 14px;padding:0 0 0 20px;font-size:14px;line-height:1.45;color:var(--muted)}.mf-clues li{margin:0 0 6px}.mf-clues li.new{color:var(--text);font-weight:600}
+.mf-names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.mf-ans{display:flex;align-items:center;gap:14px;margin:0 0 14px}.mf-ph{flex:0 0 64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:var(--card2);border:1px solid var(--border2);font:700 20px var(--font-display);color:var(--muted)}
+.mf-nm{font:700 24px/1.05 var(--font-display);text-transform:uppercase}.mf-say{margin-top:4px;font-size:13px;color:var(--muted)}
+.mf-all{margin:0 0 14px;font-size:13px}.mf-all summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted)}
+.mf-note{margin:14px 0 0!important}
+#mfBody .nm-btn{min-height:46px}
+.mf-board{list-style:none;margin:14px 0 0;padding:0}.mf-board li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--border);font-size:13px}
+.mf-who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mf-wk{color:var(--muted);min-width:92px;text-align:right}.mf-board .me .mf-who{color:var(--red)}
 .dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .rst-top{display:flex;align-items:center;gap:8px}
 .rst-nm{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -406,6 +418,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .mm-rec{font-size:12px;color:var(--muted)}
 .mm-sc{font:700 22px var(--font-body);color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 .mm-w .mm-a .mm-av,.mm-l .mm-b .mm-av{border-color:var(--green)}
+.sc-q{margin:0 0 10px;font-size:15px;font-weight:600}.sc-mine{margin:0;font-size:15px;font-weight:600}
+.sc-who{display:flex;flex-wrap:wrap;gap:8px}.sc-b{min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font:600 14px var(--font-body);cursor:pointer}
+.sc-note{margin:10px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}.sc-ch{min-height:44px;margin:-14px 0;padding:0 4px;background:none;border:0;color:var(--red);font:600 13px var(--font-body);cursor:pointer}
+.sc-tbl .sc-c{color:var(--muted);text-align:right}
 .mm-say{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--text);text-align:center}
 .mm-rest,.mm-tbl{list-style:none;margin:10px 0 0;padding:0}
 .mm-g{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;min-height:32px;font-size:13px;color:var(--text);border-top:1px solid var(--border)}
@@ -2032,19 +2048,23 @@ body.tv-on .tabbar{display:none}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .nm-bg.open{display:flex}
-.notif-box{max-width:400px;max-height:86vh;overflow-y:auto;padding:22px 18px}
-.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 2px 4px}
-.notif-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 2px;background:none;border:none;border-top:1px solid var(--border);color:var(--text);text-align:left;cursor:pointer;font:inherit}
-.notif-row.master{border-top:none;padding-top:2px}
-.notif-row.sub{padding-left:18px;min-height:46px}
-.notif-row.dim .notif-txt{opacity:.5}
+.notif-box{max-width:400px;max-height:92vh;overflow-y:auto;padding:16px 18px}
+.notif-box .nm-top{margin-bottom:10px}
+.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:13px 2px 2px}
+.notif-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:6px 2px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.notif-row+.notif-row{border-top:1px solid var(--border)}
+.notif-row.master{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:9px 12px}
+.notif-row.sub{padding-left:37px;border-top:none!important;min-height:44px;padding-top:2px}
+.notif-row.dim>*{opacity:.5}
+.notif-i{flex:0 0 24px;font-size:17px;line-height:1;text-align:center}
 .notif-txt{flex:1;min-width:0}
 .notif-t{display:block;font:600 14px var(--font-body)}
-.notif-d{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.notif-d{display:block;font-size:12px;color:var(--muted);margin-top:1px;line-height:1.3}
 .notif-sw{flex:0 0 auto;width:44px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--border2);position:relative;transition:background .15s}
 .notif-sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
 .notif-row[aria-checked="true"] .notif-sw{background:var(--red);border-color:var(--red)}
 .notif-row[aria-checked="true"] .notif-sw::after{transform:translateX(18px)}
+.notif-row.dim .notif-sw{background:var(--card2);border-color:var(--border2)}
 @media (prefers-reduced-motion:reduce){.notif-sw,.notif-sw::after{transition:none}}
 .nm-box{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:26px 22px;width:100%;max-width:320px;box-shadow:var(--shadow-el)}
 .nm-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
@@ -3090,6 +3110,12 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <button class="nm-btn" id="termsAgreeBtn" onclick="termsAgree()">Agree and continue</button>
   </div>
 </div>
+<div class="nm-bg" id="mfBg" onclick="if(event.target===this)mfClose()">
+  <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="mfTitle">
+    <div class="nm-top"><h3 id="mfTitle">Mystery fighter</h3><button type="button" class="nm-xbtn" onclick="mfClose()" aria-label="Close">✕</button></div>
+    <div id="mfBody" aria-live="polite"></div>
+  </div>
+</div>
 <div class="nm-bg" id="inviteBg" onclick="if(event.target===this)closeInvite()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="inviteTitle">
     <div class="nm-top"><h3 id="inviteTitle">🎟️ Invite friends</h3><button type="button" class="nm-xbtn" onclick="closeInvite()" aria-label="Close">✕</button></div>
@@ -3417,7 +3443,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </section>
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
 <section class="room-strip" id="roomStrip" aria-label="Your room" hidden></section>
-<section class="start-card daily" id="dailyQ" aria-label="Question of the day" hidden></section>
+<section class="start-card daily" id="dailyQ" aria-label="Today" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
   <div class="stat"><div class="sv" id="sti">-</div><div class="sl">Titles</div></div>
@@ -7511,15 +7537,18 @@ function _prefsApply(p){
 // account in user_prefs.notif_off (0019) and send-push honours it for every
 // sender, the server's own included: the app only stores the choice. The
 // kinds are send-push's notifKind names; check:prefs holds the two in step.
+// Listed in the order they reach you: before a card, during and after it, then
+// whatever friends send. Moving or rewording a row never moves a choice: the
+// kind key (k) is what's stored.
 var NOTIF_KINDS=[
-  {k:"start",g:"Fight night",t:"Card starting",d:"When the prelims and the main card are about to start"},
-  {k:"result",g:"Fight night",t:"Fight results",d:"When a fight you picked ends, and your night the morning after"},
-  {k:"swap",g:"Fight night",t:"Fight changes",d:"When a fight you picked is changed or cancelled"},
-  {k:"brief",g:"Fight night",t:"Friday Fight Week Brief",d:"The Fight Lab's preview, the Friday before a card"},
-  {k:"roast",g:"From other players",t:"Trash talk",d:"Roasts other players send you (they still show in the app)"},
-  {k:"challenge",g:"From other players",t:"Challenges",d:"New challenges and answers to yours"},
-  {k:"nudge",g:"From other players",t:"Nudges",d:"A friend reminding you to make your picks"},
-  {k:"pick",g:"From other players",t:"Friends' picks",d:"When someone starts or finishes their picks"}
+  {k:"start",g:"Before a card",i:"⏰",t:"Card starting",d:"Last call to pick, UFC and RIZIN"},
+  {k:"swap",g:"Before a card",i:"🔄",t:"Fight changes",d:"A fight you picked has changed"},
+  {k:"brief",g:"Before a card",i:"📰",t:"Friday brief",d:"A quick preview of the card"},
+  {k:"result",g:"During and after",i:"🏁",t:"Fight results",d:"Fights you picked, your score the morning after"},
+  {k:"nudge",g:"From friends",i:"👉",t:"Nudges",d:"Reminders to make your picks"},
+  {k:"pick",g:"From friends",i:"✅",t:"Friends' picks",d:"When they start or finish"},
+  {k:"challenge",g:"From friends",i:"⚔️",t:"Challenges",d:"New ones, and answers to yours"},
+  {k:"roast",g:"From friends",i:"🔥",t:"Trash talk",d:"Roasts, also kept in the app"}
 ];
 function _notifOff(){try{var a=JSON.parse(localStorage.getItem("ufc_notif_off")||"[]");return Array.isArray(a)?a.filter(function(k){return typeof k==="string";}):[];}catch(e){return [];}}
 function _notifOn(k){return _notifOff().indexOf(k)<0;}
@@ -7569,9 +7598,10 @@ function _notifOffLoad(){
 }
 function openNotifSheet(){_renderNotifSheet(true);document.getElementById("notifBg").classList.add("open");}
 function closeNotifSheet(){var b=document.getElementById("notifBg");if(b)b.classList.remove("open");}
-function _notifRow(cls,title,desc,on,onclick){
+function _notifRow(cls,title,desc,on,onclick,icon){
   var b=document.createElement("button");b.type="button";b.className="notif-row"+(cls?" "+cls:"");
   b.setAttribute("role","switch");b.setAttribute("aria-checked",on?"true":"false");
+  if(icon){var ic=document.createElement("span");ic.className="notif-i";ic.setAttribute("aria-hidden","true");ic.textContent=icon;b.appendChild(ic);}
   var tx=document.createElement("span");tx.className="notif-txt";
   var t=document.createElement("span");t.className="notif-t";t.textContent=title;tx.appendChild(t);
   if(desc){var d=document.createElement("span");d.className="notif-d";d.textContent=desc;tx.appendChild(d);}
@@ -7584,15 +7614,15 @@ function _renderNotifSheet(force){
   if(!bg||!list||(!force&&!bg.classList.contains("open")))return;
   list.textContent="";
   var push=_pushOn();
-  list.appendChild(_notifRow("master","Push notifications",push?"On for this device. Choose what you get below.":"Off. Turn on to get any of the notifications below.",push,function(){togglePush();}));
+  list.appendChild(_notifRow("master","Push notifications",push?"On for this device":"Off, so none of these reach this device.",push,function(){togglePush();}));
   var grp=null;
   NOTIF_KINDS.forEach(function(kd){
     if(kd.g!==grp){grp=kd.g;var h=document.createElement("div");h.className="notif-grp";h.textContent=grp;list.appendChild(h);}
     var on=_notifOn(kd.k);
-    list.appendChild(_notifRow(push?"":"dim",kd.t,kd.d,on,function(){flipNotifKind(kd.k);}));
+    list.appendChild(_notifRow(push?"":"dim",kd.t,kd.d,on,function(){flipNotifKind(kd.k);},kd.i));
     if(kd.k==="result"){
       var live=_liveResultsOn();
-      list.appendChild(_notifRow("sub"+(push&&on?"":" dim"),"Result spoilers",live?"Result alerts name the winner":"Result alerts stay spoiler-free",live,function(){toggleLiveResults();}));
+      list.appendChild(_notifRow("sub"+(push&&on?"":" dim"),"Result spoilers",live?"On: the alert says who won":"Off: the alert doesn't say who won",live,function(){toggleLiveResults();}));
     }
   });
 }
@@ -10997,6 +11027,8 @@ var WHATS_NEW=[
    desc:"Compare Fighters now opens Fight Lab's Matchup right over the card, with the win chance and a play it out button. In Live, 📣 at each end of the reactions cheers a corner, and your one hedge a fight sits with Finish calls. Points work as before."}
   ,{id:"2026-12-23-three-more",emoji:"⚡",title:"A question a day",
    desc:"One quick question about the next card's fighters, every day on the home screen, with a streak to keep. Made your big calls? One tap fills the rest of the card with the favorites. And the morning after a card, a notification tells you how you did and who won your matchup."}
+  ,{id:"2026-12-24-between-cards",emoji:"🕵️",title:"Mystery fighter",
+   desc:"Name the day's fighter in as few clues as you can, then share it and see how your friends did. It's on the home screen, a new one every day. In a room? Call who wins Season 1 and who comes last. Everyone's calls stay sealed until the first card. And Menu → Notifications is sorted now: before a card, during and after, and from friends."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -14573,7 +14605,9 @@ function roomStripSync(){
   var ppl=roomStripPeople(room,ev,_rst.rows,USER_ID,mine,names),total=ev.fights.length;
   ppl.forEach(function(p){if(p.nick)names[p.id]=p.nick;});
   var mb=typeof mmBrief==="function"?mmBrief(room,ev,(_commRows||[]).slice().reverse(),names):null;
-  var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];}),mb&&[mb.name,mb.say]]);
+  var sc=scFor(room);if(sc&&sc.open&&room.members.length>1)scLoad(room,sc.season);
+  var scn=sc&&sc.open&&room.members.length>1&&scRows(room,sc.season);if(scn&&(scMine(scn)||scWho(room,names).length<2))scn=null;
+  var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];}),mb&&[mb.name,mb.say],scn&&scn.length]);
   if(box._sig===sig&&!box.hidden)return;
   box._sig=sig;box.textContent="";box.hidden=false;
   var top=_htEl("div","rst-top");top.appendChild(_htEl("h2","rst-nm","👥 "+room.name));
@@ -14585,6 +14619,12 @@ function roomStripSync(){
     var mg=_htEl("button","rst-mm");mg.type="button";
     mg.appendChild(_htEl("b",null,"🆚 You vs. "+(mb.m.foe?mb.name:"the room")));mg.appendChild(_htEl("span",null,mb.say));
     mg.onclick=function(){mmOpen(room.id);};box.appendChild(mg);
+  }
+  if(scn){
+    var sg=_htEl("button","rst-mm");sg.type="button";
+    sg.appendChild(_htEl("b",null,"🔮 Who wins "+_scShort(sc.season)+"?"));
+    sg.appendChild(_htEl("span",null,scn.length?scn.length+" of "+room.members.length+" have called it. Yours stays sealed until it starts.":"Call it before the first card. It stays sealed until then."));
+    sg.onclick=function(){mmOpen(room.id,"scPanel");};box.appendChild(sg);
   }
   var ul=_htEl("ul","rst-who");
   ppl.forEach(function(p){
@@ -14819,15 +14859,123 @@ function mmRenderLive(){
   el.appendChild(_htEl("span","fnl-mm-s",b.say));
 }
 // Straight to the panel, from the home strip.
-function mmOpen(roomId){
+function mmOpen(roomId,panel){
+  if(panel==="scPanel"){lbSeasonAt="";lbSeasonHall=false;}
   selectRoom(roomId);goTab("league");
   var n=0,t=setInterval(function(){
-    var p=document.getElementById("mmPanel");
+    var p=document.getElementById(panel||"mmPanel");
     if(p){p.scrollIntoView({block:"center"});}
     if(p||++n>30)clearInterval(t);
   },150);
 }
 // matchups:end
+// season-calls:start
+// Season calls (0043_between_cards.sql): before a room's season has its first
+// card, each member calls who wins it and who comes last. Sealed: until that
+// card starts the server shows you your own call and only who else has one.
+// Then everyone's are on League for the rest of the season, marked off against
+// the final standings. Bragging rights only. Names go in with textContent.
+var SC_POLL_MS=300000;
+var _sc={key:"",rows:null,at:0,busy:"",off:false,champ:"",edit:false};
+// Which season a room is calling: the one under way until its first card
+// starts, then the next once this one has no cards left. open says whether
+// calls are still being taken; card is the first one.
+function scTarget(plan,today,events,archive){
+  var now=seasonOf(today,plan);if(!now)return null;
+  var inS=function(s,d){return d>=s.start&&d<=s.end;};
+  var begun=function(s){return Object.keys(archive||{}).some(function(d){return inS(s,d);})||events.some(function(ev){return inS(s,ev.date)&&picksLocked(ev);});};
+  var first=function(s){return events.filter(function(ev){return inS(s,ev.date)&&!picksLocked(ev);}).sort(function(a,b){return a.date<b.date?-1:1;})[0]||null;};
+  if(!begun(now))return {season:now,open:true,card:first(now)};
+  var next=seasonAfter(now,plan);
+  if(next&&!first(now)&&next.start<=_seasonShift(today,60))return {season:next,open:true,card:first(next)};
+  return {season:now,open:false,card:null};
+}
+function scFor(room){return room?scTarget(seasonPlan(room),_fzTodayET(),EVENTS,RESULTS_ARCHIVE):null;}
+function scLoad(room,season,force){
+  if(!room||!season||_sc.off||!_sessEmail())return;
+  var key=room.id+"|"+season.start;
+  if(_sc.key!==key){_sc.key=key;_sc.rows=null;_sc.at=0;_sc.champ="";_sc.edit=false;}
+  if(!force&&(_sc.busy===key||Date.now()-_sc.at<SC_POLL_MS))return;
+  _sc.busy=key;
+  _roomRpc("room_season_calls",{p_room:room.id,p_season:season.start}).then(function(a){
+    if(_sc.key!==key)return;
+    var was=JSON.stringify(_sc.rows);
+    _sc.busy="";_sc.at=Date.now();_sc.rows=Array.isArray(a)?a:[];
+    if(force||JSON.stringify(_sc.rows)!==was)scSync();
+  }).catch(function(e){
+    if(_sc.key!==key)return;
+    _sc.busy="";_sc.at=Date.now();
+    if(/room_season_calls|does not exist|schema cache/i.test((e&&e.message)||""))_sc.off=true;
+  });
+}
+function scSync(){roomStripSync();if(_lbPanelOpen())loadLeaderboard(true);}
+function scRows(room,season){return room&&season&&_sc.key===room.id+"|"+season.start?_sc.rows:null;}
+function scMine(rows){return (rows||[]).filter(function(r){return r.user_id===USER_ID;})[0]||null;}
+function scSave(room,season,champ,last){
+  var key=room.id+"|"+season.start;
+  if(_sc.busy)return;
+  _sc.busy=key;
+  _roomRpc("call_season",{p_room:room.id,p_season:season.start,p_champ:champ,p_last:last||null}).then(function(){
+    _sc.busy="";_sc.champ="";_sc.edit=false;toast("🔮 Season call sealed");scLoad(room,season,true);
+  }).catch(function(e){
+    _sc.busy="";
+    var m=(e&&e.message)||"";
+    toast(/season started/i.test(m)?"The season has started: calls are closed":/not in this room/i.test(m)?"They've left the room. Pick someone else.":"Couldn't save your call. Try again.");
+    scLoad(room,season,true);
+  });
+}
+// Who can be called: you, and roommates whose name this phone knows (it comes
+// with their first pick). With nobody else to name there's no call to make, so
+// neither the home line nor the panel offers one.
+function scWho(room,names){return room.members.filter(function(id){return id===USER_ID||names[id];});}
+function _scShort(s){return s.n?"Season "+s.n:"the "+s.label;}
+// League's panel. `final` is the finished season's result, {champs: [user ids],
+// last: user id}, or null. Nothing to show gives null.
+function scBoardEl(room,season,open,card,names,final){
+  var rows=scRows(room,season);
+  if(!rows||room.members.length<2||(!open&&!rows.length))return null;
+  var who=function(id){return _mmWho(names,id);};
+  var box=_htEl("section","mm sc");box.id="scPanel";box.setAttribute("aria-label","Season calls");
+  if(!open){
+    var de=_htEl("details","mm-recs");if(final)de.open=true;
+    de.appendChild(_htEl("summary",null,"🔮 Who called "+_scShort(season)+"?"));
+    var ul=_htEl("ul","mm-tbl sc-tbl"),hit=function(r){return final?(final.champs.indexOf(r.champ)>=0?2:0)+(r.last&&r.last===final.last?1:0):0;};
+    rows.slice().sort(function(a,b){return hit(b)-hit(a)||who(a.user_id).name.localeCompare(who(b.user_id).name);}).forEach(function(r){
+      var li=_htEl("li",r.user_id===USER_ID?"mm-mine":null),h=hit(r);
+      li.appendChild(_htEl("span",null,who(r.user_id).name));
+      li.appendChild(_htEl("span","sc-c",(h>=2?"✅ ":"🏆 ")+who(r.champ).name+(r.last?" · "+(h%2?"✅ last: ":"last: ")+who(r.last).name:"")));
+      ul.appendChild(li);
+    });
+    de.appendChild(ul);box.appendChild(de);return box;
+  }
+  var mine=scMine(rows);
+  if(!mine&&scWho(room,names).length<2)return null;
+  var shut=card?"Sealed until the first card starts, "+_seasonDayTxt(card.date)+".":"Sealed until the season's first card starts.";
+  box.appendChild(_htEl("h3","mm-hd","🔮 Call "+_scShort(season)));
+  if(mine&&!_sc.edit){
+    box.appendChild(_htEl("p","sc-mine","🏆 "+who(mine.champ).name+(mine.last?" · last: "+who(mine.last).name:"")));
+    var p=_htEl("p","sc-note",rows.length+" of "+room.members.length+" have called. "+shut+" ");
+    var ch=_htEl("button","sc-ch","Change");ch.type="button";ch.onclick=function(){_sc.edit=true;_sc.champ="";scSync();};
+    p.appendChild(ch);box.appendChild(p);return box;
+  }
+  var able=scWho(room,names),step=_sc.champ&&able.indexOf(_sc.champ)>=0?2:1;
+  box.appendChild(_htEl("p","sc-q",step===1?"Who wins it?":"🏆 "+who(_sc.champ).name+". And who comes last?"));
+  var g=_htEl("div","sc-who");
+  able.filter(function(id){return step===1||id!==_sc.champ;}).forEach(function(id){
+    var w=who(id),b=_htEl("button","sc-b",w.emoji+" "+w.name);b.type="button";
+    b.onclick=function(){
+      if(step===1&&able.length>2){_sc.champ=id;scSync();}
+      else scSave(room,season,step===1?id:_sc.champ,step===1?null:id);
+    };
+    g.appendChild(b);
+  });
+  box.appendChild(g);
+  var nt=_htEl("p","sc-note",step===2?"":shut+" For bragging rights.");
+  if(step===2||mine){var bk=_htEl("button","sc-ch",step===2?"Back":"Keep my call");bk.type="button";bk.onclick=function(){if(step===1)_sc.edit=false;_sc.champ="";scSync();};nt.appendChild(document.createTextNode(" "));nt.appendChild(bk);}
+  box.appendChild(nt);
+  return box;
+}
+// season-calls:end
 // Board refreshes (manual, live, the 2-minute timer) re-read the roster of the
 // room on screen, at most once a minute, so a member who joins or leaves shows
 // up without reopening the sheet. roomsLoad re-renders only if it changed.
@@ -17754,12 +17902,21 @@ function dqSync(){
   var now=Date.now(),day=_dqDay(now),ev=currentEvent(now),d=_dqLoad(),said=d.last===day&&d.q?d.said:"";
   // Fight night has its own trivia, and another sport's page its own fighters.
   var off=!ev||evConcluded(ev)||ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})||document.body.classList.contains("sport-other");
-  var q=off?null:said?d.q:dqQuestion(ev,day);
-  if(!q){box.hidden=true;box._sig="";return;}
+  var q=off?null:said?d.q:dqQuestion(ev,day),mf=off?null:mfToday(now);
+  if(!q&&!mf){box.hidden=true;box._sig="";return;}
+  var mfDid=mf&&mfDone(mf)?mfSay(mfScore(mf)):mf&&mf.tries.length?"Clue "+(mf.tries.length+1)+" of "+MF_CLUES:mf?"Name today's from the clues":"";
   var f=said?ev.fights.filter(function(x){return q.date===ev.date&&nmBout(x,q.f1,q.f2);})[0]:null,todo=!!f&&!_myPickKey(ev,f);
-  var sig=JSON.stringify([q,said,todo]);
+  var sig=JSON.stringify([q,said,todo,mfDid]);
   if(box._sig===sig&&!box.hidden)return;
   box._sig=sig;box.hidden=false;box.textContent="";
+  if(q)_dqDraw(box,q,said,d,day,ev,todo?f:null);
+  if(mf){
+    var g=_htEl("button","dq-mf"+(q?"":" solo"));g.type="button";
+    g.appendChild(_htEl("b","","🕵️ Mystery fighter"));g.appendChild(_htEl("span","",mfDid+" ›"));
+    g.onclick=mfOpen;box.appendChild(g);
+  }
+}
+function _dqDraw(box,q,said,d,day,ev,todo){
   var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
   hd.appendChild(_htEl("span","","Question of the day"));
   if(st>1||said)hd.appendChild(_htEl("span","","🔥 "+st+(st===1?" day":" days")+" in a row"));
@@ -17772,11 +17929,185 @@ function dqSync(){
     row.appendChild(b);
   });
   box.appendChild(row);
-  if(todo){var go=_htEl("button","dq-go","Now pick this fight ›");go.type="button";go.onclick=function(){_fnJumpTo(ev,f);};box.appendChild(go);}
+  if(todo){var go=_htEl("button","dq-go","Now pick this fight ›");go.type="button";go.onclick=function(){_fnJumpTo(ev,todo);};box.appendChild(go);}
 }
 // Left open overnight, it's a new question in the morning.
 document.addEventListener("visibilitychange",function(){if(!document.hidden)dqSync();});
 // daily-q:end
+// mystery:start
+// The mystery fighter: one a day, on the home screen's daily card. Eight names
+// from one weight class and up to five clues, vague ones first: guess early or
+// take another clue. The fewer you need the better. Everyone gets the same one
+// (the date and the rankings pick it) and it opens at midnight on your clock.
+// The puzzle is kept on the phone from the first look, so a data update can't
+// change it halfway. An account's first score for the day goes to 0043's
+// save_mystery, and only people you share a room with see it (circle_mystery).
+// Its scores touch nothing else. Names and facts go in with textContent.
+var MF_KEY="ufc_mystery",MF_NAMES=8,MF_CLUES=5,MF_DIVISIONS=11,MF_POLL_MS=60000;
+var _mf={rows:null,day:"",at:0,busy:false,off:false,qDay:-1,q:null};
+function _mfLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(MF_KEY)||"null");}catch(e){}return d&&typeof d==="object"&&d.q?d:null;}
+function _mfKeep(d){try{localStorage.setItem(MF_KEY,JSON.stringify(d));}catch(e){}}
+function _mfDate(day){return new Date(day*DAY_MS).toISOString().slice(0,10);}
+function _mfHash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return h>>>0;}
+function _mfInches(h){var m=/(\d+)'\s*(\d+)/.exec(h||"");return m?m[1]*12+ +m[2]:0;}
+function _mfFull(s){return !!(s&&s.stn&&s.dob&&s.ht&&s.rch&&s.rec&&s.slpm>0&&s.res&&s.res.length>1&&s.opp&&s.opp.length>1);}
+// Ranked fighters with every clue to give, by weight class. The rankings list
+// one division after another, best first, so a rank that doesn't go up starts
+// the next one. What trails the last division goes in with its own opponents.
+function mfClasses(){
+  var g=[],prev=99;
+  Object.keys(RANKINGS).forEach(function(n){var r=RANKINGS[n];if(r<=prev)g.push([]);prev=r;g[g.length-1].push(n);});
+  var cls=g.slice(0,MF_DIVISIONS);
+  [].concat.apply([],g.slice(MF_DIVISIONS)).forEach(function(n){
+    var o=(FIGHTER_STATS[n]||{}).opp||[],best=null,most=0;
+    cls.forEach(function(c){var k=o.filter(function(x){return c.indexOf(x)>=0;}).length;if(k>most){most=k;best=c;}});
+    if(most>1)best.push(n);
+  });
+  return cls.map(function(c){
+    var ok=c.filter(function(n){return _mfFull(FIGHTER_STATS[n]);}),hs=ok.map(function(n){return _mfInches(FIGHTER_STATS[n].ht);}).sort(function(a,b){return a-b;}),mid=hs[hs.length>>1];
+    return ok.filter(function(n){return Math.abs(_mfInches(FIGHTER_STATS[n].ht)-mid)<=5;});
+  }).filter(function(c){return c.length>=MF_NAMES;});
+}
+function _mfFight(r,o){
+  var m=/^(W|L|D|NC)\s+(.*?)\s*(?:R(\d))?\s*(\d{4})?$/.exec(r||"");if(!m||!o)return "";
+  var how=/dec/i.test(m[2])?"by decision":/ko/i.test(m[2])?"by KO/TKO":/sub/i.test(m[2])?"by submission":"";
+  var end=how&&how!=="by decision"&&m[3]?" in round "+m[3]:"";
+  return m[1]==="W"?"beat "+o+(how?" "+how+end:""):m[1]==="L"?"lost to "+o+(how?" "+how+end:""):m[1]==="D"?"drew with "+o:"no contest with "+o;
+}
+function mfClues(s){
+  var age=_ageFromDob(s.dob),n=function(k,w){return k+" "+w+(k===1?"":"s");};
+  var last=[_mfFight(s.res[0],s.opp[0]),_mfFight(s.res[1],s.opp[1])].filter(Boolean).join(", and before that ");
+  return [
+    s.stn+" stance"+(age==null?"":", "+age+" years old"),
+    s.ht.replace(/\s+/g," ")+" tall with a "+s.rch+" reach",
+    "Lands "+s.slpm+" strikes a minute and "+s.td+" takedowns per 15 minutes",
+    "Record of "+s.rec+", with "+n(s.ko||0,"UFC knockout")+" and "+n(s.sub||0,"submission"),
+    "Last time out: "+last
+  ];
+}
+// The day's puzzle. Each day's pick is whoever's name hashes lowest with the
+// date, so a ranking change moves almost no one. Nobody comes round again within
+// 60 days: the days before are worked out the same way, from a start every phone
+// shares.
+function mfPuzzle(day){
+  var cls=mfClasses(),all=[].concat.apply([],cls);
+  if(all.length<40)return null;
+  var gap=Math.min(60,all.length>>1),was=[],ans=null;
+  for(var d=day-day%120-120;d<=day;d++){
+    var b=null,bh=0;
+    all.forEach(function(n){if(was.indexOf(n)>=0)return;var h=_mfHash(d+"|"+n);if(b===null||h<bh||(h===bh&&n<b)){b=n;bh=h;}});
+    ans=b;was.push(b);if(was.length>gap)was.shift();
+  }
+  var by=function(t){return function(a,b){return _mfHash(day+t+a)-_mfHash(day+t+b)||(a<b?-1:1);};};
+  var names=cls.filter(function(c){return c.indexOf(ans)>=0;})[0].filter(function(n){return n!==ans;}).sort(by("#")).slice(0,MF_NAMES-1);
+  return {ans:ans,names:names.concat(ans).sort(by("@")),clues:mfClues(FIGHTER_STATS[ans])};
+}
+// Today's game: the one on this phone, or a fresh one. null with no puzzle.
+function mfToday(now){
+  var day=_dqDay(now||Date.now()),d=_mfLoad();
+  if(d&&d.day===day)return d;
+  if(_mf.qDay!==day){_mf.qDay=day;_mf.q=mfPuzzle(day);}
+  return _mf.q?{day:day,q:_mf.q,tries:[]}:null;
+}
+function mfWon(d){return d.tries[d.tries.length-1]===d.q.ans;}
+function mfDone(d){return mfWon(d)||d.tries.length>=MF_CLUES;}
+function mfScore(d){return mfWon(d)?d.tries.length:0;}
+function mfSay(c){return c?"Got it on clue "+c:"Not today";}
+// A name, or "" for another clue. Each one uses up the clue on screen.
+function mfTry(name){
+  var d=mfToday();
+  if(!d||mfDone(d)||(name?d.q.names.indexOf(name)<0||d.tries.indexOf(name)>=0:d.tries.length>=MF_CLUES-1))return;
+  d.tries.push(name);_mfKeep(d);
+  if(navigator.vibrate)try{navigator.vibrate(mfWon(d)?[12,60,12]:12);}catch(e){}
+  if(mfDone(d))mfSend();
+  mfRender();dqSync();
+}
+function mfSend(){
+  var d=_mfLoad();
+  if(!d||d.sent||!mfDone(d)||!_sessEmail()||_mf.off)return;
+  _roomRpc("save_mystery",{p_day:_mfDate(d.day),p_clues:mfScore(d)}).then(function(){
+    var x=_mfLoad();if(x&&x.day===d.day){x.sent=true;_mfKeep(x);}
+    _mf.at=0;mfFriends();
+  }).catch(_mfErr);
+}
+function _mfErr(e){_mf.busy=false;if(/save_mystery|circle_mystery|does not exist|schema cache/i.test((e&&e.message)||""))_mf.off=true;}
+function mfFriends(){
+  var d=mfToday();if(!d||!_sessEmail()||_mf.off||_mf.busy)return;
+  var day=_mfDate(d.day);
+  if(_mf.day===day&&Date.now()-_mf.at<MF_POLL_MS)return;
+  _mf.busy=true;_mf.day=day;_mf.at=Date.now();
+  _roomRpc("circle_mystery",{p_day:day}).then(function(a){_mf.busy=false;if(_mf.day===day){_mf.rows=Array.isArray(a)?a:[];mfRender();}}).catch(_mfErr);
+}
+// One line per person who has played this week: today's score, then the week's.
+function mfBoard(rows,day,names,me){
+  var by=Object.create(null);
+  (rows||[]).forEach(function(r){
+    var p=by[r.user_id]||(by[r.user_id]={id:r.user_id,today:null,got:0,of:0,clues:0});
+    p.of++;if(r.clues){p.got++;p.clues+=r.clues;}if(r.day===day)p.today=r.clues;
+  });
+  var rank=function(p){return p.today===null?9:p.today||8;};
+  return Object.keys(by).map(function(k){
+    var p=by[k];p.me=p.id===me;p.name=p.me?"You":splitNick(names[p.id]||"").name||"A friend";return p;
+  }).sort(function(a,b){return rank(a)-rank(b)||b.got-a.got||a.clues-b.clues||(a.name<b.name?-1:1);});
+}
+function mfShareText(d){
+  var line=d.tries.map(function(t){return t===d.q.ans?"🟩":t?"🟥":"⬜";}).join("");
+  return "🕵️ Called It! Mystery fighter, "+new Date(d.day*DAY_MS).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})+"\n"+line+" "+mfSay(mfScore(d))+(mfWon(d)?" of "+MF_CLUES:"");
+}
+function mfShare(){
+  var d=mfToday();if(!d||!mfDone(d))return;
+  var text=mfShareText(d),url=location.origin+location.pathname;
+  if(navigator.share){navigator.share({text:text+"\n"+url}).catch(function(){});return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+"\n"+url).then(function(){toast("Copied. Paste it to your friends.");},function(){});
+}
+function mfOpen(){
+  var d=mfToday();if(!d)return;
+  _mfKeep(d);mfRender();document.getElementById("mfBg").classList.add("open");lockScroll();
+  mfSend();mfFriends();
+}
+function mfClose(){document.getElementById("mfBg").classList.remove("open");unlockScroll();}
+function mfRender(){
+  var box=document.getElementById("mfBody"),d=box&&mfToday();if(!d)return;
+  var done=mfDone(d),won=mfWon(d),n=done?MF_CLUES:d.tries.length+1;
+  box.textContent="";
+  if(done){
+    var a=_htEl("div","mf-ans"),ph=_htEl("div","mf-ph");ph.setAttribute("aria-hidden","true");ph.textContent=d.q.ans.split(" ").map(function(x){return x.charAt(0);}).join("").slice(0,2);a.appendChild(ph);
+    var w=_htEl("div");w.appendChild(_htEl("div","mf-nm",d.q.ans));w.appendChild(_htEl("div","mf-say",won?mfSay(d.tries.length)+" of "+MF_CLUES+(d.tries.length===1?". Called it!":""):"Nobody gets them all. New one tomorrow."));
+    a.appendChild(w);box.appendChild(a);
+    try{_photoInto(ph,d.q.ans,true);}catch(e){}
+  }else box.appendChild(_htEl("p","mf-how",n===1?"Who is it? Guess early, or take another clue.":n===MF_CLUES?"Last clue. Who is it?":"Who is it? "+(MF_CLUES-n)+" more clue"+(MF_CLUES-n===1?"":"s")+" if you need "+(MF_CLUES-n===1?"it.":"them.")));
+  var ol=_htEl("ol","mf-clues");
+  d.q.clues.slice(0,n).forEach(function(c,i){ol.appendChild(_htEl("li",i===n-1&&!done?"new":"",c));});
+  if(!done)box.appendChild(ol);
+  else{var de=_htEl("details","mf-all");de.appendChild(_htEl("summary","","The clues"));de.appendChild(ol);box.appendChild(de);}
+  if(!done){
+    var g=_htEl("div","mf-names");
+    d.q.names.forEach(function(x){
+      var out=d.tries.indexOf(x)>=0,b=_htEl("button","dq-b"+(out?" wrong":""),(out?"✗ ":"")+x);b.type="button";b.disabled=out;
+      b.onclick=function(){mfTry(x);};g.appendChild(b);
+    });
+    box.appendChild(g);
+    if(n<MF_CLUES){var m=_htEl("button","nm-btn nm-btn-ghost","Another clue");m.type="button";m.onclick=function(){mfTry("");};box.appendChild(m);}
+    return;
+  }
+  var sh=_htEl("button","nm-btn","Share my result");sh.type="button";sh.onclick=mfShare;box.appendChild(sh);
+  if(!_sessEmail()){box.appendChild(_htEl("p","mf-note","Sign in and join a room to see how your friends did."));return;}
+  if(_mf.off||!_mf.rows)return;
+  var today=_mfDate(d.day),names=mmNames(_commRows||[]);
+  // This phone's score stands in until the account has one: the first sent is
+  // the one that counts, and it may have come from another phone.
+  var kept=_mf.rows.some(function(r){return r.user_id===USER_ID&&r.day===today;});
+  var list=mfBoard(kept?_mf.rows:_mf.rows.concat({user_id:USER_ID,day:today,clues:mfScore(d)}),today,names,USER_ID);
+  if(!list.some(function(p){return !p.me;})){box.appendChild(_htEl("p","mf-note","None of your friends have played this week. Share it and see who gets it first."));return;}
+  var ul=_htEl("ul","mf-board");
+  list.forEach(function(p){
+    var li=_htEl("li",p.me?"me":"");li.appendChild(_htEl("span","mf-who",p.name));
+    li.appendChild(_htEl("span","mf-td",p.today===null?"Not yet":p.today?"Clue "+p.today:"Missed"));
+    li.appendChild(_htEl("span","mf-wk",p.got+" of "+p.of+" this week"));ul.appendChild(li);
+  });
+  box.appendChild(ul);
+}
+// mystery:end
 // bold-calls:start
 // Bold call receipts: before the card starts, each member of the room
 // selected on Ranks locks one bold call for the night in their own words.
@@ -19629,7 +19960,7 @@ function sportSooner(){
   var ev=typeof currentEvent==="function"?currentEvent(Date.now()):null,best=null;
   sportPromos().forEach(function(p){sportEvents(p.id).forEach(function(e){
     if(sportLockMs(e)<=Date.now()||(ev&&!evConcluded(ev)&&e.date>=ev.date))return;
-    if(!best||e.date<best.date)best={id:p.id,name:p.name,date:e.date};
+    if(!best||e.date<best.date)best={id:p.id,name:p.name,date:e.date,lock:sportLockMs(e)};
   });});
   return best;
 }
@@ -19637,7 +19968,7 @@ function _syncSooner(){
   var b=document.getElementById("cdOther");if(!b)return;
   var s=curSport()==="ufc"?sportSooner():null;
   b.hidden=!s;if(!s)return;
-  b.textContent=s.name+" is up first: "+new Date(s.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" →";
+  b.textContent=s.name+" is up first: picks close "+new Date(s.lock).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" →";
   b.onclick=function(){setSport(s.id);window.scrollTo(0,0);};
 }
 function renderSportBar(){
@@ -21202,6 +21533,22 @@ function loadLeaderboard(isLive){
         _mmEl=mmBoardEl(_room,_boardRows,_mmN,nextEv,_season||_sNow,!!_season&&_season.id!==_sNow.id);
       }catch(e){console.warn("[matchups]",e);}
     }
+    // 🔮 Season calls: who the room says will win it, on the season in view.
+    var _scEl=null,_scUp=false;
+    if(_room&&_season){
+      try{
+        var _scT=scFor(_room),_scS=_season.id===_sNow.id&&_scT?_scT:{season:_season,open:false,card:null};
+        scLoad(_room,_scS.season);
+        var _scN=mmNames(rows);_hidden.forEach(function(h){if(h.user_id&&h.nickname&&!_scN[h.user_id])_scN[h.user_id]=h.nickname;});
+        var _scFin=null;
+        if(!_scS.open&&(scRows(_room,_scS.season)||[]).length&&seasonFinal(_scS.season,_today,EVENTS,_boardRows)){
+          var _scO=seasonBoardStandings(seasonRows(_boardRows,_scS.season),_room,_bgRuleLb,_scS.season,_boardRows);
+          _scFin={champs:seasonChampions(_scO).map(function(u){return u.user_id;}),last:_scO.length>2?_scO[_scO.length-1].user_id:""};
+        }
+        _scEl=scBoardEl(_room,_scS.season,_scS.open,_scS.card,_scN,_scFin);
+        _scUp=!!_scEl&&_scS.open&&(!scMine(scRows(_room,_scS.season))||_sc.edit);
+      }catch(e){console.warn("[season calls]",e);}
+    }
     var _sBar=_season?seasonBarEl(_season,_sNow,_seasonM,_boardRows,sorted,_today,_hist):null;
     if(_season&&lbSeasonHall){
       body.innerHTML="";body.appendChild(_sBar);body.appendChild(seasonHallEl(_hist,_room?_room.name:"All friends",typeof USER_ID!=="undefined"?USER_ID:""));
@@ -21226,6 +21573,7 @@ function loadLeaderboard(isLive){
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
       if(_mmEl)body.appendChild(_mmEl);
+      if(_scEl)body.appendChild(_scEl);
       return;
     }
     var anyResolved=sorted.some(function(u){return u.correct>0||u.picks.some(function(p){return p.result===false||!!p.outcome;});});
@@ -21237,6 +21585,7 @@ function loadLeaderboard(isLive){
     // them (the race, the rival, and until the card is close the tape and the
     // nudges) waits in _below and lands under the last player.
     var _below=[],_near=lbCardNear(nextEv);
+    if(_scEl){if(_scUp)body.appendChild(_scEl);else _below.push(_scEl);}
     // 📈 The race: how the season's leaders got here, card by card, scored
     // the way this board is (room, Main Card filter, room bingo).
     if(_season){
@@ -22486,6 +22835,7 @@ var _escClosers=[
   ["notifBg",function(){closeNotifSheet();}],
   ["fantasyBg",function(){if(_fz.fighter){_fz.fighter=null;renderFantasy();}else closeFantasy();}],
   ["roomBg",function(){closeRoomSheet();}],
+  ["mfBg",function(){mfClose();}],
   ["inviteBg",function(){closeInvite();}],
   ["nmBg",function(){closeNameModal();}],
   ["install-overlay",function(){closeInstall();}],
