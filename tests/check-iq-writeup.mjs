@@ -39,6 +39,8 @@ globalThis.fetch = async (url, init) => {
     if (id.startsWith("new-")) Object.assign(u, { email: "n@x.y", is_anonymous: false, created_at: "2026-12-22T00:00:00Z" });
     return new Response(JSON.stringify(u), { status: 200 });
   }
+  // The app's AI budget (0048): always room here; check:aibudget tests it.
+  if (url.includes("/rpc/ai_spend_")) return new Response(url.endsWith("take") ? '"2026-12-24"' : "", { status: 200 });
   if (url === "https://sb.test/rest/v1/rpc/ai_quota_take") {
     DB.rpcCalls++;
     if (DB.down) return new Response("{}", { status: 404 });
