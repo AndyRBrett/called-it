@@ -25,7 +25,7 @@ const live = html.slice(html.indexOf("function updateFNLive"), html.indexOf("fun
 check("text only (no innerHTML)", !/innerHTML/.test(cm));
 check("live view calls cmRender", /cmRender\(f\)/.test(live));
 check("live view has the crowd panel", /id="fnl-crowd"/.test(html));
-check("the realtime channel hands cheers to cmOnCheer", /payload\.event==="cheer"[\s\S]{0,120}cmOnCheer\(m\.payload\.payload\)/.test(html));
+check("the realtime channel hands cheers to cmOnCheer", /payload\.event==="cheer"[\s\S]{0,160}_rtFromMate\(m\.payload\.payload\);if\(cp&&cmOnCheer\(cp\)\)/.test(html));
 check("never writes a pick or calls the database", !/preds\[[^\]]+\]\s*=|savePick|_pickPush|_roomRpc|fetch\(/.test(cm));
 check("the 📣 buttons sit at each end of the reactions", /class="fnl-react"[\s\S]{0,140}id="cm-b1"[\s\S]*?id="cm-b2" hidden><\/button>\s*<\/div>/.test(html));
 check("the big meter is the big screen's, the slim bar the phone's", /\.fn-mode:not\(\.fn-tv\) \.fnl-crowd,\.fn-tv \.cm-strip\{display:none\}/.test(html));
