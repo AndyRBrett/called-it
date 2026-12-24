@@ -14596,7 +14596,7 @@ function roomStripSync(){
   ppl.forEach(function(p){if(p.nick)names[p.id]=p.nick;});
   var mb=typeof mmBrief==="function"?mmBrief(room,ev,(_commRows||[]).slice().reverse(),names):null;
   var sc=scFor(room);if(sc&&sc.open&&room.members.length>1)scLoad(room,sc.season);
-  var scn=sc&&sc.open&&room.members.length>1&&scRows(room,sc.season);if(scn&&scMine(scn))scn=null;
+  var scn=sc&&sc.open&&room.members.length>1&&scRows(room,sc.season);if(scn&&(scMine(scn)||scWho(room,names).length<2))scn=null;
   var sig=JSON.stringify([room.id,room.name,ev.date,total,ppl.map(function(p){return [p.id,p.nick,p.n];}),mb&&[mb.name,mb.say],scn&&scn.length]);
   if(box._sig===sig&&!box.hidden)return;
   box._sig=sig;box.textContent="";box.hidden=false;
@@ -14914,6 +14914,10 @@ function scSave(room,season,champ,last){
     scLoad(room,season,true);
   });
 }
+// Who can be called: you, and roommates whose name this phone knows (it comes
+// with their first pick). With nobody else to name there's no call to make, so
+// neither the home line nor the panel offers one.
+function scWho(room,names){return room.members.filter(function(id){return id===USER_ID||names[id];});}
 function _scShort(s){return s.n?"Season "+s.n:"the "+s.label;}
 // League's panel. `final` is the finished season's result, {champs: [user ids],
 // last: user id}, or null. Nothing to show gives null.
@@ -14934,7 +14938,9 @@ function scBoardEl(room,season,open,card,names,final){
     });
     de.appendChild(ul);box.appendChild(de);return box;
   }
-  var mine=scMine(rows),shut=card?"Sealed until the first card starts, "+_seasonDayTxt(card.date)+".":"Sealed until the season's first card starts.";
+  var mine=scMine(rows);
+  if(!mine&&scWho(room,names).length<2)return null;
+  var shut=card?"Sealed until the first card starts, "+_seasonDayTxt(card.date)+".":"Sealed until the season's first card starts.";
   box.appendChild(_htEl("h3","mm-hd","🔮 Call "+_scShort(season)));
   if(mine&&!_sc.edit){
     box.appendChild(_htEl("p","sc-mine","🏆 "+who(mine.champ).name+(mine.last?" · last: "+who(mine.last).name:"")));
@@ -14942,13 +14948,13 @@ function scBoardEl(room,season,open,card,names,final){
     var ch=_htEl("button","sc-ch","Change");ch.type="button";ch.onclick=function(){_sc.edit=true;_sc.champ="";scSync();};
     p.appendChild(ch);box.appendChild(p);return box;
   }
-  var step=_sc.champ&&room.members.indexOf(_sc.champ)>=0?2:1;
+  var able=scWho(room,names),step=_sc.champ&&able.indexOf(_sc.champ)>=0?2:1;
   box.appendChild(_htEl("p","sc-q",step===1?"Who wins it?":"🏆 "+who(_sc.champ).name+". And who comes last?"));
   var g=_htEl("div","sc-who");
-  room.members.filter(function(id){return (id===USER_ID||names[id])&&(step===1||id!==_sc.champ);}).forEach(function(id){
+  able.filter(function(id){return step===1||id!==_sc.champ;}).forEach(function(id){
     var w=who(id),b=_htEl("button","sc-b",w.emoji+" "+w.name);b.type="button";
     b.onclick=function(){
-      if(step===1&&room.members.length>2){_sc.champ=id;scSync();}
+      if(step===1&&able.length>2){_sc.champ=id;scSync();}
       else scSave(room,season,step===1?id:_sc.champ,step===1?null:id);
     };
     g.appendChild(b);
@@ -18072,8 +18078,10 @@ function mfRender(){
   if(!_sessEmail()){box.appendChild(_htEl("p","mf-note","Sign in and join a room to see how your friends did."));return;}
   if(_mf.off||!_mf.rows)return;
   var today=_mfDate(d.day),names=mmNames(_commRows||[]);
-  // Mine counts from the moment it's played, whatever the server has yet.
-  var list=mfBoard(_mf.rows.filter(function(r){return r.user_id!==USER_ID||r.day!==today;}).concat({user_id:USER_ID,day:today,clues:mfScore(d)}),today,names,USER_ID);
+  // This phone's score stands in until the account has one: the first sent is
+  // the one that counts, and it may have come from another phone.
+  var kept=_mf.rows.some(function(r){return r.user_id===USER_ID&&r.day===today;});
+  var list=mfBoard(kept?_mf.rows:_mf.rows.concat({user_id:USER_ID,day:today,clues:mfScore(d)}),today,names,USER_ID);
   if(!list.some(function(p){return !p.me;})){box.appendChild(_htEl("p","mf-note","None of your friends have played this week. Share it and see who gets it first."));return;}
   var ul=_htEl("ul","mf-board");
   list.forEach(function(p){

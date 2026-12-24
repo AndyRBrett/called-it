@@ -90,6 +90,9 @@ now -= 864e5;
 const rows = [{ user_id: "r", day: "2026-12-28", clues: 2 }, { user_id: "r", day: "2026-12-27", clues: 0 }, { user_id: "c", day: "2026-12-28", clues: 0 }, { user_id: "z", day: "2026-12-26", clues: 1 }, { user_id: "me", day: "2026-12-28", clues: 3 }];
 const list = A.mfBoard(rows, "2026-12-28", { r: "🐺 Riley", c: "Casey" }, "me");
 check("friends: fewest clues today first, a miss after them, then who hasn't played", list.map((p) => p.name).join() === "Riley,You,Casey,A friend" && list[0].got === 1 && list[0].of === 2 && list[3].today === null, JSON.stringify(list));
+const shown = () => find(A.body, (x) => x.tag === "li" && x.className === "me").map((x) => x.textContent).join();
+A._mf.rows = rows.slice(0, 1); A.mfRender(); const mine0 = shown(); A._mf.rows = [...rows.slice(0, 1), { user_id: "me", day: "2026-12-28", clues: 5 }]; A.mfRender();
+check("your own line is this phone's score until the account has one, then the account's", /Clue 3/.test(mine0) && /Clue 5/.test(shown()), mine0 + " / " + shown());
 email = ""; asked = []; const G = phone(real.FIGHTER_STATS, real.RANKINGS); G.mfTry(q.ans); G.mfOpen();
 check("signed out it's played on the phone and nothing is sent", G.mfDone(G.mfToday()) && !asked.length && /Sign in/.test(G.body.textContent));
 email = "a@b.c";
@@ -116,6 +119,7 @@ answer = (f) => Promise.resolve(f === "room_season_calls" ? [{ user_id: "me", ch
 press(el, "Casey"); await new Promise((r) => setTimeout(r, 10)); el = panel();
 check("...then it's sealed, and you see your own", JSON.stringify(asked[0]) === '["call_season",{"p_room":"R","p_season":"2027-01-01","p_champ":"r","p_last":"c"}]' && /🏆 Riley · last: Casey/.test(el.textContent) && /2 of 3 have called/.test(el.textContent));
 press(el, "Change"); check("it can be changed until then", /Who wins it\?/.test(panel().textContent) && /Keep my call/.test(panel().textContent)); press(panel(), "Keep my call");
+check("with no one else's name known yet there's no call to offer", A.scBoardEl(room, { ...S }, true, J16, {}, null) !== null && (() => { const was = A._sc.rows; A._sc.rows = []; const e = A.scBoardEl(room, S, true, J16, {}, null); A._sc.rows = was; return e === null; })());
 check("a room of one has nobody to call", A.scBoardEl({ ...room, members: ["me"] }, S, true, J16, names, null) === null);
 await load([{ user_id: "me", champ: "r", last: "c", open: false }, { user_id: "r", champ: "me", last: "c", open: false }, { user_id: "c", champ: "r", last: "me", open: false }]);
 check("once it starts, everyone's are open", /Who called Season 1\?/.test(panel(false).textContent) && /You 🏆 Riley · last: Casey/.test(panel(false).textContent) && /Riley 🏆 You/.test(panel(false).textContent) && !/✅/.test(panel(false).textContent));
