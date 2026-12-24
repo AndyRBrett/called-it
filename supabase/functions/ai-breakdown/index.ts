@@ -270,28 +270,35 @@ export const PICK_RECOMMENDATION_RULES = `PICK RECOMMENDATIONS
 // Matching is exact on the normalized nickname — never substring: short handles
 // like "T" and "AB" would otherwise match half the board. An unknown nickname
 // simply contributes nothing, which is the pre-existing behaviour.
-const ROASTER_PROFILES: { aliases: string[]; bio: string }[] = [
-  {
-    aliases: ["jpeso", "jordan", "jordansalinas"],
-    bio: "Jordan Salinas — late to absolutely everything, parties way too hard, die-hard Houston sports fan, and takes men's fashion a little too seriously. Once flipped his car and totaled it.",
-  },
-  {
-    aliases: ["t", "torrey", "torreybrett", "softhands"],
-    bio: "Torrey — AB's brother, tall and on the heavy side, nicknamed 'Soft Hands'. Software developer, animal lover. Just moved to Dallas and hates the city, and hates even more that the Dallas teams are stocked with Houston guys now that he lives there. Dallas is only ever something to insult: any Dallas reference trashes the city or its teams, and never defends, praises or sticks up for Dallas.",
-  },
-  {
-    aliases: ["ab", "andy", "andybrett"],
-    bio: "Andy — Torrey's brother, the short skinny one. Teaches kids' martial arts. Easy-going and thoughtful, but leans into a challenge way too hard.",
-  },
-  {
-    aliases: ["tristin", "tris"],
-    bio: "Tristin — AB's wife. Smart, beautiful and ruthless past the point of necessity. Her sense of humour is darker than anyone expects.",
-  },
-];
-
+//
+// The notes themselves are private, so they are rows in roast_notes (0045),
+// readable only with the service key, never text in this file. They are read
+// once per instance and again after ROAST_NOTES_TTL_MS. A read that fails
+// keeps the last copy, or none: a roast without background beats no roast.
+export const ROAST_NOTES_TTL_MS = 10 * 60_000;
 const _profileIndex = new Map<string, string>();
-for (const p of ROASTER_PROFILES) {
-  for (const a of p.aliases) _profileIndex.set(a, p.bio);
+let _notesAt = 0;
+export function setRoastNotes(rows: unknown) {
+  if (!Array.isArray(rows)) return;
+  _profileIndex.clear();
+  for (const r of rows) {
+    if (!r || !Array.isArray(r.aliases) || typeof r.note !== "string" || !r.note.trim()) continue;
+    for (const a of r.aliases) if (typeof a === "string" && normNick(a)) _profileIndex.set(normNick(a), r.note.trim());
+  }
+}
+export async function loadRoastNotes(sb: string, serviceKey: string, now = Date.now()): Promise<void> {
+  if (!sb || !serviceKey || (_notesAt && now - _notesAt < ROAST_NOTES_TTL_MS)) return;
+  try {
+    const r = await fetch(`${sb}/rest/v1/roast_notes?select=aliases,note&order=id&limit=100`, {
+      headers: { "apikey": serviceKey, "Authorization": `Bearer ${serviceKey}` },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!r.ok) { console.error(`roast_notes HTTP ${r.status}: roasting without background`); return; }
+    setRoastNotes(await r.json());
+    _notesAt = now;
+  } catch (e) {
+    console.error(`roast_notes failed (${String(e).slice(0, 120)}): roasting without background`);
+  }
 }
 const normNick = (s: string) => (s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 function profileFor(nickname: string): string | null {
@@ -306,12 +313,11 @@ function profileFor(nickname: string): string | null {
 // It carries ONE target's profile, picked at random, and never the sender's.
 // Both are structural on purpose, after prompt rules alone kept losing:
 //
-//   - The sender's own profile was the source of every leak. Torrey's "Soft
-//     Hands" came back as a brag from the top of the board; then his Dallas
-//     move was pinned on the whole group, twice ("soft-handed Dallas
-//     transplants", "hiding in Dallas like the rest of you cowards") — with a
-//     rule forbidding exactly that sitting in the prompt. A roast aimed at
-//     other people has no use for the sender's details, so it doesn't get them.
+//   - The sender's own profile was the source of every leak: a nickname came
+//     back as a brag, and one player's news was pinned on the whole group,
+//     twice, with a rule forbidding exactly that sitting in the prompt. A
+//     roast aimed at other people has no use for the sender's details, so it
+//     doesn't get them.
 //   - Handing over every target's profile invited the model to stack them and
 //     cross-wire them into one smear. The prompt only ever allowed one detail
 //     per roast; now only one person's details exist to use, so there is
@@ -574,7 +580,7 @@ function enforceSignature(text: string, persona: string): string {
 //
 //   - the blanket "don't touch race, religion, sex, gender, disability or
 //     sexuality". Too broad by a mile. It caught jokes about someone's looks
-//     and any joke about AB and Tristin being married — which is exactly the
+//     and any joke about two players being married — which is exactly the
 //     material the board exists for.
 //   - "no threat meant literally". This prompt LISTS comedic menace as one of
 //     its rhetorical forms ("a cold quiet threat delivered like a calm
@@ -1574,6 +1580,7 @@ Deno.serve(async (req) => {
     maxTokens = 300;
   } else if (action === "trash-talk") {
     provider = trashTalkProvider(grokKey, roastFiltered(body));
+    await loadRoastNotes(SB_URL, Deno.env.get("SB_SERVICE_ROLE_KEY") ?? "");
     const built = buildTrashTalk(body);
     claudeSystem = built.system;
     system = provider === "grok"

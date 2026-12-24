@@ -83,6 +83,22 @@ const dare = (from, to, anonymous = false) => ok(as("authenticated", from,
 check("a roommate can be challenged", await dare(A, B));
 check("...a stranger can't", !(await dare(A, S)) && !(await dare(S, A)));
 check("...and not from an anonymous phone", !(await dare(G, A, true)));
+// 0044: a challenge starts pending, and only the terms are the sender's to set.
+check("a sender can't file a challenge already answered or settled",
+  !(await ok(as("authenticated", A, `insert into challenges (challenger_id, challenger_name, target_id, target_name, event_date, event_name, status) values ($1,'x',$2,'y','2099-01-01','Next','accepted')`, [A, B])))
+  && !(await ok(as("authenticated", A, `insert into challenges (challenger_id, challenger_name, target_id, target_name, event_date, event_name, paid_at) values ($1,'x',$2,'y','2099-01-01','Next',now())`, [A, B]))));
+check("...or a wall of text", !(await ok(as("authenticated", A, `insert into challenges (challenger_id, challenger_name, target_id, target_name, event_date, event_name, stake) values ($1,'x',$2,'y','2099-01-01','Next',$3)`, [A, B, "x".repeat(201)])))
+  && !(await ok(as("authenticated", A, `insert into picks (user_id, nickname, event_date, event_name, f1, f2, pick) values ($1,'Ann','2099-01-01','Next',$2,'O P','O P')`, [A, "x".repeat(81)]))));
+// Turning notifications off deletes your own row, which it has to be able to find.
+{
+  await db.exec(`insert into push_subs (user_id, endpoint, p256dh, auth) values ('${A}','https://push/a','k','s'), ('${C}','https://push/c','k','s')`);
+  const del = (uid, whose) => as("authenticated", uid, `delete from push_subs where user_id = $1 returning user_id`, [whose]);
+  check("notifications off: your own subscription goes, nobody else's", (await del(A, C)).length === 0 && (await del(A, A)).length === 1
+    && (await db.query(`select 1 from push_subs where user_id = '${C}'`)).rows.length === 1);
+  check("...and a phone reads neither push keys nor anyone else's row",
+    !(await ok(as("authenticated", C, `select auth from push_subs`))) && (await as("authenticated", A, `select endpoint from push_subs`)).length === 0
+    && !(await ok(as("anon", null, `select endpoint from push_subs`))) && !(await ok(as("authenticated", A, `select 1 from notif_log`))));
+}
 check("nobody can read or write the old-phone list", !(await ok(as("authenticated", A, `select * from legacy_pick_ids`)))
   && !(await ok(as("authenticated", S, `insert into legacy_pick_ids values ($1, $2)`, [A, S]))));
 await as("authenticated", B, `delete from room_members where user_id = $1`, [B]);

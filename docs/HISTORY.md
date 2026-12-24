@@ -400,7 +400,7 @@ being debugged as a prompt problem — the client only reads `breakdown`.
 subject is off-limits; the rule names specific words and nothing else. Two
 earlier bans came out because they were confiscating ordinary roast material: a
 blanket "don't touch race, religion, sex, gender, disability or sexuality"
-(which caught jokes about someone's looks and any joke about AB and Tristin
+(which caught jokes about someone's looks and any joke about two players
 being married), and "no threat meant literally" (which contradicted the comedic-menace
 shape this same prompt offers as a rhetorical form). `check:provider` asserts
 the slur line survives *and* that neither ban has crept back — a prompt tweak
