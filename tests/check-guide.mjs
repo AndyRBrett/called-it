@@ -140,7 +140,7 @@ check("the system prompt is the guide plus its rules", sys.includes(G) && /from 
 check("the question, the screen and the earlier turns reach the model", user.includes("How do locks work?") &&
   user.includes("The user is on: League") && user.includes("User: What's the belt?") && user.includes("FightBot: The top scorer"));
 check("none of the roast's material reaches the guide (no profiles, no gloves-off rule)",
-  !/Soft Hands|unfiltered|profan|swear freely/i.test(sys + user));
+  !/YOU KNOW|unfiltered|profan|swear freely/i.test(sys + user));
 check("the answer is bounded (max_tokens ≤ 400)", r.calls[0].body.max_tokens <= 400);
 
 // Fight questions: answered from FIGHT DATA only, and no figure it wasn't given.

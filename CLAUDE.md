@@ -1587,7 +1587,8 @@ called it and who missed from `_fnPicksByFight` (worked out at render time, so
 picks that load after the result still show). The first sync of a card only
 marks what's already over, so opening mid-card doesn't replay the night.
 Reactions come from the existing `picks-live` broadcast (`_fnOnReaction`) and
-your own `fnReact`; only the five button emoji count, and one person's burst
+your own `fnReact`; a phone keeps one (or a cheer) only from someone in your
+rooms and names them itself (`_rtFromMate`), since the message carries no name; only the five button emoji count, and one person's burst
 folds into ×N within 20 seconds. With a room selected on Ranks, both are
 limited to `_curRoom().members`. Nothing is stored or sent; text only.
 Folded (the default), the feed is one line, `#fnl-tksum` (`tkSummary`): the
@@ -1842,7 +1843,7 @@ Mode's live view puts a 📣 for each corner at the ends of the reactions row
 and, once anyone cheers, a slim tug-of-war bar over it for the last 30 seconds
 (`_cmRow` in the `// crowd-meter:start` block). The buttons are filled once per
 bout, never rebuilt on a redraw, which would eat a tap. Cheers ride the existing `realtime:picks-live`
-channel as a `cheer` broadcast (`{k: bout key, a, b, uid, by}`, `a`/`b` in the
+channel as a `cheer` broadcast (`{k: bout key, a, b, uid}`, `a`/`b` in the
 bout key's alphabetical order so every phone agrees on the corners). **A phone
 sends at most one cheer message every 2 seconds** (`CM_SEND_MS`), carrying its
 tap counts, because the channel is shared by everyone on fight night and the
@@ -2074,7 +2075,9 @@ select m, ok from (values
   ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
   ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable')),
   ('0041 room matchups',           exists(select 1 from pg_proc where proname='room_matchups')),
+  ('0044 tighten writes',          exists(select 1 from pg_policies where policyname='push_subs_select_own') and exists(select 1 from pg_constraint where conname='challenges_text_length')),
   ('0043 between cards',           exists(select 1 from pg_proc where proname='call_season') and exists(select 1 from pg_proc where proname='save_mystery')),
+  ('0045 roast notes',             to_regclass('public.roast_notes') is not null),
   ('0040 friends-only board',      exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual='false') and exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select_auth' and qual like '%my_circle%'))
 ) t(m, ok);
 ```

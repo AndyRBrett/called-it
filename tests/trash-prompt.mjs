@@ -20,13 +20,22 @@ const esbuild = require("esbuild");
 globalThis.Deno = { env: { get: () => undefined } };
 const src = readFileSync(join(ROOT, "supabase/functions/ai-breakdown/index.ts"), "utf8").split("Deno.serve(")[0];
 const { code } = esbuild.transformSync(src + "\nexport { buildTrashTalk, usesAngle, angleKeywords };", { loader: "ts", format: "esm" });
-const { buildTrashTalk, usesAngle } = await import("data:text/javascript," + encodeURIComponent(code));
+const { buildTrashTalk, usesAngle, setRoastNotes, loadRoastNotes, ROAST_NOTES_TTL_MS } = await import("data:text/javascript," + encodeURIComponent(code));
 
 const base = {
   persona: "Johnny Lawrence", myNickname: "AB", myRank: 2, myRecord: "30-100",
   targets: ["T"], lbMode: "all", card: "Hooker vs Parnasse",
 };
 const HINT = "wax on wax off those tears you've been crying";
+
+// Made-up notes: the real ones are private rows in roast_notes (0045).
+const NOTES = [
+  { aliases: ["t", "tee"], note: "T — juggles badly, nicknamed 'Butter Mitts'. Moved to Springfield and hates it." },
+  { aliases: ["ab"], note: "AB — folds paper cranes when nervous." },
+  { aliases: ["tristin"], note: "Tristin — collects stamps and gloats about it." },
+  { aliases: ["jpeso"], note: "JPeso — once lost a race to a snail." },
+];
+setRoastNotes(NOTES);
 
 const checks = [];
 const assert = (name, cond) => checks.push({ name, cond: !!cond });
@@ -125,10 +134,10 @@ assert("the rest of a name-bearing angle still counts",
 assert("an angle with no content words can't fail the check", usesAngle("anything at all", "the and but"));
 
 // Profiles: ONE target's, picked at random, and never the sender's. Prompt
-// rules alone kept losing — Torrey's own "Soft Hands" came back as a brag, and
-// his Dallas move was pinned on the whole board twice with a rule against it
-// in the prompt. What the model isn't given, it can't misattribute.
-const BIOS = { T: /Soft Hands|Dallas/, AB: /kids' martial arts/, Tristin: /AB's wife/, JPeso: /flipped his car/ };
+// rules alone kept losing: a sender's own detail came back as a brag, and one
+// player's news was pinned on the whole board with a rule against it in the
+// prompt. What the model isn't given, it can't misattribute.
+const BIOS = { T: /Butter Mitts|Springfield/, AB: /paper cranes/, Tristin: /stamps/, JPeso: /snail/ };
 const biosIn = (sys) => Object.keys(BIOS).filter((k) => BIOS[k].test(sys));
 let senderLeaked = false, multi = false, seenTargets = new Set();
 for (let i = 0; i < 40; i++) {
@@ -141,19 +150,41 @@ for (let i = 0; i < 40; i++) {
 assert("the sender's own profile is never sent", !senderLeaked);
 assert("a group roast carries exactly one target's profile", !multi && seenTargets.size > 0);
 assert("the one profile is picked at random across targets", seenTargets.size >= 2);
-const bySoftHands = buildTrashTalk({ ...base, myNickname: "T", targets: ["AB"], hint: "" });
+const byT = buildTrashTalk({ ...base, myNickname: "T", targets: ["AB"], hint: "" });
 assert("profile details are framed as weaknesses, never spun into a boast",
-  /never a strength/.test(bySoftHands.system) && /compliment, a boast or a badge of honour/.test(bySoftHands.system));
+  /never a strength/.test(byT.system) && /compliment, a boast or a badge of honour/.test(byT.system));
 assert("the profile is tied to its owner by name and kept off everyone else",
-  /about AB and AB ONLY/.test(bySoftHands.system) && /never pin it on anyone else, and never spread it across the group/.test(bySoftHands.system));
+  /about AB and AB ONLY/.test(byT.system) && /never pin it on anyone else, and never spread it across the group/.test(byT.system));
 // A target who is profiled still gets their profile when the sender isn't.
 const targetOnly = buildTrashTalk({ ...base, myNickname: "Nobody", targets: ["T", "Somebody"], hint: "" });
-assert("a profiled target's details arrive when roasted by someone else", /Soft Hands/.test(targetOnly.system) && /about T and T ONLY/.test(targetOnly.system));
+assert("a profiled target's details arrive when roasted by someone else", /Butter Mitts/.test(targetOnly.system) && /about T and T ONLY/.test(targetOnly.system));
 // Roasting only yourself-adjacent names: no profiled target, no dossier at all.
 const selfOnly = buildTrashTalk({ ...base, myNickname: "T", targets: ["Dereko"], hint: "" });
-assert("no profiled target, no dossier — even when the sender has a profile", !/YOU KNOW|Soft Hands|Dallas/.test(selfOnly.system));
+assert("no profiled target, no dossier — even when the sender has a profile", !/YOU KNOW|Butter Mitts|Springfield/.test(selfOnly.system));
 const byStranger = buildTrashTalk({ ...base, myNickname: "Nobody", targets: ["Nobody Else"], hint: "" });
 assert("no profile, no dossier (and no polarity or ownership rule)", !/YOU KNOW|never a strength|ONLY — aim/.test(byStranger.system));
+
+// Where the notes come from: the private table, with the service key, cached.
+{
+  const calls = [], realFetch = globalThis.fetch, realErr = console.error;
+  let reply = () => new Response(JSON.stringify([{ aliases: ["Dereko!"], note: "Dereko — naps at noon." }, { aliases: "bad" }, null]));
+  globalThis.fetch = async (url, init) => { calls.push([String(url), init.headers]); return reply(); };
+  console.error = () => {};
+  const about = (who) => buildTrashTalk({ ...base, myNickname: "Nobody", targets: [who], hint: "" }).system;
+  await loadRoastNotes("https://sb.test", "", 1e6);
+  assert("no service key, no read", calls.length === 0);
+  await loadRoastNotes("https://sb.test", "svc", 1e6);
+  assert("the notes come from roast_notes with the service key", calls.length === 1 && /\/rest\/v1\/roast_notes\?/.test(calls[0][0]) && calls[0][1].Authorization === "Bearer svc");
+  assert("...and replace what was there, odd rows skipped", /naps at noon/.test(about("dereko")) && !/YOU KNOW/.test(about("AB")));
+  await loadRoastNotes("https://sb.test", "svc", 1e6 + ROAST_NOTES_TTL_MS - 1);
+  assert("a warm instance doesn't ask again", calls.length === 1);
+  reply = () => new Response("no", { status: 500 });
+  await loadRoastNotes("https://sb.test", "svc", 1e6 + ROAST_NOTES_TTL_MS);
+  assert("a failed read keeps the last copy and never throws", calls.length === 2 && /naps at noon/.test(about("Dereko")));
+  globalThis.fetch = realFetch; console.error = realErr;
+}
+// The function's source holds nobody's background.
+assert("no notes in the source", !/aliases: \[\s*"/.test(src) && !/\bbio: "/.test(src));
 
 let bad = 0;
 for (const c of checks) { console.log(`  ${c.cond ? "✓" : "✗"} ${c.name}`); if (!c.cond) bad++; }
