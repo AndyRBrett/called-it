@@ -56,8 +56,10 @@ try {
       const el = document.getElementById(id), inLb = document.getElementById("lbPanel").contains(el);
       if (inLb) document.getElementById("lbPanel").classList.add("open");
       window.scrollTo(0, 500); from.focus({ preventScroll: true });
-      el.classList.add("open"); await wait(110);
-      const held = document.body.style.position === "fixed", inside = el.contains(document.activeElement);
+      el.classList.add("open"); await wait(5);
+      const held = document.body.style.position === "fixed";
+      for (let i = 0; i < 100 && !el.contains(document.activeElement); i++) await wait(20);
+      const inside = el.contains(document.activeElement);
       const box = el.matches("[role=dialog]") ? el : el.querySelector("[role=dialog]");
       const named = id === "moreMenu" || (!!box && box.getAttribute("aria-modal") === "true" && !!(box.getAttribute("aria-label") || (document.getElementById(box.getAttribute("aria-labelledby")) || {}).id));
       el.classList.remove("open"); if (inLb) document.getElementById("lbPanel").classList.remove("open"); await wait(10);
@@ -113,10 +115,15 @@ try {
     _whenReady(_wrRows, () => opened++); await wait(60); const early = opened; await wait(500);
     const once = opened; _commRows = null; window.fetchCommunityPicks = () => { setTimeout(() => { _commRows = []; }, 200); };
     _whenReady(_wrRows, () => opened++); await wait(40); openNotifSheet(); await wait(500); closeNotifSheet();
+    // Tapped in the menu, which closes as it goes; then another sheet instead.
+    _commRows = null; openMoreMenu(); await wait(120); closeMoreMenu(); _whenReady(_wrRows, () => opened++); await wait(40); openSafety(); await wait(500); closeSafety();
+    const swapped = opened;
+    _commRows = null; openMoreMenu(); await wait(120); closeMoreMenu(); _whenReady(_wrRows, () => opened++); await wait(500);
+    const menu = opened - swapped;
     [_commRows, _lbRows, _recapRows] = was; window.fetchCommunityPicks = was[3];
-    return { early, asked, once, after: opened };
+    return { early, asked, once, after: swapped, menu };
   });
-  check("a tap before the picks arrive waits for them, and is dropped if you've moved on", early.early === 0 && early.asked === 1 && early.once === 1 && early.after === 1, JSON.stringify(early));
+  check("a tap before the picks arrive waits for them, and is dropped if you've moved on", early.early === 0 && early.asked === 1 && early.once === 1 && early.after === 1 && early.menu === 1, JSON.stringify(early));
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck-sheets: ${failures} check(s) failed.`); process.exit(1); }

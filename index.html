@@ -4613,7 +4613,7 @@ var SHEETS={aiConsentBg:"",botModal:"",creditsBg:"","fcg-overlay":"","howto-over
   "wr-overlay":"","mc-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
   wheelSheet:"Wheel",chalSheet:"Challenges",parlayModal:"Parlay Picks",cmpBg:"Matchup",shareBg:"Share my picks",statsModal:"Fighter",delBg:"Delete account",
   acctBg:"Account",termsBg:"",notifBg:"",fantasyBg:"",roomBg:"",mfBg:"",inviteBg:"",nmBg:"Your name","install-overlay":"Add to Home Screen",moreMenu:""};
-var _sheetUp=[],_sheetTap=null,_scrollHeld=false;
+var _sheetUp=[],_sheetN=0,_sheetTap=null,_scrollHeld=false;   // _sheetN counts every sheet opened
 function _sheetsHold(){return _isOpen("lbPanel")||_isOpen("fnMode")||Object.keys(SHEETS).some(_isOpen);}
 function lockScroll(){
   if(_scrollHeld)return;
@@ -4640,7 +4640,7 @@ function _sheetSync(){
     var el=document.getElementById(id),a=document.activeElement;
     // Safari doesn't focus a button on tap, so the last thing tapped stands in.
     var from=a&&a!==document.body&&!el.contains(a)&&!a.matches("input,textarea,select")?a:_sheetTap;
-    _sheetUp.push({id:id,from:from&&!el.contains(from)?from:null});
+    _sheetN++;_sheetUp.push({id:id,from:from&&!el.contains(from)?from:null});
     // After the sheet's own code, which may have put the cursor in a field.
     setTimeout(function(){
       if(!_isOpen(id)||el.contains(document.activeElement)||_sheetUp[_sheetUp.length-1].id!==id)return;
@@ -13969,11 +13969,13 @@ function _wrRows(){return _commRows||_lbRows||_recapRows;}
 // than ask for a second tap. Dropped if something else has been opened since.
 var _waitN=0;
 function _whenReady(ready,go){
-  var n=++_waitN,t0=Date.now(),up=_sheetUp.length;
+  _sheetSync();   // the menu this was tapped in has just closed: settle that first
+  var where=function(){return _sheetN+"|"+_isOpen("lbPanel")+"|"+_isOpen("fnMode");};
+  var n=++_waitN,t0=Date.now(),from=where();
   toast("One second, getting everyone's picks…");
   if(!_commRows)fetchCommunityPicks();
   (function look(){
-    if(n!==_waitN||_sheetUp.length>up)return;
+    if(n!==_waitN||where()!==from)return;
     if(ready())return go();
     if(Date.now()-t0>9000)return toast("Couldn't load the picks. Check your connection and try again.");
     setTimeout(look,150);
