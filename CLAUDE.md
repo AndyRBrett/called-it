@@ -88,6 +88,7 @@ other.
 | `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
 | `npm run check:mystery` | two phones getting different mystery fighters, a puzzle changing halfway, a clue naming the answer, a score sent twice or read by a stranger, or a season call read or made after it should be |
 | `npm run check:rehearsal` | the pieces each passing alone but not together: a pick, lock, reminder, result push, dropped bout or morning-after score going wrong somewhere in one whole card |
+| `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
@@ -1096,6 +1097,24 @@ but never refreshes it (refresh tokens rotate, so that would sign the app out)
 and asks the user to open the app once if it has expired.
 It runs on `MODEL`, like the other analysis actions. `check:iq` holds all of it.
 
+**One monthly dollar budget covers this app's own AI calls** (`0048_ai_budget.sql`;
+Andy, 2026-12-24: cap this repo's calls, not the provider accounts, which
+another app shares). The caps above count requests; one request can be several
+model calls, so this counts cost. Before each paid call, `ai-breakdown`,
+`room-recap` and `announcer-voice` take a hold (`ai_spend_take`), and the real
+cost, from the reply's token counts at list prices (`ai_price_micros`), replaces
+it (`ai_spend_settle`). A timeout or a reply with no usage keeps its hold, so the
+total errs high. `ai_budget.month_usd` is the cap; null records spending and
+refuses nothing. A day may spend a quarter (`day_share`) of what the month has
+left, so "it resets tomorrow" stays true and one day can't use up the month. Out
+of budget, FightBot and the roast answer `daily-cap`, a recap `busy`, and the
+announcer uses the browser's voice; nothing else in the app is touched. Change
+the cap with `update public.ai_budget set month_usd = …` (no deploy). **A new
+model or price goes in `ai_price_micros`** (an unlisted model is priced as the
+dearest). This month so far: `select fn, sum(calls), sum(micros)/1e6 from
+ai_spend where day >= date_trunc('month', now()) group by fn`.
+`implement.yml` runs outside the app, so it has its own cap: 10 runs a month.
+
 **Existing players have no personal daily AI limit; new accounts do** (Andy,
 2026-12-21). An email account whose GoTrue `created_at` is before
 `AI_UNLIMITED_BEFORE` (default `2026-12-21T03:25:00Z`, a secret) skips the
@@ -2074,6 +2093,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0048 ai budget',               to_regclass('public.ai_budget') is not null and exists(select 1 from pg_proc where proname='ai_spend_settle')),
   ('0047 ai usage cleanup',        exists(select 1 from cron.job where jobname='ufc_ai_usage_cleanup' and active)),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
   ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),

@@ -37,6 +37,8 @@ globalThis.fetch = async (url, init) => {
     const m = /^Bearer tok\.(.+)\.sig$/.exec(init.headers.Authorization || "");
     return m ? new Response(JSON.stringify({ id: m[1] }), { status: 200 }) : new Response("{}", { status: 401 });
   }
+  // The app's AI budget (0048): always room here; check:aibudget tests it.
+  if (url.includes("/rpc/ai_spend_")) return new Response(url.endsWith("take") ? '"2026-12-24"' : "", { status: 200 });
   if (url === "https://sb.test/rest/v1/rpc/ai_quota_take") {
     const { p_user, p_bucket, p_cap } = JSON.parse(init.body), k = p_user + "|" + p_bucket;
     const n = DB.rows.get(k) || 0;
