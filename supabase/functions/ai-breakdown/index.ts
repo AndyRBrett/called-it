@@ -629,7 +629,7 @@ function roastFiltered(body: { store?: boolean }): boolean {
 }
 
 interface Source { url: string; title: string; }
-interface ModelReply { ok: boolean; status: number; text: string; detail: string; sources?: Source[]; sourceFacts?: string; searched?: boolean; searchUnavailable?: boolean; }
+interface ModelReply { ok: boolean; status: number; text: string; detail: string; sources?: Source[]; sourceFacts?: string; searched?: boolean; searchUnavailable?: boolean; overBudget?: boolean }
 
 // Retry the statuses that mean "try again", not the ones that mean "you asked
 // wrong". A 400/401/403 retried three times is three times the latency for the
@@ -831,6 +831,63 @@ function memCapReached(key: string, cap: number, now = Date.now()): boolean {
   u.n++;
   return false;
 }
+// ---- The app's own monthly AI budget (0048) --------------------------------
+//
+// The caps above count requests; this counts dollars, over every paid call this
+// app makes (the same block is in room-recap: check:aibudget). Each call books
+// a hold first, the dearest it plausibly gets, and the real cost replaces it
+// once the provider reports its tokens. The budget lives in the database
+// (ai_budget.month_usd), so changing it needs no deploy. A reply with no usage,
+// or a timeout, keeps its hold: the total errs high, never low. If the database
+// can't answer, each instance has MEM_SPEND_MAX a day to work with.
+const MEM_SPEND_MAX = 5_000_000;
+let _memSpend = { day: "", micros: 0 };
+interface Hold { day: string; fn: string; micros: number }
+interface Tokens { input?: number; output?: number; cacheRead?: number; cacheWrite?: number; searches?: number }
+async function spendRpc(name: string, args: Record<string, unknown>): Promise<{ ok: boolean; value?: unknown }> {
+  const sb = Deno.env.get("SUPABASE_URL") ?? "", svc = Deno.env.get("SB_SERVICE_ROLE_KEY") ?? "";
+  if (!sb || !svc) return { ok: false };
+  try {
+    const r = await fetch(`${sb}/rest/v1/rpc/${name}`, {
+      method: "POST",
+      headers: { "apikey": svc, "Authorization": `Bearer ${svc}`, "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+    });
+    if (!r.ok) { console.error(`${name} HTTP ${r.status}`); return { ok: false }; }
+    const t = await r.text();
+    return { ok: true, value: t ? JSON.parse(t) : null };
+  } catch (e) {
+    console.error(`${name} failed (${String(e).slice(0, 120)})`);
+    return { ok: false };
+  }
+}
+// null = the budget can't cover it: don't make the call.
+async function spendTake(fn: string, micros: number): Promise<Hold | null> {
+  const r = await spendRpc("ai_spend_take", { p_fn: fn, p_hold: micros });
+  if (r.ok) return typeof r.value === "string" ? { day: r.value, fn, micros } : null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (_memSpend.day !== today) _memSpend = { day: today, micros: 0 };
+  if (_memSpend.micros + micros > MEM_SPEND_MAX) return null;
+  _memSpend.micros += micros;
+  return { day: "", fn, micros };
+}
+async function spendSettle(h: Hold, model: string, t: Tokens): Promise<void> {
+  if (!h.day) return;
+  await spendRpc("ai_spend_settle", { p_day: h.day, p_fn: h.fn, p_hold: h.micros, p_model: model,
+    p_in: t.input ?? 0, p_out: t.output ?? 0, p_cache_read: t.cacheRead ?? 0, p_cache_write: t.cacheWrite ?? 0, p_searches: t.searches ?? 0 });
+}
+// Anthropic's usage block; null when a reply came without one.
+function claudeTokens(data: unknown): Tokens | null {
+  const u = (data as { usage?: Record<string, any> } | null)?.usage;
+  if (!u || typeof u.output_tokens !== "number") return null;
+  return { input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens, cacheWrite: u.cache_creation_input_tokens,
+    searches: u.server_tool_use?.web_search_requests };
+}
+// ---- end of the shared budget block ----------------------------------------
+// Holds, in millionths of a dollar: a research call (three searches, their
+// results read back, a full-length answer), any other Claude call, a roast.
+const HOLD_RESEARCH = 250_000, HOLD_CLAUDE = 30_000, HOLD_GROK = 10_000;
+const OVER_BUDGET: ModelReply = { ok: false, status: 429, text: "", detail: "AI budget used up", overBudget: true };
 const _iqUses = new Map<string, { day: string; n: number }>();
 // Best-effort, per edge-function instance: the app also caps on the device,
 // and the per-IP rate limit above still applies. It bounds spend, it isn't a
@@ -984,10 +1041,13 @@ async function callAnthropic(
       ...(system ? { system: anthropicSystem(system, cacheSystem) } : {}), messages,
       ...(webSearch ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: RESEARCH_MAX_SEARCHES }] } : {}),
     });
+    const hold = await spendTake("ai-breakdown", webSearch ? HOLD_RESEARCH : HOLD_CLAUDE);
+    if (!hold) return OVER_BUDGET;
     const r = await fetchWithRetry(CLAUDE_API_URL, {
       method: "POST", headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: payload,
     });
     if (!r.ok) {
+      if (r.status !== STATUS_TRANSPORT) await spendSettle(hold, model, {});   // refused: nothing billed
       // A mistyped or unavailable RESEARCH_MODEL must not take research down:
       // answer on MODEL instead, loudly, like the roast's Grok fallback.
       if (model !== MODEL && turn === 0 && researchModelUnavailable(r.status, r.body)) {
@@ -1002,6 +1062,8 @@ async function callAnthropic(
       return { ok: false, status: r.status, text: "", detail: r.detail || r.body };
     }
     const data = parseJson(r.body) as { stop_reason?: string; content?: { type?: string; text?: string; citations?: { url?: string; title?: string; cited_text?: string }[] }[] } | null;
+    const used = claudeTokens(data);
+    if (used) await spendSettle(hold, model, used);
     if ((data?.content ?? []).some(b => b.type === "web_search_tool_result")) searched = true;
     if (data?.stop_reason === "pause_turn") {
       messages.push({ role: "assistant", content: data.content });
@@ -1041,6 +1103,8 @@ async function callGrok(
       { role: "user", content: user },
     ],
   });
+  const hold = await spendTake("ai-breakdown", HOLD_GROK);
+  if (!hold) return OVER_BUDGET;
   const r = await fetchWithRetry(GROK_API_URL, {
     method: "POST",
     headers: {
@@ -1049,8 +1113,16 @@ async function callGrok(
     },
     body: payload,
   }, GROK_TIMEOUT_MS);
-  if (!r.ok) return { ok: false, status: r.status, text: "", detail: r.detail || r.body };
-  const data = parseJson(r.body) as { choices?: { message?: { content?: string } }[] } | null;
+  if (!r.ok) {
+    if (r.status !== STATUS_TRANSPORT) await spendSettle(hold, GROK_MODEL, {});
+    return { ok: false, status: r.status, text: "", detail: r.detail || r.body };
+  }
+  const data = parseJson(r.body) as { choices?: { message?: { content?: string } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } } | null;
+  // Reasoning tokens are billed as output but may be left out of completion_tokens.
+  const u = data?.usage;
+  if (u && typeof u.completion_tokens === "number") {
+    await spendSettle(hold, GROK_MODEL, { input: u.prompt_tokens, output: Math.max(u.completion_tokens, (u.total_tokens ?? 0) - (u.prompt_tokens ?? 0)) });
+  }
   return { ok: true, status: r.status, text: data?.choices?.[0]?.message?.content ?? "", detail: "" };
 }
 
@@ -1655,7 +1727,7 @@ Deno.serve(async (req) => {
   const callModel = async (userText: string): Promise<ModelReply> => {
     if (provider === "grok") {
       const r = await callGrok(grokKey, { system, user: userText, maxTokens: GROK_MAX_TOKENS });
-      if ((r.ok && r.text.trim()) || !apiKey) return r;
+      if ((r.ok && r.text.trim()) || r.overBudget || !apiKey) return r;
       provider = "claude";
       fellBack = true;
       system = claudeSystem;
@@ -1668,6 +1740,9 @@ Deno.serve(async (req) => {
   const startedAt = Date.now();
   const first = await callModel(prompt);
 
+  if (first.overBudget) {
+    return new Response(JSON.stringify({ error: "daily-cap" }), { status: 429, headers: CORS });
+  }
   if (!first.ok) {
     const overloaded = first.status === 529 || first.status === 503;
     return new Response(

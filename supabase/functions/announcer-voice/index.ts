@@ -197,6 +197,16 @@ Deno.serve(async (req) => {
       if (took === "over" || (took === "unavailable" && memCapReached(u + "|" + bucket, c))) return json({ error: err }, 429, CORS);
     }
 
+    // The app's monthly AI budget (0048), like ai-breakdown's. Speech replies
+    // carry no usage, so the clip is booked at its length: about 1.5 cents a
+    // minute at a slow announcer's pace. If the database can't answer, the
+    // clip caps above decide.
+    const take = await fetch(`${SB}/rest/v1/rpc/ai_spend_take`, {
+      method: "POST", headers: { ...svcH, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_fn: "announcer-voice", p_hold: Math.ceil(text.length * 30) }),
+    }).catch(() => null);
+    if (take && take.ok && typeof (await take.json().catch(() => null)) !== "string") return json({ error: "busy" }, 429, CORS);
+
     const speech = await fetch(SPEECH_URL, {
       method: "POST",
       headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },

@@ -199,6 +199,8 @@ globalThis.fetch = async (url, init = {}) => {
   if (url.startsWith(SB + "/rest/v1/announcer_clips?select")) { const k = url.match(/key=eq\.([0-9a-f]+)/)[1]; return ok(clips.has(k) ? [{ audio: clips.get(k) }] : []); }
   if (url === SB + "/rest/v1/announcer_clips" && init.method === "POST") { const b = JSON.parse(init.body); if (!clips.has(b.key)) clips.set(b.key, b.audio); return new Response("", { status: 201 }); }
   if (url.startsWith(SB + "/rest/v1/announcer_clips?created_at")) return new Response("", { status: 204 });
+  // The app's AI budget (0048): always room here; check:aibudget tests it.
+  if (url.includes("/rpc/ai_spend_")) return new Response(url.endsWith("take") ? '"2026-12-24"' : "", { status: 200 });
   if (url === SB + "/rest/v1/rpc/ai_quota_take") {
     const b = JSON.parse(init.body), k = b.p_user + "|" + b.p_bucket, n = (quota.get(k) || 0) + 1;
     if (n > b.p_cap) return ok(false);

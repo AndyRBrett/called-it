@@ -132,7 +132,7 @@ assert("the fallback restores the filtered system prompt",
 assert("the fallback does not rebuild the prompt",
   (handler.match(/buildTrashTalk\(/g) || []).length === 1);
 assert("a Grok failure with no Anthropic key surfaces rather than looping",
-  /if \(\(r\.ok && r\.text\.trim\(\)\) \|\| !apiKey\) return r;/.test(handler));
+  /if \(\(r\.ok && r\.text\.trim\(\)\) \|\| r\.overBudget \|\| !apiKey\) return r;/.test(handler));
 // A reasoning model handed too tight a budget answers 200 with empty content:
 // the budget covers its internal reasoning, not just the reply. That is a dud
 // roast, not a success, and it used to reach the client as the generic

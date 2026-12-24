@@ -67,6 +67,9 @@ jobs:
       # kept clips and the words (built from data.js, never the caller's).
       - name: Ring-announcer voice test
         run: npm run check:announcer
+      # Every paid call takes from the app's own monthly budget first (0048).
+      - name: AI budget test
+        run: npm run check:aibudget
 
   deploy:
     needs: validate
