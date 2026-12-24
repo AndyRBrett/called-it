@@ -58,9 +58,11 @@ enabled with least-privilege policies:
   restricted to the `authenticated` role and scoped to the owner via
   `auth.uid()::text = user_id`.
 - `push_subs` / `notif_log` — no anon access; written only by the `send-push`
-  edge function using the service_role key (which bypasses RLS). The one
-  client policy is `push_subs_delete`: a signed-in user (anonymous sign-ins
-  included) may delete their **own** subscription rows.
+  edge function using the service_role key (which bypasses RLS). A signed-in
+  user (anonymous sign-ins included) may delete their **own** subscription row
+  (`push_subs_delete`), and since `0044_tighten_writes.sql` see its `user_id`
+  and `endpoint`, which the delete needs to find it, never the push keys.
+  `notif_log` has no client grants at all.
 - `picks` also carries a **server-side pick lock** (`0010_picks_lock.sql`, extended
   to every promotion by `0012_sport_pick_locks.sql`): the
   `picks_enforce_lock` trigger refuses an insert, a changed pick/method/🔒 or a
@@ -83,10 +85,11 @@ enabled with least-privilege policies:
   revoked from every client role).
 - `ai_usage` (`0009_ai_quota.sql`) — revoked from every client role; only
   `ai_quota_take`, executable by `service_role` alone, touches it.
-- `challenges` (`0003`) — readable by anyone, like `picks`: both names, the
-  fight and the stake are public. Only the challenger can insert one (as
-  themselves, never against themselves), and only its target can accept or
-  decline a pending one.
+- `challenges` (`0003`, `0040`) — readable by the two players and their
+  roommates. Only the challenger can insert one (as themselves, never against
+  themselves), setting only the terms (`0044`): it always starts pending, and
+  only its target can accept or decline it. `0044` also limits the length of
+  the text columns here and in `picks`.
 - `user_prefs` (`0004`) — owner-only for every operation.
 - **Tables with no client policy at all** (`ai_usage`, `card_bells`,
   `notif_log`, `pick_locks`, `sport_card_bells`, `sport_pick_locks`,
@@ -216,8 +219,8 @@ for the authoritative policy definitions. Keep RLS in version control: run
 - **Registering for push proves identity.** `push_subs` is keyed on `user_id`
   and `register` upserts on conflict, so whoever picks `user_id` owns that
   person's notifications from then on. The anon key cannot establish who is
-  asking — it is the same for everyone — and `user_id`s are not secret either,
-  since `picks` is world-readable by design. So `register` requires the caller's
+  asking — it is the same for everyone — and a `user_id` isn't a secret either:
+  roommates' phones hold each other's. So `register` requires the caller's
   own session JWT, verified against GoTrue (`/auth/v1/user`), and refuses any
   row whose `user_id` is not the token's subject. The other notification types
   follow the caller rules under **send-push sends only what it can vouch for**
@@ -295,9 +298,9 @@ What is still open, and why. Revisit this list at each review.
   into files, or hosting behind a CDN that sets headers, would close both.
 - **An established player can set any nickname**, including another player's,
   and push as it. That is a friend-group problem, not an outsider one.
-- **Public by design:** picks, nicknames, user IDs and challenges can be read
-  by anyone holding the anon key (the leaderboard needs them), and the repo,
-  including `data.js`, is public. Don't put anything private in those tables.
+- **Seen by roommates:** once a bout locks, everyone who shares a room with a
+  player can read that player's picks, nickname, user ID and challenges. The
+  repo, including `data.js`, is public. Don't put anything private in either.
 - **`kick-scraper` fails open** on an unreadable `data.js`: it dispatches the
   scraper, which costs only Actions minutes, since the endpoint still needs
   `CRON_SECRET`.
