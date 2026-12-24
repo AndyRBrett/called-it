@@ -140,6 +140,13 @@ DB.rows.delete("*|global");
 check("every accepted call is counted per IP and globally", (DB.rows.get("*|global") ?? 0) === 0 &&
   (await ask({}, "counted-viewer", { ip: "10.7.7.7" })).status === 200 && DB.rows.get("ip:10.7.7.7|all") === 1 && DB.rows.get("*|global") === 1);
 
+{
+  const own = (f) => /const AI_GLOBAL_MAX = (\d+);/.exec(readFileSync(join(ROOT, "supabase/functions", f, "index.ts"), "utf8"))?.[1];
+  const uses = (f) => /Math\.min\(num\("AI_GLOBAL_DAILY_CAP", AI_GLOBAL_MAX\), AI_GLOBAL_MAX\)/.test(readFileSync(join(ROOT, "supabase/functions", f, "index.ts"), "utf8"));
+  check("the app makes at most 300 AI calls a day, by the same number in all three functions that spend",
+    M.AI_GLOBAL_DAILY_CAP === 300 && ["ai-breakdown", "room-recap", "announcer-voice"].every((f) => own(f) === "300") && uses("room-recap") && uses("announcer-voice"));
+}
+
 // 4c. The app's existing players (email accounts made before
 // AI_UNLIMITED_BEFORE) have no personal daily cap; new accounts do.
 check(`new accounts get ${M.AI_DAILY_CAP} AI calls a day (AI_DAILY_CAP default 20)`, M.AI_DAILY_CAP === 20 && /AI_DAILY_CAP"\) \?\? "20"/.test(src));

@@ -32,7 +32,7 @@ and the pg_cron defaults. The open items are under
 | Supabase **anon** key | `index.html` | ✅ Yes | **Public by design.** Anon keys are meant to be shipped to clients. Data is protected by Row-Level Security (RLS), not by hiding this key. |
 | `ANTHROPIC_API_KEY` | `ai-breakdown` edge function env | ❌ No | Server-side only. The browser calls the edge function, never Anthropic directly. |
 | `GROK_API_KEY` (or `XAI_API_KEY`) | `ai-breakdown` edge function env | ❌ No | xAI key for the trash-talk action only. Unset = the roast stays on Claude. |
-| Supabase **service_role** key (`SB_SERVICE_ROLE_KEY`) | `send-push`, `check-results`, `send-reminders`, `ai-breakdown` edge function envs | ❌ No | Bypasses RLS — must never reach the client. `check-results` and `send-reminders` send it to `send-push` in an `X-Service-Key` header (see **send-push** below); `ai-breakdown` uses it only for the `ai_quota_take` RPC. |
+| Supabase **service_role** key (`SB_SERVICE_ROLE_KEY`) | `send-push`, `check-results`, `send-reminders`, `ai-breakdown` edge function envs | ❌ No | Bypasses RLS — must never reach the client. `check-results` and `send-reminders` send it to `send-push` in an `X-Service-Key` header (see **send-push** below); `ai-breakdown` uses it only for the `ai_quota_take` RPC and `roast_notes`. |
 | `VAPID_PRIVATE_KEY` | `send-push` edge function env | ❌ No | Web Push signing key. The matching public key is safe to ship. All web-push delivery happens in the edge function — `scrape.py` never holds this key. |
 | `ODDS_API_KEY` | GitHub Actions secret | ❌ No | Used only by `scrape.py` in CI. |
 | `ODDS_API_KEY_SECONDARY` | GitHub Actions secret | ❌ No | Backup Odds API key with its own quota, used by `scrape.py` when the primary's is spent. Unset = no backup provider. |
@@ -58,9 +58,11 @@ enabled with least-privilege policies:
   restricted to the `authenticated` role and scoped to the owner via
   `auth.uid()::text = user_id`.
 - `push_subs` / `notif_log` — no anon access; written only by the `send-push`
-  edge function using the service_role key (which bypasses RLS). The one
-  client policy is `push_subs_delete`: a signed-in user (anonymous sign-ins
-  included) may delete their **own** subscription rows.
+  edge function using the service_role key (which bypasses RLS). A signed-in
+  user (anonymous sign-ins included) may delete their **own** subscription row
+  (`push_subs_delete`), and since `0044_tighten_writes.sql` see its `user_id`
+  and `endpoint`, which the delete needs to find it, never the push keys.
+  `notif_log` has no client grants at all.
 - `picks` also carries a **server-side pick lock** (`0010_picks_lock.sql`, extended
   to every promotion by `0012_sport_pick_locks.sql`): the
   `picks_enforce_lock` trigger refuses an insert, a changed pick/method/🔒 or a
@@ -81,15 +83,22 @@ enabled with least-privilege policies:
   `create_room` / `join_room` RPCs. Invite codes are 10 characters of Crockford
   base32, and each account gets 10 wrong codes an hour (`room_join_misses`,
   revoked from every client role).
+- `roast_notes` (`0045_roast_notes.sql`) — background on the regulars for the
+  trash-talk prompt. Private: no client role can read it, and its rows are never
+  written in this repo. Only `ai-breakdown` reads it, with the service key.
 - `ai_usage` (`0009_ai_quota.sql`) — revoked from every client role; only
-  `ai_quota_take`, executable by `service_role` alone, touches it.
-- `challenges` (`0003`) — readable by anyone, like `picks`: both names, the
-  fight and the stake are public. Only the challenger can insert one (as
-  themselves, never against themselves), and only its target can accept or
-  decline a pending one.
+  `ai_quota_take`, executable by `service_role` alone, touches it. A daily
+  database job deletes rows older than 30 days (`0047`).
+- `challenges` (`0003`, `0040`) — readable by the two players and their
+  roommates. Only the challenger can insert one (as themselves, never against
+  themselves), setting only the terms (`0044`): it always starts pending, and
+  only its target can accept or decline it. `0044` also limits the length of
+  the text columns here and in `picks`.
 - `user_prefs` (`0004`) — owner-only for every operation.
-- **Tables with no client policy at all** (`ai_usage`, `card_bells`,
-  `notif_log`, `pick_locks`, `sport_card_bells`, `sport_pick_locks`,
+- `moderators` (`0046`) — who gets a push for a new row in `content_reports`.
+  Service role only; being listed opens nothing in the app.
+- **Tables with no client policy at all** (`ai_usage`, `roast_notes`, `card_bells`,
+  `moderators`, `notif_log`, `pick_locks`, `sport_card_bells`, `sport_pick_locks`,
   `room_join_misses`, `picks_backup_2026_09_24`):
   RLS on and no policy means the browser can't read or write them; only our
   functions (service_role) can. Supabase's advisor lists these as INFO, which
@@ -157,7 +166,7 @@ for the authoritative policy definitions. Keep RLS in version control: run
   anyone holding the public anon key could push crafted text to every
   subscriber. Each caller is one of three kinds:
   - **service**: our own functions, proven by the service_role key in
-    `X-Service-Key`. Trusted as given. `brief` and `swap-*` are service-only.
+    `X-Service-Key`. Trusted as given. `brief`, `swap-*` and `report-*` are service-only.
   - **user**: a session JWT verified with GoTrue. Social pushes go out as the
     verified sender only and are capped per sender per hour (`SENDER_LIMIT`,
     30). Pick announcements, nudges and challenges carry server-written text,
@@ -193,7 +202,7 @@ for the authoritative policy definitions. Keep RLS in version control: run
   caller's session JWT and takes from `ai_quota_take`: a per-account daily cap
   (`AI_DAILY_CAP`, plus `IQ_DAILY_CAP` for the Fight IQ write-up), a lasting
   per-IP bucket (`AI_IP_DAILY_CAP`) and one global ceiling
-  (`AI_GLOBAL_DAILY_CAP`). If the quota table can't answer, the in-memory caps
+  (`AI_GLOBAL_DAILY_CAP`, at most 300 calls a day). If the quota table can't answer, the in-memory caps
   decide: it fails to memory, never open. A client-sent `viewerId` is ignored.
   `REQUIRE_SESSION=0` is the outage escape hatch (a bearer is then accepted
   unverified; the IP and global buckets still apply).
@@ -216,8 +225,8 @@ for the authoritative policy definitions. Keep RLS in version control: run
 - **Registering for push proves identity.** `push_subs` is keyed on `user_id`
   and `register` upserts on conflict, so whoever picks `user_id` owns that
   person's notifications from then on. The anon key cannot establish who is
-  asking — it is the same for everyone — and `user_id`s are not secret either,
-  since `picks` is world-readable by design. So `register` requires the caller's
+  asking — it is the same for everyone — and a `user_id` isn't a secret either:
+  roommates' phones hold each other's. So `register` requires the caller's
   own session JWT, verified against GoTrue (`/auth/v1/user`), and refuses any
   row whose `user_id` is not the token's subject. The other notification types
   follow the caller rules under **send-push sends only what it can vouch for**
@@ -295,9 +304,9 @@ What is still open, and why. Revisit this list at each review.
   into files, or hosting behind a CDN that sets headers, would close both.
 - **An established player can set any nickname**, including another player's,
   and push as it. That is a friend-group problem, not an outsider one.
-- **Public by design:** picks, nicknames, user IDs and challenges can be read
-  by anyone holding the anon key (the leaderboard needs them), and the repo,
-  including `data.js`, is public. Don't put anything private in those tables.
+- **Seen by roommates:** once a bout locks, everyone who shares a room with a
+  player can read that player's picks, nickname, user ID and challenges. The
+  repo, including `data.js`, is public. Don't put anything private in either.
 - **`kick-scraper` fails open** on an unreadable `data.js`: it dispatches the
   scraper, which costs only Actions minutes, since the endpoint still needs
   `CRON_SECRET`.

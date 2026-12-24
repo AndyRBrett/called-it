@@ -86,6 +86,7 @@ other.
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
 | `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
 | `npm run check:mystery` | two phones getting different mystery fighters, a puzzle changing halfway, a clue naming the answer, a score sent twice or read by a stranger, or a season call read or made after it should be |
+| `npm run check:rehearsal` | the pieces each passing alone but not together: a pick, lock, reminder, result push, dropped bout or morning-after score going wrong somewhere in one whole card |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
@@ -1067,9 +1068,12 @@ takes from `ai_quota_take` (`0009_ai_quota.sql`): one atomic row per account,
 UTC day and bucket, `all` (`AI_DAILY_CAP`, every action) and `fight-iq`
 (`IQ_DAILY_CAP`). **An account is not a limit on its own**: anonymous sign-in
 is open, so a fresh uid (and budget) is one signup call away. Every call also
-takes from a lasting per-IP bucket (`AI_IP_DAILY_CAP`, right-most
-X-Forwarded-For) and one global ceiling (`AI_GLOBAL_DAILY_CAP`), which no new
-account resets. If that table can't answer, the in-memory caps decide: fail
+takes from a lasting per-IP bucket (`AI_IP_DAILY_CAP`, `clientIp`) and one
+global ceiling (`AI_GLOBAL_DAILY_CAP`), which no new account resets. The
+ceiling is 300 a day across the app (Andy, 2026-12-24; it was 1,500, and the
+busiest day so far used 21): `AI_GLOBAL_MAX` in `ai-breakdown`, `room-recap`
+and `announcer-voice`, which the secret can lower but not raise. Rows older than
+30 days are deleted daily by the database (0047), as `privacy.html` promises. If that table can't answer, the in-memory caps decide: fail
 to memory, never open. With `REQUIRE_SESSION=0` a session bearer is accepted
 unverified (GoTrue may be what's down), and the IP and global buckets still
 apply. A client-sent `viewerId` is ignored. The app sends
@@ -1584,7 +1588,8 @@ called it and who missed from `_fnPicksByFight` (worked out at render time, so
 picks that load after the result still show). The first sync of a card only
 marks what's already over, so opening mid-card doesn't replay the night.
 Reactions come from the existing `picks-live` broadcast (`_fnOnReaction`) and
-your own `fnReact`; only the five button emoji count, and one person's burst
+your own `fnReact`; a phone keeps one (or a cheer) only from someone in your
+rooms and names them itself (`_rtFromMate`), since the message carries no name; only the five button emoji count, and one person's burst
 folds into ×N within 20 seconds. With a room selected on Ranks, both are
 limited to `_curRoom().members`. Nothing is stored or sent; text only.
 Folded (the default), the feed is one line, `#fnl-tksum` (`tkSummary`): the
@@ -1839,7 +1844,7 @@ Mode's live view puts a 📣 for each corner at the ends of the reactions row
 and, once anyone cheers, a slim tug-of-war bar over it for the last 30 seconds
 (`_cmRow` in the `// crowd-meter:start` block). The buttons are filled once per
 bout, never rebuilt on a redraw, which would eat a tap. Cheers ride the existing `realtime:picks-live`
-channel as a `cheer` broadcast (`{k: bout key, a, b, uid, by}`, `a`/`b` in the
+channel as a `cheer` broadcast (`{k: bout key, a, b, uid}`, `a`/`b` in the
 bout key's alphabetical order so every phone agrees on the corners). **A phone
 sends at most one cheer message every 2 seconds** (`CM_SEND_MS`), carrying its
 tap counts, because the channel is shared by everyone on fight night and the
@@ -2049,11 +2054,13 @@ select m, ok from (values
   ('0017 picks hidden until lock', exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual like '%pick_lock_for%')),
   ('0017 nickname_taken',          exists(select 1 from pg_proc where proname='nickname_taken')),
   ('0018 room passwords',          exists(select 1 from pg_proc where proname='set_room_pass')),
+  ('0046 moderators',              to_regclass('public.moderators') is not null),
   ('0019 notification kinds',      exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='notif_off')),
   ('0020 founders and invites',    exists(select 1 from pg_proc where proname='claim_invite')),
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0047 ai usage cleanup',        exists(select 1 from cron.job where jobname='ufc_ai_usage_cleanup' and active)),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
   ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
   ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round')),
@@ -2070,7 +2077,9 @@ select m, ok from (values
   ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
   ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable')),
   ('0041 room matchups',           exists(select 1 from pg_proc where proname='room_matchups')),
+  ('0044 tighten writes',          exists(select 1 from pg_policies where policyname='push_subs_select_own') and exists(select 1 from pg_constraint where conname='challenges_text_length')),
   ('0043 between cards',           exists(select 1 from pg_proc where proname='call_season') and exists(select 1 from pg_proc where proname='save_mystery')),
+  ('0045 roast notes',             to_regclass('public.roast_notes') is not null),
   ('0040 friends-only board',      exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual='false') and exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select_auth' and qual like '%my_circle%'))
 ) t(m, ok);
 ```
@@ -2121,7 +2130,10 @@ nudges, nicknames, room names) to let people **report** it and **block** abusive
 users, and every app needs a **privacy policy** URL. `0013_safety.sql` adds
 `user_blocks` (only the blocker sees, adds or removes a row; the blocked person
 is never told) and `content_reports` (insert-only, as yourself, 20 a day; read
-them in the Supabase dashboard). A block is enforced by the server: `send-push`'s
+them in the Supabase dashboard: Table Editor, set `status` to `actioned` or
+`dismissed` when done). `send-reminders` pushes each open one once to the
+accounts in `moderators` (0046), naming nobody and quoting nothing, because it
+shows on a lock screen (`reportNote`, `check:night`). A block is enforced by the server: `send-push`'s
 `blockedWith` drops every **social** push across it in both directions (a missing
 table is "no blocks", any other read failure is a 503: fail closed), and
 the `challenges_block_guard` trigger refuses a challenge between a blocked pair

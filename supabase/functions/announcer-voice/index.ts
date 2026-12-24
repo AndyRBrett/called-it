@@ -35,6 +35,8 @@ export const INSTRUCTIONS = "You are a legendary combat sports ring announcer in
 const STYLE_VERSION = "v2";   // v2: no promotion name in the intro
 const MAX_CHARS = 1200;
 const KEEP_DAYS = 30;
+// The most paid AI calls the whole app makes in a day; the same in ai-breakdown.
+const AI_GLOBAL_MAX = 300;
 const num = (k: string, d: number) => {
   const n = Number(Deno.env.get(k) ?? "");
   return Number.isFinite(n) && n >= 1 ? Math.floor(n) : d;
@@ -188,7 +190,7 @@ Deno.serve(async (req) => {
         ["ip:" + clientIp(req), "announcer", cap * 3, "daily-cap"],
       ] as [string, string, number, string][]),
       ["*", "announcer", num("ANNOUNCER_DAILY_CAP", 120), "busy"],
-      ["*", "global", num("AI_GLOBAL_DAILY_CAP", 1500), "busy"],
+      ["*", "global", Math.min(num("AI_GLOBAL_DAILY_CAP", AI_GLOBAL_MAX), AI_GLOBAL_MAX), "busy"],
     ];
     for (const [u, bucket, c, err] of budgets) {
       const took = await quotaTake(SB, SVC, u, bucket, c);
