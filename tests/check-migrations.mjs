@@ -71,6 +71,7 @@ const EXPECTED = {
     "picks.nickname_length CHECK ((char_length(nickname) <= 20))",
     "picks.picks_pkey PRIMARY KEY (id)",
     "picks.picks_promotion_format CHECK ((promotion ~ '^[a-z0-9-]{2,20}$'::text))",
+    "picks.picks_text_length CHECK (((char_length(user_id) <= 128) AND (char_length(event_date) <= 10) AND (char_length(event_name) <= 200) AND (char_length(f1) <= 80) AND (char_length(f2) <= 80) AND (char_length(pick) <= 80) AND (char_length(method) <= 40) AND (char_length(bonus_pick) <= 80)))",
     "picks.picks_user_fight_unique UNIQUE (user_id, event_date, f1, f2)",
     "push_subs.push_subs_pkey PRIMARY KEY (user_id)",
   ],
@@ -82,6 +83,7 @@ const EXPECTED = {
     "picks.picks_update UPDATE {authenticated}",
     "push_subs.push_subs_delete DELETE {authenticated}",
     "push_subs.push_subs_no_select SELECT {anon}",
+    "push_subs.push_subs_select_own SELECT {authenticated}",
   ],
   triggers: [
     "picks.picks_cap_locks", "picks.picks_enforce_lock", "picks.refuse_deleted_account",

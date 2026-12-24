@@ -43,7 +43,7 @@ jobs:
     steps:
       # Trees only (no blobs): enough history to find the last code commit
       # without downloading every version of odds-snapshots.jsonl.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 300
@@ -89,7 +89,7 @@ jobs:
       # not publish over a newer fast one (a result appearing, then vanishing),
       # and a code commit that landed mid-validate must never ship untested
       # (it did, before: deploy checked out main whatever validate had seen).
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           fetch-depth: 50
@@ -128,7 +128,7 @@ jobs:
             echo "::warning::Could not switch the Pages publishing source automatically. If the deploy step below fails, set Settings → Pages → Source to 'GitHub Actions' once, manually."
           fi
 
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: steps.pick.outputs.skip != 'true'
 
       # The site, not the repository: scripts/site_files.py copies what the app,

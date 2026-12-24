@@ -75,7 +75,7 @@ check("it is written by Claude, never Grok (even with a Grok key set)", r.calls.
 const sys = r.calls[0].body.system, user = r.calls[0].body.messages[0].content;
 check("the prompt carries FACTS ARE STRICT, one line, and every fact it was sent", /FACTS ARE STRICT/.test(sys) && /ONE punchy line/.test(sys) &&
   facts.every((f) => user.includes(f)) && user.includes("Card: UFC 333"));
-check("none of the roast's material reaches it", !/Soft Hands|unfiltered|swear/i.test(sys + user));
+check("none of the roast's material reaches it", !/YOU KNOW|unfiltered|swear/i.test(sys + user));
 check("a report is framed as the night's headline, a tape as who has the edge",
   M.buildVerdict({ kind: "report", facts: ["x"] }).system.includes("just finished") && M.buildVerdict({ kind: "tape", facts: ["x"] }).system.includes("who has the edge"));
 check("its token ceiling is a line's worth (≤150)", r.calls[0].body.max_tokens <= 150);

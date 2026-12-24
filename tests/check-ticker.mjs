@@ -165,5 +165,19 @@ check("the live view syncs and draws the ticker", /tkSync\(fnEv,fnFights\)/.test
 check("your own reactions and everyone else's go in", /tkOnReaction\(\{e:emoji,by:userName,uid:USER_ID\}\)/.test(react) && /_fnOnReaction\(function\(p\)\{[^}]*tkOnReaction\(p\)/.test(html));
 check("the ticker sits above the reaction bar", /id="fnl-ticker"[^>]*hidden><\/div>\s*(?:<!--[\s\S]*?-->\s*<div class="cm-bar cm-strip"[^>]*><\/div>\s*)?<div class="fnl-react"[^>]*>/.test(html));
 
+{
+  // One channel reaches every open app, so nothing on it says who anyone is.
+  const ctx = vm.createContext({ Object, USER_ID: "me", _roomsFor: "me", _rooms: [{ members: ["me", "u2"] }, { members: ["me", "u3"] }],
+    _lbSorted: [{ user_id: "u2", nickname: "🦂 JP" }], _commRows: null });
+  vm.runInContext(block("rt-mates"), ctx);
+  const from = (p) => ctx._rtFromMate(p);
+  check("a roommate's reaction shows under the name your board has for them", from({ e: "🔥", uid: "u2", by: "Someone Else" })?.by === "🦂 JP");
+  check("...one with no name on your board yet comes through without one", from({ e: "🔥", uid: "u3", by: "x" })?.by === "");
+  check("...a stranger's, or one with no sender, never shows", from({ e: "🔥", uid: "u9", by: "x" }) === null && from({ e: "🔥", by: "x" }) === null && from(null) === null);
+  ctx._roomsFor = "other";
+  check("...nor while another account's rooms are loaded", from({ e: "🔥", uid: "u2" }) === null);
+  check("reactions and cheers are sent without a name", !/\bby:/.test(fn("_rtBroadcastReaction")) && !/\bby:/.test(fn("_cmFlush")) && !/userName/.test(fn("_rtBroadcastReaction") + fn("_cmFlush")));
+}
+
 if (failures) { console.error(`\ncheck:ticker — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:ticker — results, who called them and reactions, room-scoped, capped, text only.");

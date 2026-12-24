@@ -26,15 +26,17 @@ function corsHeaders(req: Request): Record<string, string> {
   };
 }
 
-// Best-effort client IP for rate limiting. X-Forwarded-For is a hop-by-hop list
-// where each proxy *appends* the address it received the request from, so the
-// left-most entry is whatever the caller itself claims (trivially spoofable —
-// a caller can send a fresh fake value on every request to dodge the per-IP
-// limiter entirely). The right-most entry is the one appended by the hop
-// closest to us (Supabase's own edge gateway), which the caller cannot forge.
+// Who a request comes from, for the per-network limits. Cloudflare fronts the
+// project: it sets cf-connecting-ip itself, whatever the caller sent, and adds
+// the same address to X-Forwarded-For. The hops after it are Supabase's own
+// load balancers, so the right-most entry alone is a machine many callers
+// share. The two have to agree; if they don't, the right-most hop is used (the
+// left-most is whatever the caller claims). The same in every function that
+// has it: check:pushauth.
 function clientIp(req: Request): string {
-  const parts = (req.headers.get("x-forwarded-for") ?? "")
-    .split(",").map((p) => p.trim()).filter(Boolean);
+  const parts = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim();
+  if (cf && parts.includes(cf)) return cf;
   return parts.length ? parts[parts.length - 1] : "unknown";
 }
 
@@ -71,7 +73,7 @@ function globalRateLimited(): boolean {
 
 // Only notification types the app actually sends. Anything else is rejected so
 // the public anon key can't be used to mint arbitrary notification streams.
-const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+)$/;
+const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
 // MAX_BODY must comfortably exceed the longest message any client can send.
 // The AI trash-talk roast is now capped at 120 tokens (~500 chars of English),
 // but 1600 is kept: it also covers roasts generated before the cap that a
@@ -165,7 +167,7 @@ type Caller = { kind: "service" } | { kind: "user"; uid: string } | { kind: "ano
 // Types only a service caller may send: their copy (the Friday brief's Lab
 // numbers, a swap's who-replaced-whom, a player's own night, another promotion's card)
 // can't be rebuilt here.
-const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+)$/;
+const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
 // The app's backups for the cron senders: any caller may trigger them, but a
 // non-service caller's text and audience are ignored and rebuilt from data.
 const REBUILT = /^(main|prelim|result:.+)$/;
