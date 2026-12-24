@@ -501,6 +501,19 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("the switches are read with the service key (the row is owner-only)", prefsReads.length > 0);
 }
 
+// ── The per-network limits count the caller, not a proxy in front of us ─────
+{
+  const FNS = ["send-push", "ai-breakdown", "room-recap", "announcer-voice"];
+  const copies = FNS.map((f) => (/function clientIp\(req: Request\): string \{[\s\S]*?\n\}/.exec(readFileSync(join(ROOT, "supabase/functions", f, "index.ts"), "utf8")) || [""])[0]);
+  check("clientIp is the same in all four functions that limit by network", copies[0] !== "" && copies.every((c) => c === copies[0]));
+  const clientIp = new Function(copies[0].replace(": Request", "").replace("): string", ")") + ";return clientIp;")();
+  const ip = (h) => clientIp(new Request("https://fn.test", { headers: h }));
+  check("the caller's address, not the last proxy's", ip({ "x-forwarded-for": "203.0.113.7, 198.51.100.1", "cf-connecting-ip": "203.0.113.7" }) === "203.0.113.7");
+  check("...an address the caller made up is ignored", ip({ "x-forwarded-for": "9.9.9.9, 203.0.113.7, 198.51.100.1", "cf-connecting-ip": "203.0.113.7" }) === "203.0.113.7");
+  check("...without the two agreeing it falls back to the right-most hop",
+    ip({ "x-forwarded-for": "9.9.9.9, 198.51.100.1" }) === "198.51.100.1" && ip({ "x-forwarded-for": "9.9.9.9, 198.51.100.1", "cf-connecting-ip": "203.0.113.7" }) === "198.51.100.1" && ip({}) === "unknown");
+}
+
 // ── Native iOS push (APNs, 0022, _shared/apns.js) ───────────────────────────
 // The App Store build registers an APNs token instead of a web subscription,
 // and every push reaches it by the same audience rules.
