@@ -132,7 +132,7 @@ jobs:
         if: steps.pick.outputs.skip != 'true'
 
       # The site, not the repository: scripts/site_files.py copies what the app,
-      # the Lab and the service worker load (unminified, exactly as committed;
+      # the Lab and the service worker load (as committed, minus comments: `slim`;
       # build.mjs stays optional and unused) into _site. Uploading the checkout
       # shipped ~43 MB a deploy (source art, tests, the iOS shell, the odds
       # log, scraper state) for a ~16 MB site. tests/test_site_files.py holds the
