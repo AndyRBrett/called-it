@@ -2073,6 +2073,7 @@ select m, ok from (values
   ('0041 room matchups',           exists(select 1 from pg_proc where proname='room_matchups')),
   ('0044 tighten writes',          exists(select 1 from pg_policies where policyname='push_subs_select_own') and exists(select 1 from pg_constraint where conname='challenges_text_length')),
   ('0043 between cards',           exists(select 1 from pg_proc where proname='call_season') and exists(select 1 from pg_proc where proname='save_mystery')),
+  ('0045 roast notes',             to_regclass('public.roast_notes') is not null),
   ('0040 friends-only board',      exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual='false') and exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select_auth' and qual like '%my_circle%'))
 ) t(m, ok);
 ```

@@ -32,7 +32,7 @@ and the pg_cron defaults. The open items are under
 | Supabase **anon** key | `index.html` | ✅ Yes | **Public by design.** Anon keys are meant to be shipped to clients. Data is protected by Row-Level Security (RLS), not by hiding this key. |
 | `ANTHROPIC_API_KEY` | `ai-breakdown` edge function env | ❌ No | Server-side only. The browser calls the edge function, never Anthropic directly. |
 | `GROK_API_KEY` (or `XAI_API_KEY`) | `ai-breakdown` edge function env | ❌ No | xAI key for the trash-talk action only. Unset = the roast stays on Claude. |
-| Supabase **service_role** key (`SB_SERVICE_ROLE_KEY`) | `send-push`, `check-results`, `send-reminders`, `ai-breakdown` edge function envs | ❌ No | Bypasses RLS — must never reach the client. `check-results` and `send-reminders` send it to `send-push` in an `X-Service-Key` header (see **send-push** below); `ai-breakdown` uses it only for the `ai_quota_take` RPC. |
+| Supabase **service_role** key (`SB_SERVICE_ROLE_KEY`) | `send-push`, `check-results`, `send-reminders`, `ai-breakdown` edge function envs | ❌ No | Bypasses RLS — must never reach the client. `check-results` and `send-reminders` send it to `send-push` in an `X-Service-Key` header (see **send-push** below); `ai-breakdown` uses it only for the `ai_quota_take` RPC and `roast_notes`. |
 | `VAPID_PRIVATE_KEY` | `send-push` edge function env | ❌ No | Web Push signing key. The matching public key is safe to ship. All web-push delivery happens in the edge function — `scrape.py` never holds this key. |
 | `ODDS_API_KEY` | GitHub Actions secret | ❌ No | Used only by `scrape.py` in CI. |
 | `ODDS_API_KEY_SECONDARY` | GitHub Actions secret | ❌ No | Backup Odds API key with its own quota, used by `scrape.py` when the primary's is spent. Unset = no backup provider. |
@@ -83,6 +83,9 @@ enabled with least-privilege policies:
   `create_room` / `join_room` RPCs. Invite codes are 10 characters of Crockford
   base32, and each account gets 10 wrong codes an hour (`room_join_misses`,
   revoked from every client role).
+- `roast_notes` (`0045_roast_notes.sql`) — background on the regulars for the
+  trash-talk prompt. Private: no client role can read it, and its rows are never
+  written in this repo. Only `ai-breakdown` reads it, with the service key.
 - `ai_usage` (`0009_ai_quota.sql`) — revoked from every client role; only
   `ai_quota_take`, executable by `service_role` alone, touches it.
 - `challenges` (`0003`, `0040`) — readable by the two players and their
@@ -91,7 +94,7 @@ enabled with least-privilege policies:
   only its target can accept or decline it. `0044` also limits the length of
   the text columns here and in `picks`.
 - `user_prefs` (`0004`) — owner-only for every operation.
-- **Tables with no client policy at all** (`ai_usage`, `card_bells`,
+- **Tables with no client policy at all** (`ai_usage`, `roast_notes`, `card_bells`,
   `notif_log`, `pick_locks`, `sport_card_bells`, `sport_pick_locks`,
   `room_join_misses`, `picks_backup_2026_09_24`):
   RLS on and no policy means the browser can't read or write them; only our
