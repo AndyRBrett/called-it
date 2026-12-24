@@ -86,6 +86,7 @@ other.
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
 | `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
 | `npm run check:mystery` | two phones getting different mystery fighters, a puzzle changing halfway, a clue naming the answer, a score sent twice or read by a stranger, or a season call read or made after it should be |
+| `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
 | `npm run check:guide` | FightBot's app guide stating a scoring rule scoring.js doesn't, sending people to a button that's gone, drifting onto Grok, or taking unbounded input |
@@ -962,6 +963,26 @@ enough to push any title and body to every subscriber. Now each caller is one of
 The app sends through `_pushPost`: session JWT first, one retry with the anon
 key on a 401 (a Pages deploy running ahead of the function deploy, or an
 expired token). `check:pushauth` runs the real handler and holds all of it.
+
+## Sheets, focus and the page behind
+
+`// sheets:start … :end` in `index.html` is the one place that holds the page
+still while a sheet is open, moves a screen reader into it, keeps Tab inside and
+puts focus back after. It watches the `open` class of every id in `SHEETS`, so
+an open function only has to add the class. A close function removes the class
+and calls `unlockScroll()` (which lets go only when nothing else is open), so
+code that scrolls the page straight after isn't undone. **A new sheet: add its
+id to `SHEETS`.** `check:sheets` opens each one and fails on a sheet that isn't
+listed. When something needs the picks and they haven't loaded, use
+`_whenReady`: never ask for a second tap.
+
+## The published copy has no comments
+
+`scripts/site_files.py` blanks whole-line comments and indentation in the pages
+and root scripts as it builds the site (`slim`): a quarter less to download, and
+line numbers still match the repository. A script with a template literal that
+spans lines ships untouched, so don't add one to `index.html`. `check:site`
+compares both copies line by line.
 
 ## Every push has a switch, and send-push honours it
 

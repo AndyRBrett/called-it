@@ -39,7 +39,8 @@ const phone = (stats, ranks) => {
   const ctx = vm.createContext({
     console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date: Clock, Promise, isNaN, parseInt, parseFloat, isFinite, DAY_MS: 864e5,
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem(k, v) { store[k] = String(v); } }, navigator: {}, location: { origin: "https://x.test", pathname: "/a/" },
-    document: { createElement: mk, createTextNode: (t) => ({ textContent: t, children: [] }), getElementById: (i) => (i === "mfBody" ? body : i === "mfBg" ? bg : null) },
+    document: { createElement: mk, createTextNode: (t) => ({ textContent: t, children: [] }), getElementById: (i) => (i === "mfBody" ? body : i === "mfBg" ? bg : null),
+      querySelector: () => find(body, (x) => /(^| )(mf-nm|new)( |$)/.test(x.className || ""))[0] || null },
     USER_ID: "me", userName: "🥊 Andy", RANKINGS: ranks, FIGHTER_STATS: stats, EVENTS: [], RESULTS_ARCHIVE: {}, FIGHTER_ALIASES: {}, MAIN_CARD_BOUTS: 5, lbScope: "all", _commRows: [],
     _sessEmail: () => email, _roomRpc: (f, a) => { asked.push([f, a]); return answer(f, a); }, dqSync() {}, lockScroll() {}, unlockScroll() {}, toast(m) { ctx.said = m; }, _photoInto() {},
     _dqDay: (t) => Math.floor(t / 864e5), picksLocked: (ev) => !!ev.started, _fzTodayET: () => new Date(now).toISOString().slice(0, 10), roomStripSync() { ctx.synced = (ctx.synced || 0) + 1; }, loadLeaderboard() {}, _lbPanelOpen: () => false,
@@ -112,12 +113,14 @@ const load = async (rows_) => { answer = (f) => Promise.resolve(f === "room_seas
 const panel = (open = true, fin = null) => A.scBoardEl(room, S, open, J16, names, fin);
 await load([{ user_id: "r", champ: null, last: null, open: true }]);
 let el = panel();
+check("it waits as one line, so the standings stay near the top", /Who wins Season 1\?/.test(el.textContent) && /1 of 3 called/.test(el.textContent) && find(el, (x) => x.tag === "button").length === 1);
+press(el, "Call it"); el = panel();
 check("two taps: who wins, then who comes last", /Call Season 1/.test(el.textContent) && /Who wins it\?/.test(el.textContent) && /Sealed until the first card starts, Jan 16\./.test(el.textContent));
 asked = []; press(el, "Riley"); el = panel();
 check("...the winner can't also be last, and nothing is sent yet", /And who comes last\?/.test(el.textContent) && !find(el, (x) => x.tag === "button" && /Riley/.test(x.textContent)).length && !asked.length);
 answer = (f) => Promise.resolve(f === "room_season_calls" ? [{ user_id: "me", champ: "r", last: "c", open: true }, { user_id: "r", champ: null, last: null, open: true }] : true);
 press(el, "Casey"); await new Promise((r) => setTimeout(r, 10)); el = panel();
-check("...then it's sealed, and you see your own", JSON.stringify(asked[0]) === '["call_season",{"p_room":"R","p_season":"2027-01-01","p_champ":"r","p_last":"c"}]' && /🏆 Riley · last: Casey/.test(el.textContent) && /2 of 3 have called/.test(el.textContent));
+check("...then it's sealed, and you see your own", JSON.stringify(asked[0]) === '["call_season",{"p_room":"R","p_season":"2027-01-01","p_champ":"r","p_last":"c"}]' && /Riley to win Season 1/.test(el.textContent) && /Casey <b>x<\/b> last · 2 of 3 called · sealed until Jan 16/.test(el.textContent));
 press(el, "Change"); check("it can be changed until then", /Who wins it\?/.test(panel().textContent) && /Keep my call/.test(panel().textContent)); press(panel(), "Keep my call");
 check("with no one else's name known yet there's no call to offer", A.scBoardEl(room, { ...S }, true, J16, {}, null) !== null && (() => { const was = A._sc.rows; A._sc.rows = []; const e = A.scBoardEl(room, S, true, J16, {}, null); A._sc.rows = was; return e === null; })());
 check("a room of one has nobody to call", A.scBoardEl({ ...room, members: ["me"] }, S, true, J16, names, null) === null);

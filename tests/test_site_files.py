@@ -75,3 +75,14 @@ def test_copy_site_builds_only_the_site(tmp_path):
     out = sf.copy_site(tmp_path / "_site")
     names = {p.name for p in out.iterdir()}
     assert names <= sf.SITE and "index.html" in names and "art" not in names
+
+
+def test_the_published_copy_drops_comments_and_nothing_else():
+    js = 'var a="// kept"; // kept too\n  // gone\n  if(a){\n    b("/* kept */");\n  }\n/* a block\n  // inside\n*/ c();\n'
+    out = sf.slim("x.js", js)
+    assert out == 'var a="// kept"; // kept too\n\nif(a){\nb("/* kept */");\n}\n/* a block\n\n*/ c();\n'
+    # Text a template literal carries over lines is the program's, not a comment.
+    for held in ("var t=`one\n  // two`;\n", "var t='one\\\n  // two';\n"):
+        assert sf.slim("x.js", held) == held
+    page = '<!-- gone\n -->\n<style>\n/* gone */ a{b:c}\n</style><script src="x.js"></script>\n<script>\n  // gone\n  var s="<!-- kept -->";\n</script>\n'
+    assert sf.slim("x.html", page) == '\n\n<style>\n a{b:c}\n</style><script src="x.js"></script>\n<script>\n\nvar s="<!-- kept -->";\n</script>\n'
