@@ -765,11 +765,14 @@ export function aiGrandfathered(u: { created_at?: unknown; is_anonymous?: unknow
 // An account alone is not a limit: anonymous sign-in is open, so a fresh uid
 // (and a fresh per-account budget) costs one call to /auth/v1/signup. Two
 // lasting buckets nobody can mint their way around sit on top of it: per
-// client IP (the right-most X-Forwarded-For hop, which Supabase's edge
-// appends and the caller can't forge) and one global ceiling on the whole
-// function's daily spend, sized far above what the group actually uses.
+// network (clientIp) and one global ceiling on every paid call the app makes in
+// a day. The busiest day so far used 21 (2026-10-03), so 300 leaves room for a
+// far bigger one and bounds the bill (Andy, 2026-12-24). The secret can lower
+// it without a deploy; raising it is a change here, in room-recap and in
+// announcer-voice (check:iq keeps the three the same).
 export const AI_IP_DAILY_CAP = Number(Deno.env.get("AI_IP_DAILY_CAP") ?? "150");
-export const AI_GLOBAL_DAILY_CAP = Number(Deno.env.get("AI_GLOBAL_DAILY_CAP") ?? "1500");
+const AI_GLOBAL_MAX = 300;
+export const AI_GLOBAL_DAILY_CAP = Math.min(Number(Deno.env.get("AI_GLOBAL_DAILY_CAP") ?? AI_GLOBAL_MAX) || AI_GLOBAL_MAX, AI_GLOBAL_MAX);
 
 // ---- Who is asking, and how much they have left ---------------------------
 //

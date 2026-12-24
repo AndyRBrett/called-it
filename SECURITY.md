@@ -82,7 +82,8 @@ enabled with least-privilege policies:
   base32, and each account gets 10 wrong codes an hour (`room_join_misses`,
   revoked from every client role).
 - `ai_usage` (`0009_ai_quota.sql`) — revoked from every client role; only
-  `ai_quota_take`, executable by `service_role` alone, touches it.
+  `ai_quota_take`, executable by `service_role` alone, touches it. A daily
+  database job deletes rows older than 30 days (`0047`).
 - `challenges` (`0003`) — readable by anyone, like `picks`: both names, the
   fight and the stake are public. Only the challenger can insert one (as
   themselves, never against themselves), and only its target can accept or
@@ -193,7 +194,7 @@ for the authoritative policy definitions. Keep RLS in version control: run
   caller's session JWT and takes from `ai_quota_take`: a per-account daily cap
   (`AI_DAILY_CAP`, plus `IQ_DAILY_CAP` for the Fight IQ write-up), a lasting
   per-IP bucket (`AI_IP_DAILY_CAP`) and one global ceiling
-  (`AI_GLOBAL_DAILY_CAP`). If the quota table can't answer, the in-memory caps
+  (`AI_GLOBAL_DAILY_CAP`, at most 300 calls a day). If the quota table can't answer, the in-memory caps
   decide: it fails to memory, never open. A client-sent `viewerId` is ignored.
   `REQUIRE_SESSION=0` is the outage escape hatch (a bearer is then accepted
   unverified; the IP and global buckets still apply).
