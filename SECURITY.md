@@ -94,8 +94,10 @@ enabled with least-privilege policies:
   only its target can accept or decline it. `0044` also limits the length of
   the text columns here and in `picks`.
 - `user_prefs` (`0004`) — owner-only for every operation.
+- `moderators` (`0046`) — who gets a push for a new row in `content_reports`.
+  Service role only; being listed opens nothing in the app.
 - **Tables with no client policy at all** (`ai_usage`, `roast_notes`, `card_bells`,
-  `notif_log`, `pick_locks`, `sport_card_bells`, `sport_pick_locks`,
+  `moderators`, `notif_log`, `pick_locks`, `sport_card_bells`, `sport_pick_locks`,
   `room_join_misses`, `picks_backup_2026_09_24`):
   RLS on and no policy means the browser can't read or write them; only our
   functions (service_role) can. Supabase's advisor lists these as INFO, which
@@ -163,7 +165,7 @@ for the authoritative policy definitions. Keep RLS in version control: run
   anyone holding the public anon key could push crafted text to every
   subscriber. Each caller is one of three kinds:
   - **service**: our own functions, proven by the service_role key in
-    `X-Service-Key`. Trusted as given. `brief` and `swap-*` are service-only.
+    `X-Service-Key`. Trusted as given. `brief`, `swap-*` and `report-*` are service-only.
   - **user**: a session JWT verified with GoTrue. Social pushes go out as the
     verified sender only and are capped per sender per hour (`SENDER_LIMIT`,
     30). Pick announcements, nudges and challenges carry server-written text,

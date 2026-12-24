@@ -2051,6 +2051,7 @@ select m, ok from (values
   ('0017 picks hidden until lock', exists(select 1 from pg_policies where tablename='picks' and policyname='picks_select' and qual like '%pick_lock_for%')),
   ('0017 nickname_taken',          exists(select 1 from pg_proc where proname='nickname_taken')),
   ('0018 room passwords',          exists(select 1 from pg_proc where proname='set_room_pass')),
+  ('0046 moderators',              to_regclass('public.moderators') is not null),
   ('0019 notification kinds',      exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='notif_off')),
   ('0020 founders and invites',    exists(select 1 from pg_proc where proname='claim_invite')),
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
@@ -2125,7 +2126,10 @@ nudges, nicknames, room names) to let people **report** it and **block** abusive
 users, and every app needs a **privacy policy** URL. `0013_safety.sql` adds
 `user_blocks` (only the blocker sees, adds or removes a row; the blocked person
 is never told) and `content_reports` (insert-only, as yourself, 20 a day; read
-them in the Supabase dashboard). A block is enforced by the server: `send-push`'s
+them in the Supabase dashboard: Table Editor, set `status` to `actioned` or
+`dismissed` when done). `send-reminders` pushes each open one once to the
+accounts in `moderators` (0046), naming nobody and quoting nothing, because it
+shows on a lock screen (`reportNote`, `check:night`). A block is enforced by the server: `send-push`'s
 `blockedWith` drops every **social** push across it in both directions (a missing
 table is "no blocks", any other read failure is a 503: fail closed), and
 the `challenges_block_guard` trigger refuses a challenge between a blocked pair

@@ -73,7 +73,7 @@ function globalRateLimited(): boolean {
 
 // Only notification types the app actually sends. Anything else is rejected so
 // the public anon key can't be used to mint arbitrary notification streams.
-const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+)$/;
+const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
 // MAX_BODY must comfortably exceed the longest message any client can send.
 // The AI trash-talk roast is now capped at 120 tokens (~500 chars of English),
 // but 1600 is kept: it also covers roasts generated before the cap that a
@@ -167,7 +167,7 @@ type Caller = { kind: "service" } | { kind: "user"; uid: string } | { kind: "ano
 // Types only a service caller may send: their copy (the Friday brief's Lab
 // numbers, a swap's who-replaced-whom, a player's own night, another promotion's card)
 // can't be rebuilt here.
-const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+)$/;
+const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
 // The app's backups for the cron senders: any caller may trigger them, but a
 // non-service caller's text and audience are ignored and rebuilt from data.
 const REBUILT = /^(main|prelim|result:.+)$/;
