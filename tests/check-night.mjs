@@ -90,5 +90,25 @@ check("...never earlier, never in the last hour, never after", !nudge("2026-12-3
 check("...not with a UFC card within a week, nor for a handful of fights", !nudge("2026-12-30T20:00:00Z", ["2027-01-07"]) && !nudge("2026-12-30T20:00:00Z", ["2026-12-26"]) && !nudge("2026-12-30T20:00:00Z", [], feed(4)));
 check("...only our own functions may send it, and Card starting turns it off", re("TYPE_RE").test("sport-rizin") && re("SERVICE_ONLY").test("sport-rizin") && !re("REBUILT").test("sport-rizin") && /\|sport-\.\+\)\$\/\.test\(type\)\) return "start"/.test(sp));
 check("...and every card on the calendar is weighed, not just this week's", /sportNudge\(feed, parseEvents\(js\)/.test(readFileSync(join(ROOT, "supabase/functions/send-reminders/index.ts"), "utf8")));
+// A new player report reaches the moderators, once, and only them.
+{
+  const realF = globalThis.fetch, out = [];
+  let open = [{ id: 7, kind: "roast", created_at: "2026-12-01T03:00:00+00:00" }, { id: 8, kind: "room", created_at: "2026-12-02T03:00:00+00:00" }], mods = [{ user_id: "mod-1" }], told = [{ type: "report-7" }];
+  globalThis.fetch = async (u, init = {}) => {
+    const url = String(u);
+    if (/\/content_reports\?/.test(url)) { check("a report's text and names are never read", /select=id,kind,created_at&status=eq\.open/.test(url)); return new Response(JSON.stringify(open)); }
+    if (/\/moderators\?/.test(url)) return new Response(JSON.stringify(mods));
+    if (/\/notif_log\?select=type&type=like\.report-/.test(url)) return new Response(JSON.stringify(told));
+    if (/send-push/.test(url)) { const b = JSON.parse(init.body); if (/^report-/.test(b.type)) { out.push([b, init.headers]); return new Response(JSON.stringify({ sent: 1 })); } }
+    return realF(u, init);
+  };
+  await at("2026-12-02T15:00:00Z");
+  check("the report nobody was told about goes to the moderator alone", out.length === 1 && out[0][0].type === "report-8" && out[0][0].event_date === "2026-12-02" && JSON.stringify(out[0][0].include_user_ids) === '["mod-1"]' && !!out[0][1]["X-Service-Key"], JSON.stringify(out));
+  check("...and says only what kind of thing it is", out.length === 1 && out[0][0].title === "🚩 New player report" && /^Someone reported a room name\. Open Supabase/.test(out[0][0].body));
+  mods = []; out.length = 0; await at("2026-12-02T15:02:00Z");
+  check("no moderator, no push: never a broadcast", !out.length);
+  globalThis.fetch = realF;
+  check("send-push takes a report only from our own functions", re("TYPE_RE").test("report-8") && re("SERVICE_ONLY").test("report-8") && !re("TYPE_RE").test("report-x") && !re("REBUILT").test("report-8") && !re("SOCIAL").test("report-8"));
+}
 if (failures) { console.error(`\ncheck-night: ${failures} failed`); process.exit(1); }
 console.log("\ncheck-night: your night, once, the morning after.");

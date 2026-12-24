@@ -31,6 +31,7 @@ one** push per logical event.
 | **Fight result** (won / lost) | `check-results` cron **+** `scrape.py` **+** client live-poll | No (cron path) | ✅ |
 | **Your night** (your score, place in your room and matchup, 11 AM ET the day after a card) | `send-reminders` cron, once every result is in (`nightNotes`) | No (cron path) | ✅ |
 | **Another promotion's card** (its picks close soon; only with no UFC card within a week) | `send-reminders` cron, from 7 hours to 1 hour before that card locks (`sportNudge`) | No (cron path) | ✅ |
+| **New player report** (to the accounts in `moderators` only; names nobody and quotes nothing) | `send-reminders` cron, once per open row in `content_reports` (`reportNote`) | No (cron path) | ✅ |
 | **Main/Prelim reminder** ("starting in <1 hr") | `send-reminders` cron **+** client `checkNotifSchedule` | No (cron path) | ✅ |
 | **Local fight-night reminder** (`fireNotif`) | Client `setTimeout` only | Yes — dies when app closes | ❌ (foreground nicety only) |
 
