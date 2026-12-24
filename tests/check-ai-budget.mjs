@@ -156,7 +156,23 @@ check("a roast that falls back to Claude books only Claude", r.status === 200 &&
 await clear(20);
 reply = () => { throw new Error("cut off"); };
 await call("ai-breakdown", parlay);
-check("a call cut off half way keeps its hold", (await spent()) === 30_000);
+check("a call cut off half way keeps its hold, and so does each retry", paid.length === 3 && (await spent()) === 90_000 && (await num("select sum(calls) from ai_spend")) === 3);
+for (const [what, end, cost] of [["then answered", () => null, 31_500], ["then refused", () => json({}, 400), 30_000]]) {
+  await clear(20);
+  let n = 0;
+  reply = (u) => { if (++n === 1) throw new Error("cut off"); return end(u); };
+  await call("ai-breakdown", parlay);
+  check(`a lost attempt stays booked when the retry is ${what}`, paid.length === 2 && (await spent()) === cost, `${paid.length} ${await spent()}`);
+}
+await clear(20);
+let tries = 0;
+reply = () => (++tries === 1 ? json({}, 529) : null);
+await call("ai-breakdown", parlay);
+check("a retry after an error status uses the same hold", paid.length === 2 && (await spent()) === 1_500);
+await clear(0.16);   // $0.04 a day: one 3-cent hold fits, a second doesn't
+reply = () => { throw new Error("cut off"); };
+await call("ai-breakdown", parlay);
+check("no budget left for the retry: it isn't made", paid.length === 1 && (await spent()) === 30_000);
 reply = null;
 
 await clear(0);

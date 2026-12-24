@@ -677,10 +677,16 @@ interface RawReply { ok: boolean; status: number; body: string; detail: string; 
 // by a stalled or truncated body would hang past the deadline with the fallback
 // still waiting. Reading to a string here is what lets the timer cover it, and
 // the bodies involved are one short roast.
+//
+// `rehold` books the budget again (0048) before retrying an attempt that got no
+// answer: the provider may have done, and billed, the lost one, so its hold
+// stays booked and the retry needs its own. An attempt answered with an error
+// status cost nothing, so its retry uses the same hold.
 async function fetchWithRetry(
   url: string,
   init: RequestInit,
   timeoutMs = 0,
+  rehold?: () => Promise<boolean>,
 ): Promise<RawReply> {
   let ok = false, status = STATUS_TRANSPORT, body = "", detail = "";
   const deadline = timeoutMs > 0 ? Date.now() + timeoutMs : 0;
@@ -695,6 +701,7 @@ async function fetchWithRetry(
         break;
       }
       await new Promise((r) => setTimeout(r, wait));
+      if (rehold && status === STATUS_TRANSPORT && !(await rehold())) break;
     }
     if (deadline && left() <= 0) {
       detail = detail || `timed out after ${timeoutMs}ms`;
@@ -1041,11 +1048,13 @@ async function callAnthropic(
       ...(system ? { system: anthropicSystem(system, cacheSystem) } : {}), messages,
       ...(webSearch ? { tools: [{ type: "web_search_20250305", name: "web_search", max_uses: RESEARCH_MAX_SEARCHES }] } : {}),
     });
-    const hold = await spendTake("ai-breakdown", webSearch ? HOLD_RESEARCH : HOLD_CLAUDE);
+    const take = () => spendTake("ai-breakdown", webSearch ? HOLD_RESEARCH : HOLD_CLAUDE);
+    let hold = await take();
     if (!hold) return OVER_BUDGET;
+    const rehold = async () => { const h = await take(); if (h) hold = h; return !!h; };
     const r = await fetchWithRetry(CLAUDE_API_URL, {
       method: "POST", headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: payload,
-    });
+    }, 0, rehold);
     if (!r.ok) {
       if (r.status !== STATUS_TRANSPORT) await spendSettle(hold, model, {});   // refused: nothing billed
       // A mistyped or unavailable RESEARCH_MODEL must not take research down:
@@ -1103,8 +1112,9 @@ async function callGrok(
       { role: "user", content: user },
     ],
   });
-  const hold = await spendTake("ai-breakdown", HOLD_GROK);
+  let hold = await spendTake("ai-breakdown", HOLD_GROK);
   if (!hold) return OVER_BUDGET;
+  const rehold = async () => { const h = await spendTake("ai-breakdown", HOLD_GROK); if (h) hold = h; return !!h; };
   const r = await fetchWithRetry(GROK_API_URL, {
     method: "POST",
     headers: {
@@ -1112,7 +1122,7 @@ async function callGrok(
       "content-type": "application/json",
     },
     body: payload,
-  }, GROK_TIMEOUT_MS);
+  }, GROK_TIMEOUT_MS, rehold);
   if (!r.ok) {
     if (r.status !== STATUS_TRANSPORT) await spendSettle(hold, GROK_MODEL, {});
     return { ok: false, status: r.status, text: "", detail: r.detail || r.body };

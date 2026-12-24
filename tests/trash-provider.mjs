@@ -291,9 +291,9 @@ assert("the default Grok model is a non-reasoning one",
 // 2. Grok calls are bounded, and the bound is not applied to Claude — which is
 //    the fallback of last resort, so aborting it would leave nothing to return.
 assert("Grok's call is given a timeout",
-  /fetchWithRetry\(GROK_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS\)/.test(src));
+  /fetchWithRetry\(GROK_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS[,)]/.test(src));
 assert("the Claude call is deliberately not timed out",
-  !/fetchWithRetry\(CLAUDE_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS\)/.test(src));
+  !/fetchWithRetry\(CLAUDE_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS[,)]/.test(src));
 // Read the shipped defaults out of the source, not from the module — the module
 // is loaded with a tiny timeout injected so the wait-it-out test stays fast.
 const shippedDefault = (name) => {
