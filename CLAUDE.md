@@ -1068,9 +1068,12 @@ takes from `ai_quota_take` (`0009_ai_quota.sql`): one atomic row per account,
 UTC day and bucket, `all` (`AI_DAILY_CAP`, every action) and `fight-iq`
 (`IQ_DAILY_CAP`). **An account is not a limit on its own**: anonymous sign-in
 is open, so a fresh uid (and budget) is one signup call away. Every call also
-takes from a lasting per-IP bucket (`AI_IP_DAILY_CAP`, right-most
-X-Forwarded-For) and one global ceiling (`AI_GLOBAL_DAILY_CAP`), which no new
-account resets. If that table can't answer, the in-memory caps decide: fail
+takes from a lasting per-IP bucket (`AI_IP_DAILY_CAP`, `clientIp`) and one
+global ceiling (`AI_GLOBAL_DAILY_CAP`), which no new account resets. The
+ceiling is 300 a day across the app (Andy, 2026-12-24; it was 1,500, and the
+busiest day so far used 21): `AI_GLOBAL_MAX` in `ai-breakdown`, `room-recap`
+and `announcer-voice`, which the secret can lower but not raise. Rows older than
+30 days are deleted daily by the database (0047), as `privacy.html` promises. If that table can't answer, the in-memory caps decide: fail
 to memory, never open. With `REQUIRE_SESSION=0` a session bearer is accepted
 unverified (GoTrue may be what's down), and the IP and global buckets still
 apply. A client-sent `viewerId` is ignored. The app sends
@@ -2057,6 +2060,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0047 ai usage cleanup',        exists(select 1 from cron.job where jobname='ufc_ai_usage_cleanup' and active)),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
   ('0025 room fantasy',            exists(select 1 from pg_proc where proname='fantasy_draft')),
   ('0026 round scores',            exists(select 1 from pg_proc where proname='score_round')),

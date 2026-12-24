@@ -87,7 +87,8 @@ enabled with least-privilege policies:
   trash-talk prompt. Private: no client role can read it, and its rows are never
   written in this repo. Only `ai-breakdown` reads it, with the service key.
 - `ai_usage` (`0009_ai_quota.sql`) — revoked from every client role; only
-  `ai_quota_take`, executable by `service_role` alone, touches it.
+  `ai_quota_take`, executable by `service_role` alone, touches it. A daily
+  database job deletes rows older than 30 days (`0047`).
 - `challenges` (`0003`, `0040`) — readable by the two players and their
   roommates. Only the challenger can insert one (as themselves, never against
   themselves), setting only the terms (`0044`): it always starts pending, and
@@ -201,7 +202,7 @@ for the authoritative policy definitions. Keep RLS in version control: run
   caller's session JWT and takes from `ai_quota_take`: a per-account daily cap
   (`AI_DAILY_CAP`, plus `IQ_DAILY_CAP` for the Fight IQ write-up), a lasting
   per-IP bucket (`AI_IP_DAILY_CAP`) and one global ceiling
-  (`AI_GLOBAL_DAILY_CAP`). If the quota table can't answer, the in-memory caps
+  (`AI_GLOBAL_DAILY_CAP`, at most 300 calls a day). If the quota table can't answer, the in-memory caps
   decide: it fails to memory, never open. A client-sent `viewerId` is ignored.
   `REQUIRE_SESSION=0` is the outage escape hatch (a bearer is then accepted
   unverified; the IP and global buckets still apply).
