@@ -4881,7 +4881,7 @@ function syncPick(ev,fight,notifyFriends,opts){
   if(ev.date<PICKS_CUTOFF)return Promise.resolve(null);
   var key=pk(ev,fight);var myPick=preds[key];
   if(!myPick){deleteSbPick(ev,fight);pickSentNote(key,"clear");return Promise.resolve(null);}
-  pickSentNote(key,null,myPick,notifyFriends===true);
+  pickSentNote(key,null,myPick,notifyFriends===true||!!(opts&&opts.freshSelection===true));
   // Every upload here is a change made on this phone (the start-up sync only
   // sends what the account lacks), so it's noted as unsent until the server
   // stores it, stamped
@@ -8737,7 +8737,7 @@ function restFill(ev,after){
     if(!added.length)return;
     save();
     // One "locked in" push at most, not one a fight.
-    added.forEach(function(x,i){x.up=syncPick(ev,x.f,i===added.length-1);});
+    added.forEach(function(x,i){x.up=syncPick(ev,x.f,i===added.length-1,{freshSelection:true});});
     render();updatePicksWidget();if(after)after();
     toast(added.length+" favorites picked",{label:"Undo",go:function(){restUndo(ev,added,after);}});
   });
@@ -23959,7 +23959,7 @@ document.addEventListener('visibilitychange',function(){
 // reconnect the lock is checked again before anything is re-sent; a draft
 // whose bout locked first is marked as not counted, in the pick list too, so
 // the phone never claims a pick the board won't score. Only a selection made
-// on this phone (syncPick's notify flag: a tap on a fighter) becomes a draft;
+// on this phone (a tap on a fighter or a freshSelection in Fill the rest) becomes a draft;
 // a re-send of a pick (start-up sync, a method or lock change, the resync)
 // never turns one the server already holds into a draft. Confirmation is the
 // stored row coming back, not just an ok: picks_enforce_lock answers ok with
@@ -23967,7 +23967,7 @@ document.addEventListener('visibilitychange',function(){
 // {s:"draft"|"missed", v:the selection}; a confirmed pick has no entry.
 // Behind _wifiOn(), the same switch as the resync (on since Dec 11, 2026).
 var PICK_SENT_KEY="ufc_pick_sent",PICK_SLOW_MS=4000;
-var _pickSent=null,_pickFlying={},_pickRedraw=null;
+var _pickSent=null,_pickFlying={},_pickFlyingShown={},_pickRedraw=null;
 function _pickSentMap(){
   if(_pickSent)return _pickSent;
   var m=null,out={};
@@ -23988,17 +23988,20 @@ function _pickSentRedraw(){
 // (failed); "clear" when the pick is removed. A quick store never shows a draft.
 function pickSentNote(key,ok,v,fresh){
   if(!key||!_wifiOn())return;
-  var m=_pickSentMap(),r=m[key],shown=pickSendState(key)!=="";
-  if(ok==="clear"){delete _pickFlying[key];if(r){delete m[key];_pickSentSave();}if(shown)_pickSentRedraw();return;}
+  var m=_pickSentMap(),r=m[key],shown=pickSendState(key)!==""||!!_pickFlyingShown[key];
+  if(ok==="clear"){delete _pickFlying[key];delete _pickFlyingShown[key];if(r){delete m[key];_pickSentSave();}if(shown)_pickSentRedraw();return;}
   var mine=r&&r.v===v;
   if(ok===null){
     if(fresh===true&&!(mine&&r.s==="missed")){m[key]={s:"draft",v:v};_pickSentSave();mine=true;}
     if(!mine)return;
+    // Remember an existing warning through the quick resend window: a stored
+    // row must redraw even when pickSendState temporarily says nothing.
+    if(shown)_pickFlyingShown[key]=true;
     var t=_pickFlying[key]=Date.now();
     setTimeout(function(){if(_pickFlying[key]===t)_pickSentRedraw();},PICK_SLOW_MS);
     return;
   }
-  if(_pickFlying[key]&&mine)delete _pickFlying[key];
+  if(mine){delete _pickFlying[key];delete _pickFlyingShown[key];}
   if(!mine)return;                       // a re-send of a pick that isn't a draft here
   if(ok===true&&r.s==="draft"){delete m[key];_pickSentSave();if(shown)_pickSentRedraw();return;}
   if(ok==="refused"&&r.s==="draft"){r.s="missed";_pickSentSave();_pickSentRedraw();return;}
