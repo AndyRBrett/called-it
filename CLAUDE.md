@@ -79,6 +79,7 @@ other.
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
 | `npm run check:matchups` | a matchup that disagrees with the standings, a pair re-drawn after people saw it, the same two meeting every card, someone left out, a card drawn after it started, or anyone outside the room reading one |
+| `npm run check:guest` | a guest's pick reaching the server, an invite link giving away who is in a room, a short code guessable through it, or picks lost at sign-in |
 | `npm run check:lab`   | the Fight Lab scoring differently from the board, reading a result it claims to predict, or failing to boot |
 | `npm run check:wifi` | The weak-signal resync re-sending a pick on a locked or finished bout, uploading any way but `syncPick`, firing more than once a minute, the picks-database preconnect going missing, or shipping switched on |
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
@@ -847,6 +848,19 @@ minted before the link still says anonymous, so `_accountToken` refreshes it
 before a pick write. DELETE of your own row stays open. `check:picklock` holds
 the policy and the gates, `check:sports` the anonymous tap. The migration is
 applied by hand.
+
+**The one exception is a guest** (`// guest:start … :end`,
+`0042_peek_room.sql`): someone who opens a room's invite link without an account
+sees a welcome (`guestOffer`) and can call the next UFC card first. Their picks
+never leave the phone: `syncPick` and `syncAllPicks` return at once while
+`_guestOn()`, and the server would refuse them anyway (0015 is unchanged).
+`peek_room(code)` tells the welcome the room's name and how many are in it, never
+who, and answers only full 10-character codes, since the old short ones and the
+passwords could be guessed from throwaway sessions. Signing in (`guestEnd`, from
+`_postSignIn`) joins the room through the usual `ufc_room_join`, asks a new
+player's name, and sends the picks, less any whose fight has started. Other
+sports, League, and anyone without an invite link still need an email.
+`check:guest`.
 
 ## Locks 🔒 ride in the old `confidence` column — and only count from `LOCKS_START`
 
@@ -2120,6 +2134,7 @@ select m, ok from (values
   ('0037 sim showdown',            exists(select 1 from pg_proc where proname='guess_sim_end')),
   ('0039 text filter',             exists(select 1 from pg_proc where proname='text_objectionable')),
   ('0041 room matchups',           exists(select 1 from pg_proc where proname='room_matchups')),
+  ('0042 peek room',               exists(select 1 from pg_proc where proname='peek_room')),
   ('0044 tighten writes',          exists(select 1 from pg_policies where policyname='push_subs_select_own') and exists(select 1 from pg_constraint where conname='challenges_text_length')),
   ('0043 between cards',           exists(select 1 from pg_proc where proname='call_season') and exists(select 1 from pg_proc where proname='save_mystery')),
   ('0045 roast notes',             to_regclass('public.roast_notes') is not null),
