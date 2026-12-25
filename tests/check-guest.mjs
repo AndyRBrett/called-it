@@ -108,7 +108,8 @@ try {
   });
   check("an old short code gets the welcome without a name, and asks nothing", s.t === "You've been invited" && s.asked === 0);
   check("Make my picks opens the card, and picks, methods and locks all work with no sign-in", s.o.join() === "fnMode" && s.open.join() === "fnMode" && s.picks.join() === "Rosa Vega,Eve Park" && s.m.join() === "Sub" && s.l.join() === "1" && s.kept === 2, JSON.stringify(s));
-  s = await page.evaluate(() => { fnDone(true); const t = document.getElementById("fnDoneBody").textContent; closeFN(); roomStripSync(); const b = document.getElementById("roomStrip"); return { t, strip: b.hidden ? "" : b.textContent }; });
+  s = await page.evaluate(() => { fnDone(true); const t = document.getElementById("fnDoneBody").textContent; closeFN(); roomStripSync(); const b = document.getElementById("roomStrip"); return { t, strip: b.hidden ? "" : b.textContent, bot: document.getElementById("botStrip").hidden }; });
+  check("…with one strip on the home screen: FightBot steps aside for the room", s.bot === true);
   check("the end of the card says it's only on this phone, and how to put it on the board", /On this phone only so far/.test(s.t) && /Join Garage <b>Crew<\/b>/.test(s.t), s.t);
   check("so does the home screen", /2 of 2 picked, on this phone only/.test(s.strip), s.strip);
   s = await page.evaluate(() => { userName = "🥊 Old Name"; syncAllPicks(); syncPick(EVENTS[0], EVENTS[0].fights[0], true); userName = ""; window.curSport = () => "rizin"; const other = _pickNeedsAccount(null); __clear(); window.curSport = () => "ufc"; return other; });

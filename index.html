@@ -333,6 +333,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .fcg-picked{font:700 16px var(--font-body);color:var(--green)}
 .fcg-save{font-size:13px;color:var(--muted2);margin-top:6px}
 .fcg-save.ok{color:var(--text)}
+.fcg-read{font:400 14px/1.45 var(--font-body);color:var(--text);margin:12px 0 0}
 .fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
 .fcg-acts{margin-top:14px;display:flex;flex-direction:column}
 #howto-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
@@ -388,6 +389,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .mf-board{list-style:none;margin:14px 0 0;padding:0}.mf-board li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--border);font-size:13px}
 .mf-who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mf-wk{color:var(--muted);min-width:92px;text-align:right}.mf-board .me .mf-who{color:var(--red)}
 .dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
+.bot-strip{margin:0 var(--gut) var(--sec)}
+.bot-strip[hidden]{display:none}
+.bb-go{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;min-height:44px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--border2);border-radius:14px;color:var(--text);font:400 13px/1.4 var(--font-body);cursor:pointer}
+.bb-t{font-weight:700;font-size:15px}
+.bb-rec{font-weight:600;align-self:center;text-align:right}
+.bb-d{grid-column:1/-1;color:var(--muted)}
+.bb-board{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:16px;margin-bottom:12px;text-align:center}
+.bb-big{font:700 22px var(--font-body);color:var(--text);margin:4px 0 10px}
+.bb-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:14px;color:var(--text);text-align:left}
+.bb-row-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bb-row b{flex-shrink:0;font-weight:600}
+.bb-board .lb-private-d{margin:10px 0 0}
 .rst-top{display:flex;align-items:center;gap:8px}
 .rst-nm{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rst-go{background:none;border:none;color:var(--text);font-size:13px;font-weight:600;min-height:44px;padding:0 0 0 12px;cursor:pointer;flex-shrink:0}
@@ -2170,7 +2183,7 @@ body.tv-on .tabbar{display:none}
 .search-more[hidden]{display:none}
 /* Results start right under the box: with the countdown above them, a phone's
    keyboard covered the only match. */
-body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .daily,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
+body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .bot-strip,body.search-on .daily,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
 .search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
 .search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
 h2+.search-hit{border-top:0}
@@ -2229,6 +2242,7 @@ h2+.search-hit{border-top:0}
 .model-val.mr{text-align:right}
 .model-val.mlean{color:var(--text)}
 .sim-btn{display:block;margin:4px auto 0;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:999px;padding:3px 9px;font:600 11px var(--font-body);letter-spacing:0;text-transform:none;cursor:pointer}
+.fn-read{font:400 14px/1.45 var(--font-body);color:var(--text);margin:0 0 6px}
 .fn-tape-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px}
 .fn-sim{min-height:44px;padding:0 4px;background:none;border:none;color:#fff;font:600 13px var(--font-body);cursor:pointer}
 #sim-overlay{display:none;position:fixed;inset:0;z-index:420;background:rgba(0,0,0,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
@@ -3270,7 +3284,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="hdr-avatar" id="hdrAvatar" onclick="toggleMoreMenu()" aria-label="Open menu" aria-controls="moreMenu" aria-expanded="false"><span class="hdr-av-txt" id="hdrAvatarTxt"></span><svg class="hdr-av-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></button>
   <div class="logo"><div class="logo-oct">C!T</div><button class="logo-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="logo-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="logo-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcan)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="15" y="27.5" width="10" height="10" rx="2" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="logo-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button><span class="logo-text">CALLED <span>IT!</span></span><svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg></div>
   <div class="hdr-right">
-    <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters and weight classes" title="Search fighters and weight classes">
+    <button class="hdr-btn" id="hdrSearchBtn" onclick="focusSearch()" aria-label="Search fighters and the app" title="Search fighters and the app">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
     </button>
   </div>
@@ -3458,6 +3472,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 </section>
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
 <section class="room-strip" id="roomStrip" aria-label="Your room" hidden></section>
+<section class="bot-strip" id="botStrip" aria-label="You vs. FightBot" hidden></section>
 <section class="start-card daily" id="dailyQ" aria-label="Today" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
@@ -3488,10 +3503,10 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <button class="ftab" data-f="Women's Bantamweight" onclick="setFilter(this)">W. Bantamweight</button>
   <button class="ftab" data-f="Women's Flyweight" onclick="setFilter(this)">W. Flyweight</button>
   </div>
-  <input type="search" class="search-input" id="fighterSearch" placeholder="Search any fighter" aria-label="Search for a fighter" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" onfocus="searchOpen(true)" oninput="setSearch(this.value)">
+  <input type="search" class="search-input" id="fighterSearch" placeholder="Fighters, rooms, rules…" aria-label="Search fighters and the app" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" onfocus="searchOpen(true)" oninput="setSearch(this.value)">
   <button type="button" class="search-x" id="searchX" onclick="closeSearch()">Cancel</button>
 </div>
-<div class="search-more" id="searchMore" role="region" aria-label="Fighter pages" hidden></div>
+<div class="search-more" id="searchMore" role="region" aria-label="Search results" hidden></div>
 <div class="picks-widget" id="picksWidget" style="display:none">
   <div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">
     <button class="picks-toggle" id="picksToggle" onclick="togglePicks()" style="border-bottom:none;flex:1">
@@ -6770,12 +6785,57 @@ function searchFighters(q,stats,max){
     return {n:n,s:stats[n],front:at===0||k.charAt(at-1)===" "?0:1,rk:(typeof RANKINGS!=="undefined"&&RANKINGS[n])||99};
   }).filter(Boolean).sort(function(a,b){return a.front-b.front||a.rk-b.rk||(a.n<b.n?-1:1);}).slice(0,max||6);
 }
+// app-search:start
+// The search box finds the app's own places too: type "belt", "theme" or "how
+// do points work" and it's one tap away. Words people would type, not only the
+// names on the buttons.
+var APP_PLACES=[
+  {t:"Rooms",d:"Play with friends",w:"room group friends join code create watch party",go:function(){openRoomSheet();}},
+  {t:"Invite friends",d:"Your invite link",w:"invite share link add friend",go:function(){openInvite();}},
+  {t:"Leaderboard",d:"Standings, season and the belt",w:"leaderboard league standings rank season belt title champion score board matchup rival",go:function(){goTab("league");}},
+  {t:"Challenges",d:"Call out a friend on one fight",w:"challenge stakes duel call out",go:function(){openChallengeInbox();}},
+  {t:"My Cards",d:"Your record, card by card",w:"my cards record history stats results past fightbot",go:function(){openMyCards();}},
+  {t:"Quick Pick",d:"Run through the next card",w:"quick pick picks make next card lock method",go:function(){_lbGoPick();}},
+  {t:"Parlay Picks",d:"Several calls in one",w:"parlay combo",go:function(){var ev=currentEvent(Date.now());if(ev)openParlay(ev,EVENTS.indexOf(ev));}},
+  {t:"Mystery fighter",d:"One a day, from clues",w:"mystery fighter daily guess game clue question streak",go:function(){mfOpen();}},
+  {t:"Live",d:"Fight night, as it happens",w:"live results tonight bingo trivia finish calls hedges scorecard tv",go:function(){goTab("live");}},
+  {t:"Fight Lab",d:"Matchups, odds and your Fight IQ",w:"fight lab compare matchup odds fight iq simulator sim analysis",go:function(){location.href="lab.html";}},
+  {t:"Year Wrapped",d:"Your year of picks",w:"year wrapped recap",go:function(){openWrapped();}},
+  {t:"Room Playback",d:"The room's year, as a story",w:"room playback story year",go:function(){openPlayback();}},
+  {t:"How to play",d:"Points, locks and the words you'll see",w:"how to play help rules points scoring underdog lock method ko tko submission decision odds meaning when",go:function(){openHowTo(false);}},
+  {t:"Ask FightBot",d:"Ask anything",w:"fightbot ask question chat bot ai help",go:function(){openBot("Home");}},
+  {t:"Notifications",d:"Choose what reaches you",w:"notifications alerts push reminders mute",go:function(){openNotifSheet();}},
+  {t:"Theme",d:"Change the colors",w:"theme colors dark light mode look",go:function(){openMoreMenu();toggleThemeList(true);}},
+  {t:"Privacy & Safety",d:"Blocked players, AI switch, photo credits",w:"privacy safety block blocked report ai photo credits data",go:function(){openSafety();}},
+  {t:"Profile",d:"Your name and picture",w:"profile name nickname avatar emoji delete account",go:function(){openEditName();}}
+];
+// Every word typed has to start a word in the place's name or its list.
+function searchPlaces(q,max){
+  var qs=String(q||"").split(/\s+/).filter(function(x){return x&&!/^(the|a|my|do|does|is|to|i|of|in|and|work|works)$/.test(x);});
+  if(!qs.length||qs.join("").length<2)return [];
+  return APP_PLACES.map(function(p){
+    var nm=_nmFold(p.t).split(/[^a-z0-9]+/),ws=nm.concat(p.w.split(" ")),front=0;
+    var ok=qs.every(function(x){if(nm.some(function(w){return w.indexOf(x)===0;}))front++;return ws.some(function(w){return w.indexOf(x)===0;});});
+    return ok?{p:p,front:front}:null;
+  }).filter(Boolean).sort(function(a,b){return b.front-a.front;}).slice(0,max||3).map(function(x){return x.p;});
+}
+// app-search:end
 // Under the search box: anyone we have numbers for, on a card or not.
 function searchMore(){
   var box=document.getElementById("searchMore");if(!box)return;
   box.textContent="";box.hidden=curSearch.length<2;if(box.hidden)return;
   var hits=searchFighters(curSearch,typeof FIGHTER_STATS!=="undefined"?FIGHTER_STATS:{},6);
   var on=EVENTS.some(function(ev){return !evConcluded(ev)&&ev.fights.some(matchFilter);});
+  var places=searchPlaces(curSearch,3);
+  if(places.length){
+    var ph=document.createElement("h2");ph.textContent="In the app";box.appendChild(ph);
+    places.forEach(function(x){
+      var b=document.createElement("button");b.type="button";b.className="search-hit";
+      var t=document.createElement("span");t.textContent=x.t;b.appendChild(t);
+      var m=document.createElement("small");m.textContent=x.d;b.appendChild(m);
+      b.onclick=function(){closeSearch();x.go();};box.appendChild(b);
+    });
+  }
   if(hits.length){
     var h=document.createElement("h2");h.textContent="Fighter pages";box.appendChild(h);
     hits.forEach(function(x){
@@ -6785,7 +6845,7 @@ function searchMore(){
       b.onclick=function(){openFighter({n:x.n,r:x.s.rec||"",s:x.s});};box.appendChild(b);
     });
   }
-  if(!on){var p=document.createElement("p");p.className="search-none";p.style.marginTop=hits.length?"10px":"0";
+  if(!on&&!(places.length&&!hits.length)){var p=document.createElement("p");p.className="search-none";p.style.marginTop=hits.length?"10px":"0";
     p.textContent=hits.length?"No fight on the upcoming cards for that name.":"Nobody by that name yet. Check the spelling, or try the last name.";box.appendChild(p);}
 }
 
@@ -8391,6 +8451,7 @@ function _fnInfo(f){
     row.appendChild(side(1));row.appendChild(ctr);row.appendChild(side(2));
     box.appendChild(row);
   }
+  var qr=quickRead(f);if(qr)tbox.appendChild(mk("p","fn-read",qr));
   var tape=mk("div","fnl-tape"),rows=_tapeRows(f,{odds:!hasOdds,model:true,age:true,form:true});
   if(rows.length){
     var th=mk("div","fnl-tape-hdr fn-tape-hd");th.appendChild(mk("span",null,"Tale of the Tape"));
@@ -8497,6 +8558,40 @@ function clashDurabilities(s1,s2){
   return a&&b?[a,b]:null;
 }
 // style-clash:end
+// quick-read:start
+// The plain read: who's favored and what each fighter has going for them, in a
+// sentence or two, for someone who has never heard of either. Built from the
+// numbers under it (the line or the model, the style clash, then age, reach and
+// form), so it costs nothing and can't say what the tape doesn't. Never a tip.
+var QR_SAYS={vol:"lands more strikes",acc:"is more accurate",td:"gets more takedowns",tdd:"is harder to take down",pow:"wins more often by knockout",sub:"wins more often by submission"};
+function _qrStreak(s){
+  var f=(s&&s.form)||[],n=0;if(!f.length||!f[0])return 0;
+  while(n<f.length&&f[n].r===f[0].r)n++;
+  return f[0].r==="W"?n:f[0].r==="L"?-n:0;
+}
+// Up to two things on one fighter's side, the biggest style edges first.
+function qrEdges(i,s,o,edges){
+  var out=(edges[i]||[]).map(function(e){return QR_SAYS[e.k];}).filter(Boolean);
+  var a=_ageFromDob(s.dob),b=_ageFromDob(o.dob),ra=parseFloat(s.rch),rb=parseFloat(o.rch),k=_qrStreak(s);
+  if(k>=3)out.push("has won "+(k>=5?"five or more":k===4?"four":"three")+" straight");
+  if(a!=null&&b!=null&&b-a>=5)out.push("is "+(b-a)+" years younger");
+  if(isFinite(ra)&&isFinite(rb)&&ra-rb>=3)out.push("has "+Math.round(ra-rb)+" more inches of reach");
+  return out.slice(0,2);
+}
+function quickRead(f){
+  if(!f||!f.f1||!f.f2)return "";
+  var o=f.odds,mk=o&&typeof o.f1==="number"&&typeof o.f2==="number"?modelDeVig(o):null,e=null;
+  if(!mk)try{e=modelEdge(f);}catch(_){}
+  var p=mk?mk.p1:e?e.model.p1:null,n=[shortNm(f.f1.n),shortNm(f.f2.n)],out=[];
+  var s1=stOf(f.f1)||{},s2=stOf(f.f2)||{},ed=clashEdges(styleClash(s1,s2)),l=[qrEdges(0,s1,s2,ed),qrEdges(1,s2,s1,ed)];
+  var hi=p!=null&&p<.5?1:0,q=p==null?0:Math.max(p,1-p);
+  if(p!=null&&q<.54)out.push("Close to a coin flip.");
+  // The favorite's case rides on the same sentence, then the other side's.
+  else if(p!=null)out.push((mk?"":"Going by the numbers, ")+n[hi]+" is "+(q>=.75?"a big favorite":q>=.62?"the favorite":"a slight favorite")+(l[hi].length===2?", ":l[hi].length?" and ":"")+l[hi].join(" and ")+".");
+  [hi,1-hi].forEach(function(i){if(l[i].length&&(i!==hi||p==null||q<.54))out.push(n[i]+" "+l[i].join(" and ")+".");});
+  return out.join(" ");
+}
+// quick-read:end
 // style-clash-ui:start
 // The web: one SVG drawn with DOM calls (no markup strings), fighter 1 in
 // red and fighter 2 in gold like the tape's own columns, then the edges.
@@ -11145,7 +11240,9 @@ var WHATS_NEW=[
    desc:"Name the day's fighter in as few clues as you can, then share it and see how your friends did. It's on the home screen, a new one every day. In a room? Call who wins Season 1 and who comes last. Everyone's calls stay sealed until the first card. And Menu → Notifications is sorted now: before a card, during and after, and from friends."}
   ,{id:"2026-12-24-easier",emoji:"👍",title:"Easier to tap, quicker to open",
    desc:"Pick buttons are bigger, the page stays put behind a pop-up, and there's a quarter less to download when you open the app."}
-  ,{id:"2026-12-24-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
+  ,{id:"2026-12-25-beat-fightbot",emoji:"🤖",title:"Beat FightBot",
+    desc:"A rival on every card, even with no friends here yet: it takes the favorite in every fight you pick. Quick Pick now says in plain words who's favored and why, and 🔍 finds any part of the app."}
+  ,{id:"2026-12-26-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
    desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
@@ -13435,6 +13532,8 @@ function renderCardRecap(rc){
       _rcStat(you,"All-time rank",mv,d>0?"rc-up":d<0?"rc-down":"");
     }
     var mb=_rcEl("div");mb.id="rc-mu";you.appendChild(mb);_rcMuSync(rc.date,mb);
+    var bb=bbCard(_recapRows||_lbRows||_commRows,rc.date,USER_ID);
+    if(bb&&bb.res)_rcStat(you,"🤖 vs. FightBot",bbLine(bb),bb.res==="w"?"rc-up":bb.res==="l"?"rc-down":"");
     if(rc.bonus)_rcStat(you,"Bonus Pick",rc.bonus.text,rc.bonus.hit?"rc-up":"");
     if(m.upset)_rcStat(you,"Best upset",m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp);
   }
@@ -14321,6 +14420,8 @@ function renderMyCards(h){
     var d=_mcEl("div","mc-tile");d.appendChild(_mcEl("div","mc-tile-v",t[0]));d.appendChild(_mcEl("div","mc-tile-l",t[1]));tiles.appendChild(d);
   });
   body.appendChild(tiles);
+  var bb=bbRecord(_wrRows(),USER_ID);
+  if(bb.cards.length)_rcStat(body,"🤖 vs. FightBot, which takes every favorite",bbSay(bb));
   // Pick rate per card, oldest to newest (last 12), each bar's height its own
   // %, the gold ones card wins. The running % is the line the sub reads.
   var scored=h.cards.filter(function(c){return c.final&&c.total;}).slice(-12);
@@ -14830,6 +14931,7 @@ function roomStripSay(people,total){
   return t+(me&&!me.n?". You're not in yet.":".");
 }
 function roomStripSync(){
+  if(typeof bbStripSync==="function")bbStripSync();
   var box=document.getElementById("roomStrip");if(!box)return;
   if(typeof guestStrip==="function"&&guestStrip(box))return;
   var room=roomStripRoom(),ev=room&&typeof _lbNextEvent==="function"?_lbNextEvent(Date.now()):null;
@@ -15120,6 +15222,52 @@ function mmOpen(roomId,panel){
   },150);
 }
 // matchups:end
+// beat-bot:start
+// 🤖 Beat FightBot: a rival for everyone, with or without a room. FightBot takes
+// the favorite in every fight you pick, and nothing else: no method, no lock, no
+// underdog. More points on the card wins. Same fights, same rules, so three
+// picks are as fair a match as thirteen. Your side is the board's own number
+// (boardStandings), and its side is read off the closing line kept with each
+// result, so every phone gets the same score and a card replays the same later.
+// A card with no line on record (before December 2026) isn't counted.
+function bbSide(odds,n1,n2){
+  var a=odds&&odds.f1,b=odds&&odds.f2;
+  return typeof a!=="number"||typeof b!=="number"||a===b?"":a<b?n1:n2;
+}
+// One card: {me, bot, n: fights it could call, res: w, l, d or "" while it's on}.
+function bbCard(rows,date,uid){
+  var mine=(rows||[]).filter(function(p){return p.user_id===uid&&p.event_date===date;});if(!mine.length)return null;
+  var u=boardStandings(mine,{date:date})[0];if(!u)return null;
+  var bot=0,n=0;
+  u.picks.forEach(function(p){
+    if(p.result===null)return;
+    var x=_findFightResult(date,p.f1,p.f2),side=x&&bbSide(x.odds,x.f1n,x.f2n);
+    if(!side)return;
+    n++;if(nmEq(x.winner,side))bot++;
+  });
+  if(!n)return null;
+  var me=userPts(u);
+  return {date:date,me:me,bot:bot,n:n,res:!_eventFinished(date)?"":me>bot?"w":me<bot?"l":"d"};
+}
+// Every finished card, oldest first, and the record they add up to.
+function bbRecord(rows,uid){
+  var o={w:0,l:0,d:0,cards:[]},seen=Object.create(null);
+  (rows||[]).forEach(function(p){if(p.user_id===uid&&p.event_date&&_isUfcRow(p))seen[p.event_date]=1;});
+  Object.keys(seen).sort().forEach(function(d){
+    var c=_eventFinished(d)?bbCard(rows,d,uid):null;
+    if(c){o[c.res]++;o.cards.push(c);}
+  });
+  o.last=o.cards[o.cards.length-1]||null;
+  return o;
+}
+function bbPts(x){return String(Math.round(x*10)/10);}
+function bbSay(r){
+  if(!r.cards.length)return "";
+  var rec=r.w+"–"+r.l+(r.d?"–"+r.d:"");
+  return r.w>r.l?"You lead "+rec:r.w<r.l?"FightBot leads "+r.l+"–"+r.w+(r.d?"–"+r.d:""):"All square at "+rec;
+}
+function bbLine(c){return (c.res==="w"?"Won ":c.res==="l"?"Lost ":"Drew ")+bbPts(Math.max(c.me,c.bot))+"–"+bbPts(Math.min(c.me,c.bot));}
+// beat-bot:end
 // season-calls:start
 // Season calls (0043_between_cards.sql): before a room's season has its first
 // card, each member calls who wins it and who comes last. Sealed: until that
@@ -15444,6 +15592,7 @@ function _fcgRender(){
       row.appendChild(btn);
     });
     card.appendChild(row);
+    var qr=quickRead(b.f);if(qr)card.appendChild(_fcgEl("p","fcg-read",qr));
     card.appendChild(_fcgEl("div","fcg-note",lock+" You can change it until then."));
   }else{
     card.appendChild(_fcgEl("div","fcg-picked","✓ "+_fcg.picked+" to win"));
@@ -15485,9 +15634,9 @@ function howtoSteps(){
   return [
     {em:"🥊",t:"Pick the winners",d:"Tap who you think wins each fight. Every one you get right is 1 point."},
     {em:"🎯",t:"Call how it ends",d:"Knockout, submission or decision. Get that right too for "+_htPts(HOWTO_METHOD)+"."},
-    {em:"🔒",t:"Lock your surest calls",d:"You get "+LOCKS_PER_CARD+" locks a card. "+_htPts(LOCK_HIT)+" if a lock hits, "+_htPts(LOCK_MISS)+" if it misses."},
-    {em:"🐺",t:"Trust an underdog",d:"When a long shot you picked wins, you earn extra: "+_htPts(lo.pts)+" at +"+lo.min+" odds, "+_htPts(hi.pts)+" at +"+hi.min+" or longer."},
-    {em:"🏆",t:"Beat your friends",d:"Start a room and send the link. The top score on each card takes your room's belt."}
+    {em:"🔒",later:true,t:"Lock your surest calls",d:"You get "+LOCKS_PER_CARD+" locks a card. "+_htPts(LOCK_HIT)+" if a lock hits, "+_htPts(LOCK_MISS)+" if it misses."},
+    {em:"🐺",later:true,t:"Trust an underdog",d:"When a long shot you picked wins, you earn extra: "+_htPts(lo.pts)+" at +"+lo.min+" odds, "+_htPts(hi.pts)+" at +"+hi.min+" or longer."},
+    {em:"🏆",t:"Beat your friends",d:"Start a room and send the link. The top score on each card takes your room's belt. On your own? Take on FightBot."}
   ];
 }
 // A worked example, scored by the app's own scorer.
@@ -15534,13 +15683,16 @@ function openHowTo(welcome){
   if(!ov||!body||!acts)return;
   document.getElementById("howto-heading").textContent=welcome?"Welcome to Called It!":"How to play";
   body.textContent="";acts.textContent="";body.scrollTop=0;
-  body.appendChild(_htEl("p","ht-lead",welcome?"Pick the fights, lock your best calls and find out which of your friends really knows. It's free, for points and bragging rights.":"Five things, and you know the game."));
-  var ol=_htEl("ol","ht-steps");
-  howtoSteps().forEach(function(s){
+  body.appendChild(_htEl("p","ht-lead",welcome?"Free, for points and bragging rights. Three things, and you know the game.":"Five things, and you know the game."));
+  var ol=_htEl("ol","ht-steps"),steps=howtoSteps();
+  // The first open keeps to what a first pick needs. Locks and underdogs fold away.
+  var later=welcome?steps.filter(function(s){return s.later;}):[];
+  steps.filter(function(s){return later.indexOf(s)<0;}).forEach(function(s){
     var li=_htEl("li","ht-step"),em=_htEl("span","ht-em",s.em);em.setAttribute("aria-hidden","true");li.appendChild(em);
     var t=_htEl("div","ht-txt");t.appendChild(_htEl("div","ht-t",s.t));t.appendChild(_htEl("div","ht-d",s.d));li.appendChild(t);ol.appendChild(li);
   });
   body.appendChild(ol);
+  if(later.length)body.appendChild(_htFold("Two ways to score more",later.map(function(s){return [s.t,s.d];})));
   body.appendChild(_htFold("See a pick scored",null,howtoExample()));
   body.appendChild(_htFold("When do picks lock?",null,HOWTO_LOCK_LINE));
   body.appendChild(_htFold("New to MMA? The words you'll see",HOWTO_WORDS));
@@ -16280,6 +16432,51 @@ function roomTapeEl(rows,room,belt,ev){
   catch(e){console.warn("[tape]",e);return null;}
 }
 // rooms:end
+
+// beat-bot-ui:start
+// On the home screen while there's nobody else to play: no room yet, or a room
+// of one. In a room the matchup and the standings have that spot, and FightBot
+// waits in the card recap and My Cards.
+function _bbRows(){return _wrRows();}   // My Cards' rows, so the two always agree
+function bbAlone(){var r=roomStripRoom();return !r||r.members.length<2;}
+function bbStripSync(){
+  var box=document.getElementById("botStrip");if(!box)return;
+  var ev=currentEvent(Date.now()),waiting=!!_sessEmail()&&_roomsFor!==USER_ID;   // rooms still loading: don't flash it
+  if(!ev||!ev.fights||!ev.fights.length||curSport()!=="ufc"||waiting||(typeof _guestOn==="function"&&_guestOn())||!bbAlone()){box.hidden=true;box._sig="";return;}
+  var rows=_bbRows(),now=bbCard(rows,ev.date,USER_ID),rec=bbRecord(rows,USER_ID),say=bbSay(rec),done=evConcluded(ev);
+  var n=ev.fights.filter(function(f){return _myPickKey(ev,f);}).length,shut=picksLocked(ev);
+  var line=now?(now.res?bbLine(now)+" on this card.":"So far: you "+bbPts(now.me)+", FightBot "+bbPts(now.bot)+".")
+    :n?"You're in on "+n+(n===1?" fight":" fights")+". It has the favorite in each one."
+    :shut||done?"It takes the favorite in every fight. Next card, out-pick it."
+    :"It takes the favorite in every fight you pick. Think you can do better?";
+  var sig=JSON.stringify([ev.date,line,say]);
+  if(box._sig===sig&&!box.hidden)return;
+  box._sig=sig;box.textContent="";box.hidden=false;
+  var b=_htEl("button","bb-go");b.type="button";
+  b.appendChild(_htEl("span","bb-t",n||now||say?"🤖 You vs. FightBot":"🤖 Beat FightBot"));
+  if(say)b.appendChild(_htEl("span","bb-rec",say));
+  b.appendChild(_htEl("span","bb-d",line));
+  b.onclick=function(){if(rec.cards.length&&n)openMyCards();else if(!shut&&!done)openFN(ev);else goTab("live");};
+  box.appendChild(b);
+}
+// League with nobody else on it: the same match, card by card, above the way in
+// to a room (or their one empty room's own board). Null with friends to play,
+// while rooms load, or with nothing scored yet.
+function bbBoardEl(){
+  if(!_sessEmail()||_roomsFor!==USER_ID||curSport()!=="ufc"||!bbAlone())return null;
+  var r=bbRecord(_bbRows(),USER_ID);if(!r.cards.length)return null;
+  var c=_htEl("div","bb-board");
+  c.appendChild(_htEl("div","lb-private-t","🤖 You vs. FightBot"));
+  c.appendChild(_htEl("div","bb-big",bbSay(r)));
+  r.cards.slice(-5).reverse().forEach(function(x){
+    var ev=_recapEvent(x.date),a=RESULTS_ARCHIVE[x.date],row=_htEl("div","bb-row");
+    row.appendChild(_htEl("span","bb-row-n",_wrShort((ev&&ev.name)||(a&&a.name)||x.date)));
+    row.appendChild(_htEl("b",x.res==="w"?"rc-up":x.res==="l"?"rc-down":"",bbLine(x)));c.appendChild(row);
+  });
+  c.appendChild(_htEl("div","lb-private-d","It takes the favorite in every fight you pick. More points on the card wins."));
+  return c;
+}
+// beat-bot-ui:end
 // fantasy:start
 // Fantasy league (supabase/migrations/0025_room_fantasy.sql, 0028_fantasy_live_draft.sql):
 // every room runs a season-long league that looks and works like a fantasy app.
@@ -21831,7 +22028,7 @@ function loadLeaderboard(isLive){
         ? lbEmptyEl(_season.label+" starts at 0 with the next card.","Make your picks",_lbGoPick)
         : lbEmptyEl("No picks in "+_season.label+".","Back to this season",function(){lbSeasonAt="";loadLeaderboard();});
       body.innerHTML="";if(_sBar)body.appendChild(_sBar);body.appendChild(_le);
-      var _pv1=boardPrivateEl();if(_pv1)body.appendChild(_pv1);
+      var _pv1=boardPrivateEl(),_bb1=bbBoardEl();if(_bb1)body.appendChild(_bb1);if(_pv1)body.appendChild(_pv1);
       if(_room&&lbScope!=="main"){_le.firstChild.nodeValue="Nobody in "+_room.name+" has picks here yet.";var _ri=document.createElement("button");_ri.type="button";_ri.className="nm-btn lb-invite";_ri.textContent="Invite friends";_ri.onclick=function(){shareRoom(_room.id);};_le.appendChild(_ri);}
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
@@ -21843,7 +22040,7 @@ function loadLeaderboard(isLive){
     var medals=["🥇","🥈","🥉"];
     body.innerHTML="";
     if(_sBar)body.appendChild(_sBar);
-    var _pv2=boardPrivateEl();if(_pv2)body.appendChild(_pv2);
+    var _pv2=boardPrivateEl(),_bb2=bbBoardEl();if(_bb2)body.appendChild(_bb2);if(_pv2)body.appendChild(_pv2);
     // Standings first: people open League to see where they stand. What goes with
     // them (the race, the rival, and until the card is close the tape and the
     // nudges) waits in _below and lands under the last player.
