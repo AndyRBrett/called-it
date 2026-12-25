@@ -132,7 +132,7 @@ assert("the fallback restores the filtered system prompt",
 assert("the fallback does not rebuild the prompt",
   (handler.match(/buildTrashTalk\(/g) || []).length === 1);
 assert("a Grok failure with no Anthropic key surfaces rather than looping",
-  /if \(\(r\.ok && r\.text\.trim\(\)\) \|\| !apiKey\) return r;/.test(handler));
+  /if \(\(r\.ok && r\.text\.trim\(\)\) \|\| r\.overBudget \|\| !apiKey\) return r;/.test(handler));
 // A reasoning model handed too tight a budget answers 200 with empty content:
 // the budget covers its internal reasoning, not just the reply. That is a dud
 // roast, not a success, and it used to reach the client as the generic
@@ -291,9 +291,9 @@ assert("the default Grok model is a non-reasoning one",
 // 2. Grok calls are bounded, and the bound is not applied to Claude — which is
 //    the fallback of last resort, so aborting it would leave nothing to return.
 assert("Grok's call is given a timeout",
-  /fetchWithRetry\(GROK_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS\)/.test(src));
+  /fetchWithRetry\(GROK_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS[,)]/.test(src));
 assert("the Claude call is deliberately not timed out",
-  !/fetchWithRetry\(CLAUDE_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS\)/.test(src));
+  !/fetchWithRetry\(CLAUDE_API_URL[\s\S]{0,260}\}, GROK_TIMEOUT_MS[,)]/.test(src));
 // Read the shipped defaults out of the source, not from the module — the module
 // is loaded with a tiny timeout injected so the wait-it-out test stays fast.
 const shippedDefault = (name) => {

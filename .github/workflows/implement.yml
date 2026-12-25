@@ -37,7 +37,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Each run spends on the paid Anthropic API, outside the app's own budget
+  # (0048), so runs are capped here: 10 a calendar month, re-runs included. A
+  # finished run costs well under a dollar (37 cents on 2026-11-09).
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: At most 10 runs a month
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_RUNS: "10"
+        run: |
+          set -euo pipefail
+          since="$(date -u +%Y-%m-01)"
+          used="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/implement.yml/runs" \
+            -f created=">=$since" -f per_page=100 --jq '[.workflow_runs[].run_attempt] | add // 0')"
+          echo "Runs since $since, this one included: $used of $MAX_RUNS"
+          if [ "$used" -gt "$MAX_RUNS" ]; then
+            echo "::error title=Monthly limit::This month's $MAX_RUNS runs are used. It resets on the 1st."
+            exit 1
+          fi
+
   implement:
+    needs: budget
     # Pinned to a commit, not @main: this job hands the reusable workflow the
     # Anthropic key and the PR App's private key, so whatever lands on the
     # overseer's main would otherwise run here with them the next time an issue

@@ -89,6 +89,9 @@ enabled with least-privilege policies:
 - `ai_usage` (`0009_ai_quota.sql`) — revoked from every client role; only
   `ai_quota_take`, executable by `service_role` alone, touches it. A daily
   database job deletes rows older than 30 days (`0047`).
+- `ai_budget` / `ai_spend` (`0048`) — the app's own monthly AI budget and what
+  each day's calls cost. No personal data. Revoked from every client role; only
+  the edge functions' service key can use them.
 - `challenges` (`0003`, `0040`) — readable by the two players and their
   roommates. Only the challenger can insert one (as themselves, never against
   themselves), setting only the terms (`0044`): it always starts pending, and
@@ -277,9 +280,9 @@ Review them when you rotate keys:
   logins are the real perimeter.
 - **Branch protection on `main`:** require a pull request and the CI checks to
   pass. A push to `main` deploys the site.
-- **Provider spending caps:** a monthly limit in the Anthropic and xAI
-  consoles. It is the backstop if every rate limit in `ai-breakdown` fails at
-  once.
+- **Provider spending caps:** a monthly limit in the Anthropic, xAI and OpenAI
+  consoles is optional. Those accounts also serve another app, so this app's own
+  cap is the budget in `0048`, checked before every paid call.
 - **CAPTCHA on sign-up and email codes** (Supabase → Authentication → Bot and
   Abuse Protection, with Cloudflare Turnstile). Not on yet. Without it, anyone
   can script anonymous accounts in bulk and use "Link an email" to send codes to

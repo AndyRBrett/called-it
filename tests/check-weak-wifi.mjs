@@ -345,8 +345,62 @@ check("the picks database connection is opened early (preconnect, in the CSP)",
   c.pickSentNote(K, "clear");
   check("removing the pick clears its flag", c.pickSendState(K) === "");
 }
+// Bulk fill is a fresh edit for every bout, not just the last (notification).
+// Execute restFill and syncPick with real draft state; no network calls.
+{
+  let stored = {}, offline = true, pushes = 0, requests = [], ops = [], redraws = [], rendered = [];
+  const c = vm.createContext({
+    String, Object, Array, Promise, Date, Math, JSON, encodeURIComponent,
+    localStorage: {getItem:k=>stored[k]||null,setItem:(k,v)=>{stored[k]=v;}},
+    navigator:{onLine:true},window:{addEventListener(){}},document:{addEventListener(){}},
+    setTimeout:(fn,ms)=>{if(ms===50)redraws.push(fn);return redraws.length||1;}, toast(){},
+    render(){rendered=Object.keys(c.preds).filter(k=>c.pickSendState(k)!=="");}, updatePicksWidget(){}, save(){},
+    console:{error(){}}, userName:"Tester", USER_ID:"demo", PICKS_CUTOFF:"2026-01-01",
+    SUPABASE_URL:"https://test.invalid", PICKS_UFC:"", _authReady:Promise.resolve(),
+    _accountToken:()=>Promise.resolve(), _sbHeaders:()=>({}), _rtBroadcast(){},
+    _triggerPush(){pushes++;}, daysOut:()=>1, splitNick:()=>({name:"Tester"}),
+    preds:{}, preds_method:{}, preds_conf:{},preds_fotn:{},
+    _cpDelta(){},checkName:f=>f(),fightLocked:()=>false,
+    _myPickKey:(e,f)=>c.preds[c.pk(e,f)]?c.pk(e,f):"",
+    fetch:(_,opt)=>{
+      if(opt.method==="DELETE")return Promise.resolve({ok:true});
+      const row=JSON.parse(opt.body); requests.push(row);
+      return offline?Promise.reject(Error("offline")):Promise.resolve({ok:true,status:201,json:()=>Promise.resolve([row])});
+    },
+  });
+  vm.runInContext(fn("boutDecided")+fn("pk"),c);
+  vm.runInContext(block("weak-wifi"),c);
+  vm.runInContext(fn("restSide")+fn("restFights")+fn("restFill")+fn("syncPick"),c);
+  const flush=()=>{while(redraws.length)redraws.shift()();};
+  const send=c.syncPick;
+  c.syncPick=(e,f,tell,opts)=>{const p=send(e,f,tell,opts);ops.push(p);return p;};
+  const card={date:"2027-01-16",name:"Demo",fights:[bout("A","B"),bout("C","D"),bout("E","F","")]};
+  card.fights.forEach(f=>{f.lbl="Main Card";f.odds={f1:-150,f2:125};});
+  const [first,...rest]=card.fights.map(f=>c.pk(card,f));
+  c.preds[first]="A";
+  c.restFill(card); await Promise.all(ops);
+  check("bulk fill, both failed uploads are saved as drafts and the existing pick stays confirmed", rest.every(k=>c.pickSendState(k)==="draft")&&c.pickSendState(first)===""&&requests.length===2&&pushes===0);
+  check("bulk fill, both unsubmitted picks are marked missed if their fights lock",c.pickMarkMissed([card],c.preds,()=>true)===2&&rest.every(k=>c.pickSendState(k)==="missed"));
+  // A separate card: failed bulk upload renders each draft warning; a fast
+  // reconnect resend must redraw after confirmation even during its quiet window.
+  const retry={...card,date:"2027-01-23"};
+  const [retryFirst,...retryKeys]=retry.fights.map(f=>c.pk(retry,f));
+  c.preds[retryFirst]="A"; ops=[]; c.restFill(retry); await Promise.all(ops); flush();
+  check("bulk fill, both drafts are visible before reconnect",retryKeys.every(k=>rendered.includes(k)));
+  offline=false; ops=[];
+  retry.fights.slice(1).forEach(f=>c.syncPick(retry,f,false,{resend:true}));
+  check("fast reconnect suppresses a new sending warning",retryKeys.every(k=>c.pickSendState(k)===""));
+  await Promise.all(ops); flush();
+  check("fast reconnect clears both previously rendered draft warnings after confirmation",retryKeys.every(k=>!rendered.includes(k)&&!(k in c._pickSentMap()))&&pushes===0);
+  // New card / fresh fill: successful stores really clear BOTH draft entries.
+  const card2={...card,date:"2027-02-06"};
+  const [f2,...rest2]=card2.fights.map(f=>c.pk(card2,f));
+  c.preds[f2]="A"; offline=false; ops=[]; c.restFill(card2);
+  await Promise.all(ops); await Promise.resolve(); await Promise.resolve();
+  check("bulk fill, both successful stores clear their drafts and there is only one room push",rest2.every(k=>c.pickSendState(k)===""&&!(k in c._pickSentMap()))&&pushes===1);
+}
 check("syncPick reports each upload: a tap's pick as fresh, confirmed only by the stored row, and a removed pick clears",
-  /pickSentNote\(key,null,myPick,notifyFriends===true\)/.test(fn("syncPick")) && /var wantRow=wantLock\|\|_wifiOn\(\);/.test(fn("syncPick")) &&
+  /pickSentNote\(key,null,myPick,notifyFriends===true\|\|!!\(opts&&opts\.freshSelection===true\)\)/.test(fn("syncPick")) && /var wantRow=wantLock\|\|_wifiOn\(\);/.test(fn("syncPick")) &&
   /got\?true:"refused"/.test(fn("syncPick")) && /pickSentNote\(key,false,myPick\)/.test(fn("syncPick")) &&
   /pickSentNote\(key,"clear"\)/.test(fn("syncPick")) && /pickSentNote\(pk\(ev,fight\),"clear"\)/.test(fn("undoPick")));
 check("with the switch off the upload asks for exactly what it did before", /return="\+\(wantRow\?"representation":"minimal"\)/.test(fn("syncPick")));
