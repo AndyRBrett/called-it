@@ -56,6 +56,7 @@
 #   check:rehearsal — the next card from picks to the morning after, on a database built from the migrations, with the real functions and a fake clock
 #   check:aibudget  — every paid AI call takes from the app's own monthly budget first, the total errs high, and one day can't use up the month
 #   check:sheets    — every sheet holds the page behind it, takes and gives back focus; pick buttons are thumb-sized
+#   check:newcomer  — FightBot scored by the same rules as you, a plain read the numbers back up, a search hit that opens its place
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
 #   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
 #   check:pickflow  — a mistapped pick can be changed, Picks is lit while picking, and the last fight ends on a true summary
@@ -324,6 +325,9 @@ jobs:
       - name: Sheets hold the page and focus
         if: inputs.scope != 'data'
         run: npm run check:sheets
+      - name: Beat FightBot, the plain read and app search
+        if: inputs.scope != 'data'
+        run: npm run check:newcomer
       - name: Replaced-bout alert test
         if: inputs.scope != 'data'
         run: npm run check:swap
