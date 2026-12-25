@@ -79,14 +79,19 @@ try {
     _rooms = [{ id: "r", name: "Us", owner_id: USER_ID, members: [USER_ID, "b"] }]; out.friends = st();
     _rooms = []; const s = curSport; window.curSport = () => "rizin"; out.other = st(); window.curSport = s;
     const rows = Object.keys(RESULTS_ARCHIVE).filter((d) => d.startsWith("2020-0")).flatMap((d) => RESULTS_ARCHIVE[d].fights.map((f) => ({ user_id: USER_ID, nickname: "🥊 Me", event_date: d, event_name: "x", f1: f.f1, f2: f.f2, pick: f.winner, method: "", confidence: 0 })));
-    const was = _lbRows; _lbRows = rows; _circleSig = "x";
+    const was = _commRows, old = _lbRows; _commRows = rows; _lbRows = [];
     const b = bbBoardEl(); out.board = b && b.innerText; out.rec = st();
-    _lbRows = was; window._sessEmail = sess; _rooms = []; bbStripSync();
+    _rooms = [{ id: "r", name: "Just me", owner_id: USER_ID, members: [USER_ID] }]; out.boardOne = !!bbBoardEl();
+    _rooms = [{ id: "r", name: "Us", owner_id: USER_ID, members: [USER_ID, "b"] }]; out.boardFriends = !!bbBoardEl();
+    _rooms = []; _roomsFor = "nobody"; out.boardLoading = !!bbBoardEl(); _roomsFor = USER_ID;
+    _commRows = was; _lbRows = old; window._sessEmail = sess; _rooms = []; bbStripSync();
     return { ...out, h };
   });
   check("signed out, or in with no room or a room of one: the strip is there", /Beat FightBot/.test(ui.out) && /Beat FightBot/.test(ui.alone) && /Beat FightBot/.test(ui.one) && ui.h >= 44, JSON.stringify(ui));
   check("…and gone with friends to play, on another sport, or while rooms load", ui.friends === "" && ui.other === "" && ui.loading === "", JSON.stringify(ui));
   check("League lists the cards you've played it on", /You vs\. FightBot/i.test(ui.board) && /Night one/.test(ui.board) && /You lead/.test(ui.board) && /You lead/.test(ui.rec), String(ui.board));
+  check("…in a room of one too, and never with friends to play or while rooms load", ui.boardOne && !ui.boardFriends && !ui.boardLoading, JSON.stringify(ui));
+  check("both read the freshest picks, the ones My Cards reads, not League's last look", /You lead/.test(ui.rec));
   const src = readFileSync(join(ROOT, "index.html"), "utf8");
   check("the recap and My Cards show it to everyone", /_rcStat\(you,"🤖 vs\. FightBot"/.test(src) && /_rcStat\(body,"🤖 vs\. FightBot/.test(src));
 

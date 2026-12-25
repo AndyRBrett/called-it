@@ -16293,7 +16293,7 @@ function roomTapeEl(rows,room,belt,ev){
 // On the home screen while there's nobody else to play: no room yet, or a room
 // of one. In a room the matchup and the standings have that spot, and FightBot
 // waits in the card recap and My Cards.
-function _bbRows(){return _lbRows||_commRows;}
+function _bbRows(){return _wrRows();}   // My Cards' rows, so the two always agree
 function bbAlone(){var r=roomStripRoom();return !r||r.members.length<2;}
 function bbStripSync(){
   var box=document.getElementById("botStrip");if(!box)return;
@@ -16316,8 +16316,10 @@ function bbStripSync(){
   box.appendChild(b);
 }
 // League with nobody else on it: the same match, card by card, above the way in
-// to a room. Null with nothing scored yet.
+// to a room (or their one empty room's own board). Null with friends to play,
+// while rooms load, or with nothing scored yet.
 function bbBoardEl(){
+  if(!_sessEmail()||_roomsFor!==USER_ID||curSport()!=="ufc"||!bbAlone())return null;
   var r=bbRecord(_bbRows(),USER_ID);if(!r.cards.length)return null;
   var c=_htEl("div","bb-board");
   c.appendChild(_htEl("div","lb-private-t","🤖 You vs. FightBot"));
@@ -21880,7 +21882,7 @@ function loadLeaderboard(isLive){
         ? lbEmptyEl(_season.label+" starts at 0 with the next card.","Make your picks",_lbGoPick)
         : lbEmptyEl("No picks in "+_season.label+".","Back to this season",function(){lbSeasonAt="";loadLeaderboard();});
       body.innerHTML="";if(_sBar)body.appendChild(_sBar);body.appendChild(_le);
-      var _pv1=boardPrivateEl(),_bb1=_pv1&&_sessEmail()&&bbBoardEl();if(_bb1)body.appendChild(_bb1);if(_pv1)body.appendChild(_pv1);
+      var _pv1=boardPrivateEl(),_bb1=bbBoardEl();if(_bb1)body.appendChild(_bb1);if(_pv1)body.appendChild(_pv1);
       if(_room&&lbScope!=="main"){_le.firstChild.nodeValue="Nobody in "+_room.name+" has picks here yet.";var _ri=document.createElement("button");_ri.type="button";_ri.className="nm-btn lb-invite";_ri.textContent="Invite friends";_ri.onclick=function(){shareRoom(_room.id);};_le.appendChild(_ri);}
       // Nobody has picked this card yet: the all-time tape still has a story.
       var _tapeE=roomTapeEl(rows,_room,belt,nextEv);if(_tapeE)body.insertBefore(_tapeE,body.firstChild);
@@ -21892,7 +21894,7 @@ function loadLeaderboard(isLive){
     var medals=["🥇","🥈","🥉"];
     body.innerHTML="";
     if(_sBar)body.appendChild(_sBar);
-    var _pv2=boardPrivateEl(),_bb2=_pv2&&_sessEmail()&&bbBoardEl();if(_bb2)body.appendChild(_bb2);if(_pv2)body.appendChild(_pv2);
+    var _pv2=boardPrivateEl(),_bb2=bbBoardEl();if(_bb2)body.appendChild(_bb2);if(_pv2)body.appendChild(_pv2);
     // Standings first: people open League to see where they stand. What goes with
     // them (the race, the rival, and until the card is close the tape and the
     // nudges) waits in _below and lands under the last player.
