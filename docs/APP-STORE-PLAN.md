@@ -225,6 +225,25 @@ Open items that are Andy's (dashboard or account settings):
    gets an emailed code). If Apple rejects the remote shell, move to the bundled build
    (Choice 1's fallback).
 
+## Later: the room fantasy league (parked)
+
+Andy's call (2026-12-21): "remove the fantasy option for now. Maybe just keep it
+as a future idea." Every way in is hidden by `FANTASY_ON = false` in the
+`// fantasy:start` block of `index.html` (the 🏟️ button on League, the room
+screen's row, its What's New entries, FightBot's guide). The database
+(`fantasy_picks`, `fantasy_leagues`, `fantasy_queue`, migrations 0025 and 0028),
+the draft code, `scoring.js`'s fantasy scoring and `check:fantasy` all stay, so
+bringing it back is: set `FANTASY_ON = true`, put the guide's Fantasy line and
+labels back in `supabase/functions/ai-breakdown/index.ts`, and add the listing
+bullet and keyword back. The guide line to put back (after the Rooms line), as it was:
+
+```
+- 🏟️ Fantasy league: every room has one. With a room selected on League, tap 🏟️ Fantasy (or Manage beside the room in 👥 Rooms, then 🏟️ Fantasy league). It has five tabs: League (your rank, the standings with who moved since the last card, this week's card and the league's activity), Scores (each card's points by manager), Draft, Team (any manager's roster) and Players (every fighter, with Free agents, On the next cards and Rostered filters; tap one for a fighter card with stats and recent results). The room's owner is the commissioner: on the Draft tab they pick a pick clock and tap Start the draft. The order is drawn at random and snakes back each round; each member drafts up to 5 UFC fighters for the season (the calendar year), one at a time when they're on the clock, and a fighter can be on only one roster in the room. Tap ☆ to queue fighters: if your clock runs out, the first free one in your queue is drafted for you, otherwise your pick is passed. The commissioner can Skip this pick. After the last round it's free agency: add any free fighter from Players while your roster has room. A drafted fighter's win is 3 points, and a KO/TKO or submission win is 5. Only cards after the day you drafted count. A pick can be undone (Undo) for 24 hours, but not during the live draft; then the fighter stays on your roster for the season. It is separate from the picks board and the belt.
+```
+
+and the labels `"🏟️ Fantasy league", "🏟️ Fantasy", "Start the draft", "Skip this pick", "Free agents"` in `GUIDE_UI_LABELS`. No room had drafted when it was parked, so nobody's
+points, belt or season standing changed.
+
 ## Later: paid sources for photos, stats and live rounds (on hold)
 
 Andy's call (2026-12-18): hold, "$49 a month is expensive". Nothing is bought
@@ -247,6 +266,10 @@ No provider sells rights-cleared UFC headshots for an app; those belong to
 UFC and Getty. Any paid feed would sit behind a Supabase function so its key
 never ships in the app, and buying one first needs Andy to change his saved
 rule against paying for services for his free hobby apps.
+
+## Later: the Ice Cold header ridge (idea, not started)
+
+The Ice Cold theme's header ridge is a mountain range that turns blue when a bout goes live. That is close to Coors Light's color-changing mountains. The idea is to redraw it as icicles that turn blue the same way (`svBuildRidges` and `.sv-ridge` in index.html). Andy said not yet on Dec 21, 2026, so the ridge stays as it is until he raises it.
 
 ## Apple guidelines this rests on (read 2026-12-18, last updated 2026-10-16)
 

@@ -288,10 +288,13 @@ const ARCHIVE = {
   check("a finish is a KO/TKO or a submission, not a DQ or a decision",
     s.fantasyFinish("KO/TKO") && s.fantasyFinish("Submission") && s.fantasyFinish("Technical sumbission (twister)") &&
     !s.fantasyFinish("DQ") && !s.fantasyFinish("Decision (Split)"));
-  check("the scoring constants are what the sheet and FightBot say (5 fighters, 3 and +2)",
+  // Parked (2026-12-21): FightBot's guide says nothing about fantasy; the guide
+  // line to restore is kept in docs/APP-STORE-PLAN.md and states these numbers.
+  const parkedLine = readFileSync(join(ROOT, "docs/APP-STORE-PLAN.md"), "utf8");
+  check("the scoring constants are what the sheet and the parked FightBot line say (5 fighters, 3 and +2)",
     s.FANTASY_ROSTER === 5 && s.FANTASY_WIN === 3 && s.FANTASY_FINISH === 2 &&
-    /drafts up to 5 UFC fighters/i.test(readFileSync(join(ROOT, "supabase/functions/ai-breakdown/index.ts"), "utf8")) &&
-    /win is 3 points, and a KO\/TKO or submission win is 5/.test(readFileSync(join(ROOT, "supabase/functions/ai-breakdown/index.ts"), "utf8")));
+    /drafts up to 5 UFC fighters/i.test(parkedLine) && /win is 3 points, and a KO\/TKO or submission win is 5/.test(parkedLine));
+  check("…and while parked, FightBot's guide doesn't offer fantasy", !/fantasy/i.test(readFileSync(join(ROOT, "supabase/functions/ai-breakdown/index.ts"), "utf8")));
   {
     const before = s.fantasyStandings(rows, 2027, ["u1", "u2", "u4"], "2027-03-07");
     const b1 = before.find((u) => u.user_id === "u1");
@@ -355,6 +358,9 @@ function makeCtx(opts = {}) {
   const ra = html.indexOf("function noRates(s)"), rb = html.indexOf("// Stat value for display", ra);
   vm.runInContext(html.slice(ra, rb), ctx, { filename: "index.html#rates" });
   vm.runInContext(block("fantasy"), ctx, { filename: "index.html#fantasy" });
+  // Fantasy is parked (FANTASY_ON false on the live page); these checks keep the
+  // code that a return needs working, so they switch it back on here.
+  ctx.FANTASY_ON = !opts.parked;
   return ctx;
 }
 const texts = (n, out = []) => { if (n.textContent) out.push(n.textContent); (n.children || []).forEach((c) => texts(c, out)); return out; };
@@ -645,9 +651,23 @@ const rpcs = (ctx, fn) => ctx.__calls.filter((c) => c.url.endsWith("/rpc/" + fn)
 }
 check("Escape closes the fantasy sheet before the room sheet and Ranks",
   html.indexOf('["fantasyBg"') > 0 && html.indexOf('["fantasyBg"') < html.indexOf('["roomBg"') && html.indexOf('["fantasyBg"') < html.indexOf('["lbPanel"'));
-check("the 🏟️ button on Ranks shows only with a room selected", /function _syncFantasyBtn\(\)\{[\s\S]*?b\.hidden=!_curRoom\(\);/.test(html) &&
+check("the 🏟️ button on Ranks shows only with a room selected", /function _syncFantasyBtn\(\)\{[\s\S]*?b\.hidden=!FANTASY_ON\|\|!_curRoom\(\);/.test(html) &&
   /id="lbFantasyBtn"[^>]*hidden/.test(html) && /_syncFantasyBtn\(\)/.test(block("rooms")));
 check("the privacy policy lists fantasy drafts", /fantasy league/i.test(readFileSync(join(ROOT, "privacy.html"), "utf8")));
+
+// Parked (Andy, 2026-12-21): the live page ships with fantasy switched off.
+check("fantasy is parked on the live page: FANTASY_ON is false", /\nvar FANTASY_ON=false;\n/.test(block("fantasy")));
+{
+  const ctx = makeCtx({ EVENTS: UPCOMING, parked: true });
+  await ctx.roomsLoad(); ctx.openFantasy("r1"); await settle();
+  check("…an old way in says it's off and opens nothing, reading no drafts",
+    ctx.__toasts.includes("Fantasy leagues are off for now") && !ctx.__els.fantasyBg?.classList.contains("open") && rpcs(ctx, "fantasy_draft").length === 0 &&
+    !ctx.__calls.some((c) => /fantasy_(picks|leagues|queue)/.test(c.url)));
+  ctx.__els.lbFantasyBtn = { hidden: true }; ctx._curRoom = () => ({ id: "r1" }); ctx._syncFantasyBtn();
+  check("…the 🏟️ button on League stays hidden even with a room selected", ctx.__els.lbFantasyBtn.hidden === true);
+}
+check("…the room screen's Fantasy row waits for FANTASY_ON", /if\(typeof openFantasy==="function"&&typeof FANTASY_ON!=="undefined"&&FANTASY_ON\)\{\n {4}var fzs=_rmSec\("Fantasy league"\)/.test(html));
+check("…and What's New keeps its fantasy news out while it's parked", /feature:"fantasy"[\s\S]*feature:"fantasy"/.test(html) && /e\.feature==="fantasy"&&!\(typeof FANTASY_ON!=="undefined"&&FANTASY_ON\)/.test(html));
 
 if (failures) { console.error(`\ncheck:fantasy — ${failures} failure(s)`); process.exit(1); }
 console.log("\ncheck:fantasy — the draft holds in the database, scores from scoring.js, and the sheet fails closed.");
