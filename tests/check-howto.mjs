@@ -93,10 +93,11 @@ else {
     const st = await page.evaluate(async () => {
       await Promise.all(document.getElementById("howto-panel").getAnimations().map((x) => x.finished.catch(() => {})));
       const p = document.getElementById("howto-panel").getBoundingClientRect(), b = document.getElementById("howto-body"), g = document.getElementById("howto-go").getBoundingClientRect();
-      return { title: document.getElementById("howto-heading").textContent, steps: document.querySelectorAll("#howto-body .ht-step").length, go: document.getElementById("howto-go").textContent,
+      return { title: document.getElementById("howto-heading").textContent, steps: document.querySelectorAll("#howto-body .ht-step").length, folded: [...document.querySelectorAll("#howto-body details")][0].textContent, go: document.getElementById("howto-go").textContent,
         fits: p.left >= 0 && p.right <= innerWidth && p.top >= 0 && g.bottom <= innerHeight, wide: b.scrollWidth <= b.clientWidth, focus: document.activeElement?.id };
     });
-    check("it says welcome, shows the five steps, and its button is on screen", /Welcome/.test(st.title) && st.steps === 5 && st.go === "Make my first pick" && st.fits && st.wide, JSON.stringify(st));
+    check("it says welcome, shows three steps, and its button is on screen", /Welcome/.test(st.title) && st.steps === 3 && st.go === "Make my first pick" && st.fits && st.wide, JSON.stringify(st));
+    check("…with locks and underdogs one tap below them", /Lock your surest calls/.test(st.folded) && /Trust an underdog/.test(st.folded), st.folded);
     check("…with focus on that button", st.focus === "howto-go");
     await page.click("#howto-go");
     check("the button leads to the first pick", !(await isOpen(page, "howto-overlay")) && await isOpen(page, "fcg-overlay"));
@@ -119,6 +120,7 @@ else {
     await page.evaluate(() => { window.openMoreMenu(); document.getElementById("howtoBtn").click(); });
     check("Menu → How to play opens it any time", await isOpen(page, "howto-overlay") && !(await isOpen(page, "moreMenu"))
       && await page.evaluate(() => document.getElementById("howto-heading").textContent === "How to play" && document.getElementById("howto-go").textContent === "Got it"));
+    check("…with all five steps", await page.evaluate(() => document.querySelectorAll("#howto-body .ht-step").length) === 5);
     await page.keyboard.press("Escape");
     check("Escape closes it", !(await isOpen(page, "howto-overlay")));
     check("no page errors", errors.length === 0, errors.join("\n"));

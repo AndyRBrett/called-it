@@ -89,6 +89,7 @@ other.
 | `npm run check:rehearsal` | the pieces each passing alone but not together: a pick, lock, reminder, result push, dropped bout or morning-after score going wrong somewhere in one whole card |
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
+| `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
 | `npm run check:guide` | FightBot's app guide stating a scoring rule scoring.js doesn't, sending people to a button that's gone, drifting onto Grok, or taking unbounded input |
@@ -1671,6 +1672,28 @@ else's call null until a card in that season has begun (`card_bells`), and
 `call_season` refuses changes from then. On League under the season bar until
 you've called, in with the race after that. No points. `check:mystery` holds
 both. In 0014's lists and `privacy.html` (re-apply 0014 with 0043). No spend.
+
+## Playing alone, and finding your way
+
+**Beat FightBot** (`// beat-bot:start … :end`): FightBot takes the favorite in
+every fight *you* picked, so three picks are as fair a match as thirteen. Your
+side is `boardStandings` for that card, its side one point per winning favorite
+off the closing line `_findFightResult` returns. A card with no line on record
+(before December 2026) isn't counted. Derived on the phone, stored nowhere, and
+never in the standings. The home strip and the League card show only while
+there's nobody else to play (`bbAlone`); the recap and My Cards show it to all.
+
+**The plain read** (`// quick-read:start`): who's favored and up to two things
+each fighter has going for them, in Quick Pick and on the first pick. It only
+rewords numbers the tape already shows. No model call.
+
+**The search box finds the app too** (`// app-search:start`): a new place in the
+app goes in `APP_PLACES` with the words people would type for it.
+
+**The welcome shows three steps** (`openHowTo(true)`); the ones marked `later`
+fold under "Two ways to score more". Menu → How to play still shows all five.
+
+`check:newcomer` holds all of it but the welcome, which is `check:howto`'s.
 
 ## Sim Showdown (0037, 0038)
 
