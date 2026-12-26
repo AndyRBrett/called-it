@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # Published. A directory ships whole: sounds/ names its files at runtime
 # (sounds/season-<month>.mp3), lab/ holds the Lab's modules and card art,
 # season-art/ the 2027 season badges, Hall trophy,
-# sim-art/ the Fight Sim badge.
+# sim-art/ the Fight Sim badge, landing/ the opening screen's stickers.
 SITE = {
     # pages
     "index.html", "lab.html", "privacy.html", "terms.html", "support.html",
@@ -41,7 +41,7 @@ SITE = {
     # install / icons
     "manifest.json", "icon-192-v5.png", "icon-512-v5.png", "apple-touch-icon-180-v2.png",
     # assets
-    "fonts", "sounds", "lab", "season-art", "sim-art",
+    "fonts", "sounds", "lab", "season-art", "sim-art", "landing",
 }
 
 # Not published, each for a reason. Server functions read the committed files

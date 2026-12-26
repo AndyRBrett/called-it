@@ -53,11 +53,11 @@ const isNew = (keys) => {
 check("a phone with none of the app's keys is new, before any other script runs", isNew([]) && isNew(["dnd-theme", "other"]));
 check("…and one with any of them is not", !isNew(["ufc_theme"]) && !isNew(["dnd-theme", "ufc_sb_session"]));
 check("the welcome catches them up on What's New and never comes back",
-  /removeItem\(HOWTO_NEW_KEY\)[\s\S]*setItem\(WHATS_NEW_SEEN_KEY,WHATS_NEW\[WHATS_NEW\.length-1\]\.id\)/.test(fn("openHowTo")));
+  /removeItem\(HOWTO_NEW_KEY\)[\s\S]*setItem\(WHATS_NEW_SEEN_KEY,WHATS_NEW\[WHATS_NEW\.length-1\]\.id\)/.test(fn("_htSeen")) && /_htSeen\(\)/.test(fn("closeLanding")));
 {
   const cw = fn("checkWhatsNew");
-  check("the welcome waits for an open sheet or a tapped notification, like What's New", cw.indexOf("_anyOverlayOpen()") > 0 && cw.indexOf("_anyOverlayOpen()") < cw.indexOf("openHowTo(true)"));
-  check("an invite link goes first, but not for ever", /if\(joining&&_wnJoinWaits\+\+<8\)/.test(cw) && cw.indexOf("joining&&") < cw.indexOf("openHowTo(true)"));
+  check("the welcome waits for an open sheet or a tapped notification, like What's New", cw.indexOf("_anyOverlayOpen()") > 0 && cw.indexOf("_anyOverlayOpen()") < cw.indexOf("openLanding()"));
+  check("an invite link goes first, but not for ever", /if\(joining&&_wnJoinWaits\+\+<8\)/.test(cw) && cw.indexOf("joining&&") < cw.indexOf("openLanding()"));
 }
 check("it is a real overlay (Escape closes it, other popups wait for it)", /\["howto-overlay",function\(\)\{closeHowTo\(\);\}\]/.test(html));
 
@@ -87,8 +87,9 @@ else {
   const isOpen = (page, id) => page.evaluate((i) => document.getElementById(i).classList.contains("open"), id);
   try {
     const { ctx, page, errors } = await open(null);
-    await page.waitForFunction(() => document.getElementById("howto-overlay").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
-    check("first ever open: the welcome, not the changelog", await isOpen(page, "howto-overlay") && !(await isOpen(page, "wn-overlay")));
+    await page.waitForFunction(() => document.getElementById("landing").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
+    check("first ever open: the opening screen, not the changelog", await isOpen(page, "landing") && !(await isOpen(page, "wn-overlay")));
+    await page.getByRole("button", { name: "How it works" }).click();
     // Measured once it has slid up, not on the way.
     const st = await page.evaluate(async () => {
       await Promise.all(document.getElementById("howto-panel").getAnimations().map((x) => x.finished.catch(() => {})));
@@ -114,7 +115,7 @@ else {
     check("“Call how a fight ends” opens a fight already picked, with How: showing", how.open && how.f1 === how.want && /How/.test(how.how), JSON.stringify(how));
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(2600);
-    check("the second open is quiet: no welcome, no changelog", !(await isOpen(page, "howto-overlay")) && !(await isOpen(page, "wn-overlay")));
+    check("the second open is quiet: no welcome, no changelog", !(await isOpen(page, "landing")) && !(await isOpen(page, "howto-overlay")) && !(await isOpen(page, "wn-overlay")));
     await page.evaluate(() => window.startCardClose());
     check("the list goes away for good on its X", await page.evaluate(() => { window.startCardSync(); return document.getElementById("startCard").hidden; }));
     await page.evaluate(() => { window.openMoreMenu(); document.getElementById("howtoBtn").click(); });
@@ -128,7 +129,7 @@ else {
 
     const old = await open({ ufc_name: "🥊 Andy" });
     await old.page.waitForFunction(() => document.getElementById("wn-overlay").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
-    check("a phone that already had the app still gets What's New", await isOpen(old.page, "wn-overlay") && !(await isOpen(old.page, "howto-overlay")));
+    check("a phone that already had the app still gets What's New", await isOpen(old.page, "wn-overlay") && !(await isOpen(old.page, "landing")) && !(await isOpen(old.page, "howto-overlay")));
     await old.ctx.close();
   } finally { await browser.close(); server.close(); }
 }
