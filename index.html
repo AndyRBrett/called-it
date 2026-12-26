@@ -336,6 +336,59 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .fcg-read{font:400 14px/1.45 var(--font-body);color:var(--text);margin:12px 0 0}
 .fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
 .fcg-acts{margin-top:14px;display:flex;flex-direction:column}
+/* landing:start  The first screen a new player sees. Always a dark arena, whatever
+   the theme: --ld-a is the light in it, --ld-h what's hot at its center. */
+#landing{--ld-a:229,40,48;--ld-h:255,120,90;display:none;position:fixed;inset:0;z-index:420;background:#07070a;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
+body[data-theme="silver"] #landing{--ld-a:70,160,255;--ld-h:205,238,255;background:#04080f}
+body[data-theme="fire"] #landing{--ld-a:255,106,26;--ld-h:255,205,90}
+body[data-theme="usa"] #landing{--ld-a:60,110,255;--ld-h:255,120,120}
+body[data-theme="neon"] #landing{--ld-a:22,224,207;--ld-h:190,255,240}
+body[data-theme="noche"] #landing{--ld-a:216,140,40;--ld-h:255,220,150}
+#landing.open,.ld-boot #landing,#landing.bye{display:block}
+/* If the script never comes, the cover lifts by itself. */
+.ld-boot #landing:not(.open):not(.bye){animation:ldLift 0s 6s forwards}
+#landing.bye{pointer-events:none;animation:ldBye .42s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes ldLift{to{visibility:hidden}}
+@keyframes ldBye{to{opacity:0;transform:scale(1.35)}}
+#ld-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 20px max(14px,env(safe-area-inset-bottom,0px));outline:none}
+#ld-in canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ld-beam{position:absolute;left:50%;top:-6%;width:150vmax;height:112%;margin-left:-75vmax;transform-origin:50% 0;pointer-events:none;opacity:0;background:conic-gradient(from 166deg at 50% 0,transparent,rgba(var(--ld-h),.42) 14deg,transparent 28deg);-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.4) 45%,transparent 74%);mask-image:linear-gradient(#000,rgba(0,0,0,.4) 45%,transparent 74%);transform:rotate(27deg)}
+.ld-beam.b{transform:rotate(-27deg)}
+.ld-stage{flex:1 1 0;min-height:150px;position:relative;touch-action:none}
+#ld-hit{position:absolute;left:50%;bottom:4px;width:min(42vw,172px);aspect-ratio:346/301;margin-left:calc(min(42vw,172px)/-2);border:0;border-radius:46%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+#landing.noart #ld-hit{background:radial-gradient(circle at 40% 30%,#ff6a6a,#d3121f 60%,#7d0610);border-radius:50%}
+.ld-words{position:relative;flex:none;width:100%;max-width:440px;margin:0 auto;text-align:center}
+#ld-h{font:700 clamp(29px,min(9.4vw,5.1vh),44px)/1.06 'Barlow Condensed',var(--font-body);letter-spacing:.2px;margin:0 0 clamp(12px,2.6vh,26px);color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.ld-l{display:block}
+#ld-h s{position:relative;text-decoration:none;color:rgba(255,255,255,.62);margin-right:.08em;display:inline-block}
+#ld-h s::after{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:.13em;border-radius:1em;background:rgb(var(--ld-h));transform:rotate(-4deg)}
+#ld-h b{font-weight:700;color:rgb(var(--ld-h));display:inline-block;white-space:nowrap}
+.ld-pill{display:block;width:100%;min-height:56px;border:0;border-radius:28px;background:#fff;color:#0b0b0e;font:700 18px var(--font-body);cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 44px rgba(var(--ld-a),.5)}
+.ld-pill:active{transform:scale(.97)}
+.ld-alts{display:flex;justify-content:center;gap:10px;margin-top:4px}
+.ld-alts button,.ld-in{min-height:44px;padding:0 12px;border:0;background:none;color:rgba(255,255,255,.86);font:600 15px var(--font-body);cursor:pointer}
+.ld-in{position:absolute;z-index:1;right:12px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.1);top:calc(env(safe-area-inset-top,0px) + 8px)}
+@media (max-height:520px) and (min-width:560px){#ld-in{flex-direction:row;align-items:center;gap:24px}.ld-stage{align-self:stretch}#ld-hit{width:120px;margin-left:-60px}.ld-words{flex:1 1 0;margin:0}#ld-h{font-size:min(9vh,4.6vw)}}
+@media (prefers-reduced-motion:no-preference){
+  #landing.go .ld-beam{animation:ldBeam 9s ease-in-out .1s infinite alternate}
+  #landing.go .ld-beam.b{animation-name:ldBeamB}
+  #landing.go #ld-tw{animation:ldTw 2.6s ease-in-out infinite alternate}
+  #landing.go .ld-l{animation:ldUp .5s cubic-bezier(.2,1.2,.3,1) both 1.05s}
+  #landing.go .ld-l:nth-child(2){animation-delay:1.2s}#landing.go .ld-l:nth-child(3){animation-delay:1.35s}
+  #landing.go #ld-h s::after{animation:ldCut .22s ease-out 1.95s both;transform-origin:0 50%}
+  #landing.go #ld-h s{animation:ldFade .3s 1.95s both}
+  #landing.go #ld-h b{animation:ldSlam .34s cubic-bezier(.2,1.5,.4,1) 2.15s both}
+  #landing.go .ld-pill,#landing.go .ld-alts{animation:ldUp .45s ease-out .55s both}
+}
+@media (prefers-reduced-motion:reduce){.ld-beam{opacity:.55}#landing.bye{animation-duration:.01s}}
+@keyframes ldBeam{from{opacity:.9;transform:rotate(34deg)}to{opacity:.6;transform:rotate(12deg)}}
+@keyframes ldBeamB{from{opacity:.6;transform:rotate(-14deg)}to{opacity:.9;transform:rotate(-36deg)}}
+@keyframes ldTw{from{opacity:.15}to{opacity:1}}
+@keyframes ldUp{from{opacity:0;transform:translateY(26px)}}
+@keyframes ldCut{from{transform:rotate(-4deg) scaleX(0)}}
+@keyframes ldFade{from{color:#fff}}
+@keyframes ldSlam{from{opacity:0;max-width:0;transform:scale(2.4) rotate(-8deg)}35%{opacity:1;max-width:1.6em}to{max-width:1.6em}}
+/* landing:end */
 #howto-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #howto-overlay.open{display:flex}
 #howto-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 18px;animation:slideUp .25s ease-out;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column}
@@ -2683,6 +2736,10 @@ try{
   var _fresh=true;
   for(var _i=0;_i<localStorage.length;_i++)if(localStorage.key(_i).indexOf("ufc_")===0){_fresh=false;break;}
   if(_fresh)localStorage.setItem("ufc_new_player","1");
+  // Their first paint is the opening screen (// landing:start), not a flash of
+  // the home page. Someone sent here by a link goes where the link goes.
+  if(/^\?intro\b/.test(location.search)||(localStorage.getItem("ufc_new_player")==="1"&&!location.search&&!location.hash&&!localStorage.getItem("ufc_room_join")))
+    document.documentElement.classList.add("ld-boot");
 }catch(e){}
 </script>
 <script>
@@ -2772,6 +2829,21 @@ document.body.setAttribute("data-theme",_t);
 if(_t==="seasonal")document.body.setAttribute("data-season",
   ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"][new Date().getMonth()]);
 }catch(e){}</script>
+<!-- landing:start The first thing a new player sees (// landing:start). Up here so it covers
+     the page from the first paint; html.ld-boot shows it before the script is ready. -->
+<div id="landing"><div id="ld-in" role="dialog" aria-modal="true" aria-labelledby="ld-h">
+  <canvas id="ld-bg" aria-hidden="true"></canvas><canvas id="ld-tw" aria-hidden="true"></canvas>
+  <div class="ld-beam" aria-hidden="true"></div><div class="ld-beam b" aria-hidden="true"></div>
+  <canvas id="ld-cv" aria-hidden="true"></canvas>
+  <button type="button" class="ld-in" onclick="ldGo('signin')">Sign in</button>
+  <div class="ld-stage"><button type="button" id="ld-hit" aria-label="Press the big red button" onclick="ldPress()"></button></div>
+  <div class="ld-words">
+    <h1 id="ld-h"><span class="ld-l">Pick the fights</span> <span class="ld-l"><s aria-hidden="true">Guess</s> <b>Call</b> the finish</span> <span class="ld-l">Own the group chat</span></h1>
+    <button type="button" class="ld-pill" id="ld-go" onclick="ldGo('pick')">Make my first pick</button>
+    <div class="ld-alts"><button type="button" onclick="ldGo('look')">Look around first</button><button type="button" onclick="ldGo('how')">How it works</button></div>
+  </div>
+</div></div>
+<!-- landing:end -->
 <!-- UFC Noche ornament sprite, trimmed from design/noche-reference/noche-assets.svg
      (calavera + papel-picado banner + their shared marigold motif). Hidden;
      referenced by <use> from .logo-noche/.lb-noche and by url(#...) from
@@ -4624,7 +4696,7 @@ var _scrollY=0;
 // the page scroll away behind them, and closing a fighter over League let go of
 // the page under League. The value names a sheet that has no heading of its own
 // wired up. A new sheet: add its id here.
-var SHEETS={aiConsentBg:"",botModal:"",creditsBg:"","fcg-overlay":"","howto-overlay":"",picksSheet:"",reportBg:"",safetyBg:"",
+var SHEETS={landing:"",aiConsentBg:"",botModal:"",creditsBg:"","fcg-overlay":"","howto-overlay":"",picksSheet:"",reportBg:"",safetyBg:"",
   "wr-overlay":"","mc-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
   wheelSheet:"Wheel",chalSheet:"Challenges",parlayModal:"Parlay Picks",cmpBg:"Matchup",shareBg:"Share my picks",statsModal:"Fighter",delBg:"Delete account",
   acctBg:"Account",termsBg:"",notifBg:"",fantasyBg:"",roomBg:"",mfBg:"",inviteBg:"",nmBg:"Your name","install-overlay":"Add to Home Screen",moreMenu:""};
@@ -6792,6 +6864,7 @@ var APP_PLACES=[
   {t:"Year Wrapped",d:"Your year of picks",w:"year wrapped recap",go:function(){openWrapped();}},
   {t:"Room Playback",d:"The room's year, as a story",w:"room playback story year",go:function(){openPlayback();}},
   {t:"How to play",d:"Points, locks and the words you'll see",w:"how to play help rules points scoring underdog lock method ko tko submission decision odds meaning when",go:function(){openHowTo(false);}},
+  {t:"Opening screen",d:"Watch it again",w:"opening screen intro landing welcome animation big red button replay",go:function(){openLanding();}},
   {t:"Ask FightBot",d:"Ask anything",w:"fightbot ask question chat bot ai help",go:function(){openBot("Home");}},
   {t:"Notifications",d:"Choose what reaches you",w:"notifications alerts push reminders mute",go:function(){openNotifSheet();}},
   {t:"Theme",d:"Change the colors",w:"theme colors dark light mode look",go:function(){openMoreMenu();toggleThemeList(true);}},
@@ -11221,6 +11294,8 @@ var WHATS_NEW=[
    desc:"Pick buttons are bigger, the page stays put behind a pop-up, and there's a quarter less to download when you open the app."}
   ,{id:"2026-12-25-beat-fightbot",emoji:"🤖",title:"Beat FightBot",
     desc:"A rival on every card, even with no friends here yet: it takes the favorite in every fight you pick. Quick Pick now says in plain words who's favored and why, and 🔍 finds any part of the app."}
+  ,{id:"2026-12-26-opening-screen",emoji:"🔴",title:"Press the big red button",
+    desc:"New players now land on an opening screen that goes off with a bang. You missed it? Tap 🔍, type opening and watch it. Press the button again, or drag to spin."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -11376,7 +11451,7 @@ function checkWhatsNew(){
   if(fresh){
     // Capped: someone who closes the invite's sign-in still gets the welcome.
     if(joining&&_wnJoinWaits++<8){_wnRetry=setTimeout(checkWhatsNew,1500);return;}
-    openHowTo(true);return;
+    openLanding();return;
   }
   var seen=null;
   try{seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(e){}
@@ -15536,6 +15611,18 @@ function _htFold(title,rows,note){
   });
   return d;
 }
+// Welcomed: from here What's New tells them about what ships after today, and
+// the home screen keeps a short list of first things to do. A replay by someone
+// who has had the app a while changes nothing.
+function _htSeen(){
+  if(!_htNew())return;
+  try{
+    localStorage.removeItem(HOWTO_NEW_KEY);
+    localStorage.setItem(HOWTO_START_KEY,"1");
+    localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);
+  }catch(e){}
+  startCardSync();
+}
 function openHowTo(welcome){
   _htWelcome=!!welcome;
   var ov=document.getElementById("howto-overlay"),body=document.getElementById("howto-body"),acts=document.getElementById("howto-acts");
@@ -15568,16 +15655,6 @@ function openHowTo(welcome){
   }
   _htPrevFocus=document.activeElement;
   ov.classList.add("open");
-  if(welcome){
-    // Seen: from here What's New tells them about what ships after today, and
-    // the home screen keeps a short list of first things to do.
-    try{
-      localStorage.removeItem(HOWTO_NEW_KEY);
-      localStorage.setItem(HOWTO_START_KEY,"1");
-      localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);
-    }catch(e){}
-    startCardSync();
-  }
   try{go.focus({preventScroll:true});}catch(e){}
 }
 function closeHowTo(){
@@ -16288,6 +16365,180 @@ function roomTapeEl(rows,room,belt,ev){
   catch(e){console.warn("[tape]",e);return null;}
 }
 // rooms:end
+
+// landing:start
+// 🔴 The opening screen. A new player lands in a dark arena with one big red
+// button; it goes off and the stickers burst out of it and stay in orbit. It
+// takes the welcome sheet's place (three steps in a list), so it is no extra
+// step: its headline is those three steps, and "How it works" still opens them.
+// Seen once, by a phone that has never had the app. ?intro in the address, or
+// "opening" in the search box, plays it again. Tap the button for another
+// burst, drag to spin. All the art is ours: scripts/landing-art draws it into
+// landing/stickers.webp, which only this screen downloads.
+var LD_SRC="landing/stickers.webp?v=1";
+var LD_ART={btn_up:[0,0,346,301],btn_down:[350,0,346,301],glove:[700,0,218,300],phone:[922,0,185,290],corn:[0,305,200,270],finger:[204,305,162,265],bot:[370,305,252,265],tv:[626,305,221,260],bell:[851,305,199,250],watch:[1054,305,195,240],score:[0,579,198,235],lock:[202,579,195,230],horn:[401,579,255,225],crown:[660,579,235,221],belt:[899,579,330,182],steak:[0,818,235,182],b5:[239,818,210,170],b3:[453,818,235,159],b1:[692,818,245,146],b4:[941,818,260,125],b2:[0,1004,250,123]};
+// From just over the button to the top of the cloud, biggest pieces low and high.
+var LD_ORDER=["b1","steak","watch","corn","b4","lock","glove","score","b2","horn","phone","bell","b5","belt","tv","b3","crown","bot","finger"];
+var LD_TURN=2.39996;   // the golden angle: no two neighbors line up
+var _ld=null,_ldImg=null,_ldDim=null;
+function _ldStill(){try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return false;}}
+function _ldInk(n,a){return "rgba("+(getComputedStyle(document.getElementById("landing")).getPropertyValue(n).trim()||"229,40,48")+","+a+")";}
+function _ldBack(x){x=Math.max(0,Math.min(1,x))-1;return 1+2.7*x*x*x+1.7*x*x;}   // past the mark, then back to it
+// 0 in the button, 1 in its place, a little past it on the way.
+function _ldSpring(u){return u<=0?0:u>1.6?1:1-Math.exp(-4.6*u)*(Math.cos(7.2*u)+.64*Math.sin(7.2*u));}
+function _ldSize(){
+  var L=_ld,el=document.getElementById("landing");if(!L)return;
+  L.w=el.clientWidth;L.h=el.clientHeight;
+  var h=document.getElementById("ld-hit").getBoundingClientRect(),o=el.getBoundingClientRect(),top=(parseFloat(getComputedStyle(document.getElementById("ld-in")).paddingTop)||0)+64;
+  L.bw=h.width;L.bx=h.left-o.left+h.width/2;L.by=h.top-o.top+h.height/2;
+  L.top=top;L.r=Math.min(L.w*.36,210,(L.by-top)*.66);
+  L.sc=Math.max(.42,Math.min(1.3,L.r/140,(L.by-top)/360));
+  [L.cv,L.bg,L.tw].forEach(function(c,i){var d=i?1:L.dpr;c.width=Math.round(L.w*d);c.height=Math.round(L.h*d);});
+  _ldArena();if(L.still)_ldDraw(9);
+}
+// The room behind it: a glow on the floor and a crowd holding up its phones.
+// Drawn once; the half that twinkles is a second sheet the browser fades.
+function _ldArena(){
+  var L=_ld,g=L.bg.getContext("2d"),t=L.tw.getContext("2d"),w=L.w,h=L.h,y=L.by,i;
+  var r=g.createRadialGradient(L.bx,y,0,L.bx,y,Math.max(w,h*.6)*.8);
+  r.addColorStop(0,_ldInk("--ld-a",.62));r.addColorStop(.35,_ldInk("--ld-a",.22));r.addColorStop(1,_ldInk("--ld-a",0));
+  g.fillStyle=r;g.fillRect(0,0,w,h);
+  var seed=7,rnd=function(){seed=(seed*16807)%2147483647;return seed/2147483647;};
+  // Rows of a bowl: closer rows are lower, wider apart and brighter.
+  for(i=0;i<Math.min(1300,w*2.6);i++){
+    var k=Math.pow(rnd(),1.5),x=rnd()*w,dx=(x-L.bx)/w,yy=y-h*.2+k*h*.23-dx*dx*h*(.34-.2*k),c=rnd()<.55?g:t,s=.55+k*1.5*rnd();
+    c.globalAlpha=(.3+.7*rnd())*(.4+.6*k);c.fillStyle=rnd()<.22?_ldInk("--ld-h",1):"#fff";
+    c.beginPath();c.arc(x,yy,s,0,7);c.fill();
+  }
+  g.globalAlpha=t.globalAlpha=1;
+  r=g.createLinearGradient(0,y+h*.02,0,h);r.addColorStop(0,"rgba(5,5,8,0)");r.addColorStop(.22,"rgba(5,5,8,.72)");r.addColorStop(1,"rgba(5,5,8,.9)");
+  g.fillStyle=r;g.fillRect(0,y+h*.02,w,h);
+  r=g.createRadialGradient(L.bx,y+L.bw*.36,0,L.bx,y+L.bw*.36,L.bw);r.addColorStop(0,_ldInk("--ld-h",.5));r.addColorStop(1,_ldInk("--ld-a",0));
+  g.save();g.translate(0,(y+L.bw*.36)*.72);g.scale(1,.28);g.fillStyle=r;g.fillRect(0,0,w,h*4);g.restore();
+}
+function _ldSprite(n,x,y,k,rot,dim){
+  var a=LD_ART[n],c=_ld.c,w=a[2]*k,h=a[3]*k;
+  c.save();c.translate(x,y);if(rot)c.rotate(rot);
+  c.drawImage(_ldImg,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);
+  if(dim>.04&&_ldDim){c.globalAlpha=dim;c.drawImage(_ldDim,a[0]/2,a[1]/2,a[2]/2,a[3]/2,-w/2,-h/2,w,h);}
+  c.restore();
+}
+// Where each sticker is, t seconds after the button went off.
+function _ldPlace(i,t){
+  var L=_ld,n=LD_ORDER.length,f=i/(n-1),d=L.still?0:i*.028+(i%3)*.03;
+  var p=L.still?1:L.suck?Math.pow(Math.max(0,1-(L.now-L.suck)/.24),2):_ldSpring(t-d);
+  var a=i*LD_TURN+L.spin,r=L.r*(.42+.62*Math.sqrt(f)),z=Math.sin(a),span=L.by-L.top-L.bw*.5;
+  var x=L.bx+Math.cos(a)*r,y=L.by-L.bw*.44-span*(.04+.92*f)+z*r*.17+(L.still?0:Math.sin(L.now*1.1+i*1.7)*4);
+  var pop=L.pop===i?Math.sin(Math.min(1,(L.now-L.popAt)/.42)*Math.PI)*.22:0;
+  return {n:LD_ORDER[i],z:z,p:p,x:L.bx+(x-L.bx)*p,y:L.by+(y-L.by)*p-(L.still?0:Math.sin(Math.min(1,Math.max(0,p))*Math.PI)*18),
+    k:.40*L.sc*(1+.24*z+pop)*(L.still||L.suck?p:_ldBack((t-d)/.34)),
+    rot:((i*37)%25-12)/57+(L.still?0:Math.sin(L.now*.8+i)*.05+(1-p)*(i%2?2.6:-2.6)),dim:Math.max(0,-z)*.5};
+}
+function _ldDraw(t){
+  var L=_ld,c=L.c;c.setTransform(L.dpr,0,0,L.dpr,0,0);c.clearRect(0,0,L.w,L.h);
+  // Sparks drift up; in Ice Cold it snows.
+  if(!L.lite)for(var e=0;e<26;e++){
+    var ey=(e*97.3+L.now*(14+e%5*6))%(L.h*.8),ex=(e*61.7%L.w)+Math.sin(L.now*.6+e)*14;
+    c.globalAlpha=(.25+.5*(e%3)/2)*(1-ey/(L.h*.8));c.fillStyle=e%3?L.hot.replace("$",1):"#fff";
+    c.beginPath();c.arc(ex,L.ice?ey:L.h*.8-ey,.8+e%4*.5,0,7);c.fill();
+  }
+  c.globalAlpha=1;
+  if(!_ldImg)return;
+  if(!L.still&&t>=0&&t<.34){var q=(1-t/.34)*7;c.translate(Math.sin(t*91)*q,Math.cos(t*77)*q);}
+  var all=[];if(t>=0)for(var i=0;i<LD_ORDER.length;i++){var o=_ldPlace(i,t);if(o.k>.01)all.push(o);}
+  all.sort(function(a,b){return a.z-b.z;});
+  var each=function(o){_ldSprite(o.n,o.x,o.y,o.k,o.rot,o.dim);};
+  all.filter(function(o){return o.z<0;}).forEach(each);
+  // The button lands, waits a beat, goes down.
+  var land=L.still?1:Math.min(1,Math.max(0,(L.now-.08)/.34)),down=(t>=-.09&&t<.16)||L.suck,bk=L.bw/LD_ART.btn_up[2];
+  if(land>0){c.globalAlpha=Math.min(1,land*3);_ldSprite(down?"btn_down":"btn_up",L.bx,L.by-(1-_ldBack(land))*L.h*.28,bk*(1+(1-land)*.5),0,0);c.globalAlpha=1;}
+  if(!L.still&&t>=0&&t<.75){   // the shock: a flash and two rings, flat like the floor
+    var u=t/.75,fl=Math.max(0,1-t/.2);
+    if(fl){var g=c.createRadialGradient(L.bx,L.by,0,L.bx,L.by,L.w*.9);g.addColorStop(0,"rgba(255,255,255,"+.85*fl+")");g.addColorStop(.3,L.hot.replace("$",.5*fl));g.addColorStop(1,L.hot.replace("$",0));c.fillStyle=g;c.fillRect(-20,-20,L.w+40,L.h+40);}
+    for(var j=0;j<2;j++){var v=Math.max(0,u-j*.16),R=(1-Math.pow(1-v,3))*L.w*.85;if(!v)continue;c.strokeStyle=L.hot.replace("$",.8*(1-v));c.lineWidth=(1-v)*9+.5;c.beginPath();c.ellipse(L.bx,L.by+6,R+L.bw*.3,(R+L.bw*.3)*.4,0,0,7);c.stroke();}
+  }
+  all.filter(function(o){return o.z>=0;}).forEach(each);
+  if(!L.still&&!L.lite&&t>0&&t<2.4)L.bits.forEach(function(b){
+    var y=L.by+b.vy*t+330*t*t,x=L.bx+b.vx*t*(1-t*.16);if(y>L.h+20)return;
+    c.save();c.globalAlpha=Math.min(1,(2.4-t)*1.6);c.translate(x,y);c.rotate(b.r+t*b.s);c.scale(1,Math.cos(t*b.s*1.7));c.fillStyle=b.c;c.fillRect(-b.w/2,-b.h/2,b.w,b.h);c.restore();
+  });
+}
+function _ldBits(){
+  var out=[],col=[_ldInk("--ld-a",1),"#fff",_ldInk("--ld-h",1),"#ffc531"];
+  for(var i=0;i<54;i++){var a=-Math.PI/2+(Math.random()-.5)*2.3,v=260+Math.random()*460;out.push({vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,s:(Math.random()-.5)*16,w:5+Math.random()*6,h:4+Math.random()*9,c:col[i%4]});}
+  return out;
+}
+function _ldTick(ms){
+  var L=_ld;if(!L)return;
+  L.raf=requestAnimationFrame(_ldTick);
+  var dt=Math.min(.05,(ms-(L.ms||ms))/1000);
+  // A phone that can't keep up gets fewer pixels and no confetti, not a stutter.
+  if(L.ms&&L.now>1.2&&L.n<90){L.sum+=ms-L.ms;if(++L.n===45&&L.sum/45>27&&!L.lite){L.lite=true;L.dpr=1;_ldSize();L.n=90;}}
+  L.ms=ms;
+  if(!_ldImg&&!L.noart)return _ldDraw(-1);      // the clock starts when the art is here
+  L.now+=dt;
+  if(!L.drag){L.vel+=(.3-L.vel)*Math.min(1,dt*1.5);L.spin+=L.vel*dt;}
+  if(L.suck&&L.now-L.suck>.26){L.suck=0;L.at=L.now+.05;L.spin+=1.1;L.bits=_ldBits();}
+  if(L.now>L.popAt+2.6){L.popAt=L.now;do{L.pop=Math.floor(Math.random()*LD_ORDER.length);}while(!/^b\d/.test(LD_ORDER[L.pop]));}
+  _ldDraw(L.suck?9:L.now-L.at);
+}
+function ldPress(){
+  var L=_ld;if(!L||L.still||L.suck||L.now-L.at<.5)return;
+  L.suck=L.now;if(navigator.vibrate)try{navigator.vibrate(18);}catch(e){}
+}
+function openLanding(){
+  var el=document.getElementById("landing");if(!el||_ld)return;
+  document.documentElement.classList.remove("ld-boot");
+  var cv=document.getElementById("ld-cv"),still=_ldStill();
+  _ld={cv:cv,c:cv.getContext("2d"),bg:document.getElementById("ld-bg"),tw:document.getElementById("ld-tw"),dpr:Math.min(2,window.devicePixelRatio||1),
+    still:still,now:0,at:.72,spin:still?2.75:.4,vel:2.4,suck:0,pop:-1,popAt:1.4,n:0,sum:0,bits:[]};
+  el.classList.remove("bye","noart");el.classList.add("open");
+  document.getElementById("ld-go").textContent=Object.keys(preds).length?"Let's go":"Make my first pick";
+  _ld.hot=_ldInk("--ld-h","$");_ld.ice=document.body.getAttribute("data-theme")==="silver";_ld.bits=_ldBits();
+  _ldSize();
+  void el.offsetWidth;el.classList.add("go");
+  window.addEventListener("resize",_ldSize);
+  if(!_ldImg){
+    var im=new Image();
+    im.onload=function(){
+      _ldImg=im;
+      // A darkened copy, half size, for the stickers going round the back.
+      try{var d=document.createElement("canvas");d.width=im.width>>1;d.height=im.height>>1;var x=d.getContext("2d");x.drawImage(im,0,0,d.width,d.height);x.globalCompositeOperation="source-in";x.fillStyle="#08080c";x.fillRect(0,0,d.width,d.height);_ldDim=d;}catch(e){}
+      if(_ld&&_ld.still)_ldDraw(9);
+    };
+    im.onerror=function(){if(_ld)_ld.noart=true;el.classList.add("noart");};
+    im.src=LD_SRC;
+  }else if(still)_ldDraw(9);
+  if(!still)_ld.raf=requestAnimationFrame(_ldTick);
+}
+function closeLanding(){
+  var el=document.getElementById("landing"),L=_ld;if(!L)return;
+  cancelAnimationFrame(L.raf);window.removeEventListener("resize",_ldSize);_ld=null;
+  _htSeen();
+  el.classList.remove("open");el.classList.add("bye");
+  // Phones keep a canvas's memory until it is made small.
+  setTimeout(function(){if(_ld)return;el.classList.remove("bye","go");[L.cv,L.bg,L.tw].forEach(function(c){c.width=c.height=1;});_ldImg=_ldDim=null;},460);
+  unlockScroll();
+}
+function ldGo(where){
+  var first=!Object.keys(preds).length;closeLanding();
+  if(where==="signin"){if(_sessEmail())openEditName();else openAcct();}
+  else if(where==="how")openHowTo(true);
+  else if(where==="pick"&&first)openFirstCardGuide("");
+}
+// Drag anywhere over the stickers to spin them; let go and they coast.
+(function(){
+  var s=document.querySelector("#landing .ld-stage");if(!s)return;
+  var x=0,t=0;
+  s.addEventListener("pointerdown",function(e){if(_ld){_ld.drag=true;x=e.clientX;t=e.timeStamp;}});
+  window.addEventListener("pointermove",function(e){
+    var L=_ld;if(!L||!L.drag)return;
+    var d=(x-e.clientX)*.009,dt=Math.max(8,e.timeStamp-t)/1000;x=e.clientX;t=e.timeStamp;
+    L.spin+=d;L.vel=Math.max(-7,Math.min(7,d/dt));
+  },{passive:true});
+  ["pointerup","pointercancel"].forEach(function(n){window.addEventListener(n,function(){if(_ld)_ld.drag=false;});});
+})();
+// landing:end
 
 // beat-bot-ui:start
 // On the home screen while there's nobody else to play: no room yet, or a room
@@ -23128,6 +23379,7 @@ var _escClosers=[
   ["creditsBg",function(){closePhotoCredits();}],
   ["fcg-overlay",function(){closeFirstCardGuide();}],
   ["howto-overlay",function(){closeHowTo();}],
+  ["landing",function(){closeLanding();}],
   ["picksSheet",function(){closePicksSheet();}],
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
   ["reportBg",function(){closeReport();}],
@@ -23251,6 +23503,7 @@ document.addEventListener("DOMContentLoaded",function(){
       app.textContent="Something went wrong. Please refresh the page.";
     }
   }
+  if(document.documentElement.classList.contains("ld-boot"))openLanding();
   setTimeout(checkWhatsNew, 1200);
   setTimeout(syncAllPicks, 2000);
   setTimeout(fetchCommunityPicks, 3000);
