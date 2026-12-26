@@ -66,10 +66,11 @@ else {
     // What a person can see, and tap: a control showing that text.
     const shown = (sel) => page.evaluate((s) => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, sel);
     const tap = async (text, within = "body") => { await page.locator(within).locator("button:visible, [role=button]:visible").filter({ hasText: text }).first().click(); };
-    // The welcome opens on a timer: on a slow machine it came up after this look
-    // and covered the steps, so wait for it.
-    await page.waitForSelector("#howto-overlay.open", { timeout: 10000 }).catch(() => {});
-    if (await shown("#howto-overlay")) await tap("Look around first");
+    // A fresh install lands on the opening screen. Sign in is on it, and "Look
+    // around first" leads to the steps as the notes write them.
+    await page.waitForSelector("#landing.open", { timeout: 10000 }).catch(() => {});
+    check("the opening screen offers Sign in and a way past it", await page.getByRole("button", { name: "Sign in", exact: true }).isVisible() && await page.getByRole("button", { name: "Look around first" }).isVisible());
+    await tap("Look around first");
     for (const x of ["#whatsnew-overlay"]) if (await shown(x)) await page.keyboard.press("Escape");
 
     // 1. The steps, as written.

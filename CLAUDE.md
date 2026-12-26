@@ -90,6 +90,7 @@ other.
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
+| `npm run check:landing` | the opening screen shown to someone who has had the app or came by an invite, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
 | `npm run check:guide` | FightBot's app guide stating a scoring rule scoring.js doesn't, sending people to a button that's gone, drifting onto Grok, or taking unbounded input |
@@ -454,11 +455,10 @@ title, desc}`, `id` as `YYYY-MM-DD-slug`, appended at the end so ids stay
 ascending. Never edit or remove a past entry: its `id` may already be the
 checkpoint a browser's `localStorage` (`ufc_whatsnew_seen`) is holding.
 
-**A brand-new phone gets the welcome instead** (`openHowTo(true)`, since
-2026-12-21): a tiny script ahead of every other sets `ufc_new_player` when no
-`ufc_` key exists yet, `checkWhatsNew` opens How to play in place of this popup,
-and opening it sets the checkpoint. An invite link goes first. `check:howto`
-holds it.
+**A brand-new phone gets the opening screen instead** (`openLanding()`): a tiny
+script ahead of every other sets `ufc_new_player` when no `ufc_` key exists yet,
+and leaving that screen sets the checkpoint (`_htSeen`). An invite link goes
+first. `check:landing` and `check:howto` hold it.
 
 **Any other checkpoint-less browser is shown everything, not baselined silently.**
 `seen===null` then means an existing user whose browser simply predates a given
@@ -1690,10 +1690,20 @@ rewords numbers the tape already shows. No model call.
 **The search box finds the app too** (`// app-search:start`): a new place in the
 app goes in `APP_PLACES` with the words people would type for it.
 
-**The welcome shows three steps** (`openHowTo(true)`); the ones marked `later`
-fold under "Two ways to score more". Menu → How to play still shows all five.
+**The opening screen** (`// landing:start`, `#landing`): a new phone's first
+paint. A big red button drops in, goes off, and 19 stickers orbit it on one
+canvas; the headline is the first three How to play steps. It replaced the welcome sheet, which
+"How it works" still opens (`openHowTo(true)`, three steps with the `later` two
+folded; Menu → How to play shows all five). `html.ld-boot`, set in the first
+script, shows it before anything else runs and lifts by itself if the script
+never comes. An invite link goes first. `?intro` or "opening" in 🔍 replays it,
+and a replay marks nothing as seen. App Review lands here: keep **Sign in** and
+**Look around first** on it. The art is ours, drawn by `scripts/landing-art/`
+(how to redraw it is in `atlas.py`): no fighter, no promotion's mark, no
+eight-sided ring. Only this screen downloads `landing/stickers.webp`.
 
-`check:newcomer` holds all of it but the welcome, which is `check:howto`'s.
+`check:newcomer` holds the first three, `check:landing` the opening screen and
+`check:howto` the sheet.
 
 ## Sim Showdown (0037, 0038)
 
