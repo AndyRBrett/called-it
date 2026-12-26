@@ -107,6 +107,8 @@ async function main() {
     // A phone that has had the app before: a first-ever open gets the welcome
     // instead of What's New (check:howto).
     await page.addInitScript(() => { try { localStorage.setItem("ufc_uid", localStorage.getItem("ufc_uid") || "u-tap"); } catch (e) {} });
+    // The opening screen is owed first to anyone this far behind; check:landing has that.
+    await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window._ldDue = () => false; }));
     await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
     await page.waitForTimeout(800);
 

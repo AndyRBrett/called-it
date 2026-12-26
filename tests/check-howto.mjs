@@ -53,7 +53,7 @@ const isNew = (keys) => {
 check("a phone with none of the app's keys is new, before any other script runs", isNew([]) && isNew(["dnd-theme", "other"]));
 check("…and one with any of them is not", !isNew(["ufc_theme"]) && !isNew(["dnd-theme", "ufc_sb_session"]));
 check("the welcome catches them up on What's New and never comes back",
-  /removeItem\(HOWTO_NEW_KEY\)[\s\S]*setItem\(WHATS_NEW_SEEN_KEY,WHATS_NEW\[WHATS_NEW\.length-1\]\.id\)/.test(fn("_htSeen")) && /_htSeen\(\)/.test(fn("closeLanding")));
+  /removeItem\(HOWTO_NEW_KEY\)[\s\S]*setItem\(WHATS_NEW_SEEN_KEY,WHATS_NEW\[WHATS_NEW\.length-1\]\.id\)/.test(fn("_htSeen")) && /_ldSeen\(\)/.test(fn("closeLanding")) && /_htSeen\(\)/.test(fn("_ldSeen")));
 {
   const cw = fn("checkWhatsNew");
   check("the welcome waits for an open sheet or a tapped notification, like What's New", cw.indexOf("_anyOverlayOpen()") > 0 && cw.indexOf("_anyOverlayOpen()") < cw.indexOf("openLanding()"));
@@ -127,9 +127,14 @@ else {
     check("no page errors", errors.length === 0, errors.join("\n"));
     await ctx.close();
 
+    // Behind on the news and owed the opening screen: that first, then the rest.
     const old = await open({ ufc_name: "🥊 Andy" });
+    await old.page.evaluate(() => { window._ldLive = () => false; });
+    await old.page.waitForFunction(() => document.getElementById("landing").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
+    await old.page.waitForTimeout(300);
+    await old.page.evaluate(() => window.ldGo("look"));
     await old.page.waitForFunction(() => document.getElementById("wn-overlay").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
-    check("a phone that already had the app still gets What's New", await isOpen(old.page, "wn-overlay") && !(await isOpen(old.page, "landing")) && !(await isOpen(old.page, "howto-overlay")));
+    check("a phone that already had the app still gets What's New, without the opening screen in it", await isOpen(old.page, "wn-overlay") && !(await isOpen(old.page, "landing")) && !(await isOpen(old.page, "howto-overlay")) && !/big red button/i.test(await old.page.textContent("#wn-list")));
     await old.ctx.close();
   } finally { await browser.close(); server.close(); }
 }
