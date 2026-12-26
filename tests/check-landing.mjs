@@ -100,6 +100,18 @@ try {
     check("…and never again", !(await isOpen(page, "landing")) && !(await isOpen(page, "wn-overlay")) && errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
+  {
+    const wn = (page) => page.waitForFunction(() => document.getElementById("wn-overlay").classList.contains("open"), null, { timeout: 6000 }).then(() => true, () => false);
+    const { ctx, page } = await once({ seed: { ufc_whatsnew_seen: "2026-12-23-zz" } }); await btn(page, "Skip").click();
+    const said = await wn(page) && await page.textContent("#wn-list");
+    check("the other news they missed comes after it, once", !!said && !/big red button/i.test(said));
+    // A notification can take the popup's place, or the app can be shut on it.
+    await page.reload({ waitUntil: "load" });
+    check("…and again until they've closed it", await wn(page));
+    await page.evaluate(() => closeWhatsNew()); await page.reload({ waitUntil: "load" }); await page.waitForTimeout(1800);
+    check("…then not", !(await isOpen(page, "wn-overlay")) && !(await isOpen(page, "landing")));
+    await ctx.close();
+  }
   for (const [what, o, live] of [["a card is live", {}, true], ["they came by a link", { q: "?event=2027-01-16" }], ["they came by an invite", { q: "?join=ABCD2345" }],
     ["they tapped a notification", { q: "?inbox=1" }]]) {
     const { ctx, page } = await once(o, live);

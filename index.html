@@ -7341,7 +7341,7 @@ function acctSend(){
 // cleared apart from the look of the app; the D&D app's data is untouched.
 // The reload starts a fresh anonymous session, so the app is back to browsing;
 // signing in again brings the account's picks and rooms back.
-var SIGN_OUT_KEEP=["ufc_theme","ufc_whatsnew_seen"];
+var SIGN_OUT_KEEP=["ufc_theme","ufc_whatsnew_seen","ufc_whatsnew_from"];
 // Picks changed on this phone that haven't reached the account yet, on bouts
 // still open. Signing out clears the phone's copy, so these would be lost:
 // the first tap tries to send them and warns, a second tap signs out anyway.
@@ -11393,7 +11393,7 @@ function closeWhatsNew(){
   // backlog is still fully acknowledged once dismissed, or the entries the cap
   // pushed out would linger as permanently "unseen" and never clear.
   if(WHATS_NEW.length){
-    try{localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);}catch(e){}
+    try{localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);localStorage.removeItem(WHATS_NEW_FROM_KEY);}catch(e){}
   }
   try{
     if(_wnPrevFocus&&document.documentElement.contains(_wnPrevFocus))_wnPrevFocus.focus();
@@ -11441,7 +11441,10 @@ function _anyOverlayOpen(){
 // appearing.
 var _wnTapIncoming=false;
 var _wnRetry=null;
-var _wnJoinWaits=0,_wnHeld=[];
+var _wnJoinWaits=0;
+// Where someone was up to when the opening screen moved their checkpoint on.
+// Kept until they close the popup, so the news it held back can't be lost.
+var WHATS_NEW_FROM_KEY="ufc_whatsnew_from";
 function checkWhatsNew(){
   _wnRetry=null;
   if(!WHATS_NEW.length)return;
@@ -11465,15 +11468,14 @@ function checkWhatsNew(){
   }
   // They get the welcome instead, once the way is clear. An invite link goes
   // first: the room they were sent, then their first pick (firstCardGuideAfterJoin).
-  if(ld&&_ldShown&&!fresh){if(_wnHeld.length){renderWhatsNew(_wnHeld);_wnHeld=[];}return;}
   if(fresh){
     // Capped: someone who closes the invite's sign-in still gets the welcome.
     if(joining&&_wnJoinWaits++<8){_wnRetry=setTimeout(checkWhatsNew,1500);return;}
     openLanding();return;
   }
   var seen=null;
-  try{seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(e){}
-  var unseen=unseenWhatsNew(WHATS_NEW,seen);
+  try{seen=localStorage.getItem(WHATS_NEW_FROM_KEY);if(seen===null)seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(e){}
+  var unseen=unseenWhatsNew(WHATS_NEW.filter(function(x){return !x.landing;}),seen);
   if(!unseen.length)return;
   renderWhatsNew(unseen);
 }
@@ -16608,10 +16610,11 @@ function _ldDue(){
 function _ldSeen(){
   if(_htNew()){_htSeen();return;}
   if(!_ldDue())return;
-  var seen=null,e=_ldEntry();try{seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(x){}
   // The other news they missed still comes, once they're back on the home page.
-  _wnHeld=unseenWhatsNew(WHATS_NEW,seen).filter(function(x){return !x.landing&&x.id<e.id;});
-  try{localStorage.setItem(WHATS_NEW_SEEN_KEY,e.id);}catch(x){}
+  try{
+    if(localStorage.getItem(WHATS_NEW_FROM_KEY)===null)localStorage.setItem(WHATS_NEW_FROM_KEY,localStorage.getItem(WHATS_NEW_SEEN_KEY)||"");
+    localStorage.setItem(WHATS_NEW_SEEN_KEY,_ldEntry().id);
+  }catch(x){}
 }
 // Not over a card that's on, and not when they came for something: a link, an
 // invite, a notification. Then it waits for a plain open.
