@@ -50,6 +50,14 @@
    "seen_at": "2026-09-29T05:00:31Z"
   },
   {
+   "a": "Sean Strickland",
+   "b": "Nassourdine Imavov",
+   "a_odds": -125,
+   "b_odds": 105,
+   "commence_time": "2027-01-01T03:00:00Z",
+   "seen_at": "2026-12-26T15:37:28Z"
+  },
+  {
    "a": "Valentina Shevchenko",
    "b": "Natalia Silva",
    "a_odds": -190,
@@ -60,10 +68,10 @@
   {
    "a": "Yair Rodriguez",
    "b": "Steve Garcia Jr.",
-   "a_odds": 114,
-   "b_odds": -135,
+   "a_odds": 112,
+   "b_odds": -138,
    "commence_time": "2027-01-16T22:00:00Z",
-   "seen_at": "2026-12-18T14:48:32Z"
+   "seen_at": "2026-12-26T15:37:28Z"
   },
   {
    "a": "Gabriel Bonfim",
@@ -76,18 +84,18 @@
   {
    "a": "Carlos Prates",
    "b": "Michael Morales",
-   "a_odds": -186,
-   "b_odds": 149,
+   "a_odds": -190,
+   "b_odds": 152,
    "commence_time": "2027-01-31T04:30:00Z",
-   "seen_at": "2026-12-25T15:34:09Z"
+   "seen_at": "2026-12-26T15:37:28Z"
   },
   {
    "a": "Joshua Van",
    "b": "Manel Kape",
-   "a_odds": -139,
-   "b_odds": 113,
+   "a_odds": -137,
+   "b_odds": 112,
    "commence_time": "2027-01-31T05:00:00Z",
-   "seen_at": "2026-12-24T05:31:25Z"
+   "seen_at": "2026-12-26T15:37:28Z"
   },
   {
    "a": "Bogdan Guskov",
@@ -108,26 +116,18 @@
   {
    "a": "Julianna Pena",
    "b": "Cris Cyborg",
-   "a_odds": -120,
-   "b_odds": -120,
+   "a_odds": 100,
+   "b_odds": -140,
    "commence_time": "2027-02-14T00:00:00Z",
-   "seen_at": "2026-12-24T05:31:25Z"
+   "seen_at": "2026-12-26T15:37:28Z"
   },
   {
    "a": "Jorge Masvidal",
    "b": "Mike Perry",
-   "a_odds": 153,
-   "b_odds": -185,
+   "a_odds": 151,
+   "b_odds": -189,
    "commence_time": "2027-02-21T04:30:00Z",
-   "seen_at": "2026-12-18T14:48:32Z"
-  },
-  {
-   "a": "Sean Strickland",
-   "b": "Nassourdine Imavov",
-   "a_odds": -127,
-   "b_odds": 106,
-   "commence_time": "2027-02-21T05:00:00Z",
-   "seen_at": "2026-12-19T14:50:33Z"
+   "seen_at": "2026-12-26T15:37:28Z"
   },
   {
    "a": "Islam Makhachev",
