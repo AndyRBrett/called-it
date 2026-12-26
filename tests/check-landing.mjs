@@ -2,8 +2,8 @@
 //
 // It covers the whole app, on every new phone and in App Review's hands, so
 // what matters is less the show than the way past it. Held here:
-//   1. a new phone gets it from the first paint, until they choose, unless they
-//      came by an invite link. People who already play get it once, on a plain
+//   1. a new phone opens on it (from the loading screen, check:boot) until they
+//      choose, unless they came by an invite link. People who already play get it once, on a plain
 //      open, and never in the way of what they came for
 //   2. every button on it works, fits and is thumb-sized, down to the smallest
 //      iPhone and on its side, with or without the art
@@ -47,8 +47,6 @@ const open = async ({ seed = null, q = "", w = 390, h = 844, still = true, noArt
   page.on("request", (r) => { if (/landing\//.test(r.url())) art.push(r.url()); });
   await page.route((u) => !u.href.startsWith(base) || (noArt && /landing\//.test(u.href)), (r) => r.abort());
   if (seed) await page.addInitScript((s) => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); for (const k in s) localStorage.setItem(k, s[k]); } }, seed);
-  // Was it on the page before the app's own script had run?
-  await page.addInitScript(() => { document.addEventListener("readystatechange", () => {}); new MutationObserver((_, o) => { const l = document.getElementById("landing"); if (l && window.__early === undefined) { window.__early = getComputedStyle(l).display !== "none"; o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
   if (go) await page.goto(base + "/index.html" + q, { waitUntil: "load", timeout: 20000 });
   return { ctx, page, errors, art };
 };
@@ -59,7 +57,7 @@ try {
   // 1. Who sees it.
   {
     const { ctx, page, errors, art } = await open();
-    check("a new phone gets it from the first paint, before the app's script", await page.evaluate(() => window.__early === true) && await isOpen(page, "landing"));
+    check("a new phone opens on it, and its loading screen is out of the way", await page.evaluate(() => _ldShown && !document.getElementById("boot")) && await isOpen(page, "landing"));
     await page.waitForTimeout(1600);
     check("…with no other sheet on top or underneath", (await page.evaluate(() => _escClosers.map((x) => x[0]).filter(_isOpen))).join() === "landing");
     const said = await page.evaluate(() => ({ h: [...document.querySelectorAll("#ld-h .ld-l")].map((l) => { const c = l.cloneNode(true); c.querySelectorAll("[aria-hidden]").forEach((e) => e.remove()); return c.textContent.trim(); }), inside: document.getElementById("landing").contains(document.activeElement) }));
@@ -77,7 +75,7 @@ try {
   }
   for (const [what, o] of [["a phone that is up to date", { seed: { ufc_name: "🥊 Andy", ufc_whatsnew_seen: "9999" } }], ["someone who tapped an invite link", { q: "?join=ABCD2345" }]]) {
     const { ctx, page, art } = await open(o);
-    check(what + " never sees it flash", await page.evaluate(() => window.__early === false) && !(await isOpen(page, "landing")) && art.length === 0);
+    check(what + " never sees it flash", await page.evaluate(() => !_ldShown) && !(await isOpen(page, "landing")) && art.length === 0);
     await ctx.close();
   }
 
@@ -92,7 +90,7 @@ try {
   };
   {
     const { ctx, page, errors } = await once();
-    check("someone who already plays gets it once, over the page, not from the first paint", await isOpen(page, "landing") && await page.evaluate(() => window.__early === false));
+    check("someone who already plays gets it once", await isOpen(page, "landing"));
     check("…with a way past it instead of the beginner's words", await btn(page, "Skip").count() === 1 && await btn(page, "Look around first").count() === 0);
     await btn(page, "Skip").click();
     check("…one tap and it's gone, with no popup behind it and no beginner's list", await gone(page) && (await page.waitForTimeout(2200), !(await isOpen(page, "wn-overlay"))) && await page.evaluate(() => document.getElementById("startCard").hidden));

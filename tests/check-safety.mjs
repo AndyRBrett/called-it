@@ -364,7 +364,7 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
     vm.runInNewContext(readFileSync(join(ROOT, "sw.js"), "utf8"), ctx);
     const nav = async (p) => {
       puts.length = 0; let pr;
-      listeners.fetch({ request: { method: "GET", mode: "navigate", url: "https://x.test/ufc-dashboard/" + p }, respondWith: (x) => { pr = x; } });
+      listeners.fetch({ request: { method: "GET", mode: "navigate", url: "https://x.test/ufc-dashboard/" + p }, waitUntil() {}, respondWith: (x) => { pr = x; } });
       await pr; await new Promise((r) => setTimeout(r, 0));
       return puts.slice();
     };
