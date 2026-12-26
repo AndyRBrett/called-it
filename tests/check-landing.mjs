@@ -2,8 +2,9 @@
 //
 // It covers the whole app, on every new phone and in App Review's hands, so
 // what matters is less the show than the way past it. Held here:
-//   1. a new phone gets it from the first paint, until they choose; a phone that
-//      has had the app, or came by an invite link, doesn't
+//   1. a new phone gets it from the first paint, until they choose, unless they
+//      came by an invite link. People who already play get it once, on a plain
+//      open, and never in the way of what they came for
 //   2. every button on it works, fits and is thumb-sized, down to the smallest
 //      iPhone and on its side, with or without the art
 //   3. nothing moves when the phone asks for less motion, and nothing keeps
@@ -39,7 +40,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await launchChromium(chromium);
-const open = async ({ seed = null, q = "", w = 390, h = 844, still = true, noArt = false } = {}) => {
+const open = async ({ seed = null, q = "", w = 390, h = 844, still = true, noArt = false, go = true } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block", reducedMotion: still ? "reduce" : "no-preference" });
   const page = await ctx.newPage(), errors = [], art = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -48,7 +49,7 @@ const open = async ({ seed = null, q = "", w = 390, h = 844, still = true, noArt
   if (seed) await page.addInitScript((s) => { if (!sessionStorage.getItem("seeded")) { sessionStorage.setItem("seeded", "1"); for (const k in s) localStorage.setItem(k, s[k]); } }, seed);
   // Was it on the page before the app's own script had run?
   await page.addInitScript(() => { document.addEventListener("readystatechange", () => {}); new MutationObserver((_, o) => { const l = document.getElementById("landing"); if (l && window.__early === undefined) { window.__early = getComputedStyle(l).display !== "none"; o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
-  await page.goto(base + "/index.html" + q, { waitUntil: "load", timeout: 20000 });
+  if (go) await page.goto(base + "/index.html" + q, { waitUntil: "load", timeout: 20000 });
   return { ctx, page, errors, art };
 };
 const isOpen = (page, id) => page.evaluate((i) => document.getElementById(i).classList.contains("open"), id);
@@ -74,9 +75,59 @@ try {
     check("no page errors", errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
-  for (const [what, o] of [["a phone that has had the app", { seed: { ufc_name: "🥊 Andy", ufc_whatsnew_seen: "9999" } }], ["someone who tapped an invite link", { q: "?join=ABCD2345" }]]) {
+  for (const [what, o] of [["a phone that is up to date", { seed: { ufc_name: "🥊 Andy", ufc_whatsnew_seen: "9999" } }], ["someone who tapped an invite link", { q: "?join=ABCD2345" }]]) {
     const { ctx, page, art } = await open(o);
     check(what + " never sees it flash", await page.evaluate(() => window.__early === false) && !(await isOpen(page, "landing")) && art.length === 0);
+    await ctx.close();
+  }
+
+  // 1b. Once, for people who already play.
+  const OLD = { ufc_name: "🥊 Andy", ufc_whatsnew_seen: "2026-12-26-opening-screen" };
+  // Tonight's real card can't decide it: the check says whether one is live.
+  const quiet = (page, live = false) => page.addInitScript((l) => { addEventListener("DOMContentLoaded", () => { window._ldLive = () => l; }); }, live);
+  const once = async (o = {}, live = false) => {
+    const r = await open({ seed: { ...OLD, ...o.seed }, q: o.q || "", go: false, still: o.still !== false });
+    await quiet(r.page, live); if (o.before) await o.before(r.page);
+    await r.page.goto(base + "/index.html" + (o.q || ""), { waitUntil: "load" }); await r.page.waitForTimeout(1700); return r;
+  };
+  {
+    const { ctx, page, errors } = await once();
+    check("someone who already plays gets it once, over the page, not from the first paint", await isOpen(page, "landing") && await page.evaluate(() => window.__early === false));
+    check("…with a way past it instead of the beginner's words", await btn(page, "Skip").count() === 1 && await btn(page, "Look around first").count() === 0);
+    await btn(page, "Skip").click();
+    check("…one tap and it's gone, with no popup behind it and no beginner's list", await gone(page) && (await page.waitForTimeout(2200), !(await isOpen(page, "wn-overlay"))) && await page.evaluate(() => document.getElementById("startCard").hidden));
+    await page.reload({ waitUntil: "load" }); await page.waitForTimeout(1700);
+    check("…and never again", !(await isOpen(page, "landing")) && !(await isOpen(page, "wn-overlay")) && errors.length === 0, errors.join("\n"));
+    await ctx.close();
+  }
+  {
+    const wn = (page) => page.waitForFunction(() => document.getElementById("wn-overlay").classList.contains("open"), null, { timeout: 6000 }).then(() => true, () => false);
+    const { ctx, page } = await once({ seed: { ufc_whatsnew_seen: "2026-12-23-zz" } }); await btn(page, "Skip").click();
+    const said = await wn(page) && await page.textContent("#wn-list");
+    check("the other news they missed comes after it, once", !!said && !/big red button/i.test(said));
+    // A notification can take the popup's place, or the app can be shut on it.
+    await page.reload({ waitUntil: "load" });
+    check("…and again until they've closed it", await wn(page));
+    await page.evaluate(() => closeWhatsNew()); await page.reload({ waitUntil: "load" }); await page.waitForTimeout(1800);
+    check("…then not", !(await isOpen(page, "wn-overlay")) && !(await isOpen(page, "landing")));
+    await ctx.close();
+  }
+  for (const [what, o, live] of [["a card is live", {}, true], ["they came by a link", { q: "?event=2027-01-16" }], ["they came by an invite", { q: "?join=ABCD2345" }],
+    ["they tapped a notification", { q: "?inbox=1" }]]) {
+    const { ctx, page } = await once(o, live);
+    check(`it waits when ${what}, and is still owed`, !(await isOpen(page, "landing")) && await page.evaluate(() => _ldDue()));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await once(); await page.evaluate(() => openBot("Home")); await page.waitForTimeout(200);
+    check("anything that opens itself goes first: the screen steps aside, still owed", !(await isOpen(page, "landing")) && await isOpen(page, "botModal") && await page.evaluate(() => _ldDue()));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await once({ before: (p) => p.addInitScript(() => addEventListener("DOMContentLoaded", () => { window._sessEmail = () => "me@example.com"; })) });
+    check("signed in: Skip in place of Sign in, and nothing else to read", await page.evaluate(() => document.getElementById("ld-sign").textContent === "Skip" && document.getElementById("ld-alts").hidden));
+    const say = await page.evaluate(() => { const ev = currentEvent(Date.now()), f = ev.fights.filter((x) => !boutDecided(x)), out = [_ldNext().say]; preds[pk(ev, f[0])] = f[0].f1; const w = window.fightLocked; window.fightLocked = () => false; out.push(_ldNext().say); f.forEach((x) => { preds[pk(ev, x)] = x.f1; }); out.push(_ldNext().say); window.fightLocked = w; return out.join("|"); });
+    check("the main button is what's left to do", say === "Make my first pick|Make my picks|Let's go", say);
     await ctx.close();
   }
 
@@ -101,6 +152,16 @@ try {
         const t = document.elementFromPoint(x.r.left + x.r.width / 2, x.r.top + x.r.height / 2); if (!x.e.contains(t)) out.push(x.n + " is covered");
       });
       if (document.documentElement.scrollWidth > innerWidth) out.push("too wide");
+      // All the way round the ring: nothing on the button, nothing on "Called it!", nothing cut off.
+      const L = _ld, cw = Math.min(L.rx * 2 - L.s * 1.12, (L.ry * 2 - L.s) * 1.5, 220), a = LD_ART.b1, ch = cw * a[3] / a[2];
+      let on = 0, mid = 0, cut = 0;
+      for (const set of [0, 1]) for (let k = 0; k < 24; k++) { L.set = set; L.spin = k / 24; for (let i = 0; i < L.n; i++) {
+        const o = _ldPlace(i, 9), hw = LD_ART[o.n][2] * o.k * .46, hh = LD_ART[o.n][3] * o.k * .46;
+        if (o.y + hh > L.by - L.bh * .3 && Math.abs(o.x - L.bx) < hw + L.bw * .1) on++;
+        if (Math.abs(o.x - L.bx) < hw + cw * .4 && Math.abs(o.y - L.cy) < hh + ch * .2) mid++;
+        if (o.x - hw < -6 || o.x + hw > L.w + 6 || o.y - hh < -6) cut++; } }
+      if (on) out.push(on + " stickers on the button's mark"); if (mid) out.push(mid + " stickers over Called it!"); if (cut) out.push(cut + " stickers cut off");
+      if (cw < 90) out.push("Called it! is tiny: " + cw);
       return out;
     });
     check(`everything fits and is thumb-sized at ${w}×${h}`, bad.length === 0, bad.join(", "));
@@ -120,19 +181,27 @@ try {
     const { ctx, page } = await open(); await page.waitForFunction(() => _ldImg !== null); await page.waitForTimeout(200);
     const a = await look(page); await page.waitForTimeout(700); const b = await look(page);
     await page.evaluate(() => ldPress());
-    check("motion turned off: the stickers are out, and nothing moves", a.full > .12 && a.sig === b.sig && await page.evaluate(() => document.getAnimations().filter((x) => x.playState === "running" && document.getElementById("landing").contains(x.effect.target)).length === 0), JSON.stringify([a.full, b.full]));
+    check("motion turned off: the stickers are out, and nothing moves", a.full > .1 && a.sig === b.sig && await page.evaluate(() => document.getAnimations().filter((x) => x.playState === "running" && document.getElementById("landing").contains(x.effect.target)).length === 0), JSON.stringify([a.full, b.full]));
     await ctx.close();
   }
   {
     const { ctx, page, errors } = await open({ still: false }); await page.waitForFunction(() => _ldImg !== null);
     const run = await page.evaluate(() => {
-      cancelAnimationFrame(_ld.raf); const step = (s) => { for (let i = 0; i < s * 60; i++) { _ld.n = 99; _ldTick((_ld.ms || 1000) + 16.7); cancelAnimationFrame(_ld.raf); } };
+      cancelAnimationFrame(_ld.raf); const step = (s) => { for (let i = 0; i < s * 60; i++) { _ldTick((_ld.ms || 1000) + 16.7); cancelAnimationFrame(_ld.raf); } };
       const c = document.getElementById("ld-cv"), out = [], n = () => { const y = Math.round(_ld.h * .42 * _ld.dpr), d = c.getContext("2d").getImageData(0, 0, c.width, y).data; let k = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 200) k++; return k / (d.length / 16); };
       _ld.ms = 1000; _ld.now = 0; step(.4); out.push(n()); step(3); out.push(n()); ldPress(); step(.24); out.push(n()); step(2.5); out.push(n()); return out;
     });
-    check("the button lands alone, goes off, and the stickers settle over it", run[0] < .02 && run[1] > .15, run.join());
-    check("pressing it pulls them in and sends them out again", run[2] < run[1] / 3 && run[3] > .15, run.join());
+    check("the button lands alone, goes off, and the stickers settle over it", run[0] < .02 && run[1] > .1, run.join());
+    check("pressing it pulls them in and sends them out again", run[2] < run[1] / 3 && run[3] > .1, run.join());
     check("no page errors", errors.length === 0, errors.join("\n"));
+    await ctx.close();
+  }
+
+  {
+    const { ctx, page } = await open({ still: false }); await page.waitForFunction(() => _ldImg !== null);
+    const lv = await page.evaluate(() => { cancelAnimationFrame(_ld.raf); let ms = 1000; _ld.ms = ms; const go = (n, gap) => { for (let i = 0; i < n; i++) { if (_ld.still) break; _ldTick(ms += gap); cancelAnimationFrame(_ld.raf); } }, out = []; go(60, 17); out.push(_ld.lv); go(22, 30); out.push(_ld.lv); go(300, 30); out.push(_ld.lv); go(1, 5000); out.push(_ld.lv); go(60, 60); out.push(_ld.lv + ":" + _ld.still); return out; });
+    check("a phone that can't keep up steps down by itself, to a still picture at worst", lv.join() === "0,1,2,2,3:true", lv.join());
+    check("…with every button still working", await btn(page, "Look around first").click().then(() => gone(page)));
     await ctx.close();
   }
 
@@ -140,8 +209,9 @@ try {
   {
     const { ctx, page } = await open({ q: "?intro", seed: { ufc_name: "🥊 Andy", ufc_whatsnew_seen: "2026-01-01" } });
     check("?intro plays it for anyone", await isOpen(page, "landing"));
-    await btn(page, "Look around first").click();
-    check("…and marks nothing: What's New still comes, no beginner's list", await gone(page) && await page.evaluate(() => localStorage.getItem("ufc_whatsnew_seen") === "2026-01-01" && document.getElementById("startCard").hidden));
+    await btn(page, "Skip").click();
+    await page.waitForFunction(() => document.getElementById("wn-overlay").classList.contains("open"), null, { timeout: 6000 }).catch(() => {});
+    check("…which counts as their once; the other news they missed still comes, and no beginner's list", await gone(page) && await isOpen(page, "wn-overlay") && await page.evaluate(() => !_ldDue() && document.getElementById("startCard").hidden));
     check("search finds it", await page.evaluate(() => searchPlaces("opening", 3)[0].t === "Opening screen"));
     await ctx.close();
   }

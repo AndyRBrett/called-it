@@ -336,7 +336,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .fcg-read{font:400 14px/1.45 var(--font-body);color:var(--text);margin:12px 0 0}
 .fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
 .fcg-acts{margin-top:14px;display:flex;flex-direction:column}
-/* landing:start  The first screen a new player sees. Always a dark arena, whatever
+/* landing:start  The first screen a new player sees, and everyone once. Always a dark arena, whatever
    the theme: --ld-a is the light in it, --ld-h what's hot at its center. */
 #landing{--ld-a:229,40,48;--ld-h:255,120,90;display:none;position:fixed;inset:0;z-index:420;background:#07070a;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
 body[data-theme="silver"] #landing{--ld-a:70,160,255;--ld-h:205,238,255;background:#04080f}
@@ -347,9 +347,13 @@ body[data-theme="noche"] #landing{--ld-a:216,140,40;--ld-h:255,220,150}
 #landing.open,.ld-boot #landing,#landing.bye{display:block}
 /* If the script never comes, the cover lifts by itself. */
 .ld-boot #landing:not(.open):not(.bye){animation:ldLift 0s 6s forwards}
-#landing.bye{pointer-events:none;animation:ldBye .42s cubic-bezier(.5,0,.9,.4) forwards}
+/* It opens out of the button over a page already showing, and closes into it. */
+#landing.iris{animation:ldIris .42s cubic-bezier(.3,.1,.3,1)}
+#landing.bye{pointer-events:none;animation:ldBye .4s cubic-bezier(.6,0,.8,.5) forwards}
+#landing.lite .ld-beam{display:none}#landing.lite #ld-tw{animation:none!important}
 @keyframes ldLift{to{visibility:hidden}}
-@keyframes ldBye{to{opacity:0;transform:scale(1.35)}}
+@keyframes ldIris{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
+@keyframes ldBye{from{clip-path:circle(var(--r) at var(--x) var(--y))}to{clip-path:circle(0 at var(--x) var(--y))}}
 #ld-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 20px max(14px,env(safe-area-inset-bottom,0px));outline:none}
 #ld-in canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ld-beam{position:absolute;left:50%;top:-6%;width:150vmax;height:112%;margin-left:-75vmax;transform-origin:50% 0;pointer-events:none;opacity:0;background:conic-gradient(from 166deg at 50% 0,transparent,rgba(var(--ld-h),.42) 14deg,transparent 28deg);-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.4) 45%,transparent 74%);mask-image:linear-gradient(#000,rgba(0,0,0,.4) 45%,transparent 74%);transform:rotate(27deg)}
@@ -360,12 +364,13 @@ body[data-theme="noche"] #landing{--ld-a:216,140,40;--ld-h:255,220,150}
 .ld-words{position:relative;flex:none;width:100%;max-width:440px;margin:0 auto;text-align:center}
 #ld-h{font:700 clamp(29px,min(9.4vw,5.1vh),44px)/1.06 'Barlow Condensed',var(--font-body);letter-spacing:.2px;margin:0 0 clamp(12px,2.6vh,26px);color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.6)}
 .ld-l{display:block}
-#ld-h s{position:relative;text-decoration:none;color:rgba(255,255,255,.62);margin-right:.08em;display:inline-block}
+#ld-h s{position:relative;text-decoration:none;color:rgba(255,255,255,.62);display:inline-block}
 #ld-h s::after{content:"";position:absolute;left:-6%;right:-6%;top:50%;height:.13em;border-radius:1em;background:rgb(var(--ld-h));transform:rotate(-4deg)}
-#ld-h b{font-weight:700;color:rgb(var(--ld-h));display:inline-block;white-space:nowrap}
+#ld-h b{font-weight:700;color:rgb(var(--ld-h));display:inline-block;white-space:nowrap;margin-left:.27em}
 .ld-pill{display:block;width:100%;min-height:56px;border:0;border-radius:28px;background:#fff;color:#0b0b0e;font:700 18px var(--font-body);cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 44px rgba(var(--ld-a),.5)}
 .ld-pill:active{transform:scale(.97)}
 .ld-alts{display:flex;justify-content:center;gap:10px;margin-top:4px}
+.ld-alts[hidden]{display:none}
 .ld-alts button,.ld-in{min-height:44px;padding:0 12px;border:0;background:none;color:rgba(255,255,255,.86);font:600 15px var(--font-body);cursor:pointer}
 .ld-in{position:absolute;z-index:1;right:12px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.1);top:calc(env(safe-area-inset-top,0px) + 8px)}
 @media (max-height:520px) and (min-width:560px){#ld-in{flex-direction:row;align-items:center;gap:24px}.ld-stage{align-self:stretch}#ld-hit{width:120px;margin-left:-60px}.ld-words{flex:1 1 0;margin:0}#ld-h{font-size:min(9vh,4.6vw)}}
@@ -373,21 +378,21 @@ body[data-theme="noche"] #landing{--ld-a:216,140,40;--ld-h:255,220,150}
   #landing.go .ld-beam{animation:ldBeam 9s ease-in-out .1s infinite alternate}
   #landing.go .ld-beam.b{animation-name:ldBeamB}
   #landing.go #ld-tw{animation:ldTw 2.6s ease-in-out infinite alternate}
-  #landing.go .ld-l{animation:ldUp .5s cubic-bezier(.2,1.2,.3,1) both 1.05s}
-  #landing.go .ld-l:nth-child(2){animation-delay:1.2s}#landing.go .ld-l:nth-child(3){animation-delay:1.35s}
-  #landing.go #ld-h s::after{animation:ldCut .22s ease-out 1.95s both;transform-origin:0 50%}
-  #landing.go #ld-h s{animation:ldFade .3s 1.95s both}
-  #landing.go #ld-h b{animation:ldSlam .34s cubic-bezier(.2,1.5,.4,1) 2.15s both}
-  #landing.go .ld-pill,#landing.go .ld-alts{animation:ldUp .45s ease-out .55s both}
+  #landing.go .ld-l{animation:ldUp .5s cubic-bezier(.2,1.2,.3,1) both .42s}
+  #landing.go .ld-l:nth-child(2){animation-delay:.52s}#landing.go .ld-l:nth-child(3){animation-delay:.62s}
+  #landing.go #ld-h s::after{animation:ldCut .22s ease-out 1.1s both;transform-origin:0 50%}
+  #landing.go #ld-h s{animation:ldFade .3s 1.1s both}
+  #landing.go #ld-h b{animation:ldSlam .34s cubic-bezier(.2,1.5,.4,1) 1.28s both}
+  #landing.go .ld-pill,#landing.go .ld-alts{animation:ldUp .4s ease-out .1s both}
 }
-@media (prefers-reduced-motion:reduce){.ld-beam{opacity:.55}#landing.bye{animation-duration:.01s}}
+@media (prefers-reduced-motion:reduce){.ld-beam{opacity:.55}#landing.bye{animation:none;display:none}#landing.iris{animation:none}}
 @keyframes ldBeam{from{opacity:.9;transform:rotate(34deg)}to{opacity:.6;transform:rotate(12deg)}}
 @keyframes ldBeamB{from{opacity:.6;transform:rotate(-14deg)}to{opacity:.9;transform:rotate(-36deg)}}
 @keyframes ldTw{from{opacity:.15}to{opacity:1}}
 @keyframes ldUp{from{opacity:0;transform:translateY(26px)}}
 @keyframes ldCut{from{transform:rotate(-4deg) scaleX(0)}}
 @keyframes ldFade{from{color:#fff}}
-@keyframes ldSlam{from{opacity:0;max-width:0;transform:scale(2.4) rotate(-8deg)}35%{opacity:1;max-width:1.6em}to{max-width:1.6em}}
+@keyframes ldSlam{from{opacity:0;max-width:0;margin-left:0;transform:scale(2.4) rotate(-8deg)}35%{opacity:1;max-width:1.6em;margin-left:.27em}to{max-width:1.6em}}
 /* landing:end */
 #howto-overlay{display:none;position:fixed;inset:0;z-index:410;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 #howto-overlay.open{display:flex}
@@ -2732,6 +2737,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 // A phone that has never opened the app has none of its keys yet. Read here,
 // before anything below writes one, and kept until the welcome has been shown
 // (howto-ui), so a reload in between doesn't turn a new player into an old one.
+var _bootQ="";   // what this open came for, before anything tidies the address
+try{_bootQ=location.search+location.hash;}catch(e){}
 try{
   var _fresh=true;
   for(var _i=0;_i<localStorage.length;_i++)if(localStorage.key(_i).indexOf("ufc_")===0){_fresh=false;break;}
@@ -2835,12 +2842,12 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <canvas id="ld-bg" aria-hidden="true"></canvas><canvas id="ld-tw" aria-hidden="true"></canvas>
   <div class="ld-beam" aria-hidden="true"></div><div class="ld-beam b" aria-hidden="true"></div>
   <canvas id="ld-cv" aria-hidden="true"></canvas>
-  <button type="button" class="ld-in" onclick="ldGo('signin')">Sign in</button>
+  <button type="button" class="ld-in" id="ld-sign" onclick="ldGo('signin')">Sign in</button>
   <div class="ld-stage"><button type="button" id="ld-hit" aria-label="Press the big red button" onclick="ldPress()"></button></div>
   <div class="ld-words">
-    <h1 id="ld-h"><span class="ld-l">Pick the fights</span> <span class="ld-l"><s aria-hidden="true">Guess</s> <b>Call</b> the finish</span> <span class="ld-l">Own the group chat</span></h1>
+    <h1 id="ld-h"><span class="ld-l">Pick the fights</span> <span class="ld-l"><s aria-hidden="true">Guess</s><b>Call</b> the finish</span> <span class="ld-l">Own the group chat</span></h1>
     <button type="button" class="ld-pill" id="ld-go" onclick="ldGo('pick')">Make my first pick</button>
-    <div class="ld-alts"><button type="button" onclick="ldGo('look')">Look around first</button><button type="button" onclick="ldGo('how')">How it works</button></div>
+    <div class="ld-alts" id="ld-alts"><button type="button" id="ld-look" onclick="ldGo('look')">Look around first</button><button type="button" onclick="ldGo('how')">How it works</button></div>
   </div>
 </div></div>
 <!-- landing:end -->
@@ -4727,6 +4734,9 @@ function _sheetSync(){
     var el=document.getElementById(id),a=document.activeElement;
     // Safari doesn't focus a button on tap, so the last thing tapped stands in.
     var from=a&&a!==document.body&&!el.contains(a)&&!a.matches("input,textarea,select")?a:_sheetTap;
+    // Anything that opens itself while the opening screen is up (a roast, a
+    // notification) goes first.
+    if(id!=="landing"&&typeof _ld!=="undefined"&&_ld&&!_ld.out)closeLanding(true);
     _sheetN++;_sheetUp.push({id:id,from:from&&!el.contains(from)?from:null});
     // After the sheet's own code, which may have put the cursor in a field.
     setTimeout(function(){
@@ -7331,7 +7341,7 @@ function acctSend(){
 // cleared apart from the look of the app; the D&D app's data is untouched.
 // The reload starts a fresh anonymous session, so the app is back to browsing;
 // signing in again brings the account's picks and rooms back.
-var SIGN_OUT_KEEP=["ufc_theme","ufc_whatsnew_seen"];
+var SIGN_OUT_KEEP=["ufc_theme","ufc_whatsnew_seen","ufc_whatsnew_from"];
 // Picks changed on this phone that haven't reached the account yet, on bouts
 // still open. Signing out clears the phone's copy, so these would be lost:
 // the first tap tries to send them and warns, a second tap signs out anyway.
@@ -11294,8 +11304,11 @@ var WHATS_NEW=[
    desc:"Pick buttons are bigger, the page stays put behind a pop-up, and there's a quarter less to download when you open the app."}
   ,{id:"2026-12-25-beat-fightbot",emoji:"🤖",title:"Beat FightBot",
     desc:"A rival on every card, even with no friends here yet: it takes the favorite in every fight you pick. Quick Pick now says in plain words who's favored and why, and 🔍 finds any part of the app."}
-  ,{id:"2026-12-26-opening-screen",emoji:"🔴",title:"Press the big red button",
+  // Not popups: people who already play get the opening screen itself, once (_ldDue).
+  ,{id:"2026-12-26-opening-screen",landing:true,emoji:"🔴",title:"Press the big red button",
     desc:"New players now land on an opening screen that goes off with a bang. You missed it? Tap 🔍, type opening and watch it. Press the button again, or drag to spin."}
+  ,{id:"2026-12-26-press-the-button",landing:true,emoji:"🔴",title:"Press the big red button",
+    desc:"The opening screen new players land on. Type opening in 🔍 to watch it again."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -11380,7 +11393,7 @@ function closeWhatsNew(){
   // backlog is still fully acknowledged once dismissed, or the entries the cap
   // pushed out would linger as permanently "unseen" and never clear.
   if(WHATS_NEW.length){
-    try{localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);}catch(e){}
+    try{localStorage.setItem(WHATS_NEW_SEEN_KEY,WHATS_NEW[WHATS_NEW.length-1].id);localStorage.removeItem(WHATS_NEW_FROM_KEY);}catch(e){}
   }
   try{
     if(_wnPrevFocus&&document.documentElement.contains(_wnPrevFocus))_wnPrevFocus.focus();
@@ -11429,9 +11442,16 @@ function _anyOverlayOpen(){
 var _wnTapIncoming=false;
 var _wnRetry=null;
 var _wnJoinWaits=0;
+// Where someone was up to when the opening screen moved their checkpoint on.
+// Kept until they close the popup, so the news it held back can't be lost.
+var WHATS_NEW_FROM_KEY="ufc_whatsnew_from";
 function checkWhatsNew(){
   _wnRetry=null;
   if(!WHATS_NEW.length)return;
+  // They have just had the opening screen, or are owed it on a plainer open:
+  // one hello at a time.
+  var ld=typeof _ldDue==="function";
+  if(ld&&!_ldShown&&_ldDue())return;
   // Someone opening the app for the first time has nothing to catch up on.
   var fresh=typeof _htNew==="function"&&_htNew(),joining=false;
   if(fresh)try{joining=!!localStorage.getItem("ufc_room_join");}catch(e){}
@@ -11454,8 +11474,8 @@ function checkWhatsNew(){
     openLanding();return;
   }
   var seen=null;
-  try{seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(e){}
-  var unseen=unseenWhatsNew(WHATS_NEW,seen);
+  try{seen=localStorage.getItem(WHATS_NEW_FROM_KEY);if(seen===null)seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(e){}
+  var unseen=unseenWhatsNew(WHATS_NEW.filter(function(x){return !x.landing;}),seen);
   if(!unseen.length)return;
   renderWhatsNew(unseen);
 }
@@ -16367,34 +16387,48 @@ function roomTapeEl(rows,room,belt,ev){
 // rooms:end
 
 // landing:start
-// 🔴 The opening screen. A new player lands in a dark arena with one big red
-// button; it goes off and the stickers burst out of it and stay in orbit. It
-// takes the welcome sheet's place (three steps in a list), so it is no extra
-// step: its headline is those three steps, and "How it works" still opens them.
-// Seen once, by a phone that has never had the app. ?intro in the address, or
-// "opening" in the search box, plays it again. Tap the button for another
-// burst, drag to spin. All the art is ours: scripts/landing-art draws it into
-// landing/stickers.webp, which only this screen downloads.
+// 🔴 The opening screen. A dark arena with one big red button; it goes off, the
+// stickers burst out, and nine of them settle in a ring around "Called it!". A
+// new player gets it in place of the welcome sheet (three steps in a list), so
+// it is no extra step: its headline is those three steps, and "How it works"
+// still opens them. Everyone who already plays gets it once, in place of a
+// What's New popup (the entry marked `landing`). ?intro in the address, or
+// "opening" in the search box, plays it again. Press the button for the other
+// nine, turn the ring with a finger. All the art is ours: scripts/landing-art
+// draws it into landing/stickers.webp, which only this screen downloads.
 var LD_SRC="landing/stickers.webp?v=1";
 var LD_ART={btn_up:[0,0,346,301],btn_down:[350,0,346,301],glove:[700,0,218,300],phone:[922,0,185,290],corn:[0,305,200,270],finger:[204,305,162,265],bot:[370,305,252,265],tv:[626,305,221,260],bell:[851,305,199,250],watch:[1054,305,195,240],score:[0,579,198,235],lock:[202,579,195,230],horn:[401,579,255,225],crown:[660,579,235,221],belt:[899,579,330,182],steak:[0,818,235,182],b5:[239,818,210,170],b3:[453,818,235,159],b1:[692,818,245,146],b4:[941,818,260,125],b2:[0,1004,250,123]};
-// From just over the button to the top of the cloud, biggest pieces low and high.
-var LD_ORDER=["b1","steak","watch","corn","b4","lock","glove","score","b2","horn","phone","bell","b5","belt","tv","b3","crown","bot","finger"];
-var LD_TURN=2.39996;   // the golden angle: no two neighbors line up
-var _ld=null,_ldImg=null,_ldDim=null;
+// Two rings' worth, bubbles and round things spread out. A press swaps them;
+// the ones not staying fly past you and off the screen.
+var LD_SETS=[["glove","b2","crown","phone","corn","b3","belt","bell","bot"],["steak","b4","lock","tv","horn","b5","finger","score","watch"]];
+var LD_BIG={belt:1.28,phone:1.1,bot:1.06,tv:1.06,b2:1.14,b3:1.1,b4:1.18,b5:1.02,horn:1.08};
+var _ld=null,_ldImg=null,_ldShown=false;
 function _ldStill(){try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return false;}}
 function _ldInk(n,a){return "rgba("+(getComputedStyle(document.getElementById("landing")).getPropertyValue(n).trim()||"229,40,48")+","+a+")";}
 function _ldBack(x){x=Math.max(0,Math.min(1,x))-1;return 1+2.7*x*x*x+1.7*x*x;}   // past the mark, then back to it
 // 0 in the button, 1 in its place, a little past it on the way.
-function _ldSpring(u){return u<=0?0:u>1.6?1:1-Math.exp(-4.6*u)*(Math.cos(7.2*u)+.64*Math.sin(7.2*u));}
+function _ldSpring(u){return u<=0?0:u>1.6?1:1-Math.exp(-5.2*u)*(Math.cos(7.2*u)+.72*Math.sin(7.2*u));}
 function _ldSize(){
   var L=_ld,el=document.getElementById("landing");if(!L)return;
-  L.w=el.clientWidth;L.h=el.clientHeight;
-  var h=document.getElementById("ld-hit").getBoundingClientRect(),o=el.getBoundingClientRect(),top=(parseFloat(getComputedStyle(document.getElementById("ld-in")).paddingTop)||0)+64;
-  L.bw=h.width;L.bx=h.left-o.left+h.width/2;L.by=h.top-o.top+h.height/2;
-  L.top=top;L.r=Math.min(L.w*.36,210,(L.by-top)*.66);
-  L.sc=Math.max(.42,Math.min(1.3,L.r/140,(L.by-top)/360));
+  var o=el.getBoundingClientRect(),h=document.getElementById("ld-hit").getBoundingClientRect(),st=document.querySelector("#landing .ld-stage").getBoundingClientRect();
+  L.w=el.clientWidth;L.h=el.clientHeight;L.bw=h.width;L.bh=h.height;L.bx=h.left-o.left+h.width/2;L.by=h.top-o.top+h.height/2;
+  // The ring fills what is between the top and the button, and never sits on it.
+  var top=(parseFloat(getComputedStyle(document.getElementById("ld-in")).paddingTop)||0)+10,H=L.by-L.bh*.5-top,W=Math.min(L.w,st.width+36);
+  L.s=Math.max(34,Math.min(118,H*.25,W*.25));
+  L.ry=Math.max(20,Math.min(190,(H-L.s)/2));L.rx=Math.max(40,Math.min(230,W/2-L.s*.56,L.ry*1.75));L.cy=L.by-L.bh*.5-L.s*.5-L.ry;
+  // Even steps along the curve, not even angles: a flat ring would bunch up at its ends.
+  var N=180,x0=L.rx,y0=0,len=[0];
+  for(var i=1;i<=N;i++){var a=i/N*Math.PI*2,x=Math.cos(a)*L.rx,y=Math.sin(a)*L.ry;len.push(len[i-1]+Math.sqrt((x-x0)*(x-x0)+(y-y0)*(y-y0)));x0=x;y0=y;}
+  L.len=len;L.n=Math.max(5,Math.min(9,Math.floor(len[N]/(L.s*1.04))));
+  el.style.setProperty("--x",L.bx+"px");el.style.setProperty("--y",L.by+"px");el.style.setProperty("--r",Math.ceil(Math.sqrt(L.w*L.w+L.h*L.h))+"px");
   [L.cv,L.bg,L.tw].forEach(function(c,i){var d=i?1:L.dpr;c.width=Math.round(L.w*d);c.height=Math.round(L.h*d);});
   _ldArena();if(L.still)_ldDraw(9);
+}
+// The angle a share (0 to 1) of the way round the ring's edge.
+function _ldAngle(f){
+  var l=_ld.len,N=l.length-1,t=(f-Math.floor(f))*l[N],a=0,b=N;
+  while(b-a>1){var m=(a+b)>>1;if(l[m]<=t)a=m;else b=m;}
+  return (a+(t-l[a])/(l[b]-l[a]||1))/N*Math.PI*2;
 }
 // The room behind it: a glow on the floor and a crowd holding up its phones.
 // Drawn once; the half that twinkles is a second sheet the browser fades.
@@ -16416,125 +16450,193 @@ function _ldArena(){
   r=g.createRadialGradient(L.bx,y+L.bw*.36,0,L.bx,y+L.bw*.36,L.bw);r.addColorStop(0,_ldInk("--ld-h",.5));r.addColorStop(1,_ldInk("--ld-a",0));
   g.save();g.translate(0,(y+L.bw*.36)*.72);g.scale(1,.28);g.fillStyle=r;g.fillRect(0,0,w,h*4);g.restore();
 }
-function _ldSprite(n,x,y,k,rot,dim){
+function _ldSprite(n,x,y,k,rot){
   var a=LD_ART[n],c=_ld.c,w=a[2]*k,h=a[3]*k;
   c.save();c.translate(x,y);if(rot)c.rotate(rot);
-  c.drawImage(_ldImg,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);
-  if(dim>.04&&_ldDim){c.globalAlpha=dim;c.drawImage(_ldDim,a[0]/2,a[1]/2,a[2]/2,a[3]/2,-w/2,-h/2,w,h);}
-  c.restore();
+  c.drawImage(_ldImg,a[0],a[1],a[2],a[3],-w/2,-h/2,w,h);c.restore();
 }
-// Where each sticker is, t seconds after the button went off.
+// Where piece i of the ring is, t seconds after the button went off.
 function _ldPlace(i,t){
-  var L=_ld,n=LD_ORDER.length,f=i/(n-1),d=L.still?0:i*.028+(i%3)*.03;
-  var p=L.still?1:L.suck?Math.pow(Math.max(0,1-(L.now-L.suck)/.24),2):_ldSpring(t-d);
-  var a=i*LD_TURN+L.spin,r=L.r*(.42+.62*Math.sqrt(f)),z=Math.sin(a),span=L.by-L.top-L.bw*.5;
-  var x=L.bx+Math.cos(a)*r,y=L.by-L.bw*.44-span*(.04+.92*f)+z*r*.17+(L.still?0:Math.sin(L.now*1.1+i*1.7)*4);
-  var pop=L.pop===i?Math.sin(Math.min(1,(L.now-L.popAt)/.42)*Math.PI)*.22:0;
-  return {n:LD_ORDER[i],z:z,p:p,x:L.bx+(x-L.bx)*p,y:L.by+(y-L.by)*p-(L.still?0:Math.sin(Math.min(1,Math.max(0,p))*Math.PI)*18),
-    k:.40*L.sc*(1+.24*z+pop)*(L.still||L.suck?p:_ldBack((t-d)/.34)),
-    rot:((i*37)%25-12)/57+(L.still?0:Math.sin(L.now*.8+i)*.05+(1-p)*(i%2?2.6:-2.6)),dim:Math.max(0,-z)*.5};
+  var L=_ld,n=LD_SETS[L.set][i],art=LD_ART[n],a=_ldAngle(i/L.n+L.spin),d=L.still?0:i*.032,sn=Math.sin(a);
+  var p=L.still?1:L.suck?Math.pow(Math.max(0,1-(L.now-L.suck)/.2),2):_ldSpring(t-d);
+  var x=L.bx+Math.cos(a)*L.rx,y=L.cy+sn*L.ry+(L.still?0:Math.sin(L.now*1.1+i*1.7)*2.5);
+  return {n:n,sn:sn,x:L.bx+(x-L.bx)*p,y:L.by+(y-L.by)*p,
+    k:L.s/Math.max(art[2],art[3])*(LD_BIG[n]||1)*(1+.1*sn)*(L.still||L.suck?p:_ldBack((t-d)/.34)),
+    rot:((i*37)%25-12)/75+(L.still?0:Math.sin(L.now*.8+i)*.045+(1-p)*(i%2?2.4:-2.4))};
 }
 function _ldDraw(t){
-  var L=_ld,c=L.c;c.setTransform(L.dpr,0,0,L.dpr,0,0);c.clearRect(0,0,L.w,L.h);
+  var L=_ld,c=L.c,i,g;c.setTransform(L.dpr,0,0,L.dpr,0,0);c.clearRect(0,0,L.w,L.h);
   // Sparks drift up; in Ice Cold it snows.
-  if(!L.lite)for(var e=0;e<26;e++){
-    var ey=(e*97.3+L.now*(14+e%5*6))%(L.h*.8),ex=(e*61.7%L.w)+Math.sin(L.now*.6+e)*14;
-    c.globalAlpha=(.25+.5*(e%3)/2)*(1-ey/(L.h*.8));c.fillStyle=e%3?L.hot.replace("$",1):"#fff";
-    c.beginPath();c.arc(ex,L.ice?ey:L.h*.8-ey,.8+e%4*.5,0,7);c.fill();
+  if(!L.lv)for(i=0;i<22;i++){
+    var ey=(i*97.3+L.now*(14+i%5*6))%(L.h*.8),ex=(i*61.7%L.w)+Math.sin(L.now*.6+i)*14;
+    c.globalAlpha=(.25+.5*(i%3)/2)*(1-ey/(L.h*.8));c.fillStyle=i%3?L.hot.replace("$",1):"#fff";
+    c.beginPath();c.arc(ex,L.ice?ey:L.h*.8-ey,.8+i%4*.5,0,7);c.fill();
   }
   c.globalAlpha=1;
   if(!_ldImg)return;
-  if(!L.still&&t>=0&&t<.34){var q=(1-t/.34)*7;c.translate(Math.sin(t*91)*q,Math.cos(t*77)*q);}
-  var all=[];if(t>=0)for(var i=0;i<LD_ORDER.length;i++){var o=_ldPlace(i,t);if(o.k>.01)all.push(o);}
-  all.sort(function(a,b){return a.z-b.z;});
-  var each=function(o){_ldSprite(o.n,o.x,o.y,o.k,o.rot,o.dim);};
-  all.filter(function(o){return o.z<0;}).forEach(each);
+  if(!L.still&&t>=0&&t<.3){var q=(1-t/.3)*7;c.translate(Math.sin(t*91)*q,Math.cos(t*77)*q);}
   // The button lands, waits a beat, goes down.
-  var land=L.still?1:Math.min(1,Math.max(0,(L.now-.08)/.34)),down=(t>=-.09&&t<.16)||L.suck,bk=L.bw/LD_ART.btn_up[2];
-  if(land>0){c.globalAlpha=Math.min(1,land*3);_ldSprite(down?"btn_down":"btn_up",L.bx,L.by-(1-_ldBack(land))*L.h*.28,bk*(1+(1-land)*.5),0,0);c.globalAlpha=1;}
+  var land=L.still?1:Math.min(1,Math.max(0,L.now/.24)),down=(t>=-.07&&t<.16)||L.suck,bk=L.bw/LD_ART.btn_up[2];
+  if(land>0){c.globalAlpha=Math.min(1,land*3);_ldSprite(down?"btn_down":"btn_up",L.bx,L.by-(1-_ldBack(land))*L.h*.24,bk*(1+(1-land)*.5),0);c.globalAlpha=1;}
   if(!L.still&&t>=0&&t<.75){   // the shock: a flash and two rings, flat like the floor
     var u=t/.75,fl=Math.max(0,1-t/.2);
-    if(fl){var g=c.createRadialGradient(L.bx,L.by,0,L.bx,L.by,L.w*.9);g.addColorStop(0,"rgba(255,255,255,"+.85*fl+")");g.addColorStop(.3,L.hot.replace("$",.5*fl));g.addColorStop(1,L.hot.replace("$",0));c.fillStyle=g;c.fillRect(-20,-20,L.w+40,L.h+40);}
-    for(var j=0;j<2;j++){var v=Math.max(0,u-j*.16),R=(1-Math.pow(1-v,3))*L.w*.85;if(!v)continue;c.strokeStyle=L.hot.replace("$",.8*(1-v));c.lineWidth=(1-v)*9+.5;c.beginPath();c.ellipse(L.bx,L.by+6,R+L.bw*.3,(R+L.bw*.3)*.4,0,0,7);c.stroke();}
+    if(fl){g=c.createRadialGradient(L.bx,L.by,0,L.bx,L.by,L.w*.9);g.addColorStop(0,"rgba(255,255,255,"+.8*fl+")");g.addColorStop(.3,L.hot.replace("$",.45*fl));g.addColorStop(1,L.hot.replace("$",0));c.fillStyle=g;c.fillRect(-20,-20,L.w+40,L.h+40);}
+    for(i=0;i<2;i++){var v=Math.max(0,u-i*.16),R=(1-Math.pow(1-v,3))*L.w*.85;if(!v)continue;c.strokeStyle=L.hot.replace("$",.8*(1-v));c.lineWidth=(1-v)*9+.5;c.beginPath();c.ellipse(L.bx,L.by+6,R+L.bw*.3,(R+L.bw*.3)*.4,0,0,7);c.stroke();}
   }
-  all.filter(function(o){return o.z>=0;}).forEach(each);
-  if(!L.still&&!L.lite&&t>0&&t<2.4)L.bits.forEach(function(b){
-    var y=L.by+b.vy*t+330*t*t,x=L.bx+b.vx*t*(1-t*.16);if(y>L.h+20)return;
-    c.save();c.globalAlpha=Math.min(1,(2.4-t)*1.6);c.translate(x,y);c.rotate(b.r+t*b.s);c.scale(1,Math.cos(t*b.s*1.7));c.fillStyle=b.c;c.fillRect(-b.w/2,-b.h/2,b.w,b.h);c.restore();
+  if(t<0)return;
+  var all=[];for(i=0;i<L.n;i++){var o=_ldPlace(i,t);if(o.k>.01)all.push(o);}
+  all.sort(function(a,b){return a.sn-b.sn;}).forEach(function(o){_ldSprite(o.n,o.x,o.y,o.k,o.rot);});
+  // "Called it!" lands last, in the middle of the ring, over everything.
+  var ct=L.still?1:L.suck?1-(L.now-L.suck)/.14:Math.min(1,(t-.5)/.26),cw=Math.min(L.rx*2-L.s*1.12,(L.ry*2-L.s)*1.5,220)/LD_ART.b1[2];
+  if(ct>0){
+    var beat=L.still||L.suck?0:Math.max(0,Math.sin(L.now*2.1))*.035,cx=L.bx,cy=L.cy;
+    if(L.suck){cy+=(L.by-cy)*(1-ct);}
+    c.globalAlpha=Math.min(1,ct*2);_ldSprite("b1",cx,cy,cw*(L.suck?ct:(2.4-1.4*_ldBack(ct)))*(1+beat),-.1+(L.still?0:Math.sin(L.now*.9)*.03));c.globalAlpha=1;
+  }
+  if(L.still||L.lv)return;
+  // The other nine go past your ears.
+  if(t<.8&&!L.suck)LD_SETS[1-L.set].forEach(function(n,j){
+    var a=-Math.PI/2+(j-4)*.37,e=t-.02*j;if(e<=0)return;var far=e*(560+j%3*160)+e*e*900;
+    c.globalAlpha=Math.max(0,Math.min(1,(.78-t)*3));_ldSprite(n,L.bx+Math.cos(a)*far*.8,L.by+Math.sin(a)*far,L.s/LD_ART[n][3]*Math.min(2.1,.2+e*3.6),(j%2?1:-1)*e*5);
   });
+  if(t<2.2)L.bits.forEach(function(b){
+    var y=L.by+b.vy*t+330*t*t,x=L.bx+b.vx*t*(1-t*.16);if(y>L.h+20)return;
+    c.save();c.globalAlpha=Math.min(1,(2.2-t)*1.6);c.translate(x,y);c.rotate(b.r+t*b.s);c.scale(1,Math.cos(t*b.s*1.7));c.fillStyle=b.c;c.fillRect(-b.w/2,-b.h/2,b.w,b.h);c.restore();
+  });
+  c.globalAlpha=1;
 }
 function _ldBits(){
   var out=[],col=[_ldInk("--ld-a",1),"#fff",_ldInk("--ld-h",1),"#ffc531"];
-  for(var i=0;i<54;i++){var a=-Math.PI/2+(Math.random()-.5)*2.3,v=260+Math.random()*460;out.push({vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,s:(Math.random()-.5)*16,w:5+Math.random()*6,h:4+Math.random()*9,c:col[i%4]});}
+  for(var i=0;i<44;i++){var a=-Math.PI/2+(Math.random()-.5)*2.3,v=260+Math.random()*460;out.push({vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,s:(Math.random()-.5)*16,w:5+Math.random()*6,h:4+Math.random()*9,c:col[i%4]});}
   return out;
+}
+// A phone that can't keep up steps down by itself, a level each third of a
+// second: no confetti and softer edges, then no beams and one dot per point,
+// then a still picture. Never a stutter.
+function _ldPace(gap){
+  var L=_ld;if(gap>400||!_ldImg)return;          // back from another app, or nothing drawn yet
+  if(++L.f<4)return;
+  L.sum+=gap;if(++L.fn<16)return;
+  var avg=L.sum/L.fn;L.sum=L.fn=0;
+  if(avg<(L.lv>1?40:24)||L.lv>2)return;
+  L.lv++;L.f=0;L.dpr=L.lv===1?Math.min(L.dpr,1.25):1;
+  if(L.lv>1)document.getElementById("landing").classList.add("lite");
+  if(L.lv>2)L.still=true;
+  _ldSize();
 }
 function _ldTick(ms){
   var L=_ld;if(!L)return;
+  if(L.still)return;
   L.raf=requestAnimationFrame(_ldTick);
-  var dt=Math.min(.05,(ms-(L.ms||ms))/1000);
-  // A phone that can't keep up gets fewer pixels and no confetti, not a stutter.
-  if(L.ms&&L.now>1.2&&L.n<90){L.sum+=ms-L.ms;if(++L.n===45&&L.sum/45>27&&!L.lite){L.lite=true;L.dpr=1;_ldSize();L.n=90;}}
+  var gap=ms-(L.ms||ms),dt=Math.min(.05,gap/1000);
+  if(L.ms)_ldPace(gap);
+  if(L.still){cancelAnimationFrame(L.raf);return;}
   L.ms=ms;
   if(!_ldImg&&!L.noart)return _ldDraw(-1);      // the clock starts when the art is here
   L.now+=dt;
-  if(!L.drag){L.vel+=(.3-L.vel)*Math.min(1,dt*1.5);L.spin+=L.vel*dt;}
-  if(L.suck&&L.now-L.suck>.26){L.suck=0;L.at=L.now+.05;L.spin+=1.1;L.bits=_ldBits();}
-  if(L.now>L.popAt+2.6){L.popAt=L.now;do{L.pop=Math.floor(Math.random()*LD_ORDER.length);}while(!/^b\d/.test(LD_ORDER[L.pop]));}
+  if(!L.drag){L.vel+=(.025-L.vel)*Math.min(1,dt*1.8);L.spin+=L.vel*dt;}
+  if(L.suck&&!L.out&&L.now-L.suck>.22){L.suck=0;L.at=L.now+.04;L.set=1-L.set;L.vel=.35;L.bits=_ldBits();}
+  // Left alone for a while, half the frames are plenty.
+  if(L.now-L.touch>14&&(L.odd=!L.odd))return;
   _ldDraw(L.suck?9:L.now-L.at);
 }
 function ldPress(){
-  var L=_ld;if(!L||L.still||L.suck||L.now-L.at<.5)return;
-  L.suck=L.now;if(navigator.vibrate)try{navigator.vibrate(18);}catch(e){}
+  var L=_ld;if(!L||L.out)return;
+  if(L.still){L.set=1-L.set;_ldDraw(9);return;}
+  if(L.suck||L.now-L.at<.5)return;
+  L.suck=L.touch=L.now;if(navigator.vibrate)try{navigator.vibrate(18);}catch(e){}
 }
-function openLanding(){
+// What the main button is for, for this player: their first pick, the fights
+// still open on the next card, or nothing left to do but look.
+function _ldNext(){
+  if(!Object.keys(preds).length)return {say:"Make my first pick",go:function(){openFirstCardGuide("");}};
+  var ev=currentEvent(Date.now()),open=ev&&!evConcluded(ev)&&ev.fights.some(function(f){return !boutDecided(f)&&!fightLocked(ev,f)&&!preds[pk(ev,f)];});
+  return open?{say:"Make my picks",go:function(){openFN(ev);}}:{say:"Let's go",go:null};
+}
+function openLanding(over){
   var el=document.getElementById("landing");if(!el||_ld)return;
   document.documentElement.classList.remove("ld-boot");
-  var cv=document.getElementById("ld-cv"),still=_ldStill();
+  var cv=document.getElementById("ld-cv"),still=_ldStill(),mine=!!_sessEmail(),sign=document.getElementById("ld-sign");
+  _ldShown=true;
   _ld={cv:cv,c:cv.getContext("2d"),bg:document.getElementById("ld-bg"),tw:document.getElementById("ld-tw"),dpr:Math.min(2,window.devicePixelRatio||1),
-    still:still,now:0,at:.72,spin:still?2.75:.4,vel:2.4,suck:0,pop:-1,popAt:1.4,n:0,sum:0,bits:[]};
-  el.classList.remove("bye","noart");el.classList.add("open");
-  document.getElementById("ld-go").textContent=Object.keys(preds).length?"Let's go":"Make my first pick";
+    still:still,now:over?-.16:0,at:.42,spin:.03,vel:.35,suck:0,touch:0,set:0,lv:0,f:0,fn:0,sum:0,bits:[],out:false};
+  el.classList.remove("bye","noart","lite","iris","go");el.classList.add("open");
+  document.getElementById("ld-go").textContent=_ldNext().say;
+  // Someone signed in needs a way past it, not a way in.
+  sign.textContent=mine?"Skip":"Sign in";sign.onclick=function(){ldGo(mine?"look":"signin");};
+  document.getElementById("ld-alts").hidden=mine;document.getElementById("ld-look").textContent=_htNew()?"Look around first":"Skip";
   _ld.hot=_ldInk("--ld-h","$");_ld.ice=document.body.getAttribute("data-theme")==="silver";_ld.bits=_ldBits();
   _ldSize();
-  void el.offsetWidth;el.classList.add("go");
+  void el.offsetWidth;el.classList.add("go");if(over)el.classList.add("iris");
   window.addEventListener("resize",_ldSize);
   if(!_ldImg){
-    var im=new Image();
-    im.onload=function(){
-      _ldImg=im;
-      // A darkened copy, half size, for the stickers going round the back.
-      try{var d=document.createElement("canvas");d.width=im.width>>1;d.height=im.height>>1;var x=d.getContext("2d");x.drawImage(im,0,0,d.width,d.height);x.globalCompositeOperation="source-in";x.fillStyle="#08080c";x.fillRect(0,0,d.width,d.height);_ldDim=d;}catch(e){}
-      if(_ld&&_ld.still)_ldDraw(9);
-    };
+    var im=new Image(),ready=function(){if(!_ld)return;_ldImg=im;if(_ld.still)_ldDraw(9);};
+    // Decoded off to the side, so the first burst isn't the first hitch.
+    im.onload=function(){if(im.decode)im.decode().then(ready,ready);else ready();};
     im.onerror=function(){if(_ld)_ld.noart=true;el.classList.add("noart");};
     im.src=LD_SRC;
   }else if(still)_ldDraw(9);
   if(!still)_ld.raf=requestAnimationFrame(_ldTick);
 }
-function closeLanding(){
-  var el=document.getElementById("landing"),L=_ld;if(!L)return;
-  cancelAnimationFrame(L.raf);window.removeEventListener("resize",_ldSize);_ld=null;
-  _htSeen();
-  el.classList.remove("open");el.classList.add("bye");
-  // Phones keep a canvas's memory until it is made small.
-  setTimeout(function(){if(_ld)return;el.classList.remove("bye","go");[L.cv,L.bg,L.tw].forEach(function(c){c.width=c.height=1;});_ldImg=_ldDim=null;},460);
+// Everything goes back in the button and the screen closes into it, over
+// whatever comes next. `unseen` when something else needed the screen: it will
+// be back another time.
+function closeLanding(unseen){
+  var el=document.getElementById("landing"),L=_ld;if(!L||L.out)return;
+  L.out=true;if(!unseen)_ldSeen();
+  window.removeEventListener("resize",_ldSize);
+  if(!L.still&&_ldImg&&L.now>L.at)L.suck=L.now;
+  el.classList.remove("open","iris");el.classList.add("bye");
   unlockScroll();
+  // Phones keep a canvas's memory until it is made small.
+  var end=function(){cancelAnimationFrame(L.raf);_ld=_ldImg=null;el.classList.remove("bye","go","lite");[L.cv,L.bg,L.tw].forEach(function(c){c.width=c.height=1;});};
+  if(L.still)end();else setTimeout(end,410);
 }
 function ldGo(where){
-  var first=!Object.keys(preds).length;closeLanding();
-  if(where==="signin"){if(_sessEmail())openEditName();else openAcct();}
-  else if(where==="how")openHowTo(true);
-  else if(where==="pick"&&first)openFirstCardGuide("");
+  var L=_ld;if(!L||L.out)return;
+  var go=where==="signin"?function(){if(_sessEmail())openEditName();else openAcct();}
+    :where==="how"?function(){openHowTo(true);}:where==="pick"?_ldNext().go:null;
+  closeLanding();
+  if(go)go();   // now, under the closing circle: a keyboard only comes up for a tap
 }
-// Drag anywhere over the stickers to spin them; let go and they coast.
+// Everyone who already plays gets it once. It takes a What's New popup's place,
+// so it keeps that popup's checkpoint: no key of its own to lose on a sign-out.
+function _ldEntry(){return WHATS_NEW.filter(function(x){return x.landing;}).pop()||null;}
+function _ldDue(){
+  var e=_ldEntry(),seen=null;if(!e||_htNew())return false;
+  try{seen=localStorage.getItem(WHATS_NEW_SEEN_KEY);}catch(x){return false;}
+  return seen===null||seen<e.id;
+}
+function _ldSeen(){
+  if(_htNew()){_htSeen();return;}
+  if(!_ldDue())return;
+  // The other news they missed still comes, once they're back on the home page.
+  try{
+    if(localStorage.getItem(WHATS_NEW_FROM_KEY)===null)localStorage.setItem(WHATS_NEW_FROM_KEY,localStorage.getItem(WHATS_NEW_SEEN_KEY)||"");
+    localStorage.setItem(WHATS_NEW_SEEN_KEY,_ldEntry().id);
+  }catch(x){}
+}
+// Not over a card that's on, and not when they came for something: a link, an
+// invite, a notification. Then it waits for a plain open.
+function _ldLive(){
+  var now=Date.now(),ev=currentEvent(now);
+  if((ev&&picksLocked(ev)&&!evConcluded(ev))||EVENTS.some(function(e){return new Date(e.date)>=now-2*DAY_MS&&fnIsLive(e);}))return true;
+  return sportPromos().some(function(p){return sportEvents(p.id).some(function(e){var at=sportLockMs(e);return now>=at&&now<at+8*36e5;});});
+}
+function ldOnce(){
+  var join=null;try{join=localStorage.getItem("ufc_room_join");}catch(e){}
+  if(!_ldDue()||window._bootQ||join||_wnTapIncoming||_liveTap||document.hidden||_anyOverlayOpen()||_isOpen("fnMode")||_isOpen("lbPanel")||_ldLive())return;
+  openLanding(true);
+}
+// Turn the ring with a finger, like a wheel; let go and it coasts.
 (function(){
   var s=document.querySelector("#landing .ld-stage");if(!s)return;
-  var x=0,t=0;
-  s.addEventListener("pointerdown",function(e){if(_ld){_ld.drag=true;x=e.clientX;t=e.timeStamp;}});
+  var a=0,t=0,at=function(e){return Math.atan2((e.clientY-_ld.cy)*_ld.rx/_ld.ry,e.clientX-_ld.bx);};
+  s.addEventListener("pointerdown",function(e){if(_ld&&!_ld.still){_ld.drag=true;a=at(e);t=e.timeStamp;}});
   window.addEventListener("pointermove",function(e){
     var L=_ld;if(!L||!L.drag)return;
-    var d=(x-e.clientX)*.009,dt=Math.max(8,e.timeStamp-t)/1000;x=e.clientX;t=e.timeStamp;
-    L.spin+=d;L.vel=Math.max(-7,Math.min(7,d/dt));
+    var b=at(e),d=(b-a)/(Math.PI*2),dt=Math.max(8,e.timeStamp-t)/1000;d-=Math.round(d);a=b;t=e.timeStamp;
+    L.spin+=d;L.vel=Math.max(-1.6,Math.min(1.6,d/dt));L.touch=L.now;
   },{passive:true});
   ["pointerup","pointercancel"].forEach(function(n){window.addEventListener(n,function(){if(_ld)_ld.drag=false;});});
 })();
@@ -23504,6 +23606,7 @@ document.addEventListener("DOMContentLoaded",function(){
     }
   }
   if(document.documentElement.classList.contains("ld-boot"))openLanding();
+  else setTimeout(ldOnce, 350);
   setTimeout(checkWhatsNew, 1200);
   setTimeout(syncAllPicks, 2000);
   setTimeout(fetchCommunityPicks, 3000);
