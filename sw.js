@@ -2,7 +2,7 @@
 // Bump SW_VERSION on every deploy: changing this file's bytes makes browsers
 // detect a SW update, which (via the controllerchange listener in index.html)
 // auto-reloads open clients onto the latest code.
-const SW_VERSION="2026-12-26-3";
+const SW_VERSION="2026-12-26-8";
 const CACHE = 'ufc-' + SW_VERSION;
 // Handoff caches that must survive SW upgrades: 'ufc-push-id' carries the push
 // identity used by pushsubscriptionchange while the app is closed, 'ufc-tap'
@@ -45,6 +45,10 @@ self.addEventListener('activate', function(e) {
 // Successful responses refresh the offline copy; when the network is down, the
 // last-good copy is served instead of a white screen. Everything else
 // (fonts, icons) is cache-first.
+// How long a request may hang before the saved copy is served, and how long
+// once another has just hung: the same line won't answer that one either.
+const SLOW_MS = 3000, STILL_SLOW_MS = 600;
+let slowAt = 0;
 self.addEventListener('fetch', function(e) {
   var req = e.request;
   if (req.method !== 'GET') return;
@@ -88,28 +92,37 @@ self.addEventListener('fetch', function(e) {
     // scoring.js / kernel.js are keyed by their FULL versioned URL (?v=…), so the
     // offline fallback can only ever return the version the page asked for.
     var cacheKey = isLabNav ? './lab.html' : staticNav ? '.' + staticNav[0] : isNavigate ? './' : isScoring ? req.url : isStats ? './fighter-stats.js' : labKey || (isIntel ? './intel.json' : './data.js');
-    e.respondWith(
-      // 'no-cache', not 'reload': both always ask the server, but 'reload'
-      // never sends the validator, so an unchanged ~900 KB index.html (and
-      // data.js between scraper commits) came down in full on every open.
-      // 'no-cache' revalidates: a 304 when nothing changed, the new file when
-      // something did. check:sw holds both halves.
-      fetch(req, { cache: 'no-cache' })
-        .catch(function() { return fetch(req); })
-        .then(function(res) {
-          if (res && res.ok) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function(c) { c.put(cacheKey, copy); });
-          }
-          return res;
-        })
-        .catch(function() {
-          return caches.match(cacheKey).then(function(hit) {
-            if (hit) return hit;
-            throw new Error('offline and no cached copy');
-          });
-        })
-    );
+    // 'no-cache', not 'reload': both always ask the server, but 'reload'
+    // never sends the validator, so an unchanged ~900 KB index.html (and
+    // data.js between scraper commits) came down in full on every open.
+    // 'no-cache' revalidates: a 304 when nothing changed, the new file when
+    // something did. check:sw holds both halves.
+    var fresh = fetch(req, { cache: 'no-cache' })
+      .catch(function() { return fetch(req); })
+      .then(function(res) {
+        if (!res || !res.ok) return res;
+        var copy = res.clone();
+        var kept = caches.open(CACHE).then(function(c) { return c.put(cacheKey, copy); });
+        // The page is handed over as it arrives, so its loading screen shows
+        // at once. A script is no use until all of it is here.
+        return isNavigate ? res : kept.then(function() { return res; }, function() { return res; });
+      });
+    var saved = function() { return caches.match(cacheKey); };
+    // A connection that hangs used to hold a blank screen for as long as it
+    // liked, with a good copy on the phone. After SLOW_MS the last-good copy is
+    // served; the fresh one still lands in the cache for the next open.
+    var answered = false, seen = function() { answered = true; };
+    fresh.then(seen, seen);
+    var late = new Promise(function(ok) { setTimeout(ok, Date.now() - slowAt < 10000 ? STILL_SLOW_MS : SLOW_MS); })
+      .then(function() { if (!answered) slowAt = Date.now(); return saved(); })
+      .then(function(hit) { return hit || fresh; });
+    e.waitUntil(fresh.catch(function() {}));
+    e.respondWith(Promise.race([fresh, late]).catch(function() {
+      return saved().then(function(hit) {
+        if (hit) return hit;
+        throw new Error('offline and no cached copy');
+      });
+    }));
     return;
   }
   if (req.url.indexOf(self.location.origin + '/') === 0) {

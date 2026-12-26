@@ -91,7 +91,8 @@ other.
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
-| `npm run check:landing` | the opening screen shown to someone who has had the app or came by an invite, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
+| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, or flashing the home page before the opening screen |
+| `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
 | `npm run check:guide` | FightBot's app guide stating a scoring rule scoring.js doesn't, sending people to a button that's gone, drifting onto Grok, or taking unbounded input |
@@ -459,7 +460,8 @@ checkpoint a browser's `localStorage` (`ufc_whatsnew_seen`) is holding.
 **A brand-new phone gets the opening screen instead** (`openLanding()`): a tiny
 script ahead of every other sets `ufc_new_player` when no `ufc_` key exists yet,
 and leaving that screen sets the checkpoint (`_htSeen`). An invite link goes
-first. `check:landing` and `check:howto` hold it.
+first. `check:landing` and `check:howto` hold it. An entry marked `landing` is
+not a popup: it shows that screen, once, to everyone who already plays.
 
 **Any other checkpoint-less browser is shown everything, not baselined silently.**
 `seen===null` then means an existing user whose browser simply predates a given
@@ -1700,15 +1702,37 @@ rewords numbers the tape already shows. No model call.
 **The search box finds the app too** (`// app-search:start`): a new place in the
 app goes in `APP_PLACES` with the words people would type for it.
 
+**The loading screen** (`boot:start`, `#boot`): every open starts on it, in the
+player's theme. It sits at the very top of `<body>` with its own few KB of CSS
+and its two pictures inline, and the app's CSS comes **after** it, so it paints
+while the rest of the 1.6 MB page is still arriving. Keep it ahead of everything
+and free of downloads. `bootDone()` lifts it once `render()` has run, with no
+minimum wait; `bootInto()` hands its button to the opening screen instead. After
+7 seconds, or offline with nothing saved, it says so and offers **Try again**
+(`bootSlow`). `sw.js` serves the saved copy of any page or script the line leaves
+hanging for 3 seconds (`SLOW_MS`), and the `preload` links under it ask for
+the four scripts at once (same addresses as their tags, versions too).
+`check:boot` holds all of it. The picture iOS shows before the page exists is the
+native app's (`native/`), so changing that takes a new build.
+
 **The opening screen** (`// landing:start`, `#landing`): a new phone's first
-paint. A big red button drops in, goes off, and 19 stickers orbit it on one
-canvas; the headline is the first three How to play steps. It replaced the welcome sheet, which
+paint. A big red button drops in and goes off; nine stickers settle in a ring
+around "Called it!", clear of the button, and a press swaps in the other nine.
+The headline is the first three How to play steps. It replaced the welcome sheet, which
 "How it works" still opens (`openHowTo(true)`, three steps with the `later` two
 folded; Menu → How to play shows all five). `html.ld-boot`, set in the first
-script, shows it before anything else runs and lifts by itself if the script
-never comes. An invite link goes first. `?intro` or "opening" in 🔍 replays it,
+script, has the loading screen turn into it, with no page in between. An invite link goes first. `?intro` or "opening" in 🔍 replays it,
 and a replay marks nothing as seen. App Review lands here: keep **Sign in** and
-**Look around first** on it. The art is ours, drawn by `scripts/landing-art/`
+**Look around first** on it.
+
+People who already play get it **once** (`ldOnce`), in place of a What's New
+popup: the newest entry marked `landing` is owed until `ufc_whatsnew_seen`
+passes its id, so a new marked entry shows it to everyone again. Don't do that
+lightly. It waits for a plain open: never over a live card, a link, an invite or
+a notification, and any sheet that opens itself closes it unseen. The main
+button is what is left to do (`_ldNext`), and someone signed in gets **Skip**.
+A phone that can't keep up steps down by itself (`_ldPace`), to a still picture
+at worst. The art is ours, drawn by `scripts/landing-art/`
 (how to redraw it is in `atlas.py`): no fighter, no promotion's mark, no
 eight-sided ring. Only this screen downloads `landing/stickers.webp`.
 
