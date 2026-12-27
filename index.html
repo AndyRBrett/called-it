@@ -3342,7 +3342,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="fn-ev" id="sp-ev"></div>
     <div class="fn-prog" id="sp-prog" role="group" aria-label="Fights on this card"></div>
     <div class="fn-wc" id="sp-wc"></div>
-    <div class="fn-mu"><div class="fn-ft" id="sp-c1" role="button" tabindex="0" onclick="spPick(0)"><div class="fn-ph" id="sp-ph1" aria-hidden="true"></div><div class="fn-nm" id="sp-n1"></div><div class="fn-rc" id="sp-r1"></div></div><div class="fn-vs">VS</div><div class="fn-ft fnr" id="sp-c2" role="button" tabindex="0" onclick="spPick(1)"><div class="fn-ph" id="sp-ph2" aria-hidden="true"></div><div class="fn-nm" id="sp-n2"></div><div class="fn-rc" id="sp-r2"></div></div></div>
+    <div class="fn-mu"><div class="fn-ft" id="sp-c1" role="button" tabindex="0" onclick="spPick(0)"><div class="fn-ph" id="sp-ph1" aria-hidden="true"></div><div class="fn-nm" id="sp-n1"></div><div class="fn-rc" id="sp-r1"></div><div class="form-strip fn-form" id="sp-fm1"></div></div><div class="fn-vs">VS</div><div class="fn-ft fnr" id="sp-c2" role="button" tabindex="0" onclick="spPick(1)"><div class="fn-ph" id="sp-ph2" aria-hidden="true"></div><div class="fn-nm" id="sp-n2"></div><div class="fn-rc" id="sp-r2"></div><div class="form-strip fn-form" id="sp-fm2"></div></div></div>
     <div class="fn-pick-hint" id="sp-hint"></div>
     <div class="fn-extras" id="sp-extras"></div>
     <div class="fn-foot">
@@ -10512,9 +10512,10 @@ function makeFighter(fighter,right,size,regIdx,side,isWinner){
   var _fst=fighter.other?null:stOf(fighter);
   var recTxt=fighter.r||(_fst&&_fst.rec)||"";
   if(recTxt){var rec=document.createElement("div");rec.className="frec";rec.textContent=recTxt;wrap.appendChild(rec);}
-  if(_fst&&_fst.form&&_fst.form.length){
+  var _form=fighter.other?fighter.form:_fst&&_fst.form;
+  if(_form&&_form.length){
     var fstrip=document.createElement("div");fstrip.className="form-strip";
-    _formPills(fstrip,_fst,size!=="xs");
+    _formPills(fstrip,{form:_form},size!=="xs");
     wrap.appendChild(fstrip);
   }
   if(fighter.other){/* another promotion: no UFC champ/rank pills */}
@@ -21188,6 +21189,10 @@ function _sportTick(){
 // makeFightRow: same classes, same rows, same order) so the two read as one
 // app. Only the data source differs: feed bouts, the sport's own pick maps.
 var _sportCollapsed={},_sportMore={};
+// A fighter's record and last fights as extra.py wrote them, in the shape the
+// UFC card's own have: anything else in the feed is dropped, not shown.
+function _sportRec(r){return typeof r==="string"&&/^\d{1,3}-\d{1,3}(-\d{1,2})?$/.test(r)?r:"";}
+function _sportForm(f){return (Array.isArray(f)?f:[]).filter(function(x){return x&&/^[WLD]$/.test(x.r)&&/^[A-Za-z\/-]{0,5}$/.test(x.m||"");});}
 function sportFightRow(promo,ev,b,bi){
   var isMain=bi===0,isCo=bi===1;
   var k=sportKey(promo,ev.date,b.a,b.b),pick=_sportPicks[k]||null,lk=sportLocked(ev,b),fw=b.winner||"";
@@ -21197,7 +21202,7 @@ function sportFightRow(promo,ev,b,bi){
     [isMain?"Main Event":isCo?"Co-Main":"",b.division].filter(Boolean).join(" - ")+(b.title?" - TITLE":""));
   row.appendChild(lbl);
   var sz=isMain?"lg":isCo?"sm":"xs";
-  var f1={n:b.a,r:typeof b.aRecord==="string"?b.aRecord:"",rk:"",other:true},f2={n:b.b,r:typeof b.bRecord==="string"?b.bRecord:"",rk:"",other:true};
+  var f1={n:b.a,r:_sportRec(b.aRecord),form:_sportForm(b.aForm),rk:"",other:true},f2={n:b.b,r:_sportRec(b.bRecord),form:_sportForm(b.bForm),rk:"",other:true};
   var mu=_spEl("div","mu");
   mu.appendChild(makeFighter(f1,false,sz,0,0,!!(fw&&nmEq(fw,b.a))));
   var vc=_spEl("div","vc");vc.appendChild(_spEl("span","vs","VS"));mu.appendChild(vc);
@@ -21457,9 +21462,10 @@ function spDraw(focus){
     s.appendChild(document.createElement("i"));s.onclick=function(){_spAuto(false);_sp.gap=null;_sp.i=i;spDraw();};prog.appendChild(s);
   });
   if(had&&prog.children[_sp.i])prog.children[_sp.i].focus({preventScroll:true});
-  [[1,b.a,b.aRecord],[2,b.b,b.bRecord]].forEach(function(x){
+  [[1,b.a,b.aRecord,b.aForm],[2,b.b,b.bRecord,b.bForm]].forEach(function(x){
     _fnFace("sp-ph"+x[0],x[1],true);
-    g("sp-n"+x[0]).textContent=x[1];g("sp-r"+x[0]).textContent=typeof x[2]==="string"?x[2]:"";
+    g("sp-n"+x[0]).textContent=x[1];g("sp-r"+x[0]).textContent=_sportRec(x[2]);
+    var fm=g("sp-fm"+x[0]);fm.textContent="";_formPills(fm,{form:_sportForm(x[3])},true);
     var on=mine&&nmEq(mine,x[1]),c=g("sp-c"+x[0]);
     c.className="fn-ft"+(x[0]===2?" fnr":"")+(mine?on?" fn-picked":" fn-not-picked":"");
     c.setAttribute("aria-pressed",on?"true":"false");c.setAttribute("aria-label",x[1]);
