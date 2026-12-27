@@ -58,6 +58,7 @@
 #   check:sheets    — every sheet holds the page behind it, takes and gives back focus; pick buttons are thumb-sized
 #   check:newcomer  — FightBot scored by the same rules as you, a plain read the numbers back up, a search hit that opens its place
 #   check:boot      — the loading screen: up before the app, gone when the cards are drawn, a way out when the line hangs
+#   check:replay    — your night played back: the same points as the board, nothing given away before the press
 #   check:landing   — the opening screen: new phones only, every button works with or without its art, still when motion is off
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
 #   check:zoom      — a stray double tap or a focused text box never leaves the page stuck zoomed in; pinch zoom still works
@@ -336,6 +337,9 @@ jobs:
       - name: The loading screen
         if: inputs.scope != 'data'
         run: npm run check:boot
+      - name: Your night, call by call
+        if: inputs.scope != 'data'
+        run: npm run check:replay
       - name: Replaced-bout alert test
         if: inputs.scope != 'data'
         run: npm run check:swap
