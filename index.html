@@ -815,7 +815,7 @@ button.mc-row{cursor:pointer}
 #wr-overlay.open{display:flex}
 #wr-panel{position:relative;width:100%;max-width:480px;height:100%;max-height:900px;overflow:hidden;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);transition:background .35s ease}
 @media (min-width:520px){#wr-panel{height:92vh;border-radius:20px}}
-.wr-bg1{background:linear-gradient(160deg,#e8192c 0%,#7a0616 55%,#12030a 100%)}
+.wr-bg1{background:radial-gradient(110% 60% at 50% 30%,rgba(229,56,59,.5),transparent 70%),#0a0506}
 .wr-bg2{background:linear-gradient(160deg,#1db954 0%,#0b5d2a 60%,#04140a 100%)}
 .wr-bg3{background:linear-gradient(160deg,#6c3bf5 0%,#321178 60%,#0d0426 100%)}
 .wr-bg4{background:linear-gradient(160deg,#ff8a00 0%,#a33b00 60%,#240b00 100%)}
@@ -837,12 +837,34 @@ button.mc-row{cursor:pointer}
    Keyboard focus there is announced via #wr-live instead. */
 .wr-nav:focus-visible{outline:none}
 #wr-stage{flex:1;display:flex;align-items:center;min-height:0;position:relative;z-index:1;pointer-events:none}
-.wr-slide{width:100%;padding:0 6px}
+.wr-slide{width:100%;padding:0 6px;text-align:center}
 .wr-acts{pointer-events:auto}
-.wr-kicker{font:600 13px var(--font-body);text-transform:uppercase;letter-spacing:.14em;opacity:.85;margin-bottom:14px}
-.wr-big{font:800 clamp(38px,12vw,60px)/1.02 var(--font-body);letter-spacing:-.02em;margin-bottom:18px;overflow-wrap:anywhere}
-.wr-sub{font:500 17px/1.45 var(--font-body);opacity:.92;max-width:34ch}
-.wr-name{font:800 30px/1.1 var(--font-body);margin-bottom:16px;overflow-wrap:anywhere}
+.wr-kicker{font:600 13px var(--font-body);text-transform:uppercase;letter-spacing:.14em;opacity:.9;margin-bottom:8px}
+.wr-big{font:700 clamp(50px,17vw,84px)/.94 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:16px;overflow-wrap:break-word;text-wrap:balance;font-variant-numeric:tabular-nums}
+.wr-sub{font:500 17px/1.45 var(--font-body);max-width:32ch;margin:0 auto;text-wrap:balance}
+.wr-name{font:700 40px/1 var(--font-display);text-transform:uppercase;letter-spacing:.01em;margin-bottom:14px;overflow-wrap:break-word}
+.wr-art{display:flex;align-items:center;justify-content:center;min-height:min(30vh,240px);margin-bottom:22px}
+.wr-slide.list .wr-art{min-height:0;margin-bottom:14px}
+.wr-art .bb{--bw:min(44vw,24vh,190px);--bt:#e5383b;--bk:#fff;margin-top:24px}
+.wr-em{font-size:min(30vw,17vh,132px);line-height:1;filter:drop-shadow(0 14px 30px rgba(0,0,0,.45))}
+.wr-a-bars{gap:7px;align-items:flex-end;height:min(24vh,190px);min-height:0}.wr-a-bars i{flex:1 1 0;max-width:38px;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.62);transform-origin:bottom}.wr-a-bars i.top{background:#fff}
+.wr-ring{--p:0;position:relative;width:min(52vw,27vh,220px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.2) 0)}.wr-ring::before{content:"";position:absolute;inset:9%;border-radius:50%;background:var(--wr-in,#26105c)}
+.wr-bg8 .wr-ring{--wr-in:#5b4712}
+.wr-ring b{position:relative;font:700 min(17vw,9vh,74px)/1 var(--font-display)}
+.wr-tick{position:absolute;inset:-5%;border-radius:50%}.wr-tick::before{content:"";position:absolute;left:50%;top:0;width:4px;height:12%;margin-left:-2px;border-radius:2px;background:#ffd166}
+.wr-a-dots,.wr-a-run{flex-wrap:wrap;gap:9px;max-width:300px;margin-left:auto;margin-right:auto;align-content:center}
+.wr-art>i{font-style:normal}.wr-a-dots i,.wr-a-run i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 var(--font-body);border:2px solid rgba(255,255,255,.4)}
+.wr-a-dots i.ok,.wr-a-run i.ok{background:#fff;border-color:#fff;color:#111}
+.wr-face{width:min(40vw,21vh,168px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 min(15vw,8vh,62px)/1 var(--font-display);background:rgba(0,0,0,.28);border:4px solid #fff;overflow:hidden}
+.wr-a-face,.wr-a-crew.one{position:relative}
+.wr-tag{font:700 24px/1 var(--font-display);background:#fff;color:#111;border-radius:999px;padding:9px 15px 7px;box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:1}
+.wr-a-face .wr-tag,.wr-a-crew.one .wr-tag{margin:min(28vw,15vh,118px) 0 0 -46px}
+.wr-who{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}.wr-who i{font-style:normal;font-size:38px;line-height:1;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.55)}
+.wr-who b{font:600 13px/1.2 var(--font-body);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wr-a-duo{gap:14px}.wr-a-duo .wr-who i{width:92px;height:92px;font-size:48px}
+.wr-a-crew{flex-wrap:wrap;gap:12px 14px}.wr-a-crew.one .wr-who i{width:128px;height:128px;font-size:68px}.wr-a-crew.one .wr-who b{display:none}.wr-a-crew:not(.one) .wr-tag{display:none}.wr-a-crew.few .wr-who i{width:88px;height:88px;font-size:46px}
+.wr-slide.list .wr-a-pod{align-items:flex-end;gap:8px;margin-bottom:20px}.wr-a-pod .wr-who{width:30%;max-width:104px}.wr-a-pod .wr-who i{width:62px;height:62px;font-size:32px}.wr-a-pod small{font:600 13px/1 var(--font-body);opacity:.85;margin:-3px 0 2px}
+.wr-a-pod em{width:100%;border-radius:10px 10px 0 0;background:rgba(255,255,255,.16);font:700 28px/1 var(--font-display);display:grid;place-items:center;height:44px}.wr-a-pod .p1 em{height:76px;background:#d4af37;color:#1a1200}.wr-a-pod .p2 em{height:58px}
 .wr-sum{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 14px}
 .wr-sum-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .wr-sum-row:last-child{border-bottom:none}
@@ -858,7 +880,10 @@ button.mc-row{cursor:pointer}
 #wr-prev{left:0;width:33%}
 #wr-next{right:0;width:67%}
 .wr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion:no-preference){.wr-slide{animation:wrIn .4s ease-out}}
+@media (prefers-reduced-motion:no-preference){.wr-slide{animation:wrIn .4s ease-out}
+.wr-a-bars i{animation:wrUp .5s cubic-bezier(.2,.9,.3,1) both}.wr-a-dots i,.wr-a-run i,.wr-a-crew .wr-who{animation:wrPop .35s cubic-bezier(.2,1.4,.4,1) both}
+.wr-em,.wr-face,.wr-ring,.wr-a-duo .wr-who{animation:wrPop .45s cubic-bezier(.2,1.3,.4,1) both}.wr-tag{animation:wrPop .3s .35s cubic-bezier(.2,1.6,.4,1) both}}
+@keyframes wrUp{from{transform:scaleY(0)}}@keyframes wrPop{from{opacity:0;transform:scale(.5)}}
 @keyframes wrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #wn-panel{background:var(--card);border:1px solid var(--border2);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 24px;position:relative;animation:slideUp .25s ease-out;max-height:80vh;display:flex;flex-direction:column}
 .wn-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-shrink:0}
@@ -11693,6 +11718,8 @@ var WHATS_NEW=[
     desc:"After a card, press the button and your calls come in one by one, points and all. Your last card is waiting on the home screen, and any Card Recap has it too. It now goes off when you call one live, and when your card is full, in your theme's colors."}
   ,{id:"2026-12-28-one-at-a-time",emoji:"👊",title:"Super Rizin 6, one fight at a time",
     desc:"Tap or swipe a winner, choose how it ends, and the next fight comes up by itself. Picks close Wednesday night, before the New Year's Eve card."}
+  ,{id:"2026-12-28-year-in-pictures",emoji:"🎬",title:"Your 2026, in pictures",
+    desc:"Year Wrapped and Room Playback have a new look: your nights, streaks and upsets drawn out, and a podium for your room. Both are in the menu, and the room's year now shares as a picture too."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -14505,37 +14532,37 @@ function _wrLineTxt(l){return l>0?"+"+l:String(l);}
 function _wrNailedHow(n){return "by "+({"KO/TKO":"KO/TKO","Sub":"submission","Dec":"decision"}[n.method]||n.method);}
 function wrappedSlides(w){
   var s=[];
-  s.push({bg:"wr-bg1",kicker:"🥊 "+w.year+" Wrapped",big:splitNick(w.name).name||w.name,
-          sub:"Your year of picks, one round at a time. Tap to start."});
-  s.push({bg:"wr-bg2",kicker:"You showed up for",big:_wrPlural(w.cards,"card"),
-          sub:_wrPlural(w.picks,"pick")+" locked in and scored"+(w.groupPicks?" — "+Math.round(w.picks/w.groupPicks*100)+"% of everything the group picked.":".")});
-  s.push({bg:"wr-bg3",kicker:"You called the winner",big:w.accuracy+"%",
-          sub:w.correct+" of "+w.picks+" right"+(w.groupAccuracy!=null?" · the group hit "+w.groupAccuracy+"%":"")+". "+
+  s.push({bg:"wr-bg1",art:{k:"btn"},kicker:"🥊 "+w.year+" Wrapped",big:splitNick(w.name).name||w.name,
+          sub:"Your year of picks. Tap to start."});
+  s.push({bg:"wr-bg2",art:w.cardList&&w.cardList.length?{k:"bars",v:w.cardList}:{k:"em",e:"📅"},kicker:"You showed up for",big:_wrPlural(w.cards,"card"),
+          sub:_wrPlural(w.picks,"pick")+" scored"+(w.groupPicks?", "+Math.round(w.picks/w.groupPicks*100)+"% of everything the group picked.":".")});
+  s.push({bg:"wr-bg3",art:{k:"ring",p:w.accuracy,vs:w.groupAccuracy},kicker:"You called the winner",big:w.accuracy+"%",
+          sub:w.correct+" of "+w.picks+" right"+(w.groupAccuracy!=null?", the group hit "+w.groupAccuracy+"%":"")+". "+
               (w.groupAccuracy==null?"":w.accuracy>w.groupAccuracy?"Sharper than the room.":w.accuracy<w.groupAccuracy?"The room had your number this year.":"Dead level with the room.")});
-  if(w.bestCard)s.push({bg:"wr-bg4",kicker:"Your best night",big:w.bestCard.pts+" pts",
+  if(w.bestCard)s.push({bg:"wr-bg4",art:{k:"dots",n:w.bestCard.total,ok:w.bestCard.correct},kicker:"Your best night",big:w.bestCard.pts+" pts",
           sub:_wrShort(w.bestCard.evName||w.bestCard.date)+" · "+w.bestCard.correct+"/"+w.bestCard.total+" winners"+
               (w.perfectCards?" · "+_wrPlural(w.perfectCards,"perfect card")+" this year 🎯":"")});
-  if(w.upset)s.push({bg:"wr-bg5",kicker:"Biggest upset you called",big:w.upset.pick,
+  if(w.upset)s.push({bg:"wr-bg5",art:{k:"face",n:w.upset.pick,tag:"+"+w.upset.line},kicker:"Biggest upset you called",big:w.upset.pick,
           sub:"+"+w.upset.line+" over "+w.upset.opp+(w.upset.evName?" · "+_wrShort(w.upset.evName):"")+". Nobody can take that one off you."});
-  if(w.bestStreak>=2)s.push({bg:"wr-bg6",kicker:"Longest heater",big:"🔥 "+w.bestStreak+" straight",
+  if(w.bestStreak>=2)s.push({bg:"wr-bg6",art:{k:"run",n:w.bestStreak},kicker:"Longest heater",big:w.bestStreak+" straight",
           sub:"winners in a row, without a miss in between."});
-  if(w.ride)s.push({bg:"wr-bg7",kicker:"Your ride-or-die",big:w.ride.name,
+  if(w.ride)s.push({bg:"wr-bg7",art:{k:"face",n:w.ride.name},kicker:"Your ride-or-die",big:w.ride.name,
           sub:"Backed "+_wrPlural(w.ride.n,"time")+" · "+w.ride.w+"–"+(w.ride.n-w.ride.w)+(w.ride.w===w.ride.n?". Never let you down.":w.ride.w===0?". Loyalty, not profit.":".")});
-  else if(w.nailed)s.push({bg:"wr-bg7",kicker:"You called it exactly",big:w.nailed.pick,
+  else if(w.nailed)s.push({bg:"wr-bg7",art:{k:"face",n:w.nailed.pick},kicker:"You called it exactly",big:w.nailed.pick,
           sub:"Winner and method: "+_wrNailedHow(w.nailed)+" over "+w.nailed.opp+(w.nailed.line!==null?" at "+_wrLineTxt(w.nailed.line):"")+
               (w.nailed.evName?" · "+_wrShort(w.nailed.evName):"")+"."});
-  if(w.goTo)s.push({bg:"wr-bg8",kicker:"Your go-to finish",big:_WR_METHOD[w.goTo]||w.goTo,
+  if(w.goTo)s.push({bg:"wr-bg8",art:{k:"ring",p:w.methodPicks?Math.round(w.methodHits/w.methodPicks*100):0,txt:w.methodHits+"/"+w.methodPicks},kicker:"Your go-to finish",big:_WR_METHOD[w.goTo]||w.goTo,
           sub:w.methodHits+" of "+w.methodPicks+" method calls landed"+(w.methodPicks?" ("+Math.round(w.methodHits/w.methodPicks*100)+"%).":".")});
-  if(w.twin)s.push({bg:"wr-bg9",kicker:"Your pick twin",big:splitNick(w.twin.name).name||w.twin.name,
+  if(w.twin)s.push({bg:"wr-bg9",art:{k:"duo",a:w.name,b:w.twin.name,p:w.twin.pct},kicker:"Your pick twin",big:splitNick(w.twin.name).name||w.twin.name,
           sub:"Agreed with you on "+w.twin.pct+"% of the "+w.twin.shared+" fights you both picked."+
               (w.nemesis?" Your nemesis: "+(splitNick(w.nemesis.name).name||w.nemesis.name)+", on your side just "+w.nemesis.pct+"% of the time.":"")});
   var t=w.title;
-  s.push({bg:"wr-bg10",kicker:"The belt 🏆",
+  s.push({bg:"wr-bg10",art:{k:"em",e:"🏆"},kicker:"The belt",
           big:t.reigns||t.defenses?(t.holding?"Still champ":t.reigns?_wrPlural(t.reigns,"reign"):_wrPlural(t.defenses,"defense")):"Not this year",
           sub:t.reigns||t.defenses?(t.reigns?_wrPlural(t.reigns,"title win")+", "+_wrPlural(t.defenses,"defense")+".":"Carried the belt in and defended it "+_wrPlural(t.defenses,"time")+".")+(t.holding?" You're holding it right now.":"")
                       :(t.king?splitNick(t.king.name).name+" held it longest ("+_wrPlural(t.king.cards,"card")+"). Next year."
                               :"Nobody held it long enough to matter.")});
-  s.push({bg:"wr-bg11",kicker:"Your pick personality",big:w.archetype.em+" "+w.archetype.name,sub:w.archetype.desc});
+  s.push({bg:"wr-bg11",art:{k:"em",e:w.archetype.em},kicker:"Your pick personality",big:w.archetype.name,sub:w.archetype.desc});
   s.push({bg:"wr-bg12",kicker:w.year+" in one card",summary:true});
   return s;
 }
@@ -14571,7 +14598,8 @@ function _wrFit(ctx,txt,maxW,size,weight,min){
   while(txt.length>1&&ctx.measureText(txt+"…").width>maxW)txt=txt.slice(0,-1);
   return txt+"…";
 }
-function drawWrappedCard(canvas,w){
+// One layout for both: {kicker, name, line, heroes:[[label,value]x2], rows}.
+function drawYearCard(canvas,o){
   canvas.width=WR_CARD_W;canvas.height=WR_CARD_H;
   var c=canvas.getContext("2d"),W=WR_CARD_W,H=WR_CARD_H,L=90,R=W-90,maxW=R-L;
   var g=c.createLinearGradient(0,0,W*0.55,H);
@@ -14583,24 +14611,17 @@ function drawWrappedCard(canvas,w){
   c.fillStyle=rg;c.fillRect(0,0,W,H);
   c.textBaseline="alphabetic";c.textAlign="left";c.fillStyle="#fff";
   c.globalAlpha=.85;c.font="700 40px "+_WR_FONT;c.fillText("🥊 CALLED IT!",L,150);
-  c.globalAlpha=1;c.font="800 64px "+_WR_FONT;c.fillText(w.year+" WRAPPED",L,300);
-  c.fillText(_wrFit(c,splitNick(w.name).name||w.name,maxW,150,"800",60),L,470);
-  c.font="700 52px "+_WR_FONT;c.fillText(_wrFit(c,w.archetype.em+" "+w.archetype.name,maxW,52,"700",32),L,560);
+  c.globalAlpha=1;c.font="800 64px "+_WR_FONT;c.fillText(o.kicker,L,300);
+  c.fillText(_wrFit(c,o.name,maxW,150,"800",60),L,470);
+  c.font="700 52px "+_WR_FONT;c.fillText(_wrFit(c,o.line,maxW,52,"700",32),L,560);
   // Two hero numbers.
   function hero(x,label,val){
     c.globalAlpha=.7;c.font="600 34px "+_WR_FONT;c.fillText(label,x,700);
     c.globalAlpha=1;c.fillText(_wrFit(c,val,maxW/2-20,120,"800",48),x,820);
   }
-  hero(L,"RANK","#"+w.rank+" of "+w.of);
-  hero(L+maxW/2+20,"POINTS",String(w.pts));
-  var rows=[["Winners called",w.correct+"/"+w.picks+" ("+w.accuracy+"%)"],["Cards played",String(w.cards)],
-    ["Longest heater",w.bestStreak+" straight"],
-    ["Best night",w.bestCard?w.bestCard.pts+" pts · "+_wrShort(w.bestCard.evName||w.bestCard.date):"—"],
-    ["Biggest upset",w.upset?w.upset.pick+" +"+w.upset.line:"—"],
-    w.ride?["Ride-or-die",w.ride.name+" ("+w.ride.w+"–"+(w.ride.n-w.ride.w)+")"]
-          :["Nailed it",w.nailed?w.nailed.pick+" "+_wrNailedHow(w.nailed):"—"],
-    ["Pick twin",w.twin?(splitNick(w.twin.name).name||w.twin.name)+" · "+w.twin.pct+"%":"—"],
-    ["Title",w.title.reigns||w.title.defenses?(w.title.holding?"Champion 🏆":_wrPlural(w.title.reigns,"reign")+", "+_wrPlural(w.title.defenses,"defence")):"—"]];
+  hero(L,o.heroes[0][0],o.heroes[0][1]);
+  hero(L+maxW/2+20,o.heroes[1][0],o.heroes[1][1]);
+  var rows=o.rows;
   var y=960,rowH=100;
   c.fillStyle="rgba(0,0,0,.28)";
   if(c.roundRect){c.beginPath();c.roundRect(L-30,y-20,maxW+60,rows.length*rowH+30,36);c.fill();}
@@ -14608,8 +14629,10 @@ function drawWrappedCard(canvas,w){
   c.fillStyle="#fff";
   rows.forEach(function(r,i){
     var by=y+i*rowH+68;
-    c.textAlign="left";c.globalAlpha=.7;c.font="500 38px "+_WR_FONT;c.fillText(r[0],L,by);
-    c.textAlign="right";c.globalAlpha=1;c.fillText(_wrFit(c,r[1],maxW*0.58,42,"700",26),R,by);
+    var v=_wrFit(c,r[1],maxW*0.58,42,"700",26),vw=c.measureText(v).width;
+    c.textAlign="right";c.globalAlpha=1;c.fillText(v,R,by);
+    // A label can be a player's name: it takes what the value leaves.
+    c.textAlign="left";c.globalAlpha=.7;c.fillText(_wrFit(c,r[0],maxW-vw-28,38,"500",26),L,by);
     if(i<rows.length-1){c.globalAlpha=.12;c.fillRect(L,y+(i+1)*rowH+4,maxW,2);c.globalAlpha=1;}
   });
   c.textAlign="left";c.globalAlpha=.75;c.font="600 34px "+_WR_FONT;
@@ -14618,42 +14641,66 @@ function drawWrappedCard(canvas,w){
   c.globalAlpha=1;
   return canvas;
 }
+function drawWrappedCard(canvas,w){
+  return drawYearCard(canvas,{kicker:w.year+" WRAPPED",name:splitNick(w.name).name||w.name,line:w.archetype.em+" "+w.archetype.name,
+    heroes:[["RANK","#"+w.rank+" of "+w.of],["POINTS",String(w.pts)]],rows:[["Winners called",w.correct+"/"+w.picks+" ("+w.accuracy+"%)"],["Cards played",String(w.cards)],
+    ["Longest heater",w.bestStreak+" straight"],
+    ["Best night",w.bestCard?w.bestCard.pts+" pts · "+_wrShort(w.bestCard.evName||w.bestCard.date):"—"],
+    ["Biggest upset",w.upset?w.upset.pick+" +"+w.upset.line:"—"],
+    w.ride?["Ride-or-die",w.ride.name+" ("+w.ride.w+"–"+(w.ride.n-w.ride.w)+")"]
+          :["Nailed it",w.nailed?w.nailed.pick+" "+_wrNailedHow(w.nailed):"—"],
+    ["Pick twin",w.twin?(splitNick(w.twin.name).name||w.twin.name)+" · "+w.twin.pct+"%":"—"],
+    ["Title",w.title.reigns||w.title.defenses?(w.title.holding?"Champion 🏆":_wrPlural(w.title.reigns,"reign")+", "+_wrPlural(w.title.defenses,"defence")):"—"]]});
+}
+function drawPlaybackCard(canvas,pb){
+  var rows=pb.standings.slice(0,5).map(function(p){return ["#"+p.rank+"  "+(splitNick(p.name).emoji||"")+" "+_pbName(p.name),p.pts+" pts · "+p.accuracy+"%"];});
+  if(pb.upset)rows.push(["Biggest upset",pb.upset.pick+" +"+pb.upset.line]);
+  if(pb.streak)rows.push(["Longest heater",pb.streak.n+" straight"]);
+  if(pb.best)rows.push(["Best night",_pbName(pb.best.name)+" · "+pb.best.card.pts+" pts"]);
+  return drawYearCard(canvas,{kicker:pb.year+" PLAYBACK",name:pb.room||"The room's year",line:"👑 "+_pbName(pb.standings[0].name)+" takes the year",
+    heroes:[["CARDS",String(pb.cards)],["PICKS",pb.picks.toLocaleString("en-US")]],rows:rows});
+}
+function _pbShareText(pb){
+  return (pb.room||"Our room")+", "+pb.year+" on Called It! 🥊\n"+pb.standings.slice(0,5).map(function(p){return "#"+p.rank+" "+_pbName(p.name)+" · "+p.pts+" pts";}).join("\n");
+}
 // "pending" while drawing, "ready" once _wrFile holds the PNG, "failed" if the
 // canvas or File couldn't be made — then Share goes straight to the text
 // fallback instead of saying "still drawing" forever.
-var _wrFile=null,_wrFileState="pending";
+// _wrPic is whose picture it is: a player's Wrapped, or the room's Playback.
+var _wrFile=null,_wrFileState="pending",_wrPic=null;
 function _wrPrepareImage(w){
-  _wrFile=null;_wrFileState="pending";
+  _wrPic=w;_wrFile=null;_wrFileState="pending";
   var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
   return ready.then(function(){
-    var cv=drawWrappedCard(document.createElement("canvas"),w);
+    var cv=(w.standings?drawPlaybackCard:drawWrappedCard)(document.createElement("canvas"),w);
     return new Promise(function(res){cv.toBlob(res,"image/png");});
   }).then(function(b){
-    if(_wrData!==w)return null;              // a newer Wrapped replaced this one
+    if(_wrPic!==w)return null;               // a newer one replaced this
     if(!b)throw new Error("no blob");
-    _wrFile=new File([b],"ufc-wrapped-"+w.year+".png",{type:"image/png"});
+    _wrFile=new File([b],"called-it-"+w.year+".png",{type:"image/png"});
     _wrFileState="ready";
     return _wrFile;
-  }).catch(function(){if(_wrData===w){_wrFile=null;_wrFileState="failed";}return null;});
+  }).catch(function(){if(_wrPic===w){_wrFile=null;_wrFileState="failed";}return null;});
 }
+function _wrPicText(){return _wrPic.standings?_pbShareText(_wrPic):_wrShareText(_wrPic);}
 function _wrShareTextOnly(){
-  var txt=_wrShareText(_wrData),url=location.origin+location.pathname;
-  if(navigator.share){navigator.share({title:_wrData.year+" Wrapped",text:txt,url:url}).catch(function(){});return;}
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt+"\n"+url).then(function(){toast("Copied your Wrapped");},function(){toast("Couldn't copy");});
+  var txt=_wrPicText(),url=location.origin+location.pathname;
+  if(navigator.share){navigator.share({title:"Called It! "+_wrPic.year,text:txt,url:url}).catch(function(){});return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt+"\n"+url).then(function(){toast("Copied");},function(){toast("Couldn't copy");});
   else toast("Sharing isn't supported here");
 }
 // The image is drawn when Wrapped opens, so by the time anyone reaches Share
 // it's a ready File and navigator.share runs synchronously inside the tap —
 // iOS drops the share sheet if an await sits between the tap and the call.
 function shareWrapped(){
-  if(!_wrData)return;
+  if(!_wrPic)return;
   var f=_wrFile;
   if(!f){
     if(_wrFileState==="failed"){_wrShareTextOnly();return;}   // no image to give: text + link
     toast("Still drawing your card. Tap Share again in a second.");return;
   }
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){
-    navigator.share({files:[f],title:_wrData.year+" Wrapped"}).catch(function(e){
+    navigator.share({files:[f],title:"Called It! "+_wrPic.year}).catch(function(e){
       if(e&&e.name==="AbortError")return;          // they closed the sheet
       // That call spent the tap's user activation, so a second navigator.share
       // would be rejected silently. Fall back to something that needs none.
@@ -14668,12 +14715,53 @@ function _wrDownload(f){
     var u=URL.createObjectURL(f),a=document.createElement("a");
     a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(u);},4000);
-    toast("Saved your Wrapped image");
+    toast("Saved your image");
   }catch(e){
-    var txt=_wrShareText(_wrData)+"\n"+location.origin+location.pathname;
+    var txt=_wrPicText()+"\n"+location.origin+location.pathname;
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast("Copied your Wrapped");},function(){toast("Couldn't share your Wrapped");});
     else toast("Couldn't share your Wrapped");
   }
+}
+// The picture above each slide's words, drawn from the numbers in them. Decoration
+// only: the words and the spoken line say all of it.
+function _wrArt(a){
+  var box=_rcEl("div","wr-art wr-a-"+a.k);box.setAttribute("aria-hidden","true");
+  var who=function(n,cls){var d=_rcEl("div","wr-who"+(cls||""));d.appendChild(_rcEl("i","",splitNick(n).emoji||"🥊"));d.appendChild(_rcEl("b","",_pbName(n)));return d;};
+  var i,x;
+  if(a.k==="btn"){x=bbEl();box.appendChild(x);if(rvReduced())bbGo(x);else setTimeout(function(){if(x.isConnected)bbGo(x);},450);}
+  else if(a.k==="em")box.appendChild(_rcEl("div","wr-em",a.e));
+  else if(a.k==="bars"){a.v.slice(-16).forEach(function(p,j){x=_rcEl("i",p===100?"top":"");x.style.height=Math.max(6,p)+"%";x.style.animationDelay=j*50+"ms";box.appendChild(x);});}
+  else if(a.k==="ring"){
+    x=_rcEl("div","wr-ring");x.style.setProperty("--p",a.p);
+    if(a.vs!=null){var t=_rcEl("i","wr-tick");t.style.transform="rotate("+a.vs*3.6+"deg)";x.appendChild(t);}
+    x.appendChild(_rcEl("b","",a.txt||a.p+"%"));box.appendChild(x);
+  }
+  else if(a.k==="dots"||a.k==="run"){
+    var n=Math.min(a.n,24);
+    for(i=0;i<n;i++){x=_rcEl("i",a.k==="run"||i<a.ok?"ok":"",a.k==="run"?"W":i<a.ok?"✓":"");x.style.animationDelay=i*(a.k==="run"?60:45)+"ms";box.appendChild(x);}
+  }
+  else if(a.k==="face"){
+    x=_rcEl("div","wr-face");x.dataset.fn=a.n;var w=a.n.trim().split(/\s+/);
+    x.textContent=((w[0]||"").charAt(0)+(w.length>1?w[w.length-1].charAt(0):"")).toUpperCase();_photoInto(x,a.n,true);
+    box.appendChild(x);if(a.tag)box.appendChild(_rcEl("span","wr-tag",a.tag));
+  }
+  else if(a.k==="duo"){box.appendChild(who(a.a));box.appendChild(_rcEl("span","wr-tag",a.p+"%"));box.appendChild(who(a.b));}
+  else if(a.k==="crew"){a.v.slice(0,8).forEach(function(n,j){x=who(n);x.style.animationDelay=j*60+"ms";box.appendChild(x);});if(a.tag)box.appendChild(_rcEl("span","wr-tag",a.tag));if(a.v.length<4)box.classList.add(a.v.length===1?"one":"few");}
+  else if(a.k==="pod"){[1,0,2].forEach(function(j){var p=a.v[j];if(!p)return;x=who(p.name," p"+(j+1));x.appendChild(_rcEl("small","",p.pts+" pts"));x.appendChild(_rcEl("em","",String(p.rank)));box.appendChild(x);});}
+  return box;
+}
+// A number in the headline counts up to itself; anything else just arrives.
+function _wrCount(el,txt){
+  var m=/^([\d,]*\.?\d+)(.*)$/.exec(txt);el.textContent=txt;
+  if(!m||rvReduced())return;
+  var end=+m[1].replace(/,/g,""),dec=(m[1].split(".")[1]||"").length,t0=0;if(!(end>4))return;
+  el.style.minWidth="100%";
+  requestAnimationFrame(function go(t){
+    if(!el.isConnected)return;if(!t0)t0=t;
+    var k=Math.min(1,(t-t0)/700),v=end*(1-Math.pow(1-k,3));
+    el.textContent=k<1?(dec?v.toFixed(dec):Math.round(v).toLocaleString("en-US"))+m[2]:txt;
+    if(k<1)requestAnimationFrame(go);
+  });
 }
 function _wrRender(){
   var sl=_wrSlides[_wrIdx];if(!sl)return;
@@ -14682,7 +14770,8 @@ function _wrRender(){
   var bars=document.getElementById("wr-bars");bars.textContent="";
   _wrSlides.forEach(function(_,i){var b=_rcEl("div","wr-bar"+(i<_wrIdx?" done":i===_wrIdx?" on":""));bars.appendChild(b);});
   var st=document.getElementById("wr-stage");st.textContent="";
-  var inner=_rcEl("div","wr-slide");
+  var inner=_rcEl("div","wr-slide"+(sl.summary||sl.rows?" list":""));
+  if(sl.art)inner.appendChild(_wrArt(sl.art));
   inner.appendChild(_rcEl("div","wr-kicker",sl.kicker));
   if(sl.summary){
     inner.appendChild(_rcEl("div","wr-name",_wrData.name));
@@ -14695,14 +14784,16 @@ function _wrRender(){
     // A list slide (Playback): a heading and label/value rows, plus Done on the last.
     inner.appendChild(_rcEl("div","wr-name",sl.big));
     var box=_rcEl("div","wr-sum");
-    sl.rows.forEach(function(r){var row=_rcEl("div","wr-sum-row");row.appendChild(_rcEl("span","",r[0]));row.appendChild(_rcEl("span","",r[1]));box.appendChild(row);});
-    inner.appendChild(box);
+    // The podium has already said the first three.
+    (sl.art&&sl.art.k==="pod"?sl.rows.slice(sl.art.v.length):sl.rows).forEach(function(r){var row=_rcEl("div","wr-sum-row");row.appendChild(_rcEl("span","",r[0]));row.appendChild(_rcEl("span","",r[1]));box.appendChild(row);});
+    if(box.firstChild)inner.appendChild(box);
     if(sl.done){
-      var pa=_rcEl("div","wr-acts"),pd=_rcEl("button","wr-act","Done");pd.type="button";pd.onclick=function(e){e.stopPropagation();closeWrapped();};
+      var pa=_rcEl("div","wr-acts"),ps=_rcEl("button","wr-act","Share image"),pd=_rcEl("button","wr-act wr-act-2","Done");
+      ps.type="button";ps.onclick=function(e){e.stopPropagation();shareWrapped();};pa.appendChild(ps);pd.type="button";pd.onclick=function(e){e.stopPropagation();closeWrapped();};
       pa.appendChild(pd);inner.appendChild(pa);
     }
   }else{
-    inner.appendChild(_rcEl("div","wr-big",sl.big));
+    var big=_rcEl("div","wr-big");if(sl.art&&sl.art.k==="ring"&&!sl.art.txt)big.hidden=true;_wrCount(big,sl.big);inner.appendChild(big);
     inner.appendChild(_rcEl("div","wr-sub",sl.sub));
   }
   st.appendChild(inner);
@@ -14753,6 +14844,8 @@ function openWrapped(){
   var base=_lbBaseName(userName),year=wrappedYear(rows,base);
   var w=year?computeYearWrapped(rows,year,base):null;
   if(!w){toast("No scored picks yet. Your Wrapped fills in once a card finishes.");return;}
+  // Each night's share of winners, for the bars: My Cards' own numbers.
+  w.cardList=((myCardHistory(rows,base)||{}).cards||[]).filter(function(c){return c.final&&c.total&&_wrYearOf(c.date)===year;}).map(function(c){return c.acc;});
   _wrData=w;_wrSlides=wrappedSlides(w);_wrIdx=0;
   _wrPrepareImage(w);
   _wrPrevFocus=document.activeElement;
@@ -14883,30 +14976,30 @@ function _pbDate(d){var t=Date.parse(d+"T12:00:00Z");return isNaN(t)?String(d||"
 function _pbAnd(names){names=names.map(_pbName);return names.length<2?names.join(""):names.slice(0,-1).join(", ")+" and "+names[names.length-1];}
 function playbackSlides(pb){
   var s=[];
-  s.push({bg:"wr-bg1",kicker:"🎞️ "+pb.year+" Playback",big:"The room's year",
+  s.push({bg:"wr-bg1",art:{k:"btn"},kicker:"🎞️ "+pb.year+" Playback",big:pb.room||"The room's year",
           sub:_wrPlural(pb.cards,"card")+", "+_wrPlural(pb.players,"player")+". Tap to start."});
-  s.push({bg:"wr-bg12",kicker:"The season in numbers",big:pb.picks.toLocaleString("en-US")+" "+(pb.picks===1?"pick":"picks"),
+  s.push({bg:"wr-bg12",art:{k:"crew",v:pb.standings.map(function(p){return p.name;})},kicker:"The season in numbers",big:pb.picks.toLocaleString("en-US")+" "+(pb.picks===1?"pick":"picks"),
           sub:"scored across "+_wrPlural(pb.cards,"card")+(pb.groupAccuracy!=null?". Together you called "+pb.groupAccuracy+"% of winners.":".")});
-  if(pb.first.date)s.push({bg:"wr-bg9",kicker:"Where it started",big:_pbDate(pb.first.date),
+  if(pb.first.date)s.push({bg:"wr-bg9",art:pb.firstBelt?{k:"crew",v:[pb.firstBelt],tag:"🏆"}:{k:"em",e:"📅"},kicker:"Where it started",big:_pbDate(pb.first.date),
           sub:_wrShort(pb.first.evName||pb.first.date)+(pb.firstBelt?". "+_pbName(pb.firstBelt)+" walked out with the first belt.":".")});
-  if(pb.perfect)s.push({bg:"wr-bg3",kicker:"The perfect night 🎯",big:_wrPlural(pb.perfect.who.length,"perfect card"),
+  if(pb.perfect)s.push({bg:"wr-bg3",art:{k:"crew",v:pb.perfect.who.map(function(x){return x.name;}),tag:"🎯"},kicker:"The perfect night",big:_wrPlural(pb.perfect.who.length,"perfect card"),
           sub:_pbDate(pb.perfect.date)+", "+_wrShort(pb.perfect.evName||pb.perfect.date)+": "+
               pb.perfect.who.map(function(w){return _pbName(w.name)+" "+w.correct+"/"+w.total;}).join(", ")+"."});
-  if(pb.beltChanges||pb.endHolder)s.push({bg:"wr-bg10",kicker:"The belt 🏆",big:pb.beltChanges?"Changed hands "+_wrPlural(pb.beltChanges,"time"):"Held all year",
+  if(pb.beltChanges||pb.endHolder)s.push({bg:"wr-bg10",art:pb.endHolder?{k:"crew",v:[pb.endHolder],tag:"🏆"}:{k:"em",e:"🏆"},kicker:"The belt",big:pb.beltChanges?"Changed hands "+_wrPlural(pb.beltChanges,"time"):"Held all year",
           sub:(pb.beltChanges?pb.belt.map(function(b){return _pbName(b.name)+" "+b.n;}).join(" · ")+".":"Nobody took it this year.")+
               (pb.king?" Longest with it: "+_pbName(pb.king.name)+" ("+_wrPlural(pb.king.cards,"card")+").":"")+
               (pb.endHolder?" Ended the year with it: "+_pbName(pb.endHolder)+".":"")});
-  if(pb.streak&&pb.streak.n>=2)s.push({bg:"wr-bg6",kicker:"Longest heater",big:"🔥 "+pb.streak.n+" straight",sub:_pbAnd(pb.streak.who)+", without a miss in between."});
-  if(pb.upset)s.push({bg:"wr-bg5",kicker:"Biggest upset called",big:pb.upset.pick,
+  if(pb.streak&&pb.streak.n>=2)s.push({bg:"wr-bg6",art:{k:"run",n:pb.streak.n},kicker:"Longest heater",big:pb.streak.n+" straight",sub:_pbAnd(pb.streak.who)+", without a miss in between."});
+  if(pb.upset)s.push({bg:"wr-bg5",art:{k:"face",n:pb.upset.pick,tag:"+"+pb.upset.line},kicker:"Biggest upset called",big:pb.upset.pick,
           sub:"+"+pb.upset.line+" over "+pb.upset.opp+(pb.upset.evName?" · "+_wrShort(pb.upset.evName):"")+". Called by "+_pbAnd(pb.upset.by)+"."});
-  if(pb.best)s.push({bg:"wr-bg4",kicker:"Best night of the year",big:pb.best.card.pts+" pts",
+  if(pb.best)s.push({bg:"wr-bg4",art:{k:"dots",n:pb.best.card.total,ok:pb.best.card.correct},kicker:"Best night of the year",big:pb.best.card.pts+" pts",
           sub:_pbName(pb.best.name)+" · "+_wrShort(pb.best.card.evName||pb.best.card.date)+" · "+pb.best.card.correct+"/"+pb.best.card.total+" winners."});
-  if(pb.twin)s.push({bg:"wr-bg7",kicker:"Pick twins",big:_pbName(pb.twin.a)+" & "+_pbName(pb.twin.b),
+  if(pb.twin)s.push({bg:"wr-bg7",art:{k:"duo",a:pb.twin.a,b:pb.twin.b,p:pb.twin.pct},kicker:"Pick twins",big:_pbName(pb.twin.a)+" & "+_pbName(pb.twin.b),
           sub:"Same pick on "+pb.twin.pct+"% of the "+pb.twin.shared+" fights they both picked."});
   s.push({bg:"wr-bg11",kicker:"Pick personalities",big:"Who picked how",
           rows:pb.standings.map(function(p){return [_pbName(p.name),p.archetype.em+" "+p.archetype.name];})});
   var champ=pb.standings[0];
-  s.push({bg:"wr-bg12",kicker:pb.year+" final standings",big:"👑 "+_pbName(champ.name),done:true,
+  s.push({bg:"wr-bg12",art:{k:"pod",v:pb.standings.slice(0,3)},kicker:pb.year+" final standings",big:_pbName(champ.name),done:true,
           rows:pb.standings.map(function(p){return ["#"+p.rank+" "+_pbName(p.name),p.pts+" pts · "+p.accuracy+"%"];})});
   return s;
 }
@@ -14916,8 +15009,9 @@ function openPlayback(){
   var room=_curRoom();   // the room the board is showing; null = everyone
   var pb=computeYearPlayback(rows,playbackYear(),room?room.members:null);
   if(!pb){toast("No scored picks this year yet");return;}
+  pb.room=room?room.name:"";
   _wrData=null;   // not a Wrapped: closing it mustn't checkpoint December's Wrapped popup
-  _wrSlides=playbackSlides(pb);_wrIdx=0;
+  _wrSlides=playbackSlides(pb);_wrIdx=0;_wrPrepareImage(pb);
   _wrPrevFocus=document.activeElement;
   document.getElementById("wr-overlay").classList.add("open");
   _wrLocked=document.body.style.position!=="fixed";
