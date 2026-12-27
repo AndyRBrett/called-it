@@ -167,7 +167,7 @@ try {
     await ctx.close();
   }
   {
-    const { ctx, page, errors } = await open({ noArt: true, still: false }); await page.waitForTimeout(700);
+    const { ctx, page, errors } = await open({ noArt: true, still: false }); await page.waitForFunction(() => document.getElementById("landing").classList.contains("noart"), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(400);
     check("with no art it still says everything and lets you in", await page.evaluate(() => document.getElementById("landing").classList.contains("noart")) && await btn(page, "Make my first pick").isVisible());
     await btn(page, "Make my first pick").click();
     check("…to the first pick", await isOpen(page, "fcg-overlay") && errors.length === 0, errors.join("\n"));

@@ -818,6 +818,8 @@ else {
         // the deploy). Wait for it rather than read whatever is up so far; if
         // it never lands, the comparison below still fails and says why.
         await lp.waitForFunction(() => (document.getElementById("appTheme").textContent || "").length > 0, null, { timeout: 15000 }).catch(() => {});
+        // The app's strip stays dark until its loading screen leaves (check:boot).
+        await ap.bringToFront(); await ap.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 15000 }).catch(() => {});
         const A = await read(ap), B = await read(lp);
         const metaA = await ap.evaluate(() => document.querySelector('meta[name="theme-color"]').getAttribute("content"));
         const metaB = await lp.evaluate(() => [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content));

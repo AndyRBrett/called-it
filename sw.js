@@ -2,7 +2,7 @@
 // Bump SW_VERSION on every deploy: changing this file's bytes makes browsers
 // detect a SW update, which (via the controllerchange listener in index.html)
 // auto-reloads open clients onto the latest code.
-const SW_VERSION="2026-12-26-6";
+const SW_VERSION="2026-12-27-1";
 const CACHE = 'ufc-' + SW_VERSION;
 // Handoff caches that must survive SW upgrades: 'ufc-push-id' carries the push
 // identity used by pushsubscriptionchange while the app is closed, 'ufc-tap'
@@ -22,7 +22,9 @@ self.addEventListener('install', function(e) {
     // put up to ~2.3 MB (August's cue plus both eagles) on every install,
     // whatever theme it ran.
     return Promise.all(core.map(function(u) {
-      return c.add(u).catch(function() {});
+      // Asked of the server, never the HTTP cache (Pages allows it ten minutes):
+      // the page tells from this copy whether it is out of date (_swStale).
+      return c.add(new Request(u, { cache: 'no-cache' })).catch(function() {});
     }));
   }));
 });
