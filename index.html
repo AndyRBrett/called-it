@@ -1781,11 +1781,11 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-ft.fnr{text-align:right}
 .fn-nm{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(26px,7vw,54px);line-height:1.05;color:#fff;overflow-wrap:anywhere}
 .fn-nm::before{content:"";display:block;width:34px;height:3px;border-radius:2px;margin:0 auto 12px}
-#fn-f1-wrap .fn-nm::before{background:var(--red);box-shadow:0 0 10px var(--accent-glow)}
-#fn-f2-wrap .fn-nm::before{background:var(--gold);box-shadow:0 0 10px var(--gold-glow);margin:0 0 12px auto}
+:is(#fn-f1-wrap,#sp-c1) .fn-nm::before{background:var(--red);box-shadow:0 0 10px var(--accent-glow)}
+:is(#fn-f2-wrap,#sp-c2) .fn-nm::before{background:var(--gold);box-shadow:0 0 10px var(--gold-glow);margin:0 0 12px auto}
 .fn-rc{font-size:13px;margin-top:8px;letter-spacing:.03em;font-weight:500}
-#fn-r1{color:var(--red)}
-#fn-r2{color:var(--gold)}
+:is(#fn-r1,#sp-r1){color:var(--red)}
+:is(#fn-r2,#sp-r2){color:var(--gold)}
 /* Quick Pick's last-three strip: one row where the column fits it, wrapping
    inside the column on the narrowest phones rather than spilling past it. */
 .form-strip.fn-form{justify-content:center;flex-wrap:nowrap;margin-top:8px}
@@ -1802,18 +1802,18 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-ft.fn-picked{opacity:1}
 /* A new fight's corners come in from their own sides; the one you pick jumps. */
 .fn-ft{position:relative}
-.fn-ft.pop::after{content:"";position:absolute;inset:0;border-radius:14px;border:3px solid var(--red);opacity:0;pointer-events:none}#fn-f2-wrap.pop::after{border-color:var(--gold)}
+.fn-ft.pop::after{content:"";position:absolute;inset:0;border-radius:14px;border:3px solid var(--red);opacity:0;pointer-events:none}:is(#fn-f2-wrap,#sp-c2).pop::after{border-color:var(--gold)}
 @media (prefers-reduced-motion:no-preference){
-  #fnPreBody .fn-ft.new{animation:fnInL .3s cubic-bezier(.2,.8,.3,1)}#fnPreBody #fn-f2-wrap.new{animation-name:fnInR}
-  #fnPreBody .fn-ft.pop{animation:fnPop .38s cubic-bezier(.3,.9,.4,1)}.fn-ft.pop::after{animation:fnRing .5s ease-out}
-  #fn-extras.in{animation:rvLine .26s ease both}
+  :is(#fnPreBody,#spBody) .fn-ft.new{animation:fnInL .3s cubic-bezier(.2,.8,.3,1)}:is(#fnPreBody,#spBody) :is(#fn-f2-wrap,#sp-c2).new{animation-name:fnInR}
+  :is(#fnPreBody,#spBody) .fn-ft.pop{animation:fnPop .38s cubic-bezier(.3,.9,.4,1)}.fn-ft.pop::after{animation:fnRing .5s ease-out}
+  :is(#fn-extras,#sp-extras).in{animation:rvLine .26s ease both}
 }
 @keyframes fnInL{from{opacity:0;transform:translateX(-44px)}}
 @keyframes fnInR{from{opacity:0;transform:translateX(44px)}}
 @keyframes fnPop{0%{transform:scale(.93)}50%{transform:scale(1.06)}100%{transform:none}}
 @keyframes fnRing{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.22);opacity:0}}
-#fn-f1-wrap.fn-picked{background:var(--red-dim);box-shadow:inset 0 0 0 1.5px var(--red),0 0 28px var(--red-dim)}
-#fn-f2-wrap.fn-picked{background:var(--gold-dim);box-shadow:inset 0 0 0 1.5px var(--gold),0 0 28px var(--gold-dim)}
+:is(#fn-f1-wrap,#sp-c1).fn-picked{background:var(--red-dim);box-shadow:inset 0 0 0 1.5px var(--red),0 0 28px var(--red-dim)}
+:is(#fn-f2-wrap,#sp-c2).fn-picked{background:var(--gold-dim);box-shadow:inset 0 0 0 1.5px var(--gold),0 0 28px var(--gold-dim)}
 /* The other side stays tappable: a mistap is fixed with one more tap. */
 .fn-ft.fn-not-picked{opacity:1}
 .fn-pick-hint{font-size:11px;color:rgba(255,255,255,.5);margin-top:18px;letter-spacing:.06em}
@@ -1824,7 +1824,7 @@ button.ps-row:hover{background:var(--btn-bg)}
    phone, so it scrolls; margin:auto keeps it centred when it fits (justify-content
    centre would clip the top instead). The live view scrolls inside its own body. */
 .fn-mode:not(.fn-mode-live){overflow-y:auto;justify-content:flex-start}
-#fnPreBody{margin:auto 0;width:100%;max-width:560px}
+:is(#fnPreBody,#spBody){margin:auto 0;width:100%;max-width:560px}
 /* Prev / Next stay pinned to the bottom of the pick view. Picking opens the
    method and lock rows above the tape, which pushed Next off a phone screen
    just when you want to move on; sticky keeps it under the thumb, and it settles
@@ -1853,27 +1853,28 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-seg.shut:not(.on) i{background:rgba(255,255,255,.09)}
 .fn-seg.cur i{height:9px;border-radius:5px;box-shadow:0 0 0 2px #0a000a,0 0 0 3.5px #fff}
 .fn-seg:focus-visible{outline:2px solid #fff;outline-offset:1px;border-radius:6px}
-#fnPreBody .fn-wc{margin-bottom:8px}
+:is(#fnPreBody,#spBody) .fn-wc{margin-bottom:8px}
 /* The card's name shares the buttons' row instead of starting under it. */
-#fnPreBody .fn-ev{font-size:16px;letter-spacing:.07em;line-height:44px;margin:0 104px 2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fnPreBody .fn-pick-hint{margin-top:10px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.66)}
-#fnPreBody .fn-picked-lbl{margin-top:10px}
+:is(#fnPreBody,#spBody) .fn-ev{font-size:16px;letter-spacing:.07em;line-height:44px;margin:0 104px 2px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#fnPreBody,#spBody) .fn-pick-hint{margin-top:10px;font-size:12px;letter-spacing:.02em;color:rgba(255,255,255,.66)}
+:is(#fnPreBody,#spBody) .fn-picked-lbl{margin-top:10px}
 .fn-ph{width:64px;height:64px;border-radius:50%;margin:0 auto 10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 18px var(--font-display);color:rgba(255,255,255,.72);background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16)}
 .fn-ph img{width:100%;height:100%;object-fit:cover;object-position:top}
-#fn-f1-wrap.fn-picked .fn-ph{border-color:var(--red)}
-#fn-f2-wrap.fn-picked .fn-ph{border-color:var(--gold)}
-#fnPreBody .fn-mu{align-items:flex-start;flex-wrap:nowrap;margin-top:10px}
-#fnPreBody .fn-vs{margin-top:24px}
-#fnPreBody .fn-ft.fnr{text-align:center}
-#fnPreBody #fn-f2-wrap .fn-nm::before{margin:0 auto 12px}
-#fnPreBody .fnr .form-strip.fn-form{justify-content:center}
-@media (max-height:700px){#fnPreBody .fn-wc{margin-bottom:0}#fnPreBody .fn-mu{margin-top:4px}#fnPreBody .fn-ft{padding:8px}.fn-extras{margin-top:8px;gap:8px}.fn-ph{width:48px;height:48px;font-size:15px}#fnPreBody .fn-vs{margin-top:16px}}
+:is(#fn-f1-wrap,#sp-c1).fn-picked .fn-ph{border-color:var(--red)}
+:is(#fn-f2-wrap,#sp-c2).fn-picked .fn-ph{border-color:var(--gold)}
+:is(#fnPreBody,#spBody) .fn-mu{align-items:flex-start;flex-wrap:nowrap;margin-top:10px}
+:is(#fnPreBody,#spBody) .fn-vs{margin-top:24px}
+:is(#fnPreBody,#spBody) .fn-ft.fnr{text-align:center}
+:is(#fnPreBody,#spBody) :is(#fn-f2-wrap,#sp-c2) .fn-nm::before{margin:0 auto 12px}
+:is(#fnPreBody,#spBody) .fnr .form-strip.fn-form{justify-content:center}
+@media (max-height:700px){:is(#fnPreBody,#spBody) .fn-wc{margin-bottom:0}:is(#fnPreBody,#spBody) .fn-mu{margin-top:4px}:is(#fnPreBody,#spBody) .fn-ft{padding:8px}.fn-extras{margin-top:8px;gap:8px}.fn-ph{width:48px;height:48px;font-size:15px}:is(#fnPreBody,#spBody) .fn-vs{margin-top:16px}}
 /* Shorter still (an iPhone SE of the first kind): the photos make room for How
    and Lock it, which used to be under the button. */
-@media (max-height:600px){#fnPreBody .fn-ph{display:none}#fnPreBody .fn-vs{margin-top:6px}}
+@media (max-height:600px){:is(#fnPreBody,#spBody) .fn-ph{display:none}:is(#fnPreBody,#spBody) .fn-vs{margin-top:6px}}
+#spMode .fn-ev{margin-right:56px}
 /* The end of the pick flow: what you called, what's left, what to do next. */
-#fnDoneBody{display:none;margin:auto 0;width:100%;max-width:420px}
-.fn-mode-done #fnDoneBody{display:block;margin-bottom:0}
+:is(#fnDoneBody,#spDone){display:none;margin:auto 0;width:100%;max-width:420px}
+.fn-mode-done :is(#fnDoneBody,#spDone){display:block;margin-bottom:0}
 #fnDoneMore{display:none;width:100%;max-width:420px;margin:6px 0 auto}
 .fn-mode-done #fnDoneMore{display:block}
 .fnd-more[hidden]{display:none}
@@ -1884,9 +1885,9 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnd-more+.fnd-more{margin-top:8px}
 .fnd-more{scroll-margin-bottom:24px}
 .fnd-more .fn-bold{margin:6px 0 0;text-align:left}
-.fn-mode-done #fnPreBody,.fn-mode-done .fn-tvpre{display:none}
+.fn-mode-done :is(#fnPreBody,#spBody),.fn-mode-done .fn-tvpre{display:none}
 .fnd-stamp{display:inline-block;font:700 32px/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--red);border:3px solid var(--red);border-radius:10px;padding:10px 16px 8px;transform:rotate(-4deg);margin:0 0 18px;outline:none;animation:fndStamp .32s cubic-bezier(.2,1.3,.4,1)}
-#fnDoneBody>.bb{--bw:112px;margin:58px auto 14px}
+:is(#fnDoneBody,#spDone)>.bb{--bw:112px;margin:58px auto 14px}
 .fnd-stamp.part{color:#fff;border-color:rgba(255,255,255,.4);transform:none;animation:none;font-size:26px}
 @keyframes fndStamp{from{opacity:0;transform:rotate(-12deg) scale(1.7)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.fnd-stamp{animation:none}}
@@ -1905,7 +1906,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnd-bonus span{flex:none}
 .fnd-bonus .fotn-sel{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.28);color:#fff;max-width:none}
 .fnd-row em{font-style:normal;font-weight:500;color:rgba(255,255,255,.72);font-size:13px}
-#fnDoneBody .cd-cta{width:100%;margin-top:14px}
+:is(#fnDoneBody,#spDone) .cd-cta{width:100%;margin-top:14px}
 .fnd-close{background:none;border:none;color:rgba(255,255,255,.86);font:600 14px var(--font-body);min-height:44px;width:100%;margin-top:4px;cursor:pointer}
 .fn-info{width:100%;margin-top:14px}
 .fn-info:empty{display:none}
@@ -3333,6 +3334,23 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <div class="rv-total"><span id="rv-total-lbl">This fight</span><b id="rv-num"></b></div>
     </div>
   </div>
+</div>
+<!-- One fight at a time, for the other sports (// sport-pick:start). Built like #fnPreBody. -->
+<div class="fn-mode" id="spMode" role="dialog" aria-modal="true" aria-labelledby="sp-ev">
+  <button type="button" class="fn-close" onclick="closeSportPick()" aria-label="Close">✕</button>
+  <div id="spBody">
+    <div class="fn-ev" id="sp-ev"></div>
+    <div class="fn-prog" id="sp-prog" role="group" aria-label="Fights on this card"></div>
+    <div class="fn-wc" id="sp-wc"></div>
+    <div class="fn-mu"><div class="fn-ft" id="sp-c1" role="button" tabindex="0" onclick="spPick(0)"><div class="fn-ph" id="sp-ph1" aria-hidden="true"></div><div class="fn-nm" id="sp-n1"></div><div class="fn-rc" id="sp-r1"></div></div><div class="fn-vs">VS</div><div class="fn-ft fnr" id="sp-c2" role="button" tabindex="0" onclick="spPick(1)"><div class="fn-ph" id="sp-ph2" aria-hidden="true"></div><div class="fn-nm" id="sp-n2"></div><div class="fn-rc" id="sp-r2"></div></div></div>
+    <div class="fn-pick-hint" id="sp-hint"></div>
+    <div class="fn-extras" id="sp-extras"></div>
+    <div class="fn-foot">
+      <div class="fn-nav"><button type="button" class="fn-nb fn-prev" id="sp-prev" onclick="spNav(-1)" aria-label="Previous fight">←</button><button type="button" class="fn-nb fn-next" id="sp-next" onclick="spNext()"></button></div>
+      <div class="fn-ctr"><span id="sp-ctr"></span><button type="button" class="fn-review" id="sp-review" onclick="spDone(true)" hidden>Review my card</button></div>
+    </div>
+  </div>
+  <div id="spDone"></div>
 </div>
 <div class="nm-bg" id="nmBg">
   <div class="nm-box">
@@ -4928,7 +4946,7 @@ var _scrollY=0;
 // the page under League. The value names a sheet that has no heading of its own
 // wired up. A new sheet: add its id here.
 var SHEETS={landing:"",aiConsentBg:"",botModal:"",creditsBg:"","fcg-overlay":"","howto-overlay":"",picksSheet:"",reportBg:"",safetyBg:"",
-  rp:"","wr-overlay":"","mc-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
+  rp:"",spMode:"","wr-overlay":"","mc-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
   wheelSheet:"Wheel",chalSheet:"Challenges",parlayModal:"Parlay Picks",cmpBg:"Matchup",shareBg:"Share my picks",statsModal:"Fighter",delBg:"Delete account",
   acctBg:"Account",termsBg:"",notifBg:"",fantasyBg:"",roomBg:"",mfBg:"",inviteBg:"",nmBg:"Your name","install-overlay":"Add to Home Screen",moreMenu:""};
 var _sheetUp=[],_sheetN=0,_sheetTap=null,_scrollHeld=false;   // _sheetN counts every sheet opened
@@ -5866,7 +5884,7 @@ function _drawerAccount(){
   if(_sessEmail())openEditName();else openAcct();
 }
 function _syncTabs(){
-  var cur=_isOpen("picksSheet")?"picks":_isOpen("botModal")?"bot":_isOpen("fnMode")?(fnLive||_fnWaiting?"live":"picks"):_isOpen("lbPanel")?"league":_tabPicks?"picks":"cards";
+  var cur=_isOpen("picksSheet")?"picks":_isOpen("botModal")?"bot":_isOpen("spMode")?"picks":_isOpen("fnMode")?(fnLive||_fnWaiting?"live":"picks"):_isOpen("lbPanel")?"league":_tabPicks?"picks":"cards";
   var bs=document.querySelectorAll("#tabBar .tab-btn");
   for(var i=0;i<bs.length;i++){
     var on=bs[i].getAttribute("data-tab")===cur;
@@ -5881,6 +5899,7 @@ function goTab(t){
   if(t!=="league"&&_isOpen("lbPanel"))closeLeaderboard();
   // Live from the pick screen is a real change of screen, not the one showing.
   if(_isOpen("fnMode")&&(t!=="live"||!(fnLive||_fnWaiting)))closeFN();
+  if(_isOpen("spMode"))closeSportPick();
   _tabPicks=t==="picks";
   var smooth=matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
   if(t==="cards"){if(document.body.classList.contains("search-on"))closeSearch();window.scrollTo({top:0,behavior:smooth});}
@@ -6099,7 +6118,7 @@ document.addEventListener("DOMContentLoaded",function(){
   _syncProfile();_syncTabs();
   if("MutationObserver" in window){
     var mo=new MutationObserver(_syncTabs);
-    ["botModal","fnMode","lbPanel","picksSheet"].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:["class"]});});
+    ["botModal","fnMode","spMode","lbPanel","picksSheet"].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:["class"]});});
   }
   window.addEventListener("scroll",function(){if(_tabPicks&&window.scrollY<80){_tabPicks=false;_syncTabs();}},{passive:true});
 });
@@ -9024,7 +9043,7 @@ document.querySelectorAll(".fnd-more").forEach(function(d){d.addEventListener("t
   d.scrollIntoView({block:"nearest"});
 });});
 if("MutationObserver" in window){var _fnMoreMo=new MutationObserver(_fnMoreSync);["fn-bold","fn-survivor"].forEach(function(id){_fnMoreMo.observe(document.getElementById(id),{childList:true,attributes:true,attributeFilter:["hidden"]});});}
-function _fnFace(id,n){
+function _fnFace(id,n,other){
   var el=document.getElementById(id);if(!el||el.dataset.fn===n)return;
   el.dataset.fn=n;
   var w=n.trim().split(/\s+/).filter(Boolean);
@@ -9033,7 +9052,7 @@ function _fnFace(id,n){
   // it was asked for, never to whoever is on screen by then.
   var slot=document.createElement("div");slot.className="fn-ph";slot.id=id;slot.setAttribute("aria-hidden","true");slot.dataset.fn=n;slot.textContent=el.textContent;
   el.parentNode.replaceChild(slot,el);
-  _photoInto(slot,n,true);
+  _photoInto(slot,n,!other);
 }
 function fnFlowRender(f){
   var box=document.getElementById("fn-prog"),n=fnFights.length,picked=0;
@@ -11576,6 +11595,8 @@ var WHATS_NEW=[
     desc:"The opening screen new players land on. Type opening in 🔍 to watch it again."}
   ,{id:"2026-12-27-watch-it-back",emoji:"🔴",title:"Watch your night back",
     desc:"After a card, press the button and your calls come in one by one, points and all. Your last card is waiting on the home screen, and any Card Recap has it too. It now goes off when you call one live, and when your card is full, in your theme's colors."}
+  ,{id:"2026-12-28-one-at-a-time",emoji:"👊",title:"Super Rizin 6, one fight at a time",
+    desc:"Tap or swipe a winner, choose how it ends, and the next fight comes up by itself. Picks close Wednesday night, before the New Year's Eve card."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -21281,6 +21302,7 @@ function sportEventBlock(promo,ev,ei,total,isNext){
 }
 function renderSportView(){
   var app=document.getElementById("sportApp");if(!app)return;
+  if(_sp)spDraw();
   var promo=curSport();
   app.hidden=promo==="ufc";
   app.innerHTML="";
@@ -21293,7 +21315,7 @@ function renderSportView(){
     if(bb){
       // The same button as the UFC card's, and the same way in as the one under it.
       bb.type="button";bb.setAttribute("aria-label",left.length<next.bouts.length?"Finish your picks":"Make your picks");bb.appendChild(bbEl("off"));
-      bb.onclick=function(){bbGo(bb.firstChild,true);setTimeout(function(){_sportGoTo(promo,next,left[0]);},rvReduced()?0:260);};cd.appendChild(bb);
+      bb.onclick=function(){bbGo(bb.firstChild,true);setTimeout(function(){openSportPick(promo,next,"pick");},rvReduced()?0:260);};cd.appendChild(bb);
     }else if(next.bouts.length&&Date.now()<sportLockMs(next)){var done=_spEl("div","cd-bb");done.appendChild(bbEl());cd.appendChild(done);}
     info.appendChild(_spEl("div","cd-label",Date.now()<sportLockMs(next)?name+" picks close in":"Next "+name+" card"));
     info.appendChild(_spEl("div","cd-event",next.name));
@@ -21333,7 +21355,7 @@ function _sportHeroPicks(promo,ev){
   if(open.length){
     var cta=_spEl("button","cd-cta",picked?"Finish your picks":"Make your picks");
     cta.id="sportCdCta";
-    cta.onclick=function(){_sportGoTo(promo,ev,open[0]);};
+    cta.onclick=function(){openSportPick(promo,ev,"pick");};
     box.appendChild(cta);
   }
   return box;
@@ -21348,6 +21370,166 @@ function _sportGoTo(promo,ev,b){
   for(var i=0;i<rows.length;i++){if(rows[i]._sk===k){row=rows[i];break;}}
   if(row)row.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
+// sport-pick:start
+// ===== The other sports, one fight at a time =====
+//
+// UFC's pick view (openFN) for a card from the feed: the same screen, moves and
+// summary, drawn from the sport's own picks. It only shows and asks: sportPick,
+// sportMethod and sportLock still do the saving, and every one of them redraws
+// it through renderSportView. Opener first, main event last.
+var _sp=null;            // {promo, date, i, gap, shown, done, t}
+function _sportToast(m){if(!_sp)toast(m);}
+// The card as the feed has it now: a poll replaces the objects under us.
+function _spEv(){return _sp&&((_sportFeed?_sportFeed.events:[]).filter(function(e){return e.promotion===_sp.promo&&e.date===_sp.date;})[0]||null);}
+function _spBouts(){var ev=_spEv();return ev?ev.bouts.slice().reverse():[];}
+function _spKey(b){return sportKey(_sp.promo,_sp.date,b.a,b.b);}
+// `at` is a bout to open on, or what to look for ("pick", "method", "lock").
+function openSportPick(promo,ev,at){
+  _sp={promo:promo,date:ev.date,i:0,gap:null,shown:"",done:false,t:null};
+  var bs=_spBouts();if(!bs.length){_sp=null;return;}
+  if(typeof at==="string"){
+    var g=_spGap(at,-1);if(g<0&&at==="pick"){_sp.i=0;}else if(g>=0){_sp.i=g;_sp.gap=at;}
+  }else _sp.i=Math.max(0,bs.indexOf(at));
+  var m=document.getElementById("spMode");m.classList.remove("fn-mode-done");m.classList.add("open");lockScroll();
+  spDraw();
+}
+function closeSportPick(){
+  if(!_sp)return;
+  _spAuto(false);_sp=null;
+  document.getElementById("spMode").classList.remove("open","fn-mode-done");unlockScroll();
+}
+function _spNeeds(want,b){
+  var k=_spKey(b),p=_sportPicks[k],m=_sportMetaOf(k);
+  if(sportLocked(_spEv(),b))return false;
+  return want==="pick"?!p:want==="method"?!!p&&!m.m:!!p&&!m.l;
+}
+function _spGap(want,from){
+  if(want==="lock"&&_sportCardLocks(_sp.promo,_spEv())>=LOCKS_PER_CARD)return -1;
+  var bs=_spBouts();for(var i=from+1;i<bs.length;i++)if(_spNeeds(want,bs[i]))return i;
+  return -1;
+}
+function _spGo(want){var g=_spGap(want,-1);if(g<0)return;_sp.gap=want;_sp.i=g;spDone(false);}
+function spNav(d){_spAuto(false);_sp.gap=null;_sp.i=Math.max(0,Math.min(_spBouts().length-1,_sp.i+d));spDraw();}
+function spNext(){
+  if(!_sp)return;_spAuto(false);
+  var bs=_spBouts(),any=bs.some(function(b){return _sportPicks[_spKey(b)];});
+  var to=_sp.gap?_spGap(_sp.gap,_sp.i):_sp.i<bs.length-1?_sp.i+1:-1;
+  if(to<0){if(any)spDone(true);else closeSportPick();return;}
+  _sp.i=to;spDraw();
+}
+function spPick(side){
+  var ev=_spEv(),b=ev&&_spBouts()[_sp.i];if(!b)return;
+  var name=side?b.b:b.a,k=_spKey(b),had=_sportPicks[k];
+  // Tapping your own pick keeps it: a second tap is not a change of mind.
+  if(!(had&&nmEq(had,name)))sportPick(_sp.promo,ev,b,name);
+  if(!_sp||!_sportPicks[k]||!nmEq(_sportPicks[k],name))return;     // closed fight, or signing in first
+  _fnMove(side?"sp-c2":"sp-c1","pop");if(!had)_fnMove("sp-extras","in");
+  try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
+}
+// How it ends is the last thing a pick needs, so choosing it moves on (_fnAuto).
+function _spAuto(on){
+  if(_sp)clearTimeout(_sp.t);
+  var nx=document.getElementById("sp-next");nx.classList.remove("auto");
+  if(!on||!_sp||rvReduced())return;
+  void nx.offsetWidth;nx.classList.add("auto");
+  _sp.t=setTimeout(function(){nx.classList.remove("auto");if(_sp&&!_sp.done)spNext();},FN_AUTO_MS);
+}
+function spDone(on){
+  if(!_sp)return;
+  _sp.done=!!on;document.getElementById("spMode").classList.toggle("fn-mode-done",_sp.done);
+  spDraw(true);
+}
+function spDraw(focus){
+  var ev=_spEv(),bs=_spBouts(),b=bs[_sp.i=Math.min(_sp.i,bs.length-1)],g=function(id){return document.getElementById(id);};
+  if(!b){closeSportPick();return;}
+  if(_sp.done){_spDoneDraw(ev,bs,focus);return;}
+  var k=_spKey(b),mine=_sportPicks[k]||"",shut=sportLocked(ev,b),meta=_sportMetaOf(k),lockOn=locksOn(ev.date),fresh=_sp.shown!==k;
+  _sp.shown=k;if(fresh)g("spMode").scrollTop=0;
+  g("sp-ev").textContent=ev.name;
+  var wc=g("sp-wc");wc.textContent=[_sp.i===bs.length-1?"Main Event":_sp.i===bs.length-2?"Co-Main":"",b.division].filter(Boolean).join(" · ");
+  if(b.title)wc.appendChild(_spEl("span","fn-tag fn-tag-title","TITLE"));
+  var prog=g("sp-prog"),had=prog.contains(document.activeElement),picked=0;prog.textContent="";
+  bs.forEach(function(x,i){
+    var xk=_spKey(x),p=_sportPicks[xk],lk=p&&lockOn&&_sportMetaOf(xk).l;if(p)picked++;
+    var s=_spEl("button","fn-seg"+(p?" on":"")+(lk?" lock":"")+(sportLocked(ev,x)?" shut":"")+(i===_sp.i?" cur":""));s.type="button";
+    s.setAttribute("aria-label","Fight "+(i+1)+" of "+bs.length+", "+shortNm(x.a)+" vs "+shortNm(x.b)+": "+(p?"picked "+shortNm(p)+(lk?", locked":""):sportLocked(ev,x)?"closed":"no pick yet"));
+    if(i===_sp.i)s.setAttribute("aria-current","step");
+    s.appendChild(document.createElement("i"));s.onclick=function(){_spAuto(false);_sp.gap=null;_sp.i=i;spDraw();};prog.appendChild(s);
+  });
+  if(had&&prog.children[_sp.i])prog.children[_sp.i].focus({preventScroll:true});
+  [[1,b.a,b.aRecord],[2,b.b,b.bRecord]].forEach(function(x){
+    _fnFace("sp-ph"+x[0],x[1],true);
+    g("sp-n"+x[0]).textContent=x[1];g("sp-r"+x[0]).textContent=typeof x[2]==="string"?x[2]:"";
+    var on=mine&&nmEq(mine,x[1]),c=g("sp-c"+x[0]);
+    c.className="fn-ft"+(x[0]===2?" fnr":"")+(mine?on?" fn-picked":" fn-not-picked":"");
+    c.setAttribute("aria-pressed",on?"true":"false");c.setAttribute("aria-label",x[1]);
+    if(fresh)_fnMove("sp-c"+x[0],"new");
+  });
+  _fitNamePair([g("sp-n1"),g("sp-n2")],FN_NAME_MIN_PX);
+  var hint=g("sp-hint");hint.style.display=mine&&!shut?"none":"";
+  hint.textContent=shut?"🔒 "+(b.winner?shortNm(b.winner)+" won":"Picks closed"):"Tap a fighter to pick · Swipe to pick";
+  _spExtras(ev,b,mine,meta,shut,lockOn);
+  var last=_sp.gap?_spGap(_sp.gap,_sp.i)<0:_sp.i>=bs.length-1,nx=g("sp-next");
+  g("sp-ctr").textContent="Fight "+(_sp.i+1)+" of "+bs.length+" · "+picked+" picked";
+  g("sp-prev").disabled=_sp.i===0;
+  nx.textContent=last?(picked?"Finish":"Back to the card"):mine||shut?"Next fight →":"Skip this one →";
+  nx.classList.toggle("go",!!mine||shut||last&&picked>0);
+  g("sp-review").hidden=!picked||last;
+}
+function _spExtras(ev,b,mine,meta,shut,lockOn){
+  var box=document.getElementById("sp-extras"),promo=_sp.promo;box.textContent="";
+  if(!mine||shut)return;
+  var mr=_spEl("div","fn-ex-row");mr.setAttribute("role","group");mr.setAttribute("aria-label","Method of victory");mr.appendChild(_spEl("span","fn-ex-lbl","How:"));
+  SPORT_METHODS.forEach(function(m){
+    var x=_spEl("button","fn-ex-btn"+(meta.m===m?" on":""),m);x.type="button";x.setAttribute("aria-pressed",meta.m===m?"true":"false");
+    x.onclick=function(){var first=!meta.m;sportMethod(promo,ev,b,m);if(first&&_sp&&_sportMetaOf(_spKey(b)).m)_spAuto(true);};mr.appendChild(x);
+  });
+  box.appendChild(mr);
+  if(!lockOn)return;
+  var used=_sportCardLocks(promo,ev),lr=_spEl("div","fn-ex-row"),lb=_spEl("button","fn-ex-btn fn-ex-lock"+(meta.l?" on":""),meta.l?"🔒 Locked":"🔓 Lock it");
+  lb.type="button";lb.setAttribute("aria-pressed",meta.l?"true":"false");lb.onclick=function(){sportLock(promo,ev,b);};
+  lr.appendChild(lb);lr.appendChild(_spEl("span","fn-ex-lbl",meta.l?"+"+LOCK_HIT+" if right · "+LOCK_MISS+" if wrong":used>=LOCKS_PER_CARD?"No locks left":(LOCKS_PER_CARD-used)+" of "+LOCKS_PER_CARD+" locks left"));
+  box.appendChild(lr);
+}
+function _spDoneDraw(ev,bs,focus){
+  var box=document.getElementById("spDone"),lockOn=locksOn(ev.date),s={picked:0,methods:0,noMethod:0,open:0,best:0,names:[]};
+  bs.forEach(function(b){
+    var k=_spKey(b),p=_sportPicks[k],m=_sportMetaOf(k),shut=sportLocked(ev,b);
+    if(!p){if(!shut)s.open++;return;}
+    s.picked++;if(m.m)s.methods++;else if(!shut)s.noMethod++;
+    if(m.l&&lockOn)s.names.push(shortNm(p));
+    s.best+=pickPts({pick:p,method:m.m,confidence:m.l?1:0,event_date:ev.date},{winner:p,method:m.m,odds:sportOdds(b),f1n:b.a,f2n:b.b});
+  });
+  var all=s.picked>=bs.length,began=bs.some(_sportDecided);box.textContent="";
+  if(all){var bb=bbEl();box.appendChild(bb);if(focus)setTimeout(function(){bbGo(bb);},180);}
+  var h=_spEl("h2","fnd-stamp"+(all?"":" part"),all?"Card called":s.picked+" of "+bs.length+" called");h.tabIndex=-1;box.appendChild(h);
+  box.appendChild(_spEl("p","fnd-ev",ev.name));
+  var t=_spEl("div","fnd-tiles");
+  [[s.picked+"/"+bs.length,"Picks"],[s.methods+"/"+bs.length,"Methods"]].concat(lockOn?[[s.names.length+"/"+LOCKS_PER_CARD,"Locks"]]:[]).forEach(function(x){
+    var d=_spEl("div","fnd-tile");d.appendChild(_spEl("b",null,x[0]));d.appendChild(_spEl("span",null,x[1]));t.appendChild(d);
+  });
+  box.appendChild(t);
+  if(s.best&&!began){var p=_spEl("p","fnd-line","If they all hit: ");p.appendChild(_spEl("b",null,s.best+(s.best===1?" point":" points")));box.appendChild(p);}
+  if(s.names.length)box.appendChild(_spEl("p","fnd-line","🔒 Riding on "+s.names.join(" and ")));
+  var rows=_spEl("div","fnd-rows"),row=function(em,txt,side,go){var b=_spEl("button","fnd-row");b.type="button";var i=_spEl("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(_spEl("span",null,txt));b.appendChild(_spEl("em",null,side));b.onclick=go;rows.appendChild(b);};
+  if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_spGo("method");});
+  if(lockOn&&s.names.length<LOCKS_PER_CARD&&_spGap("lock",-1)>=0)row("🔒",LOCKS_PER_CARD-s.names.length===1?"1 lock left to use":(LOCKS_PER_CARD-s.names.length)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_spGo("lock");});
+  if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
+  if(rows.children.length)box.appendChild(rows);
+  var cta=_spEl("button","cd-cta",s.open?"Finish your picks":"Done");cta.type="button";cta.onclick=s.open?function(){_spGo("pick");}:function(){closeSportPick();};box.appendChild(cta);
+  if(s.open){var x=_spEl("button","fnd-close","I'll finish later");x.type="button";x.onclick=function(){closeSportPick();};box.appendChild(x);}
+  if(focus){document.getElementById("spMode").scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
+}
+document.getElementById("spMode").addEventListener("pointerdown",function(){if(_sp&&_sp.t)_spAuto(false);},true);
+(function(){
+  var t={x:0,y:0},m=document.getElementById("spMode");
+  m.addEventListener("touchstart",function(e){t.x=e.touches[0].clientX;t.y=e.touches[0].clientY;},{passive:true});
+  m.addEventListener("touchend",function(e){
+    var dx=e.changedTouches[0].clientX-t.x,dy=e.changedTouches[0].clientY-t.y;
+    if(_sp&&!_sp.done&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)spPick(dx<0?0:1);
+  },{passive:true});
+})();
+// sport-pick:end
 // The Picks tab's sheet for another promotion, built like renderPicksSheet:
 // the next card not over, else the latest card you picked on.
 function _sportDecided(b){return !!b.winner||/draw|no contest/i.test(b.method||"");}
@@ -21385,7 +21567,7 @@ function renderSportPicksSheet(){
     }else if(locked)st.textContent="Locked";
     else if(mine&&!_sportMetaOf(k).m){st.textContent="+ How ›";st.classList.add("todo");}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
-    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,b);};}
+    if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();openSportPick(promo,ev,b);};}
     list.appendChild(row);
   });
   var parts=[picked+" of "+ev.bouts.length+" picked"];
@@ -21394,7 +21576,7 @@ function renderSportPicksSheet(){
   sum.textContent=parts.join(" · ");
   if(firstOpen){
     cta.hidden=false;cta.textContent=picked?"Finish your picks":"Make your picks";
-    cta.onclick=function(){closePicksSheet();_sportGoTo(promo,ev,firstOpen);};
+    cta.onclick=function(){closePicksSheet();openSportPick(promo,ev,"pick");};
   }
 }
 // As in Quick Pick: how it ends is the last thing a pick needs, so the list
@@ -21421,7 +21603,7 @@ function sportMethod(promo,ev,b,m){
   if(!_sportPicks[k])return;
   var cur=_sportMetaOf(k),next=cur.m===m?"":m;
   _sportMeta[k]={m:next,l:cur.l};_sportMetaSave();renderSportView();
-  toast(next?"Method: "+m:"Method cleared");
+  _sportToast(next?"Method: "+m:"Method cleared");
   if(next&&!cur.m)_sportNextOpen(promo,ev,b);
   _sportSync(promo,ev,b,_sportPicks[k]);
 }
@@ -21433,7 +21615,7 @@ function sportLock(promo,ev,b){
   var cur=_sportMetaOf(k);
   if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
   _sportMeta[k]={m:cur.m,l:cur.l?0:1};_sportMetaSave();renderSportView();
-  toast(cur.l?"Lock removed":"🔒 Locked: "+shortNm(_sportPicks[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")");
+  _sportToast(cur.l?"Lock removed":"🔒 Locked: "+shortNm(_sportPicks[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")");
   _sportSync(promo,ev,b,_sportPicks[k]);
 }
 function sportPick(promo,ev,b,name){
@@ -21451,7 +21633,7 @@ function sportPick(promo,ev,b,name){
     var unpick=_sportPicks[k]&&nmEq(_sportPicks[k],name);
     if(unpick){delete _sportPicks[k];delete _sportMeta[k];_sportMetaSave();}else _sportPicks[k]=name;
     _sportSave();renderSportView();
-    toast(unpick?"Pick removed":"Picked: "+shortNm(name));
+    _sportToast(unpick?"Pick removed":"Picked: "+shortNm(name));
     _sportSync(promo,ev,b,unpick?null:name);
   });
 }
@@ -23988,6 +24170,7 @@ var _escClosers=[
   ["nmBg",function(){closeNameModal();}],
   ["install-overlay",function(){closeInstall();}],
   ["fnMode",function(){closeFN();}],
+  ["spMode",function(){closeSportPick();}],
   ["lbPanel",function(){closeLeaderboard();}],
   ["moreMenu",function(){closeMoreMenu();}]
 ];
