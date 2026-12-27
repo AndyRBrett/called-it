@@ -1005,6 +1005,17 @@ button.mc-row{cursor:pointer}
 .lb-chal-btn:hover{opacity:1}
 .chal-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:var(--on-accent);font-size:9px;font-weight:700;min-width:14px;height:14px;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:0 3px}
 .chal-row{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.chal-todo{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--red);border-radius:10px;padding:9px 10px 9px 12px;margin-bottom:8px}
+.chal-todo>span{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.25}.chal-todo small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.chal-todo .chal-act-btn{flex:0 0 auto;min-height:44px;padding:0 12px;color:var(--text)}.chal-todo .chal-act-accept{color:var(--on-accent)}
+.chal-more{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--text);font:600 13px var(--font-body);cursor:pointer}
+.chal-tally{margin:4px 0 14px}.chal-tally-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}.chal-tally-hd .lb-trash-target-lbl{margin:0 auto 0 0}
+.chal-tally table{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border:1px solid var(--border2);border-radius:10px;font-size:14px}
+.chal-tally th,.chal-tally td{padding:9px 2px;text-align:center;font-variant-numeric:tabular-nums}.chal-tally .n{width:24%;text-align:left;padding-left:10px;overflow-wrap:anywhere;line-height:1.2;font-weight:600}
+.chal-tally thead th{font-size:11px;line-height:1.15;font-weight:600;color:var(--muted);vertical-align:bottom;padding-top:10px}.chal-tally tbody tr{border-top:1px solid var(--border)}
+.chal-tally thead th:nth-child(2){width:21%}.chal-tally thead th:nth-child(3){width:17.5%}
+.chal-tally .me{background:var(--gold-dim)}.chal-tally td.due{color:var(--red);font-weight:700}
+.chal-row-paid.wait{color:var(--gold)}
 .chal-row-top{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
 .chal-row-sub{font-size:11px;color:var(--muted);margin-top:3px}
 .lb-private{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 16px;margin:0 0 14px;text-align:center}
@@ -11838,6 +11849,8 @@ var WHATS_NEW=[
     desc:"Year Wrapped and Room Playback have a new look: your nights, streaks and upsets drawn out, and a podium for your room. Both are in the menu, and the room's year now shares as a picture too."}
   ,{id:"2026-12-29-pick-from-the-page",emoji:"🥋",title:"Pick from a fighter's page",
     desc:"Tap any fighter: who they face next is at the top with a button to pick them, and how they win and how they lose sit side by side."}
+  ,{id:"2026-12-29-the-tally",emoji:"⚔️",title:"The challenge tally",
+    desc:"⚔️ Challenges now counts how often each of you was challenged, accepted, spun the wheel and did the punishment, this season and all year. Lost one? It stays on your list until you tap I did it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -14682,6 +14695,10 @@ function wrappedSlides(w){
           sub:t.reigns||t.defenses?(t.reigns?_wrPlural(t.reigns,"title win")+", "+_wrPlural(t.defenses,"defense")+".":"Carried the belt in and defended it "+_wrPlural(t.defenses,"time")+".")+(t.holding?" You're holding it right now.":"")
                       :(t.king?splitNick(t.king.name).name+" held it longest ("+_wrPlural(t.king.cards,"card")+"). Next year."
                               :"Nobody held it long enough to matter.")});
+  var ct=w.chal;
+  if(ct&&(ct.called||ct.spins||ct.done||ct.todo.length))s.push({bg:"wr-bg7",art:{k:"em",e:ct.todo.length?"🎡":"⚔️"},kicker:ct.todo.length?"Still to do":"Challenges",
+          big:ct.todo.length?chalTodoBig(ct.todo.length):"Challenged "+_wrPlural(ct.called,"time"),
+          sub:"Challenged "+_wrPlural(ct.called,"time")+", accepted "+ct.accepted+"."+(ct.spins?" "+_wrPlural(ct.spins,"wheel spin")+".":"")+(ct.done?" "+chalTodoBig(ct.done)+" done.":"")+(ct.todo.length?" Left: "+chalTodoLine(ct.todo)+".":" Nothing left to do.")});
   s.push({bg:"wr-bg11",art:{k:"em",e:w.archetype.em},kicker:"Your pick personality",big:w.archetype.name,sub:w.archetype.desc});
   s.push({bg:"wr-bg12",kicker:w.year+" in one card",summary:true});
   return s;
@@ -14966,6 +14983,7 @@ function openWrapped(){
   if(!w){toast("No scored picks yet. Your Wrapped fills in once a card finishes.");return;}
   // Each night's share of winners, for the bars: My Cards' own numbers.
   w.cardList=((myCardHistory(rows,base)||{}).cards||[]).filter(function(c){return c.final&&c.total&&_wrYearOf(c.date)===year;}).map(function(c){return c.acc;});
+  w.chal=chalTally(_challenges,year+"-01-01",year+"-12-31").filter(function(u){return u.key===base;})[0]||null;
   _wrData=w;_wrSlides=wrappedSlides(w);_wrIdx=0;
   _wrPrepareImage(w);
   _wrPrevFocus=document.activeElement;
@@ -15118,6 +15136,8 @@ function playbackSlides(pb){
           sub:"Same pick on "+pb.twin.pct+"% of the "+pb.twin.shared+" fights they both picked."});
   s.push({bg:"wr-bg11",kicker:"Pick personalities",big:"Who picked how",
           rows:pb.standings.map(function(p){return [_pbName(p.name),p.archetype.em+" "+p.archetype.name];})});
+  if(pb.chal&&pb.chal.length)s.push({bg:"wr-bg7",kicker:"Challenges",big:"Still to do",
+          rows:pb.chal.map(function(u){return [_pbName(u.name),u.todo.length?chalTodoBig(u.todo.length):u.done?"✅ All done":"Nothing lost"];})});
   var champ=pb.standings[0];
   s.push({bg:"wr-bg12",art:{k:"pod",v:pb.standings.slice(0,3)},kicker:pb.year+" final standings",big:_pbName(champ.name),done:true,
           rows:pb.standings.map(function(p){return ["#"+p.rank+" "+_pbName(p.name),p.pts+" pts · "+p.accuracy+"%"];})});
@@ -15130,6 +15150,8 @@ function openPlayback(){
   var pb=computeYearPlayback(rows,playbackYear(),room?room.members:null);
   if(!pb){toast("No scored picks this year yet");return;}
   pb.room=room?room.name:"";
+  var on=pb.standings.map(function(p){return _lbBaseName(p.name);});
+  pb.chal=chalTally(_challenges,pb.year+"-01-01",pb.year+"-12-31").filter(function(u){return on.indexOf(u.key)>=0;}).sort(function(a,b){return b.todo.length-a.todo.length||b.done-a.done;});
   _wrData=null;   // not a Wrapped: closing it mustn't checkpoint December's Wrapped popup
   _wrSlides=playbackSlides(pb);_wrIdx=0;_wrPrepareImage(pb);
   _wrPrevFocus=document.activeElement;
@@ -22495,7 +22517,7 @@ function seasonEndMark(key){
 }
 // titles: the board's title count per player up to this season (seasonWho
 // keys), so a repeat champion's card says which title this is.
-function seasonEndLines(sorted,champs,me,titles){
+function seasonEndLines(sorted,champs,me,titles,owed){
   var out=[],c=champs[0],tn=titles&&titles[seasonWho(c)]||0;
   if(tn>1)out.push(["🏆 Titles on this board",tn]);
   out.push(["Correct picks",c.correct||0]);
@@ -22506,6 +22528,7 @@ function seasonEndLines(sorted,champs,me,titles){
   if(mine&&r&&champs.indexOf(mine)<0)out.push(["You finished "+(r.tied?"T":"#")+r.rank,userPts(mine)]);
   if(r&&r.best)out.push(["Your best night · "+seasonCardName(r.best),_seasonPtsTxt(r.best.pts)]);
   if(r&&r.upset)out.push(["Your biggest upset · "+r.upset.pick,"+"+r.upset.line]);
+  if(owed)out.push(["🎡 Punishments still to do",owed]);
   return out;
 }
 // "Sam (Title #3)" for a repeat champion, just the name for a first title.
@@ -22517,7 +22540,8 @@ function seasonEndShow(s,sorted,champs,boardName,me,titles){
   document.getElementById("rv-stamp").textContent=won?"🏆 YOU'RE THE CHAMP":"🏆 SEASON CHAMPION";
   document.getElementById("rv-pick").textContent=champs.map(function(u){return seasonChampName(u,titles);}).join(" & ")+" · "+s.label+" · "+boardName;
   var box=document.getElementById("rv-lines");box.textContent="";
-  seasonEndLines(sorted,champs,me,titles).forEach(function(l,i){
+  var mt=chalTally(_challenges,s.start,s.end).filter(function(u){return u.key===_lbBaseName(userName);})[0];
+  seasonEndLines(sorted,champs,me,titles,mt?mt.todo.length:0).forEach(function(l,i){
     var row=document.createElement("div");row.className="rv-line";
     var a=document.createElement("span");a.textContent=l[0];var b=document.createElement("b");b.textContent=String(l[1]);
     row.appendChild(a);row.appendChild(b);row.style.animationDelay=(450+i*320)+"ms";box.appendChild(row);
@@ -23845,7 +23869,9 @@ function safetyActions(o){
 var _chalFetchSeq=0;
 function fetchChallenges(){
   var seq=++_chalFetchSeq;
-  return _sbFetchAll("/rest/v1/challenges?select=*&order=created_at.desc").then(function(rows){
+  // The marks come with them; a database without 0049 still has the challenges.
+  return _sbFetchAll("/rest/v1/challenges?select=*,marks:challenge_marks(user_id,spin,spun_at,done_at)&order=created_at.desc")
+  .catch(function(){return _sbFetchAll("/rest/v1/challenges?select=*&order=created_at.desc");}).then(function(rows){
     if(seq!==_chalFetchSeq)return;
     // A blocked player's challenges, either way, leave the inbox, badge and feed.
     var next=(Array.isArray(rows)?rows:[]).filter(function(c){return !isBlocked(c.challenger_id)&&!isBlocked(c.target_id);});
@@ -23952,7 +23978,7 @@ function updateChalBadge(){
 }
 var _chalOnTop={};
 function openChallengeInbox(){
-  _chalOnTop={};
+  _chalOnTop={};_chalAllDue=false;
   if(!document.getElementById("lbPanel").classList.contains("open"))openLeaderboard();
   document.getElementById("chalComposeView").style.display="none";
   document.getElementById("chalInboxView").style.display="block";
@@ -23962,10 +23988,20 @@ function openChallengeInbox(){
   fetchChallenges();
 }
 function closeChalSheet(){document.getElementById("chalSheet").classList.remove("open");_tapFront();}
+var _chalAllDue=false;
 function renderChallengeInbox(){
   var list=document.getElementById("chalList");if(!list)return;
   list.innerHTML="";
   var mine=_challenges.filter(_isMyChal),rivals=_chalRivals();_chalRivalSig=_chalRivalKey(rivals);
+  // What you still have to do comes first, whenever you lost it.
+  var due=(_chalMine(_challenges)||{todo:[]}).todo;
+  if(due.length){
+    var dl=document.createElement("div");dl.className="lb-trash-target-lbl";dl.textContent=due.length===1?"Still to do":"Still to do · "+due.length;list.appendChild(dl);
+    due.slice(0,_chalAllDue?due.length:3).forEach(function(d){list.appendChild(_chalTodoRow(d));});
+    if(due.length>3&&!_chalAllDue){var mb=document.createElement("button");mb.type="button";mb.className="chal-more";mb.textContent="Show all "+due.length;mb.onclick=function(){_chalAllDue=true;renderChallengeInbox();};list.appendChild(mb);}
+  }
+  var tally=_chalTallyBox(_challenges);if(tally)list.appendChild(tally);
+  var top0=list.firstChild;   // what waits on your answer, or is new, goes above all of it
   // Call someone out from here, without going back to find their row.
   if(rivals.length){
     var hl=document.createElement("div");hl.className="lb-trash-target-lbl";hl.textContent="Call someone out";list.appendChild(hl);
@@ -24023,9 +24059,9 @@ function renderChallengeInbox(){
     var sub=document.createElement("div");sub.className="chal-row-sub";
     sub.textContent=_chalFightLbl(c)+" · "+(c.event_name||"").replace("UFC Fight Night: ","")+(r.how?" · "+r.how:"");
     row.appendChild(sub);
-    var paid=_chalPaid(c);
+    var debt=chalDebt(c);
     var stake=document.createElement("div");stake.className="chal-row-stake";stake.textContent="🎯 "+stakeText(c.stake);row.appendChild(stake);
-    if(paid){var pd=document.createElement("div");pd.className="chal-row-paid";pd.textContent="✅ Settled"+(paid.spin&&!mentionsMoney(paid.spin)?" · "+paid.spin:"");row.appendChild(pd);}
+    if(debt){var pd=document.createElement("div");pd.className="chal-row-paid"+(debt.done?"":" wait");pd.textContent=(debt.done?"✅ Done":"⏳ Still to do")+(debt.spun||debt.done?" · "+debt.what:"");row.appendChild(pd);}
     if(incoming&&c.challenger_id&&c.challenger_id!==USER_ID)row.appendChild(safetyActions({kind:"challenge",name:rival,uids:[c.challenger_id],content:_chalFightLbl(c)+" — "+c.stake}));
     if(r.kind==="pending"&&incoming&&c.target_id===USER_ID){
       var acts=document.createElement("div");acts.className="chal-row-actions";
@@ -24038,12 +24074,7 @@ function renderChallengeInbox(){
       (function(ch,a,d){a.onclick=function(){respondChallenge(ch,true,a,d);};d.onclick=function(){respondChallenge(ch,false,a,d);};})(c,acc,dec);
       acts.appendChild(acc);acts.appendChild(dec);row.appendChild(acts);
     }
-    if(!paid&&r.kind==="decided"&&r.loser&&_lbBaseName(r.loser)===_lbBaseName(userName)&&/wheel|spin/i.test(c.stake)){
-      var acts2=document.createElement("div");acts2.className="chal-row-actions";
-      var spin=document.createElement("button");spin.className="chal-act-btn chal-act-accept";spin.textContent="Time to spin 🎡";
-      (function(cid){spin.onclick=function(){closeChalSheet();openWheelSheet();_wheelPayFor=cid;};})(c.id);
-      acts2.appendChild(spin);row.appendChild(acts2);
-    }else if((r.kind==="decided"||r.kind==="push")&&!again[rival]){
+    if((r.kind==="decided"||r.kind==="push")&&!again[rival]){
       // Settled: run it back on the next card, same stakes.
       var foe=rivals.filter(function(u){return u.user_id===(incoming?c.challenger_id:c.target_id);})[0];
       if(foe){
@@ -24053,13 +24084,13 @@ function renderChallengeInbox(){
         rb.onclick=function(){openChallengeCompose(foe,stakeText(c.stake));};acts3.appendChild(rb);row.appendChild(acts3);
       }
     }
-    list.appendChild(row);
+    list.insertBefore(row,_chalOnTop[c.id]||r.kind==="pending"&&incoming?top0:null);
   });
 }
-// Settling a stake. "Time to spin" opens the wheel for one challenge (_wheelPayFor);
-// the spin it lands on marks that challenge paid (0023: paid_at / paid_spin,
-// through mark_challenge_paid, so the winner sees it too). Kept on this device
-// at once as well (ufc_chal_paid), so a database without 0023 yet, or a failed
+// A lost stake. "Time to spin" opens the wheel for one challenge (_wheelPayFor);
+// what it lands on goes on the loser's own mark (0049: mark_challenge), so the
+// winner sees it too, and stays on their list until they tap I did it. Kept on this device
+// at once as well (ufc_chal_paid), so a database without 0049 yet, or a failed
 // call, still shows it settled here instead of offering the spin again.
 var _wheelPayFor=null;
 // Bumped whenever the wheel opens or closes: a spin pays only the challenge
@@ -24067,19 +24098,119 @@ var _wheelPayFor=null;
 // #326: close mid-spin, tap spin on another challenge, and the old spin settled it).
 var _wheelSession=0;
 function _chalPaidLocal(){try{return JSON.parse(localStorage.getItem("ufc_chal_paid")||"{}")||{};}catch(e){return {};}}
-function _chalPaid(c){
-  if(c.paid_at)return {spin:c.paid_spin||""};
-  var l=_chalPaidLocal()[c.id];
-  return l!==undefined?{spin:l}:null;
-}
 function _markChalPaid(id,spin){
   var l=_chalPaidLocal();l[id]=spin;
   try{localStorage.setItem("ufc_chal_paid",JSON.stringify(l));}catch(e){}
-  toast("Challenge settled ✅");
-  fetch(SUPABASE_URL+"/rest/v1/rpc/mark_challenge_paid",{method:"POST",headers:_sbHeaders(),body:JSON.stringify({p_id:id,p_spin:spin})})
-    .then(function(r){if(r.ok&&typeof fetchChallenges==="function")fetchChallenges();})
-    .catch(function(){});
+  toast("On your list in Challenges");
+  _chalMarkSend(id,{p_spin:spin});
 }
+function _chalMarkSend(id,body){
+  body.p_id=id;
+  return _authReady.then(_accountToken).then(function(){
+    return fetch(SUPABASE_URL+"/rest/v1/rpc/mark_challenge",{method:"POST",headers:_sbHeaders(),body:JSON.stringify(body)});
+  }).then(function(r){return r.ok?r.json():false;}).then(function(ok){if(ok)fetchChallenges();return ok===true;}).catch(function(){return false;});
+}
+// chal-tally:start
+// ===== The tally: who was called out, who showed up, who still has to do it =====
+//
+// Counted from the challenges themselves, so it reaches back to the first one:
+// called out and accepted are the target's; a wheel spun and a punishment done are
+// the loser's, from the loser's own mark (0049), so nobody can add to anyone
+// else's. What 0023 kept before that (paid_at) was the loser's spin, shown as
+// settled then, and counts as done. Never points: it only counts.
+//
+// One lost challenge: {id, who, uid, to, spin, spun, done, what}, else null.
+function chalDebt(c){
+  var r=resolveChallenge(c);if(r.kind!=="decided"||!r.loser)return null;
+  var ch=_lbBaseName(r.loser)===_lbBaseName(c.challenger_name),uid=ch?c.challenger_id:c.target_id;
+  var m=(c.marks||[]).filter(function(x){return x.user_id===uid;})[0]||{},local=uid===USER_ID?_chalPaidLocal()[c.id]:undefined;
+  var spin=m.spun_at?m.spin||"":c.paid_at?c.paid_spin||"":local!==undefined?local:null;
+  var wheel=/wheel|spin/i.test(c.stake),what=spin&&!mentionsMoney(spin)?spin:wheel?"Spin the wheel 🎡":stakeText(c.stake).replace(/^Loser /,"").replace(/^./,function(x){return x.toUpperCase();});
+  return {id:c.id,date:c.event_date,who:r.loser,uid:uid,to:r.winner,spun:spin!==null,done:!!(m.done_at||c.paid_at&&!m.spun_at),wheel:wheel,what:what,at:m.done_at||""};
+}
+// Per player, for the cards dated from..to: {key,name,called,accepted,spins,done,todo:[]}.
+function chalTally(list,from,to){
+  var by=Object.create(null),out=[],of=function(n){var k=_lbBaseName(n);if(!by[k]){by[k]={key:k,name:_freshNick(n),called:0,accepted:0,spins:0,done:0,todo:[]};out.push(by[k]);}return by[k];};
+  (list||[]).forEach(function(c){
+    if(from&&c.event_date<from||to&&c.event_date>to)return;
+    of(c.challenger_name);var t=of(c.target_name);t.called++;if(c.status==="accepted")t.accepted++;
+    var d=chalDebt(c);if(!d)return;
+    var l=of(d.who);if(d.spun)l.spins++;if(d.done)l.done++;else l.todo.push(d);
+  });
+  return out.sort(function(a,b){return b.called-a.called||b.todo.length-a.todo.length||(a.key<b.key?-1:1);});
+}
+// The spans worth a tab: this season (when it isn't the year), the year, last
+// year through January, everything. One that adds nothing is left out.
+function chalSpans(list,today,plan){
+  var y=+today.slice(0,4),s=seasonOf(today,plan),all=[],yr=function(n){return {label:String(n),from:n+"-01-01",to:n+"-12-31"};};
+  if(s&&s.months<12)all.push({label:"This season",from:s.start,to:s.end});
+  all.push(yr(y));if(today.slice(5,7)==="01")all.push(yr(y-1));
+  all.push({label:"All time",from:"",to:""});
+  var seen=[];
+  return all.filter(function(x){
+    var n=(list||[]).filter(function(c){return (!x.from||c.event_date>=x.from)&&(!x.to||c.event_date<=x.to);}).length;
+    if(!n||seen.indexOf(n)>=0&&x.label==="All time")return false;
+    seen.push(n);return true;
+  });
+}
+function _chalMine(list){var me=_lbBaseName(userName);return me?chalTally(list).filter(function(u){return u.key===me;})[0]||null:null;}
+var _chalSpan="",_chalDoing={};
+function _chalTodoRow(d){
+  var row=document.createElement("div");row.className="chal-todo";
+  var t=document.createElement("span");t.textContent=d.what;
+  var c=_challenges.filter(function(x){return x.id===d.id;})[0]||{};
+  var sub=document.createElement("small");sub.textContent="Lost to "+_freshNick(d.to)+" · "+String(c.event_name||"").replace("UFC Fight Night: ","");t.appendChild(sub);row.appendChild(t);
+  // The server takes a mark only from the account that took the challenge.
+  if(d.uid!==USER_ID){sub.textContent+=" · on your other account";return row;}
+  var b=document.createElement("button");b.type="button";b.className="chal-act-btn "+(d.wheel&&!d.spun?"chal-act-accept":"chal-act-decline");
+  if(d.wheel&&!d.spun){b.textContent="Time to spin 🎡";b.onclick=function(){closeChalSheet();openWheelSheet();_wheelPayFor=d.id;};}
+  else{
+    b.textContent=_chalDoing[d.id]?"Saving…":"I did it ✅";b.disabled=!!_chalDoing[d.id];
+    b.onclick=function(){
+      if(_chalDoing[d.id])return;_chalDoing[d.id]=1;b.disabled=true;b.textContent="Saving…";
+      _chalMarkSend(d.id,{p_done:true}).then(function(ok){
+        delete _chalDoing[d.id];
+        if(ok)c.marks=(c.marks||[]).filter(function(x){return x.user_id!==d.uid;}).concat({user_id:d.uid,spun_at:d.spun?new Date().toISOString():null,spin:d.spun?d.what:null,done_at:new Date().toISOString()});
+        toast(ok?"Done. That's a clean slate with "+_freshNick(d.to)+" ✅":"Couldn't save that. Try again.");
+        renderChallengeInbox();
+      });
+    };
+  }
+  row.appendChild(b);return row;
+}
+function _chalTallyBox(list){
+  var spans=chalSpans(list,_fzTodayET(),seasonPlan(_curRoom()));if(!spans.length)return null;
+  var span=spans.filter(function(x){return x.label===_chalSpan;})[0]||spans[0],me=_lbBaseName(userName);
+  var room=_curRoom(),rows=chalTally(list,span.from,span.to).filter(function(u){
+    return u.key===me||!room||(_lbShown||[]).some(function(x){return _lbBaseName(x.nickname)===u.key;})||!(_lbShown||[]).length;
+  });
+  if(!rows.length)return null;
+  var box=document.createElement("div");box.className="chal-tally";
+  var hd=document.createElement("div");hd.className="chal-tally-hd";
+  var h=document.createElement("div");h.className="lb-trash-target-lbl";h.textContent="The tally"+(spans.length===1?" · "+span.label:"");hd.appendChild(h);
+  if(spans.length>1)spans.forEach(function(x){
+    var b=document.createElement("button");b.type="button";b.className="lb-trash-chip"+(x===span?" selected":"");b.textContent=x.label;b.setAttribute("aria-pressed",x===span?"true":"false");
+    b.onclick=function(){_chalSpan=x.label;renderChallengeInbox();};hd.appendChild(b);
+  });
+  box.appendChild(hd);
+  var tb=document.createElement("table"),tr=document.createElement("tr"),th=document.createElement("thead");
+  ["Player","Challenged","Accepted","Wheel spins","Done","To do"].forEach(function(l,i){var c=document.createElement("th");c.scope="col";c.textContent=l;if(!i)c.className="n";tr.appendChild(c);});
+  th.appendChild(tr);tb.appendChild(th);var bd=document.createElement("tbody");
+  rows.sort(function(a,b){return (b.key===me)-(a.key===me);}).slice(0,12).forEach(function(u){
+    var row=document.createElement("tr");if(u.key===me)row.className="me";
+    var n=document.createElement("th");n.scope="row";n.className="n";n.textContent=u.name;row.appendChild(n);
+    [u.called,u.accepted,u.spins,u.done,u.todo.length].forEach(function(v,i){var c=document.createElement("td");c.textContent=v;if(i===4&&v)c.className="due";row.appendChild(c);});
+    bd.appendChild(row);
+  });
+  tb.appendChild(bd);box.appendChild(tb);return box;
+}
+// "10 Pushups for Riley, Shoey for Casey", for the year's story and a season's end.
+function chalTodoLine(todo,max){
+  var t=todo.slice(0,max||3).map(function(d){return d.what.replace(/\s*[^\w\s.,'’!?()-]+\s*$/u,"").replace(/^[^\w]+/u,"")+" for "+_pbName(_freshNick(d.to));}).join(", ");
+  return t+(todo.length>(max||3)?" and "+(todo.length-(max||3))+" more":"");
+}
+function chalTodoBig(n){return n===1?"1 punishment":n+" punishments";}
+// chal-tally:end
 // Challenge id -> "accept" | "decline" while its response is on its way.
 var _chalResponding={};
 // A request still pending after this gives the buttons back: fetch has no
@@ -24298,7 +24429,7 @@ function renderActivityFeed(){
   // the challenge was sent, so it never surfaced as new and read as lost.
   // The ten with the latest activity, sent or answered: the list comes newest
   // sent first, so a fresh answer to an older challenge would fall past the cut.
-  var _chalAct=function(c){return Math.max(Date.parse(c.created_at||"")||0,Date.parse(c.responded_at||"")||0);};
+  var _chalAct=function(c){return Math.max.apply(null,[c.created_at,c.responded_at].concat((c.marks||[]).map(function(m){return m.done_at;})).map(function(x){return Date.parse(x||"")||0;}));};
   _challenges.slice().sort(function(a,b){return _chalAct(b)-_chalAct(a);}).slice(0,10).forEach(function(c){
     var t=Date.parse(c.created_at||"")||0,rt=Date.parse(c.responded_at||"")||0;
     var answered=c.status==="accepted"||c.status==="declined";
@@ -24308,6 +24439,8 @@ function renderActivityFeed(){
       var verb=answered&&!rt?(c.status==="accepted"?" · it's on!":" (declined)"):"";
       items.push({t:t,txt:who+" challenged "+them+" · "+stakeText(c.stake)+verb,emoji:"⚔️"});
     }
+    var dn=chalDebt(c),dt=dn&&Date.parse(dn.at)||0;
+    if(dt&&Date.now()-dt<=14*DAY_MS)items.push({t:dt,emoji:"✅",txt:_freshNick(dn.who)+" did it: "+dn.what+", lost to "+_freshNick(dn.to)});
     if(answered&&rt&&Date.now()-rt<=14*DAY_MS)
       items.push({t:rt,emoji:c.status==="accepted"?"🤝":"🙅",
         txt:c.status==="accepted"?them+" accepted "+who+"'s challenge · it's on!":them+" declined "+who+"'s challenge"});
