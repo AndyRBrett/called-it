@@ -1453,7 +1453,11 @@ which is correct. A line is never replaced by nothing (the market vanishes when
 a fight ends, and a bonus that vanished with it would rewrite a settled score)
 and stops moving once the bout has started. Title fights are read from
 a champion's "(c)" or the bout's own text ("championship", "for the … title";
-not eliminators), since an inaugural belt has no champion. A card needs `MIN_BOUTS` real
+not eliminators), since an inaugural belt has no champion. **A fight called off
+that Wikipedia still lists goes in `PULLED`** (promotion, date, the two names and
+the promotion's own notice as the source): it comes off every pull and off a card
+kept through a failed one, and the next fight down is the main event. Picks on it
+match nothing, so they never score, and a lock spent on it is free again. A card needs `MIN_BOUTS` real
 bouts to be listed, and a failed fetch keeps the previous version, never an
 empty one.
 

@@ -28,35 +28,9 @@
    "broadcast": "",
    "bouts": [
     {
-     "a": "Luiz Gustavo",
-     "b": "Mikuru Asakura",
-     "label": "Main Event",
-     "division": "Lightweight",
-     "title": true,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "bRecord": "20-6",
-     "bForm": [
-      {
-       "r": "W",
-       "m": "KO"
-      },
-      {
-       "r": "L",
-       "m": "TKO"
-      },
-      {
-       "r": "W",
-       "m": "Dec"
-      }
-     ]
-    },
-    {
      "a": "Razhabali Shaydullaev",
      "b": "Kyoma Akimoto",
-     "label": "",
+     "label": "Main Event",
      "division": "Featherweight",
      "title": true,
      "odds": null,
