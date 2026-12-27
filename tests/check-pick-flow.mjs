@@ -269,6 +269,16 @@ else {
     const eb = await page.evaluate(() => { goTab("league"); const el = lbEmptyEl("No picks yet.", "Make your picks", _lbGoPick), body = document.getElementById("lbBody"); body.textContent = ""; body.appendChild(el);
       el.querySelector("button").click(); const top = document.elementFromPoint(195, 200); const r = { pick: !!top && !!top.closest("#fnMode"), board: document.getElementById("lbPanel").classList.contains("open"), same: fnEv === window.__ev }; closeFN(); return r; });
     check("\"Make your picks\" on an empty board opens the pick screen in front", eb.pick && !eb.board && eb.same, JSON.stringify(eb));
+    // Motion on: a new fight's corners come in, the fighter you pick jumps.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const moves = await page.evaluate(() => {
+      const ev = EVENTS.find((e) => e.fights.length > 2 && e.fights.every((f) => !f.winner && !fightLocked(e, f)));
+      const on = (id) => document.getElementById(id).getAnimations().map((a) => a.animationName).filter((n) => /^fn(In|Pop)/.test(n)).join();
+      closeFN(); openFN(ev); const out = { open: [on("fn-f1-wrap"), on("fn-f2-wrap")] };
+      fnPick(1); out.pick = [on("fn-f1-wrap"), on("fn-f2-wrap")]; fnNav(fnIdx ? -1 : 1); out.next = [on("fn-f1-wrap"), on("fn-f2-wrap")];
+      closeFN(); return out;
+    });
+    check("a new fight's corners come in from their own sides, and your pick jumps", moves.open.join() === "fnInL,fnInR" && moves.pick[1] === "fnPop" && moves.pick[0] !== "fnPop" && moves.next.join() === "fnInL,fnInR", JSON.stringify(moves));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }

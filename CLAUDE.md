@@ -1737,6 +1737,8 @@ The loading screen's two pictures are the app's mark for a call that came in:
 `bbEl()` makes one anywhere (`.off` hides "Called it!"), `bbGo()` presses it. It
 says "Called it!" only for something called: a hit in the live view (`rvPress`),
 a card with every fight picked (home, the pick summary), your night played back.
+Another sport's next card has the same one and shares the UFC card's layout
+(`:is(.hero #cd-wrap,.sport-hero .cd-wrap)`), so change both at once.
 
 **Your night, call by call** (`#rp`, `openReplay`) is what a finished card opens
 with, in place of the recap sheet (`_recapPop`), which is one tap further on. It

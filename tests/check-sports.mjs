@@ -202,7 +202,7 @@ else {
     appShown: getComputedStyle(document.getElementById("app")).display !== "none",
     sportShown: !document.getElementById("sportApp").hidden,
     sportText: document.getElementById("sportApp").textContent,
-    imgs: document.querySelectorAll("#sportApp img").length,
+    imgs: document.querySelectorAll("#sportApp img:not(.bb *)").length,
     picks: localStorage.getItem("ufc_sport_picks"),
     ufcPreds: localStorage.getItem("ufc_preds"),
     sport: localStorage.getItem("ufc_sport"),
@@ -420,6 +420,8 @@ else {
       await page.click("#sportBar .sport-tab:nth-child(2)");
       s = await state(page);
       check("switching to PFL hides the UFC card and shows PFL's", s.other && !s.appShown && s.sportShown && /PFL Test Card/.test(s.sportText) && s.sport === "pfl");
+      const heroBtn = await page.evaluate(() => { const b = document.querySelector("#sportApp .sport-hero .cd-bb"); return b ? { tag: b.tagName, name: b.getAttribute("aria-label"), off: b.firstChild.classList.contains("off") } : null; });
+      check("its next card has the red button too, quiet until the card is called", !!heroBtn && heroBtn.tag === "BUTTON" && /your picks/.test(heroBtn.name) && heroBtn.off, JSON.stringify(heroBtn));
       check("an invalid feed card (one fighter twice) is dropped", !/Bad Card/.test(s.sportText));
       check("feed text is rendered as text, never HTML", s.imgs === 0 && /<img src=x onerror=alert\(1\)>/.test(s.sportText));
       await pickBy(page, "Jena Bishop");
