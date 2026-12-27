@@ -30,6 +30,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -568,6 +569,64 @@ def _in_window(d, now):
     return when >= now - timedelta(days=WINDOW_PAST_DAYS)
 
 
+# ----------------------------------------------------------------- fighters --
+# Each fighter's record and last fights, from the article the card itself links
+# them to: the event page's editors already chose the right namesake, and a name
+# without a link has no article, so nothing is ever guessed. Read once a day per
+# fighter, never while a card is live, inside a time budget: update.yml commits
+# only when a run finishes.
+FIGHTER_REFRESH = timedelta(hours=20)
+FIGHTER_BUDGET_S = float(os.environ.get("EXTRA_FIGHTER_BUDGET_S", "45"))
+FIGHTER_FORM = 3
+
+
+def fighter_facts(wikitext):
+    """{"rec": "19-6", "form": [{"r": "L", "m": "TKO"}, ...]} (newest first), or {}."""
+    if not scrape.is_wiki_fighter_page(wikitext):
+        return {}
+    rec = scrape.wiki_table_record(wikitext) or scrape._wiki_record(wikitext)
+    form = []
+    for cells in scrape._wiki_record_rows(wikitext):
+        letter = {"win": "W", "loss": "L", "draw": "D"}.get(scrape._wiki_result(cells[0]))
+        if letter:
+            form.append({"r": letter, "m": scrape._method_tags(scrape._wiki_text(cells[3]))[1]})
+        if len(form) == FIGHTER_FORM:
+            break
+    return {"rec": re.sub(r"-0$", "", rec), "form": form} if rec else {}
+
+
+def add_fighters(events, cache, fetch, now, clock=time.monotonic):
+    """Put aRecord/bRecord and aForm/bForm on every bout still to come, reading
+    the articles that are due. Returns the cache to store ({name: facts + "at"})."""
+    live, started, seen = live_card(events, now), clock(), {}
+    for ev in events:
+        if ev["date"] < now.strftime("%Y-%m-%d"):
+            continue
+        for b in ev["bouts"]:
+            for side in ("a", "b"):
+                name = b[side]
+                have = seen.get(name) or (cache or {}).get(name) or {}
+                title = scrape._CARD_WIKI_TITLES.get(name)
+                due = have.get("at", "") <= (now - FIGHTER_REFRESH).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if title and due and not live and not b.get("winner") and clock() - started < FIGHTER_BUDGET_S:
+                    page = fetch(title.replace(" ", "_"), follow_redirects=True)
+                    got = fighter_facts(page)
+                    # A page that failed, or that is a fight behind the last one
+                    # read, never takes a record away.
+                    if got and scrape.record_bouts(got["rec"]) >= scrape.record_bouts(have.get("rec")):
+                        have = got
+                    if page:                 # nothing came back: ask again on the next pull
+                        have = dict(have, at=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                if not have:
+                    continue
+                seen[name] = have
+                if have.get("rec"):
+                    b[side + "Record"] = have["rec"]
+                if have.get("form"):
+                    b[side + "Form"] = have["form"]
+    return seen
+
+
 # ------------------------------------------------------------------ cadence --
 def live_card(events, now):
     """The first card that is live now (see LIVE_INTERVAL), or None."""
@@ -630,8 +689,11 @@ def main(now=None):
     for r in report:
         if r.get("problem"):
             print("::warning::extra: %s" % json.dumps(r))
+    fighters = add_fighters(feed["events"], state.get("fighters"), scrape.fetch_wikitext, now)
+    print("extra: %d fighter(s) with a record" % sum(1 for f in fighters.values() if f.get("rec")))
     STATE_JSON.write_text(json.dumps({"last_fetch": feed["generated_at"], "publish": publish,
-                                      "events": len(feed["events"]), "report": report},
+                                      "events": len(feed["events"]), "report": report,
+                                      "fighters": fighters},
                                      indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if not feed["events"] and not previous.get("events"):
         print("extra: nothing found; nothing written")

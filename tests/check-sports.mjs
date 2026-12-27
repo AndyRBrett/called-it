@@ -32,7 +32,7 @@ async function pickBy(page, full) {
 }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let failures = 0;
-const check = (name, ok) => { if (ok) console.log("  ✓ " + name); else { failures++; console.error("  ✗ " + name); } };
+const check = (name, ok, got) => { if (ok) console.log("  ✓ " + name); else { failures++; console.error("  ✗ " + name + (typeof got === "string" ? " " + got : "")); } };
 
 // --- scoring -----------------------------------------------------------------------
 {
@@ -234,7 +234,7 @@ else {
     {
       const F3 = { promotions: [{ id: "pfl", name: "PFL" }], events: [
         { promotion: "pfl", name: "PFL Flow", date: future, bouts: [
-          { a: "Main One", b: "Main Two", title: true, division: "Lightweight" }, { a: "Mid One", b: "Mid Two" }, { a: "First One", b: "<img src=x onerror=alert(1)>" } ] }] };
+          { a: "Main One", b: "Main Two", title: true, division: "Lightweight" }, { a: "Mid One", b: "Mid Two" }, { a: "First One", b: "<img src=x onerror=alert(1)>", aRecord: "19-6", aForm: [{ r: "L", m: "TKO" }, { r: "W", m: "Dec" }, { r: "X", m: "<b>" }], bRecord: "<i>9</i>" } ] }] };
       const { page, errors, writes } = await boot(F3);
       await page.click("#sportBar .sport-tab:nth-child(2)");
       await page.waitForTimeout(300);
@@ -247,6 +247,8 @@ else {
       let v = await view();
       check("the RIZIN / PFL button opens one fight at a time, on the opener", v.open && v.a === "First One" && /Fight 1 of 3 · 0 picked/.test(v.ctr) && /Skip/.test(v.next));
       check("...feed names are text there too, never HTML", v.b === "<img src=x onerror=alert(1)>" && (await page.evaluate(() => document.querySelectorAll("#spMode .fn-nm img").length)) === 0);
+      const who = await page.evaluate(() => ["sp-r1", "sp-fm1", "sp-r2", "sp-fm2"].map((id) => document.getElementById(id).textContent).concat([...document.querySelectorAll("#sportApp .frec")].map((x) => x.textContent), document.querySelectorAll("#sportApp .form-pill").length));
+      check("...with the record and last fights the feed has, and nothing it can't read", JSON.stringify(who) === '["19-6","L TKOW Dec","","","19-6",2]', JSON.stringify(who));
       writes.length = 0;
       await page.click("#sp-c1"); v = await view();
       check("a tap picks the fighter, saved to that promotion", v.on.join() === "First One" && /How:/.test(v.extras) && posts().some((p) => p.pick === "First One" && p.promotion === "pfl"));
