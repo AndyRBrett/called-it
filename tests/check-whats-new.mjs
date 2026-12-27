@@ -209,6 +209,7 @@ function runUi({ openIds = [], escCloserIds = ["trashSheet"], storage = {}, star
       setItem: (k, v) => { store[k] = v; },
     },
     WHATS_NEW: FIX,
+    _bootUp: () => null,   // the loading screen has gone; check:boot has it waiting for that
     WHATS_NEW_SEEN_KEY: "ufc_whatsnew_seen",
     // The real array is [id, closerFn] pairs; only the id matters here.
     _escClosers: escCloserIds.map((id) => [id, () => {}]),
