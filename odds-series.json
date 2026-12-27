@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T11:12:38Z",
+  "generated_at": "2026-12-27T15:59:59Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27787,7 +27787,7 @@
           "f1": "Yair Rodriguez",
           "f2": "Steve Garcia",
           "lbl": "Main Event",
-          "points": 3,
+          "points": 4,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
@@ -27803,6 +27803,11 @@
               "at": "2026-12-26T15:38:05Z",
               "f1_odds": 112,
               "f2_odds": -138
+            },
+            {
+              "at": "2026-12-27T15:59:59Z",
+              "f1_odds": 118,
+              "f2_odds": -143
             }
           ],
           "open": {
@@ -29288,7 +29293,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Yair Rodriguez",
         "side": "f2",
-        "points": 3,
+        "points": 4,
         "open": -125,
         "close": null,
         "clv": null
@@ -36128,7 +36133,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Steve Garcia",
         "side": "f1",
-        "points": 3,
+        "points": 4,
         "open": 105,
         "close": null,
         "clv": null
