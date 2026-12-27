@@ -91,6 +91,7 @@ other.
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, or flashing the home page before the opening screen |
+| `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone |
 | `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
@@ -1729,6 +1730,22 @@ eight-sided ring. Only this screen downloads `landing/stickers.webp`.
 
 `check:newcomer` holds the first three, `check:landing` the opening screen and
 `check:howto` the sheet.
+
+## The button (`// btn-art:start`, `// replay:start`)
+
+The loading screen's two pictures are the app's mark for a call that came in:
+`bbEl()` makes one anywhere (`.off` hides "Called it!"), `bbGo()` presses it. It
+says "Called it!" only for something called: a hit in the live view (`rvPress`),
+a card with every fight picked (home, the pick summary), your night played back.
+
+**Your night, call by call** (`#rp`, `openReplay`) is what a finished card opens
+with, in place of the recap sheet (`_recapPop`), which is one tap further on. It
+reads `preds` and `pickPts` and ends on the board's own total and place, so it
+can't disagree with the recap. Three calls or more (`RP_MIN`); with motion
+turned off the recap opens as before and the replay is only there to ask for.
+Nothing before the press may say how it went, the home strip (`rpStripSync`)
+included. Closed early, the strip stays and nothing else opens.
+`check:replay` holds it.
 
 ## Sim Showdown (0037, 0038)
 
