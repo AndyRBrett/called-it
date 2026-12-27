@@ -56,7 +56,7 @@ check("a locked miss lists the penalty", lines({ hit: false, lock: -1 }) === JSO
 check("a plain miss lists nothing", lines({ hit: false, lock: 0 }) === "[]");
 
 check("draws for a hit", run("rvShow")(bout, "Diego Lopes", { hit: true, method: 0.5, dog: 1, lock: 0, total: 2.5 }) === true);
-check("stamped NAILED IT, with your pick and the method", els["rv-stamp"].textContent === "Nailed it" && els["rv-pick"].textContent === "You picked Lopes · KO/TKO");
+check("stamped CALLED IT, with your pick and the method", els["rv-stamp"].textContent === "Called it!" && els["rv-pick"].textContent === "You picked Lopes · KO/TKO");
 check("one row per line", els["rv-lines"].children.length === 3 && els["rv-lines"].children[2].textContent === "Underdog|+1");
 check("confetti on a hit", els["rv-burst"].children.length === run("RV_CONFETTI") && els["rv"].hidden === false && !/miss/.test(els["rv"].className));
 const later = timers.find(t => t.ms === run("RV_SHOW_MS"));
