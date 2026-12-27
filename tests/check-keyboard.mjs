@@ -60,7 +60,7 @@ async function open([w, h], signed = true) {
 }
 const BOXES = [
   ["FightBot", "#botInput", () => openBot("Home"), () => closeBot()],
-  ["sign-in email", "#acctEmail", () => openAcct(), () => closeAcct()],
+  ["sign-in email", "#acctEmail", () => { openAcct(); acctSwitch(); }, () => closeAcct()],
   ["sign-in code", "#acctCode", () => { _acctPending = { email: "a@example.com", type: "email" }; openAcct(); _acctStep(true); }, () => { _acctPending = null; closeAcct(); }],
   ["profile name", "#nmInput", () => openEditName(), () => closeNameModal()],
   ["room code", "#roomJoinCode", () => openRoomSheet(), () => closeRoomSheet()],

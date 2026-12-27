@@ -1230,10 +1230,11 @@ function track(){
 }
 function matchupOf(a,b){return FL.matchup(resolveName(a),resolveName(b),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});}
 function tapeTable(m){
+  var said=function(v){return String(v).replace(/^(\d+-\d+)-0$/,"$1");};   // a record's draws only when there are some
   var t=h("table",{class:"cmp tight"},h("tr",null,h("th",{text:m.a}),h("th"),h("th",{text:m.b})));
-  m.rows.forEach(function(r){t.appendChild(h("tr",null,h("td",{class:r.edge===1?"edge good":"",text:String(r.a)}),h("td",{class:"lbl"},r.label,r.bar?tapeBar(r.a,r.b):null),h("td",{class:r.edge===2?"edge good":"",text:String(r.b)})));});
+  m.rows.forEach(function(r){t.appendChild(h("tr",null,h("td",{class:r.edge===1?"edge good":"",text:said(r.a)}),h("td",{class:"lbl"},r.label,r.bar?tapeBar(r.a,r.b):null),h("td",{class:r.edge===2?"edge good":"",text:said(r.b)})));});
   var chips=function(f){return f?h("span",{class:"wlchips"},f.split("").map(function(x){return h("i",{class:x,text:x});})):"—";};
-  t.appendChild(h("tr",null,h("td",{class:"frm"},chips(m.formA)),h("td",{class:"lbl",text:"Last fights, newest first"}),h("td",{class:"frm"},chips(m.formB))));
+  t.appendChild(h("tr",null,h("td",{class:"frm"},chips(m.formA)),h("td",{class:"lbl",text:"Last fights"}),h("td",{class:"frm"},chips(m.formB))));
   return t;
 }
 var TAPE_NOTE="Green marks the better number. Knockouts and submissions count UFC wins only.";
