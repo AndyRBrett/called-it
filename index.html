@@ -14629,8 +14629,10 @@ function drawYearCard(canvas,o){
   c.fillStyle="#fff";
   rows.forEach(function(r,i){
     var by=y+i*rowH+68;
-    c.textAlign="left";c.globalAlpha=.7;c.font="500 38px "+_WR_FONT;c.fillText(r[0],L,by);
-    c.textAlign="right";c.globalAlpha=1;c.fillText(_wrFit(c,r[1],maxW*0.58,42,"700",26),R,by);
+    var v=_wrFit(c,r[1],maxW*0.58,42,"700",26),vw=c.measureText(v).width;
+    c.textAlign="right";c.globalAlpha=1;c.fillText(v,R,by);
+    // A label can be a player's name: it takes what the value leaves.
+    c.textAlign="left";c.globalAlpha=.7;c.fillText(_wrFit(c,r[0],maxW-vw-28,38,"500",26),L,by);
     if(i<rows.length-1){c.globalAlpha=.12;c.fillRect(L,y+(i+1)*rowH+4,maxW,2);c.globalAlpha=1;}
   });
   c.textAlign="left";c.globalAlpha=.75;c.font="600 34px "+_WR_FONT;

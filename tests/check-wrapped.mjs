@@ -445,6 +445,8 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
       JSON.stringify(sl[sl.length - 1].art.v.map((p) => p.name)) === JSON.stringify(pb.standings.slice(0, 3).map((p) => p.name)));
     const ra = fn("_wrArt"); vm.runInContext(fn("_pbShareText"), ctx);
     check("...hidden from a screen reader, which hears the words", /aria-hidden","true"/.test(ra) && !/innerHTML/.test(ra));
+    const card = fn("drawYearCard").replace(/\s+/g, " ");
+    check("...where a long name shrinks into the room its points leave", /_wrFit\(c,r\[0\],maxW-vw-28/.test(card) && !/fillText\(r\[0\]/.test(card));
     check("the room's year shares as a picture too, drawn when it opens", /_wrPrepareImage\(pb\)/.test(op) && /drawPlaybackCard/.test(fn("_wrPrepareImage")) && /#1 /.test(ctx._pbShareText(pb)));
   }
   check("Room Playback is in the More menu, shown in December and January",
