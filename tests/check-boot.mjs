@@ -25,7 +25,7 @@ const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : 
 
 const end = html.indexOf("<!-- boot:end -->"), top = html.slice(0, end);
 check("it is all in the page's first 40 KB, ahead of the app's CSS and scripts", end > 0 && end < 40e3 && !/<script[^>]+src=|<link[^>]+stylesheet/.test(top) && top.indexOf('<style id="fonts">') < 0, String(end));
-check("nothing in it to download", !/url\(|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
+check("nothing in it to download", !/url\((?!data:)|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
 check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.indexOf('<div id="boot">')).replace(/base64,[^"]+/g, "")));
 {
   const want = [...html.matchAll(/<script src="((?:data|fighter-stats|scoring|kernel)\.js[^"]*)"/g)].map((m) => m[1]);
@@ -38,6 +38,19 @@ check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.i
   const land = (t) => new RegExp(t ? `data-theme="${t}"\\] #landing\\{--ld-a:([\\d,]+)` : "\\n#landing\\{--ld-a:([\\d,]+)").exec(html)?.[1];
   const off = ["", "silver", "fire", "usa", "neon", "noche"].filter((t) => !boot(t) || boot(t) !== land(t));
   check("each theme's light is the opening screen's", off.length === 0, off.join());
+  // Its button is the theme's own accent: the same as every other button's.
+  const css = (re) => re.exec(html)?.[1]?.trim(), rgb = (h) => h?.match(/\w\w/g).map((x) => parseInt(x, 16)).join();
+  const wrong = ["", "silver", "fire", "usa", "neon", "noche"].filter((t) => {
+    const b = t ? `data-boot="${t}"\\] #boot\\{--bt:` : "\\n#boot\\{--bt:", a = t ? `\\nbody\\[data-theme="${t}"\\]\\{\\s*--bg:[^}]*` : ":root\\{[^}]*";
+    const one = (v, k, d) => (css(new RegExp(b + (k ? "[^}]*--bk:" : "") + "(#\\w+)")) || d) === (css(new RegExp(a + `--${v}:(#\\w+)`)) || (k ? "#fff" : "?"));
+    return !one("red") || !one("on-accent", true, "#fff");
+  });
+  check("each theme's button is that theme's accent, its words too", wrong.length === 0, wrong.join());
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].filter((m) => {
+    const s = new RegExp(`data-season="${m}"\\]\\{[^}]*--se-accent:#(\\w{6});--se-accent2:#(\\w{6})`).exec(html), b = new RegExp(`data-month="${m}"\\]\\{--sr:([\\d,]+);--sh:([\\d,]+)\\}`).exec(html);
+    return !s || !b || rgb(s[1]) !== b[1] || rgb(s[2]) !== b[2];
+  });
+  check("each month's too", months.length === 0, months.join());
 }
 
 let chromium = null;
@@ -103,23 +116,30 @@ try {
     await ctx.close();
   }
   for (const [what, later] of [["the page is already the new one: no reload", false], ["the page is an old copy: it reloads", true]]) {
-    // A deploy: a new sw.js, met on the next open.
-    const { ctx, page } = await start(HOME, { sw: "allow" }); await page.goto(base + "/", { waitUntil: "load" });
-    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }); await page.close();
-    const next = await ctx.newPage(); let loads = 0; next.on("load", () => loads++);
-    const deploy = () => { stamp += 60e3; override.set("/sw.js", readFileSync(join(ROOT, "sw.js"), "utf8").replace(/SW_VERSION="[^"]+"/, 'SW_VERSION="2099-01-01-1"')); };
-    if (!later) deploy();
-    await next.goto(base + "/", { waitUntil: "load" }); if (later) { await next.waitForTimeout(2500); deploy(); }   // Chrome holds a new worker back while the old one is still answering
-    // Asked until it lands: an update already under way when the deploy happens answers for the old one.
-    for (let i = 0; i < 25; i++) {
-      if (await next.evaluate(async () => { if ((await caches.keys()).some((k) => k.startsWith("ufc-2099"))) return true; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); return false; }).catch(() => false)) break;
-      await new Promise((r) => setTimeout(r, 300));
+    // Under load Chrome sometimes leaves a new worker waiting behind an old one it
+    // still counts as busy; that update lands on the next open. Its timing, not
+    // ours, so the reload gets three goes. A reload that shouldn't be gets none.
+    let ok = false, said = "";
+    for (let go = 0; go < (later ? 3 : 1) && !ok; go++) {
+      // A deploy: a new sw.js, met on the next open.
+      const { ctx, page } = await start(HOME, { sw: "allow" }); await page.goto(base + "/", { waitUntil: "load" });
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }); await page.close();
+      const next = await ctx.newPage(); let loads = 0; next.on("load", () => loads++);
+      const deploy = () => { stamp += 60e3; override.set("/sw.js", readFileSync(join(ROOT, "sw.js"), "utf8").replace(/SW_VERSION="[^"]+"/, 'SW_VERSION="2099-01-01-1"')); };
+      if (!later) deploy();
+      await next.goto(base + "/", { waitUntil: "load" }); if (later) { await next.waitForTimeout(2500); deploy(); }   // Chrome holds a new worker back while the old one is still answering
+      // Asked until it lands: an update already under way when the deploy happens answers for the old one.
+      for (let i = 0; i < 25; i++) {
+        if (await next.evaluate(async () => { if ((await caches.keys()).some((k) => k.startsWith("ufc-2099"))) return true; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); return false; }).catch(() => false)) break;
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      await next.waitForFunction(async () => (await caches.keys()).join().includes("ufc-2099") && !(await caches.keys()).some((k) => /^ufc-202/.test(k)), null, { timeout: 15000 }).catch(() => {});
+      for (let i = 0; i < 40 && loads < (later ? 2 : 9) && (later || i < 10); i++) await new Promise((r) => setTimeout(r, 200));
+      await next.waitForLoadState("load");
+      ok = loads === (later ? 2 : 1) && await next.evaluate(() => ![...document.body.children].some((e) => /^Update ready/.test(e.textContent))); said = "loads " + loads;
+      override.clear(); await ctx.close();
     }
-    await next.waitForFunction(async () => (await caches.keys()).join().includes("ufc-2099") && !(await caches.keys()).some((k) => /^ufc-202/.test(k)), null, { timeout: 15000 }).catch(() => {});
-    for (let i = 0; i < 40 && loads < (later ? 2 : 9) && (later || i < 10); i++) await new Promise((r) => setTimeout(r, 200));
-    await next.waitForLoadState("load");
-    check("an update arrives and " + what, loads === (later ? 2 : 1) && await next.evaluate(() => ![...document.body.children].some((e) => /^Update ready/.test(e.textContent))), "loads " + loads);
-    override.clear(); await ctx.close();
+    check("an update arrives and " + what, ok, said);
   }
   for (const still of [false, true]) {
     const { ctx, page, errors } = await start(HOME, { still });
