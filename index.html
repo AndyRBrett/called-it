@@ -120,6 +120,7 @@ try{
 // then melts into the cards: gone any faster it is a flash, not a screen. A
 // slow load uses that second up while it loads. If loading takes long it says
 // so and offers a way out, and it still goes by itself if the rest turns up.
+var _btnSrc={b:document.getElementById("boot-p").src,w:document.getElementById("boot-w").src};   // the button, for later (// btn-art:start)
 var BOOT_SLOW_MS=7000,BOOT_HOLD_MS=1100,_bootAt=performance.now(),_bootFailed=false,_bootGoing=false;
 requestAnimationFrame(function(){_bootAt=performance.now();});   // its first frame
 // No hold when they came for something (an invite, a notification), with motion
@@ -478,6 +479,62 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-hei
 .fcg-read{font:400 14px/1.45 var(--font-body);color:var(--text);margin:12px 0 0}
 .fcg-note{font-size:12px;color:var(--muted2);line-height:1.45;margin-top:10px}
 .fcg-acts{margin-top:14px;display:flex;flex-direction:column}
+/* btn-art:start  The big red button, wherever something is called. Its two
+   pictures are the loading screen's (already in the page), so it costs nothing
+   to show. .off takes the "Called it!" away, .go presses it. */
+.bb{position:relative;width:var(--bw,120px);flex:none;-webkit-user-select:none;user-select:none}
+.bb img{display:block;height:auto;pointer-events:none}.bb-b{width:100%;position:relative}
+.bb-w{position:absolute;left:8%;bottom:101%;width:84%;transform:rotate(-5deg);transform-origin:40% 100%;transition:opacity .15s}
+.bb-r{position:absolute;left:0;top:14%;width:100%;height:72%;border:3px solid rgb(var(--ar,229,40,48));border-radius:50%;box-sizing:border-box;opacity:0}
+.bb.off .bb-w{opacity:0}
+.arena{--ar:229,40,48;color:#fff;background:radial-gradient(circle at 50% 70%,rgba(var(--ar),.42),rgba(var(--ar),.13) 40%,rgba(var(--ar),0) 74%) #07070a}
+body[data-theme="silver"] .arena{--ar:70,160,255;background-color:#04080f}body[data-theme="fire"] .arena{--ar:255,106,26}body[data-theme="usa"] .arena{--ar:60,110,255}
+body[data-theme="neon"] .arena{--ar:22,224,207}body[data-theme="noche"] .arena{--ar:216,140,40}
+@keyframes bbTap{0%{transform:none}22%{transform:translateY(5%) scale(1.04,.86)}55%{transform:translateY(-3%) scale(.98,1.04)}100%{transform:none}}
+@keyframes bbRing{0%{transform:scale(.85);opacity:1}100%{transform:scale(2.5);opacity:0}}
+@keyframes bbPop{0%{opacity:0;transform:translateY(60%) rotate(-22deg) scale(.2)}55%{opacity:1;transform:translateY(-10%) rotate(2deg) scale(1.16)}100%{opacity:1;transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:no-preference){.bb.go .bb-b{animation:bbTap .42s ease-out}.bb.go .bb-r{animation:bbRing .6s ease-out}.bb.go .bb-w{animation:bbPop .42s cubic-bezier(.3,.9,.4,1) .06s both}
+  .bb.idle .bb-b{animation:bootTap 1.5s ease-in-out infinite}.bb.idle .bb-r{animation:bootRing 1.5s ease-out infinite}}
+/* btn-art:end */
+/* replay:start  Your night back, one call at a time (// replay:start). */
+#rp{display:none;position:fixed;inset:0;z-index:410;flex-direction:column;align-items:center;overflow:hidden;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px calc(env(safe-area-inset-bottom,0px) + 18px);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#rp.open{display:flex}
+.rp-top{display:flex;align-items:center;gap:12px;width:100%;max-width:460px;min-height:44px}
+.rp-ev{flex:1;min-width:0;text-align:left;font:700 16px/1.2 var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.8);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;font:600 16px var(--font-body);cursor:pointer}
+.rp-dots{display:flex;gap:4px;width:100%;max-width:460px;margin:8px 0 0}
+.rp-dots i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.17);transition:background .2s}
+.rp-dots i.w{background:#3ddc84}.rp-dots i.l{background:#ff5d5d}.rp-dots i.n{background:rgba(255,255,255,.45)}
+.rp-mid{flex:1;min-height:0;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.rp-h{margin:0;font:700 clamp(34px,10.5vw,50px)/1 var(--font-display);letter-spacing:.02em;text-transform:uppercase;color:#fff;outline:none;text-wrap:balance}
+.rp-p{margin:0;font:500 16px/1.45 var(--font-body);color:rgba(255,255,255,.8);max-width:310px}
+.rp-num{font:700 76px/.9 var(--font-display);color:#ffc531;font-variant-numeric:tabular-nums}
+.rp-num small{display:block;font:600 13px/1.4 var(--font-body);color:rgba(255,255,255,.72);margin-top:8px}
+.rp-card{width:100%;padding:18px 18px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.16);background:rgba(16,17,21,.82);box-sizing:border-box;min-height:188px;display:flex;flex-direction:column;justify-content:center}
+.rp-card.w{border-color:#3ddc84}.rp-card.l{border-color:#ff5d5d}
+.rp-k{font:600 11px/1.3 var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+.rp-n{font:700 38px/1.02 var(--font-display);text-transform:uppercase;color:#fff;margin:6px 0 2px;overflow-wrap:anywhere}
+.rp-r{font:500 14px/1.4 var(--font-body);color:rgba(255,255,255,.78)}
+.rp-c{font:700 15px/1.4 var(--font-body);color:#fff;margin-top:10px}.rp-card.l .rp-c{color:#ff9a9a}
+.rp-w{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;min-height:26px}
+.rp-w span{font:700 13px/1 var(--font-body);color:#0c1a11;background:#3ddc84;border-radius:99px;padding:6px 10px}.rp-w span.g{background:#ffc531;color:#241a00}.rp-w span.m{background:#ff5d5d;color:#260404}.rp-w span.q{background:rgba(255,255,255,.13);color:#fff}
+.rp-btn{border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;cursor:default;flex:none;height:27vh;max-height:230px;display:flex;align-items:flex-end;justify-content:center;width:100%;-webkit-tap-highlight-color:transparent}
+#rp .bb{--bw:min(36vw,17vh,150px)}
+#rp[data-step="go"] .rp-btn{cursor:pointer;height:34vh;max-height:290px}#rp[data-step="go"] .bb{--bw:min(48vw,23vh,200px)}
+#rp .bb{transition:width .32s cubic-bezier(.3,.8,.3,1)}.rp-btn{transition:height .32s cubic-bezier(.3,.8,.3,1)}
+.rp-act{width:100%;max-width:460px;display:flex;flex-direction:column;gap:4px;min-height:54px;margin-top:14px}
+.rp-hint{margin:12px 0 0;font:500 13px var(--font-body);color:rgba(255,255,255,.6)}
+.rp-act .cd-cta{width:100%;margin:0}
+.rp-act button.rp-t{min-height:44px;border:0;background:none;color:rgba(255,255,255,.8);font:600 14px var(--font-body);cursor:pointer}
+#rp .rv-burst{bottom:42vh;z-index:2}
+@keyframes rpIn{from{opacity:0;transform:translateX(46px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){.rp-card.in{animation:rpIn .26s cubic-bezier(.2,.8,.3,1)}.rp-card.l.in{animation:rpIn .26s cubic-bezier(.2,.8,.3,1),rvShake .4s ease .26s}.rp-w span{animation:rvLine .3s ease both}}
+@media (max-height:640px){.rp-num{font-size:40px}.rp-num small{margin-top:2px}.rp-mid{gap:6px}.rp-card{min-height:0;padding:10px 12px}.rp-n{font-size:28px;margin:3px 0 0}.rp-c,.rp-w{margin-top:6px}.rp-btn{height:23vh}}
+@media (max-height:480px){.rp-btn,#rp .rp-btn{height:auto;position:absolute;width:auto;right:24px;bottom:20px}#rp .bb{--bw:84px!important}.rp-num{display:none}}
+#rpStrip{display:flex;align-items:center;gap:12px}#rpStrip[hidden]{display:none}#rpStrip .bb{--bw:38px;margin-top:0}#rpStrip b{display:block;font-weight:700}#rpStrip small{display:block;font-size:12px;font-weight:500;color:var(--muted2);margin-top:1px}
+#rpStrip em{margin-inline-start:auto;font-style:normal;color:var(--muted2)}
+.rc-replay{min-height:44px;width:100%;margin:8px 0 6px;border:1px solid var(--border2);border-radius:12px;background:var(--btn-bg);color:var(--text);font:600 14px var(--font-body);cursor:pointer}
+/* replay:end */
 /* landing:start  The first screen a new player sees, and everyone once. Always a dark arena, whatever
    the theme: --ld-a is the light in it, --ld-h what's hot at its center. */
 #landing{--ld-a:229,40,48;--ld-h:255,120,90;display:none;position:fixed;inset:0;z-index:420;background:#07070a;color:#fff;overflow:hidden;-webkit-user-select:none;user-select:none}
@@ -820,6 +877,11 @@ button.mc-row{cursor:pointer}
 .lb-title{font-family:var(--font-display);text-transform:uppercase;font-size:clamp(23px,7vw,27px);letter-spacing:.06em;flex:1;min-width:0;white-space:nowrap}
 .lb-body{flex:1;overflow-y:auto;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lb-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:8px;background:var(--card);border:1px solid var(--border)}
+.lb-bar{position:relative;isolation:isolate;overflow:hidden}
+.lb-bar::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;background:linear-gradient(var(--red),var(--red)) 0 100%/100% 3px no-repeat,linear-gradient(90deg,transparent,var(--red-dim));opacity:.8;width:calc(var(--w)*100%);transform-origin:left}
+.lb-bar.lb-me::before{background:linear-gradient(var(--gold),var(--gold)) 0 100%/100% 3px no-repeat,linear-gradient(90deg,transparent,var(--gold-dim))}
+@media (prefers-reduced-motion:no-preference){.lb-run .lb-bar::before{animation:lbBar .7s cubic-bezier(.2,.8,.2,1) calc(var(--i)*60ms) both}}
+@keyframes lbBar{from{transform:scaleX(0)}}
 .lb-row.lb-me{border-color:var(--gold);background:var(--gold-dim)}
 .lb-medal{font-size:20px;width:28px;text-align:center;flex-shrink:0}
 .lb-rank{font-family:var(--font-display);text-transform:uppercase;font-size:18px;color:var(--muted);width:28px;text-align:center;flex-shrink:0}
@@ -1729,6 +1791,18 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-ft{flex:1;min-width:96px;cursor:pointer;border-radius:14px;padding:14px 8px;transition:opacity .25s,background .15s,box-shadow .2s}
 .fn-ft:active{background:rgba(255,255,255,.06)}
 .fn-ft.fn-picked{opacity:1}
+/* A new fight's corners come in from their own sides; the one you pick jumps. */
+.fn-ft{position:relative}
+.fn-ft.pop::after{content:"";position:absolute;inset:0;border-radius:14px;border:3px solid var(--red);opacity:0;pointer-events:none}#fn-f2-wrap.pop::after{border-color:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
+  #fnPreBody .fn-ft.new{animation:fnInL .3s cubic-bezier(.2,.8,.3,1)}#fnPreBody #fn-f2-wrap.new{animation-name:fnInR}
+  #fnPreBody .fn-ft.pop{animation:fnPop .38s cubic-bezier(.3,.9,.4,1)}.fn-ft.pop::after{animation:fnRing .5s ease-out}
+  #fn-extras.in{animation:rvLine .26s ease both}
+}
+@keyframes fnInL{from{opacity:0;transform:translateX(-44px)}}
+@keyframes fnInR{from{opacity:0;transform:translateX(44px)}}
+@keyframes fnPop{0%{transform:scale(.93)}50%{transform:scale(1.06)}100%{transform:none}}
+@keyframes fnRing{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.22);opacity:0}}
 #fn-f1-wrap.fn-picked{background:var(--red-dim);box-shadow:inset 0 0 0 1.5px var(--red),0 0 28px var(--red-dim)}
 #fn-f2-wrap.fn-picked{background:var(--gold-dim);box-shadow:inset 0 0 0 1.5px var(--gold),0 0 28px var(--gold-dim)}
 /* The other side stays tappable: a mistap is fixed with one more tap. */
@@ -1803,6 +1877,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fnd-more .fn-bold{margin:6px 0 0;text-align:left}
 .fn-mode-done #fnPreBody,.fn-mode-done .fn-tvpre{display:none}
 .fnd-stamp{display:inline-block;font:700 32px/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--red);border:3px solid var(--red);border-radius:10px;padding:10px 16px 8px;transform:rotate(-4deg);margin:0 0 18px;outline:none;animation:fndStamp .32s cubic-bezier(.2,1.3,.4,1)}
+#fnDoneBody>.bb{--bw:112px;margin:58px auto 14px}
 .fnd-stamp.part{color:#fff;border-color:rgba(255,255,255,.4);transform:none;animation:none;font-size:26px}
 @keyframes fndStamp{from{opacity:0;transform:rotate(-12deg) scale(1.7)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.fnd-stamp{animation:none}}
@@ -1855,14 +1930,14 @@ button.ps-row:hover{background:var(--btn-bg)}
 #fnWaitBody{display:none;margin:auto 0;width:100%;max-width:420px}
 .fn-mode-wait #fnWaitBody{display:block}
 .fn-mode-wait #fnPreBody,.fn-mode-wait .fn-tvpre{display:none}
-.fnw-dot{width:12px;height:12px;border-radius:50%;margin:0 auto 14px;background:rgba(255,255,255,.28)}
+.fnw-bb{display:flex;justify-content:center;margin:0 auto 18px;--bw:132px}
 .fnw-h{font:700 26px var(--font-display);text-transform:uppercase;letter-spacing:.03em;color:#fff;margin:0 0 10px}
 .fnw-next{font:600 16px var(--font-body);color:#fff;margin:0 0 4px}
 .fnw-cd{font:500 14px var(--font-body);color:rgba(255,255,255,.72);margin:0 0 18px}
 .fnw-hd{font:600 13px var(--font-body);color:rgba(255,255,255,.72);text-align:left;margin:0 0 6px}
 #fnWaitBody .cd-cta{width:100%}
 #fnWaitBody .cd-cta[hidden]{display:none}
-@media (max-height:640px){.fnw-dot{display:none}.fnw-list li{padding-top:3px;padding-bottom:3px}.fnw-list{padding:8px 14px;margin-bottom:12px}}
+@media (max-height:640px){.fnw-bb{display:none}.fnw-list li{padding-top:3px;padding-bottom:3px}.fnw-list{padding:8px 14px;margin-bottom:12px}}
 .fnw-list{text-align:left;list-style:none;margin:0 0 20px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:rgba(255,255,255,.05)}
 .fnw-list li{font:500 14px/1.45 var(--font-body);color:rgba(255,255,255,.86);padding:6px 0 6px 18px;position:relative}
 .fnw-list li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--red)}
@@ -1940,6 +2015,8 @@ button.ps-row:hover{background:var(--btn-bg)}
 .rv-card{position:relative;min-width:min(300px,88vw);max-width:420px;padding:16px 20px 14px;border-radius:16px;background:rgba(14,15,18,.95);color:#fff;border:2px solid var(--green);box-shadow:0 0 0 6px var(--green-dim),0 20px 60px rgba(0,0,0,.6);font-family:var(--font-body,inherit);animation:rvPop .55s cubic-bezier(.2,1.5,.4,1) both}
 .rv.miss .rv-card{border-color:var(--loss);box-shadow:0 0 0 6px var(--loss-dim),0 20px 60px rgba(0,0,0,.6);animation:rvPop .45s cubic-bezier(.2,1.5,.4,1) both,rvShake .45s ease .5s}
 .rv-stamp{display:inline-block;padding:2px 12px;border:3px solid currentColor;border-radius:6px;font:800 32px/1.05 var(--font-display,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--green);transform:rotate(-4deg);animation:rvStamp .5s cubic-bezier(.2,1.6,.4,1) .15s both}
+.rv-bb{display:none;justify-content:center;margin:-96px 0 8px;--bw:124px}.rv.art .rv-bb{display:flex}
+.rv.art .rv-stamp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
 .rv.miss .rv-stamp{color:var(--loss)}
 .rv.rv-bingo .rv-stamp{color:var(--gold)}
 .rv.rv-season .rv-stamp{color:var(--gold)}
@@ -2006,7 +2083,7 @@ path.lb-race-l{fill:none}
 .rv-burst i:nth-child(5n+1){background:var(--green)}.rv-burst i:nth-child(5n+2){background:var(--red)}.rv-burst i:nth-child(5n+3){background:#4b8df8}.rv-burst i:nth-child(5n+4){background:#fff}
 .fn-tv .rv{padding-bottom:12vh}
 .fn-tv .rv-card{max-width:680px;padding:28px 40px 24px}
-.fn-tv .rv-stamp{font-size:64px}.fn-tv .rv-pick{font-size:26px}.fn-tv .rv-line{font-size:28px}.fn-tv .rv-total{font-size:22px}.fn-tv .rv-total b{font-size:84px}
+.fn-tv .rv-bb{--bw:230px;margin-top:-170px}.fn-tv .rv-stamp{font-size:64px}.fn-tv .rv-pick{font-size:26px}.fn-tv .rv-line{font-size:28px}.fn-tv .rv-total{font-size:22px}.fn-tv .rv-total b{font-size:84px}
 @keyframes rvPop{from{opacity:0;transform:translateY(40px) scale(.85)}to{opacity:1;transform:none}}
 @keyframes rvStamp{from{opacity:0;transform:rotate(-4deg) scale(2.6)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @keyframes rvLine{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
@@ -2196,7 +2273,7 @@ body.tv-on .tabbar{display:none}
   .fn-tv .fnl-siren-hd{font-size:min(8vw,15vh)}.fn-tv .fnl-siren.big .fnl-siren-hd{font-size:min(9.5vw,18vh)}.fn-tv .fnl-siren-main{font-size:min(4vw,8vh)}
   .fn-tv .rv{padding-bottom:4vh}
   .fn-tv .rv-card{max-width:min(560px,80vw);padding:14px 24px 12px}
-  .fn-tv .rv-stamp{font-size:36px}.fn-tv .rv-pick{font-size:17px}.fn-tv .rv-line{font-size:18px}.fn-tv .rv-total{font-size:15px}.fn-tv .rv-total b{font-size:48px}
+  .fn-tv .rv-bb{--bw:120px;margin-top:-88px}.fn-tv .rv-stamp{font-size:36px}.fn-tv .rv-pick{font-size:17px}.fn-tv .rv-line{font-size:18px}.fn-tv .rv-total{font-size:15px}.fn-tv .rv-total b{font-size:48px}
 }
 .fn-tv #fnLiveBody{max-width:none}
 @media (min-width:1100px){.fn-tv #fnLiveBody{zoom:1.3}}
@@ -2805,47 +2882,51 @@ body[data-theme="silver"] .flive{background:linear-gradient(180deg,#e4f2fd,#cbe6
    !important, so no later rule or inline style can bring one back under. */
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),textarea,select{font-size:max(16px,1em)!important}
 
-/* Cards editorial pass: UFC home only, not live/TV or alternate promotions. */
-.hero #cd-wrap{
+/* Cards editorial pass: the next card on the home screen, whichever sport it is. */
+:is(.hero #cd-wrap,.sport-hero .cd-wrap){
   position:relative;isolation:isolate;overflow:hidden;
   padding:22px clamp(16px,4.8vw,28px) 17px;
   border:1px solid var(--border2);border-radius:14px;
   border-inline-start:4px solid var(--red);background:var(--card)
 }
-.hero #cd-wrap::after{
+:is(.hero #cd-wrap,.sport-hero .cd-wrap)::after{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:var(--btn-bg);clip-path:polygon(100% 0,80% 0,54% 100%,62% 100%)
 }
-.hero #cd-wrap .cd-label{font:750 11px/1.2 var(--font-body);letter-spacing:.18em;color:var(--muted2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.hero #cd-wrap .cd-label::before{content:"";width:8px;height:8px;background:var(--red);flex-shrink:0}
-.hero #cd-wrap .cd-event{
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-label{font:750 11px/1.2 var(--font-body);letter-spacing:.18em;color:var(--muted2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-label::before{content:"";width:8px;height:8px;background:var(--red);flex-shrink:0}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-event{
   display:block;overflow:visible;overflow-wrap:anywhere;
   font-size:clamp(34px,8.5vw,49px);line-height:.99;letter-spacing:.015em;
   margin:0 0 8px;max-width:18ch
 }
-.hero #cd-wrap .cd-when{font-size:13px;color:var(--muted2);margin-top:3px}
-.hero #cd-wrap .cd-timer{gap:0;margin-top:15px}
-.hero #cd-wrap .cd-timer>.cd-unit{flex:1;background:none;border-block:1px solid var(--border2);border-radius:0;padding:7px 4px;min-width:0}
-.hero #cd-wrap .cd-timer>.cd-unit~.cd-unit{border-inline-start:1px solid var(--border2)}
-.hero #cd-wrap .cd-num{font-size:30px}
-.hero #cd-wrap .cd-lbl{color:var(--muted2)}
-.hero #cd-wrap .cd-picks:not([hidden]){
+.cd-bb{position:absolute;right:clamp(10px,3.6vw,20px);top:46px;--bw:clamp(74px,21vw,96px);padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}div.cd-bb{cursor:default;top:46px!important}.cd-bb[hidden]{display:none}.sport-hero .cd-bb{top:34px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-bb~.cd-info .cd-event{max-width:min(18ch,calc(100% - 78px))}
+@media (max-width:350px){.cd-bb{display:none}:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-bb~.cd-info .cd-event{max-width:18ch}}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-when{font-size:13px;color:var(--muted2);margin-top:3px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-timer{gap:0;margin-top:15px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-timer>.cd-unit{flex:1;background:none;border-block:1px solid var(--border2);border-radius:0;padding:7px 4px;min-width:0}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-timer>.cd-unit~.cd-unit{border-inline-start:1px solid var(--border2)}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-num{font-size:30px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-lbl{color:var(--muted2)}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-picks:not([hidden]){
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:13px;row-gap:4px;margin-top:14px
 }
-.hero #cd-wrap .cd-picks-row{display:flex;flex-wrap:wrap;gap:1px 5px;justify-content:space-between;margin:0;align-items:baseline;font-size:11px;min-width:0}
-.hero #cd-wrap .cd-picks-row>span:first-child{font-weight:650;color:var(--text)}
-.hero #cd-wrap .cd-picks-row>span:last-child{color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.hero #cd-wrap .cd-bar{margin:0;grid-row:2;min-width:0}
-.hero #cd-wrap .cd-picks-row[hidden],.hero #cd-wrap .cd-bar[hidden]{display:none}
-.hero #cd-wrap .cd-cta{grid-column:1/-1;margin-top:7px;min-height:44px;border-radius:5px}
-.hero #cd-wrap .cd-cta:focus-visible,.ev-editorial .ev-qp:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-picks-row{display:flex;flex-wrap:wrap;gap:1px 5px;justify-content:space-between;margin:0;align-items:baseline;font-size:11px;min-width:0}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-picks-row>span:first-child{font-weight:650;color:var(--text)}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-picks-row>span:last-child{color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap}
+body[data-theme="silver"] :is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-picks-row{font-size:10.5px;letter-spacing:-.01em;column-gap:3px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-bar{margin:0;grid-row:2;min-width:0}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-picks-row[hidden],:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-bar[hidden]{display:none}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-cta{grid-column:1/-1;margin-top:7px;min-height:44px;border-radius:5px}
+:is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-cta:focus-visible,.ev-editorial .ev-qp:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .ev-editorial.ev-band{border-radius:8px 8px 0 0;border-top-width:2px;background:var(--card);padding-block:14px 11px}
 .ev-editorial .ev-num{padding-inline-end:26px;color:var(--muted2)}
 .ev-editorial .ev-name{font-size:clamp(25px,6.6vw,34px);letter-spacing:.018em;line-height:1.02;overflow-wrap:anywhere}
 .ev-editorial .ev-row{gap:5px 11px}
 @media(prefers-reduced-motion:reduce){
-  .hero #cd-wrap .cd-cta,.ev-editorial .ev-qp,.ev-editorial .ev-collapse-btn{transition:none}
-  .hero #cd-wrap .cd-bar-fill{transition:none}
+  :is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-cta,.ev-editorial .ev-qp,.ev-editorial .ev-collapse-btn{transition:none}
+  :is(.hero #cd-wrap,.sport-hero .cd-wrap) .cd-bar-fill{transition:none}
   .ev-editorial.ev-reveal{animation:none}
 }
 /* Safe areas on every overlay (iPhone app spacing audit, 2026-12-20). The app
@@ -3123,7 +3204,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="fn-mode" id="fnMode">
   <button type="button" class="fn-close" onclick="fnClose()" aria-label="Close">✕</button>
   <button type="button" class="fn-tvpre" id="fn-tvpre" onclick="fnPreTv()" title="TV party mode" aria-label="TV party mode">📺</button>
-  <div id="fnWaitBody"><div class="fnw-dot" aria-hidden="true"></div><h2 class="fnw-h">Nothing is live right now</h2>
+  <div id="fnWaitBody"><div class="fnw-bb" id="fnw-bb" aria-hidden="true"></div><h2 class="fnw-h">Nothing is live right now</h2>
     <p class="fnw-next" id="fnw-next"></p><p class="fnw-cd" id="fnw-cd"></p>
     <p class="fnw-hd">On fight night, here:</p>
     <ul class="fnw-list"><li>Results as each fight ends, and the points they earned you</li><li>Who in your room called it, and the standings as they move</li><li>Your scorecard, round calls, bingo and reactions</li><li>TV mode, for the big screen</li></ul>
@@ -3232,6 +3313,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="rv" id="rv" role="status" aria-live="polite" hidden>
     <div class="rv-burst" id="rv-burst" aria-hidden="true"></div>
     <div class="rv-card">
+      <div class="rv-bb" id="rv-bb" aria-hidden="true"></div>
       <div class="rv-stamp" id="rv-stamp"></div>
       <div class="rv-pick" id="rv-pick"></div>
       <div class="rv-lines" id="rv-lines"></div>
@@ -3651,6 +3733,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <h1 class="sr-only">Upcoming Fight Cards</h1>
   <div class="cd-wrap" id="cd-wrap" style="display:none">
     <svg class="noche-agave" aria-hidden="true" viewBox="0 0 240 132"><use href="#noche-agave"/></svg>
+    <button type="button" class="cd-bb" id="cd-bb" onclick="heroPress()" hidden></button>
     <div class="cd-info">
       <div class="cd-label" id="cd-label">Next event</div>
       <h2 class="cd-event" id="cd-event"></h2>
@@ -3668,6 +3751,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     </div>
   </div>
   <button class="cd-other" id="cdOther" type="button" hidden></button>
+  <button class="cd-other" id="rpStrip" type="button" hidden></button>
   <p class="hero-sub">Updated <span id="updateDate">Loading...</span></p>
 </section>
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
@@ -4837,7 +4921,7 @@ var _scrollY=0;
 // the page under League. The value names a sheet that has no heading of its own
 // wired up. A new sheet: add its id here.
 var SHEETS={landing:"",aiConsentBg:"",botModal:"",creditsBg:"","fcg-overlay":"","howto-overlay":"",picksSheet:"",reportBg:"",safetyBg:"",
-  "wr-overlay":"","mc-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
+  rp:"","wr-overlay":"","mc-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
   wheelSheet:"Wheel",chalSheet:"Challenges",parlayModal:"Parlay Picks",cmpBg:"Matchup",shareBg:"Share my picks",statsModal:"Fighter",delBg:"Delete account",
   acctBg:"Account",termsBg:"",notifBg:"",fantasyBg:"",roomBg:"",mfBg:"",inviteBg:"",guestBg:"",nmBg:"Your name","install-overlay":"Add to Home Screen",moreMenu:""};
 var _sheetUp=[],_sheetN=0,_sheetTap=null,_scrollHeld=false;   // _sheetN counts every sheet opened
@@ -5862,7 +5946,7 @@ function _heroPicks(ev,live){
   var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
-  startCardSync();roomStripSync();dqSync();
+  startCardSync();roomStripSync();dqSync();rpStripSync();
   document.getElementById("cd-picks-n").textContent=picked+" of "+total+(drafts?" ("+drafts+(drafts===1?" draft)":" drafts)"):"");
   document.getElementById("cd-bar-fill").style.width=Math.round(picked/total*100)+"%";
   // Method and 🔒 beside the picks, so a finished card reads finished at a glance.
@@ -5882,7 +5966,12 @@ function _heroPicks(ev,live){
   }else{put("picks","Your picks");put("methods","Methods");put("locks","Locks 🔒");}
   var b=document.getElementById("cd-cta");
   b.hidden=!act;b.textContent=cta;b.dataset.act=act;
+  // The button beside it says "Called it!" once every fight is called.
+  var h=document.getElementById("cd-bb"),full=picked>=total;h.hidden=!act;h.setAttribute("aria-label",cta);
+  if(!h.firstChild)h.appendChild(bbEl(full?"":"off"));
+  else if(full===h.firstChild.classList.contains("off"))full?bbGo(h.firstChild):h.firstChild.className="bb off";
 }
+function heroPress(){bbGo(document.getElementById("cd-bb").firstChild,!!document.querySelector("#cd-bb .off"));setTimeout(heroCta,rvReduced()?0:260);}
 function heroCta(){
   var box=document.getElementById("cd-picks"),ev=box&&box._ev,b=document.getElementById("cd-cta");
   if(!ev||!b)return;
@@ -7012,6 +7101,7 @@ var APP_PLACES=[
   {t:"Fight Lab",d:"Matchups, odds and your Fight IQ",w:"fight lab compare matchup odds fight iq simulator sim analysis",go:function(){location.href="lab.html";}},
   {t:"Year Wrapped",d:"Your year of picks",w:"year wrapped recap",go:function(){openWrapped();}},
   {t:"Room Playback",d:"The room's year, as a story",w:"room playback story year",go:function(){openPlayback();}},
+  {t:"Watch your night back",d:"Your last card, call by call",w:"replay watch back night recap results last card how did i do button called it",go:function(){var e=rpLast();if(!e||!openReplay(e.date)){goTab("league");toast("It's here after your next card.");}}},
   {t:"How to play",d:"Points, locks and the words you'll see",w:"how to play help rules points scoring underdog lock method ko tko submission decision odds meaning when",go:function(){openHowTo(false);}},
   {t:"Opening screen",d:"Watch it again",w:"opening screen intro landing welcome animation big red button replay",go:function(){openLanding();}},
   {t:"Ask FightBot",d:"Ask anything",w:"fightbot ask question chat bot ai help",go:function(){openBot("Home");}},
@@ -8452,6 +8542,7 @@ function fnWait(on){
   m.classList.toggle("fn-mode-wait",_fnWaiting);
   if(_fnWaitT){clearInterval(_fnWaitT);_fnWaitT=null;}
   if(!_fnWaiting)return;
+  var wb=document.getElementById("fnw-bb");if(!wb.firstChild)wb.appendChild(bbEl("idle off"));
   _fnWaitTick();_fnWaitT=setInterval(_fnWaitTick,15000);
 }
 function _fnWaitTick(){
@@ -8491,12 +8582,16 @@ function fnPick(side){
   var f=fnFights[fnIdx];if(f.winner)return;
   if(fightLocked(fnEv,f)){toast(lockReason(f,fnEv));return;}
   checkName(function(){
-    preds[pk(fnEv,f)]=side===0?f.f1.n:f.f2.n;
+    var had=preds[pk(fnEv,f)];preds[pk(fnEv,f)]=side===0?f.f1.n:f.f2.n;
     // No auto-advance: the method and lock below the pick are the next thing
     // to set, and Next moves on when they're done.
     save();syncPick(fnEv,f,true);fnPickedAny=true;updateFN();
+    _fnMove(side?"fn-f2-wrap":"fn-f1-wrap","pop");if(!had)_fnMove("fn-extras","in");
+    try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}
   });
 }
+// Plays one of the pick view's short moves again from the start.
+function _fnMove(id,cls){var e=document.getElementById(id);if(!e||!e.classList)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);}
 function updateFN(){
   if(!fnFights.length)return;
   if(fnLive)updateFNLive();else updateFNPre();
@@ -8508,7 +8603,7 @@ function updateFNPre(){
   // A new bout starts at the top, with its fighters in reach; a re-render of the
   // same bout (a pick, a method, a lock) keeps where the user scrolled to.
   var shownKey=fnEv?pk(fnEv,f):null;
-  if(shownKey!==_fnPreShown){_fnPreShown=shownKey;var fm=document.getElementById("fnMode");if(fm)fm.scrollTop=0;}
+  var newBout=shownKey!==_fnPreShown;if(newBout){_fnPreShown=shownKey;var fm=document.getElementById("fnMode");if(fm)fm.scrollTop=0;}
   document.getElementById("fn-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night: /,""):"";
   var wc=document.getElementById("fn-wc");wc.innerHTML="";
   wc.appendChild(document.createTextNode(f.lbl+" · "+wcLabel(f.wc)));
@@ -8534,6 +8629,7 @@ function updateFNPre(){
     hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":_fnSwap(fnEv,f)||"Tap a fighter to pick · Swipe to pick";
     lbl.textContent="";
   }
+  if(newBout){_fnMove("fn-f1-wrap","new");_fnMove("fn-f2-wrap","new");}   // after the lines above set their classes
   _fnExtras(f,myPick,fnLocked||!!f.winner);
   if(typeof bcRenderPick==="function")try{bcRenderPick();}catch(e){console.warn("[bold]",e);}
   if(typeof svRenderPick==="function")try{svRenderPick();}catch(e){console.warn("[survivor]",e);}
@@ -8998,6 +9094,7 @@ function _fnDoneDraw(focus){
   var s=fnCardSum(fnEv),mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   var all=s.picked>=s.total,n=s.picked+s.drafts,lockOn=locksOn(fnEv.date);
   box.textContent="";
+  if(all){var bb=bbEl();box.appendChild(bb);if(focus)setTimeout(function(){bbGo(bb);},180);}
   var h=mk("h2","fnd-stamp"+(all?"":" part"),all?"Card called":s.picked+" of "+s.total+" called");h.tabIndex=-1;box.appendChild(h);
   box.appendChild(mk("p","fnd-ev",fnEv.name));
   var t=mk("div","fnd-tiles");
@@ -9620,13 +9717,18 @@ function rvBurst(box){
     box.appendChild(c);
   }
 }
+// The app's own words for it: the button goes down on top of the card.
+function rvPress(){
+  var h=document.getElementById("rv-bb");if(!h||typeof bbEl!=="function")return;
+  if(!h.firstChild)h.appendChild(bbEl());bbGo(h.firstChild);
+}
 // Returns true when the card is up (fnRevealResult then skips its float).
 function rvShow(f,myPick,p){
   var el=document.getElementById("rv");
   if(!el||!f||!myPick||!p)return false;
   clearTimeout(_rv.timer);
   var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  document.getElementById("rv-stamp").textContent=p.hit?(p.lock?"🔒 Nailed it":"Nailed it"):"Missed it";
+  document.getElementById("rv-stamp").textContent=p.hit?(p.lock?"🔒 Called it!":"Called it!"):"Missed it";
   var _tl=document.getElementById("rv-total-lbl");if(_tl)_tl.textContent="This fight";
   document.getElementById("rv-pick").textContent="You picked "+shortNm(myPick)+(p.hit?"":" · "+shortNm(f.winner)+" won")+(f.method?" · "+f.method:"");
   var lines=document.getElementById("rv-lines");lines.textContent="";
@@ -9637,7 +9739,8 @@ function rvShow(f,myPick,p){
   });
   // Hidden for a frame first, so a second reveal replays its animation.
   el.hidden=true;el.classList.remove("out");void el.offsetWidth;
-  el.className="rv"+(p.hit?"":" miss");el.hidden=false;
+  el.className="rv"+(p.hit?" art":" miss");el.hidden=false;
+  if(p.hit)rvPress();
   if(p.hit)rvBurst(document.getElementById("rv-burst"));else document.getElementById("rv-burst").textContent="";
   var num=document.getElementById("rv-num");num.textContent="0";
   var start=450+rvLines(p).length*320;
@@ -11458,7 +11561,9 @@ var WHATS_NEW=[
     desc:"New players now land on an opening screen that goes off with a bang. You missed it? Tap 🔍, type opening and watch it. Press the button again, or drag to spin."}
   ,{id:"2026-12-26-press-the-button",landing:true,emoji:"🔴",title:"Press the big red button",
     desc:"The opening screen new players land on. Type opening in 🔍 to watch it again."}
-  ,{id:"2026-12-26-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
+  ,{id:"2026-12-27-watch-it-back",emoji:"🔴",title:"Watch your night back",
+    desc:"After a card, press the button and your calls come in one by one, points and all. Your last card is waiting on the home screen, and any Card Recap has it too. It now goes off when you call one live, and when your card is full."}
+  ,{id:"2026-12-28-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
    desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
@@ -12561,7 +12666,7 @@ function countUp(el,target){
 }
 
 
-function openLeaderboard(){var p=document.getElementById("lbPanel");if(!p.classList.contains("open")){p.classList.add("open");if(document.body.getAttribute("data-theme")==="silver")requestAnimationFrame(svBuildRidges);lockScroll();}syncLbModeBar();loadLeaderboard();fetchChallenges();if(typeof liveRefresh==="function")liveRefresh();}
+function openLeaderboard(){var p=document.getElementById("lbPanel");if(!p.classList.contains("open")){p.classList.add("open","lb-run");if(document.body.getAttribute("data-theme")==="silver")requestAnimationFrame(svBuildRidges);lockScroll();}syncLbModeBar();loadLeaderboard();fetchChallenges();if(typeof liveRefresh==="function")liveRefresh();}
 function closeLeaderboard(){var p=document.getElementById("lbPanel");if(p.classList.contains("open")){p.classList.remove("open");unlockScroll();}_sc.show=false;document.getElementById("lbInfoModal").classList.remove("open");closeTrashSheet();closeWheelSheet();closeChalSheet();}
 document.addEventListener("click",function(e){var m=document.getElementById("lbInfoModal");if(m&&m.classList.contains("open")&&!m.contains(e.target)&&!e.target.classList.contains("lb-info-btn"))m.classList.remove("open");});
 function closeTrashSheet(){
@@ -13749,6 +13854,7 @@ function renderCardRecap(rc){
       var b=_rcEl("div","rc-tile");b.appendChild(_rcEl("b","",x[0]));b.appendChild(_rcEl("span","",x[1]));tl.appendChild(b);
     });
     you.appendChild(tl);
+    if(m.total>=RP_MIN){var rb=_rcEl("button","rc-replay","▶ Watch it back, call by call");rb.type="button";rb.onclick=function(){openReplay(rc.date);};you.appendChild(rb);}
     if(m.rankAfter){
       var d=m.rankBefore?m.rankBefore-m.rankAfter:0;
       var mv=!m.rankBefore?"#"+m.rankAfter+" (new)":d>0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▲"+d:d<0?"#"+m.rankBefore+" → #"+m.rankAfter+" ▼"+(-d):"#"+m.rankAfter+" (held)";
@@ -13839,7 +13945,7 @@ function _rcTrapFocus(e){
 // name), only within RECAP_WINDOW_DAYS of the card, and never over another
 // overlay: if What's New is up it waits for that to be dismissed.
 function checkCardRecap(rows){
-  _recapRows=rows;
+  _recapRows=rows;rpStripSync();
   if(!userName)return;
   var date=latestRecapDate(rows);
   if(!date)return;
@@ -13851,14 +13957,184 @@ function checkCardRecap(rows){
   var wn=document.getElementById("wn-overlay");
   if(wn&&wn.classList.contains("open")){_recapQueued=date;return;}
   if(_anyOverlayOpen())return;
-  openCardRecap(date);
+  _recapPop(date);
 }
+// What a finished card opens with: your calls coming in, or the recap itself.
+function _recapPop(date){if(rvReduced()||!openReplay(date))openCardRecap(date);}
 function _recapAfterWn(){
   if(!_recapQueued){_wrappedAfterOverlay();return;}   // a recap goes first; Wrapped follows it
   var d=_recapQueued;_recapQueued=null;
-  if(!_anyOverlayOpen())setTimeout(function(){openCardRecap(d);},400);
+  if(!_anyOverlayOpen())setTimeout(function(){_recapPop(d);},400);
 }
 // card-recap-ui:end
+// btn-art:start
+// The button as a thing to put anywhere: bbEl() makes one, bbGo() presses it.
+function bbEl(cls){
+  var d=document.createElement("div");d.className="bb"+(cls?" "+cls:"");d.setAttribute("aria-hidden","true");
+  var r=document.createElement("i");r.className="bb-r";d.appendChild(r);
+  ["b","w"].forEach(function(k){var i=document.createElement("img");i.className="bb-"+k;i.alt="";i.src=_btnSrc[k];d.appendChild(i);});
+  return d;
+}
+function bbGo(d,quiet){
+  if(!d)return;
+  d.classList.remove("go","idle","off");void d.offsetWidth;d.classList.add("go");
+  if(quiet)d.classList.add("off");
+}
+// btn-art:end
+// replay:start
+// ===== Your night, one call at a time =====
+//
+// The first open after a card used to answer "how did I do?" with a table. Now
+// it is the button: press it and your calls come in one by one, first fight to
+// main event, each hit pressing the button again and adding its points. Tap to
+// hurry it, and it ends on the board's own numbers with the full recap one tap
+// on. The same picks and pickPts as everything else, nothing stored but "seen".
+// Three calls or more: fewer is not a night. With motion turned off the recap
+// opens as it always did; the replay is still there to ask for.
+var RP_SEEN_KEY="ufc_replay_seen",RP_MIN=3,RP_BEAT_MS=1150,RP_LAST_MS=2000,RP_STRIP_DAYS=45;
+var _rp=null;
+// Your calls on a card, first fight first, each with what it was worth.
+function rpCalls(ev){
+  var out=[];
+  (ev&&ev.fights||[]).slice().reverse().forEach(function(f){
+    var k=_myPickKey(ev,f);if(!k||!boutDecided(f)||pickSendState(k)==="missed")return;
+    var p={pick:preds[k],method:preds_method[k]||"",confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date};
+    var hit=!!f.winner&&nmEq(f.winner,p.pick);
+    out.push({f:f,pick:p.pick,how:p.method,void:!f.winner,hit:hit,
+      m:hit&&scoreMethod(p.method,f.method||"")?0.5:0,dog:hit?dogPtsForPick(f.odds,f.f1.n,f.f2.n,p.pick):0,lock:f.winner?lockPtsFor(isLockPick(p),f.winner,p.pick):0,
+      pts:pickPts(p,{winner:f.winner,method:f.method||"",odds:f.odds,f1n:f.f1.n,f2n:f.f2.n})});
+  });
+  return out;
+}
+// How many of the people on the board had this one, when there are enough to say.
+function rpCrowd(card,c){
+  var n=0,right=0;
+  (card||[]).forEach(function(u){u.picks.forEach(function(p){if(p.result===null||!nmBout(c.f,p.f1,p.f2))return;n++;if(p.result===true)right++;});});
+  if(n<3||c.void)return "";
+  return c.hit?(right===1?"Only you had it":right===n?"All "+n+" had it":right+" of "+n+" had it"):right?right+" of "+n+" had it":"Nobody had it";
+}
+// The last finished card you made enough calls on, if it is recent enough to care.
+function rpLast(){
+  var best=null,from=new Date(Date.now()-RP_STRIP_DAYS*DAY_MS).toISOString().slice(0,10);
+  EVENTS.forEach(function(e){if(e.date>=from&&(!best||e.date>best.date)&&_eventFinished(e.date)&&rpCalls(e).filter(function(c){return !c.void;}).length>=RP_MIN)best=e;});
+  return best;
+}
+function _rpSeen(){try{return localStorage.getItem(RP_SEEN_KEY)||"";}catch(e){return "";}}
+// The way in on the home screen, until you have watched it.
+function rpStripSync(){
+  var b=document.getElementById("rpStrip");if(!b)return;
+  var live=currentEvent(Date.now()),ev=typeof fnIsLive==="function"&&live&&fnIsLive(live)?null:rpLast();
+  b.hidden=!ev||ev.date<=_rpSeen();if(b.hidden)return;
+  if(b.dataset.d===ev.date)return;
+  b.dataset.d=ev.date;b.textContent="";b.appendChild(bbEl("off"));
+  var t=document.createElement("span"),h=document.createElement("b"),s=document.createElement("small");
+  h.textContent="Watch your night back";s.textContent=shortEv(ev)+", call by call";t.appendChild(h);t.appendChild(s);b.appendChild(t);
+  var g=document.createElement("em");g.textContent="›";g.setAttribute("aria-hidden","true");b.appendChild(g);
+  b.onclick=function(){openReplay(ev.date);};
+}
+function shortEv(ev){return String(ev.name).split(":")[0].replace(/^UFC Fight Night$/,String(ev.name).split(": ")[1]||ev.name);}
+// Opens it for a card, or says no (false) and the caller shows the recap.
+function openReplay(date){
+  var ev=_recapEvent(date),el=document.getElementById("rp");if(!ev||!el)return false;
+  var calls=rpCalls(ev);if(calls.filter(function(c){return !c.void;}).length<RP_MIN)return false;
+  var rows=_recapRows||_lbRows||_commRows,rc=null,card=[];
+  try{if(rows){rc=computeCardRecap(rows,date,userName?_lbBaseName(userName):"");card=boardStandings(_recapBoardOrder(rows),{date:date});}}catch(e){console.warn("[replay]",e);}
+  _rp={ev:ev,calls:calls,me:rc&&rc.me,card:card,i:-1,pts:0,hits:0,t:null,back:_isOpen("recap-overlay")};
+  var bonus=preds_fotn["fotn_"+date]?bonusSaid(date,preds_fotn["fotn_"+date]):null;
+  if(bonus&&bonus.hit)calls.splice(calls.length-1,0,{bonus:true,pick:preds_fotn["fotn_"+date],hit:true,pts:1});
+  if(_rp.back)closeCardRecap();
+  document.getElementById("rp-ev").textContent=ev.name;
+  var dots=document.getElementById("rp-dots");dots.textContent="";calls.forEach(function(){dots.appendChild(document.createElement("i"));});
+  var hold=document.getElementById("rp-btn");hold.textContent="";hold.appendChild(_rp.bb=bbEl());
+  el.onclick=rpTap;el.classList.add("open");_rpStart();
+  return true;
+}
+function _rpMk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function _rpStart(){
+  var R=_rp,mid=document.getElementById("rp-mid"),act=document.getElementById("rp-act"),n=R.calls.filter(function(c){return !c.bonus;}).length;
+  clearTimeout(R.t);R.i=-1;R.pts=R.hits=0;
+  document.getElementById("rp").dataset.step="go";document.getElementById("rp-burst").textContent="";
+  [].forEach.call(document.getElementById("rp-dots").children,function(d){d.className="";});
+  mid.textContent="";var h=_rpMk("h2","rp-h","How did you do?");h.id="rp-h";h.tabIndex=-1;mid.appendChild(h);
+  mid.appendChild(_rpMk("p","rp-p",n+" calls on "+shortEv(R.ev)+". Press the button and watch them come in."));
+  R.bb.className="bb idle off";
+  var b=document.getElementById("rp-btn");b.disabled=false;b.setAttribute("aria-label","Press the button to see your calls");
+  act.textContent="";var s=_rpMk("button","rp-t","Skip to the recap");s.type="button";s.onclick=function(e){e.stopPropagation();closeReplay(true);};act.appendChild(s);
+  try{h.focus({preventScroll:true});}catch(e){}
+}
+function rpTap(e){
+  var R=_rp;if(!R||e&&e.target.closest&&e.target.closest(".rp-x,.rp-act"))return;
+  var st=document.getElementById("rp").dataset.step;
+  if(st==="go"){if(e&&!e.target.closest(".rp-btn"))return;document.getElementById("rp").dataset.step="run";document.getElementById("rp-act").textContent="";document.getElementById("rp-act").appendChild(_rpMk("p","rp-hint","Tap for the next one"));document.getElementById("rp-btn").setAttribute("aria-label","Next call");bbGo(R.bb,true);
+    try{if(navigator.vibrate)navigator.vibrate(18);}catch(x){}R.t=setTimeout(rpNext,360);return;}
+  if(st==="run"&&R.i>=0)rpNext();
+}
+function rpNext(){
+  var R=_rp;if(!R)return;clearTimeout(R.t);
+  if(++R.i>=R.calls.length){_rpEnd();return;}
+  var c=R.calls[R.i],f=c.f,mid=document.getElementById("rp-mid"),last=R.i===R.calls.length-1,was=R.pts;
+  mid.textContent="";R.pts+=c.pts;if(c.hit&&!c.bonus)R.hits++;
+  var num=_rpMk("div","rp-num"),v=_rpMk("span",null,_rpNum(was));num.appendChild(v);num.appendChild(_rpMk("small",null,"points"));mid.appendChild(num);
+  var d=_rpMk("div","rp-card in "+(c.void?"n":c.hit?"w":"l"));
+  if(c.bonus){
+    d.appendChild(_rpMk("div","rp-k","🎁 Bonus Pick"));d.appendChild(_rpMk("div","rp-n",shortNm(c.pick)));d.appendChild(_rpMk("div","rp-r","took home a bonus"));
+  }else{
+    var won=f.winner||"",lost=won&&nmEq(won,f.f1.n)?f.f2.n:f.f1.n;
+    d.appendChild(_rpMk("div","rp-k",f.lbl==="Main Event"?"Main event":f.lbl==="Co-Main"?"Co-main":f.wc||"Fight "+(R.i+1)));
+    d.appendChild(_rpMk("div","rp-n",won?shortNm(won):_noWinnerLbl(f)));
+    d.appendChild(_rpMk("div","rp-r",won?"beat "+shortNm(lost)+(f.method?" · "+f.method:""):shortNm(f.f1.n)+" vs "+shortNm(f.f2.n)));
+    d.appendChild(_rpMk("div","rp-c",c.void?"Your call doesn't count":c.hit?"You called it"+(c.m?", "+({Dec:"decision",Sub:"submission"}[c.how]||c.how)+" and all":""):"You had "+shortNm(c.pick)));
+  }
+  var w=_rpMk("div","rp-w"),chip=function(t,k){var s=_rpMk("span",k,t);s.style.animationDelay=w.children.length*90+"ms";w.appendChild(s);};
+  if(c.bonus)chip("+1","g");
+  else if(!c.void){
+    if(c.hit)chip("+1");if(c.m)chip("Method +0.5");if(c.dog)chip("Underdog +"+c.dog,"g");if(c.lock)chip("🔒 Lock "+rvPts(c.lock),c.lock>0?"g":"m");
+    var cr=rpCrowd(R.card,c);if(cr)chip(cr,"q");
+  }
+  d.appendChild(w);mid.appendChild(d);
+  document.getElementById("rp-dots").children[R.i].className=c.void?"n":c.hit?"w":"l";
+  if(c.hit){bbGo(R.bb);try{if(navigator.vibrate)navigator.vibrate(c.lock||c.dog?[20,30,40]:20);}catch(x){}}
+  else R.bb.className="bb off";
+  _rpCount(v,was,R.pts,320);
+  R.t=setTimeout(rpNext,last?RP_LAST_MS:RP_BEAT_MS);
+}
+function _rpNum(n){return String(Math.round(n*10)/10).replace("-","−");}
+function _rpCount(el,a,b,ms){
+  if(a===b||rvReduced()){el.textContent=_rpNum(b);return;}
+  var t0=0;(function step(t){if(!t0&&t)t0=t;var k=t?Math.min(1,(t-t0)/ms):0;el.textContent=_rpNum(k<1?Math.round((a+(b-a)*k)*2)/2:b);if(k<1&&document.contains(el))requestAnimationFrame(step);})(0);
+}
+function _rpEnd(){
+  var R=_rp,mid=document.getElementById("rp-mid"),act=document.getElementById("rp-act"),m=R.me;
+  var n=R.calls.filter(function(c){return !c.void&&!c.bonus;}).length;
+  document.getElementById("rp").dataset.step="end";_rpMark(R.ev.date);
+  mid.textContent="";
+  var h=_rpMk("h2","rp-h",R.hits===n?"Perfect night":R.hits+" of "+n+" called");h.id="rp-h";h.tabIndex=-1;mid.appendChild(h);
+  var num=_rpMk("div","rp-num"),v=_rpMk("span",null,"0");num.appendChild(v);num.appendChild(_rpMk("small",null,"points"));mid.appendChild(num);
+  // The board's own total and place, where it has them.
+  var tot=m?m.pts:R.pts,bb=null;try{bb=bbCard(_recapRows||_lbRows||_commRows,R.ev.date,USER_ID);}catch(e){}
+  var said=[];
+  if(m&&m.of>1)said.push(m.cardRank===1?"Top of "+m.of+" on the night":"#"+m.cardRank+" of "+m.of+" on the night");
+  if(bb&&bb.res)said.push((bb.res==="w"?"Beat":bb.res==="l"?"Lost to":"Tied")+" FightBot");
+  if(said.length)mid.appendChild(_rpMk("p","rp-p",said.join(" · ")));
+  _rpCount(v,0,tot,700);
+  act.textContent="";
+  var go=_rpMk("button","cd-cta","See the full recap");go.type="button";go.onclick=function(){closeReplay(true);};act.appendChild(go);
+  var ag=_rpMk("button","rp-t","Watch it again");ag.type="button";ag.onclick=_rpStart;act.appendChild(ag);
+  document.getElementById("rp-btn").disabled=true;
+  if(R.hits){bbGo(R.bb);if(R.hits*2>=n)rvBurst(document.getElementById("rp-burst"));}else R.bb.className="bb off";
+  try{h.focus({preventScroll:true});}catch(e){}
+}
+function _rpMark(date){try{if(_rpSeen()<date)localStorage.setItem(RP_SEEN_KEY,date);}catch(e){}rpStripSync();}
+// Closed early it stays on the home screen to come back to; the recap is not
+// sprung on someone who just closed the thing in front of it.
+function closeReplay(recap){
+  var el=document.getElementById("rp"),R=_rp;if(!R)return;
+  clearTimeout(R.t);_rp=null;el.classList.remove("open");
+  try{if((localStorage.getItem(RECAP_SEEN_KEY)||"")<R.ev.date)localStorage.setItem(RECAP_SEEN_KEY,R.ev.date);}catch(e){}
+  if(recap||R.back){_rpMark(R.ev.date);openCardRecap(R.ev.date);}
+  else{rpStripSync();_wrappedAfterOverlay();}
+}
+// replay:end
 // year-wrapped:start
 // Year Wrapped — a Spotify-Wrapped-style look back at one player's year of
 // picks: cards played, record, best night, biggest upset, longest heater,
@@ -15491,6 +15767,12 @@ function bbSay(r){
 }
 function bbLine(c){return (c.res==="w"?"Won ":c.res==="l"?"Lost ":"Drew ")+bbPts(Math.max(c.me,c.bot))+"–"+bbPts(Math.min(c.me,c.bot));}
 // beat-bot:end
+// How far along the leader's score each player is, drawn behind their row; the
+// bars run out when League opens, not on every refresh of a live card.
+function _lbBar(row,pts,lead,i){
+  row.classList.add("lb-bar");row.style.setProperty("--w",lead>0?Math.max(0,Math.min(1,pts/lead)).toFixed(3):0);row.style.setProperty("--i",Math.min(i,9));
+  if(!i)setTimeout(function(){document.getElementById("lbPanel").classList.remove("lb-run");},1500);
+}
 // season-calls:start
 // Season calls (0043_between_cards.sql): before a room's season has its first
 // card, each member calls who wins it and who comes last. Sealed: until that
@@ -20917,11 +21199,11 @@ function _syncSooner(){
   var b=document.getElementById("cdOther");if(!b)return;
   var s=curSport()==="ufc"?sportSooner():null;
   b.hidden=!s;if(!s)return;
-  b.textContent=s.name+" is up first: picks close "+new Date(s.lock).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" →";
+  b.textContent=s.name+" is up first: closes "+new Date(s.lock).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" →";
   b.onclick=function(){setSport(s.id);window.scrollTo(0,0);};
 }
 function renderSportBar(){
-  _syncSooner();
+  _syncSooner();rpStripSync();
   var bars=[document.getElementById("sportBar"),document.getElementById("lbSportBar")];
   var promos=sportPromos(),cur=curSport();
   bars.forEach(function(bar){
@@ -21100,6 +21382,12 @@ function renderSportView(){
   var next=evs.filter(function(e){return Date.now()<sportLockMs(e);})[0]||evs[0];
   if(next){
     var hero=_spEl("div","sport-hero"),cd=_spEl("div","cd-wrap"),info=_spEl("div","cd-info");
+    var left=_sportOpenBouts(promo,next),bb=left.length?_spEl("button","cd-bb"):null;
+    if(bb){
+      // The same button as the UFC card's, and the same way in as the one under it.
+      bb.type="button";bb.setAttribute("aria-label",left.length<next.bouts.length?"Finish your picks":"Make your picks");bb.appendChild(bbEl("off"));
+      bb.onclick=function(){bbGo(bb.firstChild,true);setTimeout(function(){_sportGoTo(promo,next,left[0]);},rvReduced()?0:260);};cd.appendChild(bb);
+    }else if(next.bouts.length&&Date.now()<sportLockMs(next)){var done=_spEl("div","cd-bb");done.appendChild(bbEl());cd.appendChild(done);}
     info.appendChild(_spEl("div","cd-label",Date.now()<sportLockMs(next)?name+" picks close in":"Next "+name+" card"));
     info.appendChild(_spEl("div","cd-event",next.name));
     cd.appendChild(info);
@@ -21438,7 +21726,7 @@ function renderSportBoard(gen){
     users.forEach(function(u,i){
       if(!i||u.pts!==users[i-1].pts)rank=i+1;
       var tied=users.filter(function(x){return x.pts===u.pts;}).length>1,me=!!(u.user_id&&u.user_id===USER_ID);
-      var r=_spEl("div","lb-row sport-board-row"+(me?" lb-me":""));
+      var r=_spEl("div","lb-row sport-board-row"+(me?" lb-me":""));if(anyResolved)_lbBar(r,u.pts,users[0].pts,i);
       r.appendChild(anyResolved&&rank<=3&&!tied?_spEl("div","lb-medal",medals[rank-1]):_spEl("div","lb-rank",anyResolved?(tied?"T":"")+rank:String(i+1)));
       var main=_spEl("div","lb-main"),nl=_spEl("div","lb-nameline");
       nl.appendChild(_spEl("span","lb-name-txt",u.nickname||"?"));
@@ -22632,6 +22920,7 @@ function loadLeaderboard(isLive){
       // Header row
       var row=document.createElement("div");
       row.className="lb-row"+(u.isMe?" lb-me":"");
+      if(anyResolved)_lbBar(row,pts,userPts(sorted[0]),i);
       row.style.cssText+="cursor:pointer;flex-wrap:wrap;border-radius:"+(hasNextPicks?"12px 12px 0 0":"12px")+";transition:border-radius .15s";
       var rank=ranks[i],tied=tieCount[rank]>1;
       var med=document.createElement("div");
@@ -23770,6 +24059,7 @@ var _escClosers=[
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
   ["reportBg",function(){closeReport();}],
   ["safetyBg",function(){closeSafety();}],
+  ["rp",function(){closeReplay();}],
   ["wr-overlay",function(){closeWrapped();}],
   ["mc-overlay",function(){closeMyCards();}],
   ["sim-overlay",function(){closeSim();}],
@@ -24395,6 +24685,15 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- Locked like What's New: no backdrop-click, no Escape. The only ways out
      are the X and "Got it", so the recap can't vanish on a stray tap before
      it has been read (see closeCardRecap / _rcTrapFocus). -->
+<!-- Your night, call by call (// replay:start). -->
+<div id="rp" class="arena" role="dialog" aria-modal="true" aria-label="Your night, call by call">
+  <div class="rp-top"><div class="rp-ev" id="rp-ev"></div><button type="button" class="rp-x" onclick="closeReplay()" aria-label="Close">&#x2715;</button></div>
+  <div class="rp-dots" id="rp-dots" aria-hidden="true"></div>
+  <div class="rp-mid" id="rp-mid" aria-live="polite"></div>
+  <div class="rv-burst" id="rp-burst" aria-hidden="true"></div>
+  <button type="button" class="rp-btn" id="rp-btn"></button>
+  <div class="rp-act" id="rp-act"></div>
+</div>
 <div id="recap-overlay">
   <div id="recap-panel" role="dialog" aria-modal="true" aria-labelledby="rc-heading" onkeydown="_rcTrapFocus(event)">
     <div class="wn-hdr">
