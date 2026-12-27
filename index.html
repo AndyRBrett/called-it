@@ -23880,6 +23880,7 @@ function fetchChallenges(){
     var changed=JSON.stringify(next)!==JSON.stringify(_challenges);
     _challenges=next;
     updateChalBadge();
+    _chalResend();
     renderActivityFeed();
     var sheet=document.getElementById("chalSheet");
     if(changed&&sheet&&sheet.classList.contains("open")&&document.getElementById("chalInboxView").style.display!=="none")renderChallengeInbox();
@@ -24126,7 +24127,17 @@ function chalDebt(c){
   var m=(c.marks||[]).filter(function(x){return x.user_id===uid;})[0]||{},local=uid===USER_ID?_chalPaidLocal()[c.id]:undefined;
   var spin=m.spun_at?m.spin||"":c.paid_at?c.paid_spin||"":local!==undefined?local:null;
   var wheel=/wheel|spin/i.test(c.stake),what=spin&&!mentionsMoney(spin)?spin:wheel?"Spin the wheel 🎡":stakeText(c.stake).replace(/^Loser /,"").replace(/^./,function(x){return x.toUpperCase();});
-  return {id:c.id,date:c.event_date,who:r.loser,uid:uid,to:r.winner,spun:spin!==null,done:!!(m.done_at||c.paid_at&&!m.spun_at),wheel:wheel,what:what,at:m.done_at||""};
+  return {id:c.id,date:c.event_date,who:r.loser,uid:uid,to:r.winner,spun:spin!==null,done:!!(m.done_at||c.paid_at&&!m.spun_at),
+    unsent:!m.spun_at&&!c.paid_at&&local!==undefined?local:undefined,   // spun with no signal: only this phone knows
+    wheel:wheel,what:what,at:m.done_at||""};
+}
+// A spin that never reached the server goes with the next read that does.
+var _chalResent={};
+function _chalResend(){
+  _challenges.forEach(function(c){
+    var d=_isMyChal(c)&&chalDebt(c);if(!d||d.unsent===undefined||d.uid!==USER_ID||_chalResent[c.id])return;
+    _chalResent[c.id]=1;_chalMarkSend(c.id,{p_spin:d.unsent});
+  });
 }
 // Per player, for the cards dated from..to: {key,name,called,accepted,spins,done,todo:[]}.
 function chalTally(list,from,to){
@@ -24168,7 +24179,7 @@ function _chalTodoRow(d){
     b.textContent=_chalDoing[d.id]?"Saving…":"I did it ✅";b.disabled=!!_chalDoing[d.id];
     b.onclick=function(){
       if(_chalDoing[d.id])return;_chalDoing[d.id]=1;b.disabled=true;b.textContent="Saving…";
-      _chalMarkSend(d.id,{p_done:true}).then(function(ok){
+      _chalMarkSend(d.id,d.unsent===undefined?{p_done:true}:{p_done:true,p_spin:d.unsent}).then(function(ok){
         delete _chalDoing[d.id];
         if(ok)c.marks=(c.marks||[]).filter(function(x){return x.user_id!==d.uid;}).concat({user_id:d.uid,spun_at:d.spun?new Date().toISOString():null,spin:d.spun?d.what:null,done_at:new Date().toISOString()});
         toast(ok?"Done. That's a clean slate with "+_freshNick(d.to)+" ✅":"Couldn't save that. Try again.");

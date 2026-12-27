@@ -124,6 +124,14 @@ try {
     return { calls: JSON.stringify(calls), failed, left: document.querySelectorAll(".chal-todo").length };
   });
   check("I did it is saved before it leaves the list; a save that failed keeps it there", did.failed === 2 && did.left === 1 && did.calls === '[["b",{"p_done":true}],["b",{"p_done":true}]]', JSON.stringify(did));
+  const lost = await page.evaluate(async () => {
+    const calls = [], real = _chalMarkSend; window._chalMarkSend = _chalMarkSend = (id, b) => { calls.push([id, b]); return Promise.resolve(false); };
+    localStorage.setItem("ufc_chal_paid", JSON.stringify({ a: "🍺 Beer", b: "old", g: "old" }));
+    _chalResend(); _chalResend(); renderChallengeInbox();
+    [...document.querySelectorAll(".chal-todo button")].find((b) => /I did it/.test(b.textContent)).click(); await new Promise((r) => setTimeout(r, 60));
+    window._chalMarkSend = _chalMarkSend = real; localStorage.removeItem("ufc_chal_paid"); renderChallengeInbox(); return JSON.stringify(calls);
+  });
+  check("a spin made with no signal is sent once the server answers, and goes along with I did it", lost === '[["a",{"p_spin":"🍺 Beer"}],["a",{"p_done":true,"p_spin":"🍺 Beer"}]]', lost);
   const year = await page.evaluate(() => {
     const u = chalTally(_challenges, "2027-01-01", "2027-12-31").find((x) => x.key === "me");
     return { line: chalTodoLine(u.todo), end: JSON.stringify(seasonEndLines([], [{ correct: 3 }], "me", {}, 2)), none: JSON.stringify(seasonEndLines([], [{ correct: 3 }], "me", {}, 0)) };
