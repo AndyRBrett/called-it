@@ -90,7 +90,7 @@ other.
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
-| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, or its button in a color that isn't the theme's |
+| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
 | `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
 | `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone; and the home screen's button on top of a fight's name, against the card's edge, or saying "Called it!" before the card is full |
 | `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
@@ -1698,11 +1698,15 @@ app goes in `APP_PLACES` with the words people would type for it.
 player's theme. It sits at the very top of `<body>` with its own few KB of CSS
 and its two pictures inline, and the app's CSS comes **after** it, so it paints
 while the rest of the 1.6 MB page is still arriving. Keep it ahead of everything
-and free of downloads. It stands one full pulse of the button from its first
-frame (`BOOT_HOLD_MS`, Andy: any faster "flashes versus a smooth transition"),
-waits for the page under it to stop moving (`_bootSight`), then `bootDone()`
+and free of downloads. A plain open starts on the app's icon and name for about
+three seconds, then the icon flips over into the button (`html.nm`, Andy's ask;
+one CSS timeline on transform and opacity, so it holds while the page parses).
+It stands until one full pulse of the button is done (`BOOT_HOLD_MS`, Andy: any
+faster "flashes versus a smooth transition"), waits for the page under it to stop moving (`_bootSight`), then `bootDone()`
 fades it out. `_bootQuick` skips the hold: a link, a tapped notification, motion
-turned off, or the same visit loading again. `bootInto()` hands its button to the opening screen instead. After
+turned off, a tap on it, or the same visit loading again; none of those but the
+tap ever show the name. Nothing opens or speaks over it (`checkWhatsNew`,
+`toast` wait on `_bootUp()`). `bootInto()` hands its button to the opening screen instead. After
 7 seconds, or offline with nothing saved, it says so and offers **Try again**
 (`bootSlow`). `sw.js` serves the saved copy of any page or script the line leaves
 hanging for 3 seconds (`SLOW_MS`), and the `preload` links under it ask for
