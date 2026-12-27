@@ -1706,13 +1706,18 @@ app goes in `APP_PLACES` with the words people would type for it.
 player's theme. It sits at the very top of `<body>` with its own few KB of CSS
 and its two pictures inline, and the app's CSS comes **after** it, so it paints
 while the rest of the 1.6 MB page is still arriving. Keep it ahead of everything
-and free of downloads. `bootDone()` lifts it once `render()` has run, with no
-minimum wait; `bootInto()` hands its button to the opening screen instead. After
+and free of downloads. It stands one full pulse of the button from its first
+frame (`BOOT_HOLD_MS`, Andy: any faster "flashes versus a smooth transition"),
+waits for the page under it to stop moving (`_bootSight`), then `bootDone()`
+fades it out. `_bootQuick` skips the hold: a link, a tapped notification, motion
+turned off, or the same visit loading again. `bootInto()` hands its button to the opening screen instead. After
 7 seconds, or offline with nothing saved, it says so and offers **Try again**
 (`bootSlow`). `sw.js` serves the saved copy of any page or script the line leaves
 hanging for 3 seconds (`SLOW_MS`), and the `preload` links under it ask for
 the four scripts at once (same addresses as their tags, versions too).
-`check:boot` holds all of it. The picture iOS shows before the page exists is the
+An open right after a deploy no longer reloads
+itself: `_swStale()` reloads only a page older than the copy the new service
+worker saved, by Pages' Last-Modified. `check:boot` holds all of it. The picture iOS shows before the page exists is the
 native app's (`native/`), so changing that takes a new build.
 
 **The opening screen** (`// landing:start`, `#landing`): a new phone's first

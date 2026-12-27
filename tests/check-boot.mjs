@@ -3,7 +3,9 @@
 // It covers the whole app before the app has run, so the one thing it must
 // never do is stay. Held here:
 //   1. it is up from the page's first few KB, in the player's theme, with
-//      nothing to download, and is gone once the cards are drawn
+//      nothing to download; it stays one full pulse of the button, then fades
+//      over a page that has stopped moving. A link, the same visit loading again
+//      and motion turned off get a short fade and no wait
 //   2. on a line that hangs it says so and offers Try again, still lifts by
 //      itself if the rest turns up, and a phone that has the app saved opens it
 //      from there (sw.js)
@@ -42,13 +44,15 @@ let chromium = null;
 try { ({ chromium } = await import("playwright")); } catch { /* below */ }
 if (!chromium) { console.error("  ✗ Playwright not installed (npm install)"); process.exit(1); }
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
+let stamp = Date.now() - 3600e3;                   // when this "deploy" went out, as Pages says it
+const override = new Map();
 let hang = () => false, waiting = [];             // which requests get no answer, and how to let them go
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(req.url.split("?")[0]); if (p === "/") p = "/index.html";
   const file = join(ROOT, p);
   if (!file.startsWith(ROOT) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
   if (hang(p)) await new Promise((go) => waiting.push(go));
-  res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" }); res.end(readFileSync(file));
+  res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", "last-modified": new Date(stamp).toUTCString() }); res.end(override.get(p) ?? readFileSync(file));
 });
 const letGo = () => { hang = () => false; waiting.splice(0).forEach((go) => go()); };
 await new Promise((r) => server.listen(0, r));
@@ -64,10 +68,63 @@ const start = async (seed, { sw = "block", still = false } = {}) => {
 const up = (page) => page.evaluate(() => { const b = document.getElementById("boot"); return !!b && getComputedStyle(b).display !== "none" && document.elementFromPoint(innerWidth / 2, 20)?.closest("#boot") === b; });
 const down = (page, ms = 4000) => page.waitForFunction(() => !document.getElementById("boot"), null, { timeout: ms }).then(() => true, () => false);
 try {
+  // How long it stood, and what the page did under it once it began to go.
+  const watch = (page) => page.addInitScript(() => {
+    const w = window.__w = { shown: 0, bye: 0, gone: 0, sight: [], fade: [] };
+    const look = () => {
+      const b = document.getElementById("boot"), t = performance.now();
+      if (b && !w.shown) w.shown = t;
+      if (b && b.classList.contains("bye")) { if (!w.bye) w.bye = t; w.sight.push(document.documentElement.scrollHeight + "/" + document.getElementById("app").getBoundingClientRect().top); w.fade.push(+getComputedStyle(b).opacity); }
+      if (!b && w.shown && !w.gone) w.gone = t;
+      requestAnimationFrame(look);
+    }; requestAnimationFrame(look);
+  });
+  const timed = async (seed, o = {}) => { const s = await start(seed, o); await watch(s.page); await s.page.goto(base + "/" + (o.q || ""), { waitUntil: "load" }); await down(s.page, 6000); await s.page.waitForTimeout(60); return { ...s, w: await s.page.evaluate(() => { const w = window.__w; return { held: Math.round(w.bye - w.shown), fade: Math.round(w.gone - w.bye), steps: w.fade, sights: [...new Set(w.sight)] }; }) }; };
+  {
+    const { ctx, page, w } = await timed(HOME);
+    check(`a fast open: it stands one full pulse (${w.held} ms), then fades (${w.fade} ms)`, w.held >= 1000 && w.held < 2400 && w.fade > 350, JSON.stringify(w));
+    check("…smoothly, never back up, over cards that have stopped moving", w.sights.length === 1 && w.steps.some((x) => x > .2 && x < .8) && w.steps.every((x, i) => !i || x <= w.steps[i - 1] + .01), JSON.stringify(w));
+    await page.reload({ waitUntil: "load" }); await down(page); await page.waitForTimeout(60);
+    const again = await page.evaluate(() => Math.round(window.__w.bye - window.__w.shown));
+    check(`the same visit loading again doesn't wait for it (${again} ms)`, again < 1600 && await page.evaluate(() => _bootQuick), String(again));
+    await ctx.close();
+  }
+  for (const [what, o] of [["a link", { q: "?event=2027-01-16" }], ["an invite", { q: "?join=ABCD2345" }], ["a tapped notification", { q: "?inbox=1" }], ["motion turned off", { still: true }]]) {
+    const { ctx, page, w } = await timed(HOME, o);
+    check(`${what}: a short fade, no wait (${w.held} ms)`, w.held < 1600 && w.fade < 500 && (await page.evaluate(() => _bootQuick)), JSON.stringify(w));
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await start({ ...HOME, ufc_theme: "silver" });
+    await page.addInitScript(() => { window.__bar = new Set(); const look = () => { const b = document.getElementById("boot"), m = document.querySelector('meta[name="theme-color"]'); if (b && !b.classList.contains("bye") && m) window.__bar.add(m.content); requestAnimationFrame(look); }; requestAnimationFrame(look); });
+    await page.goto(base + "/", { waitUntil: "load" }); await down(page, 6000);
+    const bar = await page.evaluate(() => [[...window.__bar].join(), document.querySelector('meta[name="theme-color"]').content]);
+    check("the strip above it stays dark until it goes, then takes the theme's colour", bar[0] === "#07070a" && bar[1] === "#c4cdd5", bar.join());
+    await ctx.close();
+  }
+  for (const [what, later] of [["the page is already the new one: no reload", false], ["the page is an old copy: it reloads", true]]) {
+    // A deploy: a new sw.js, met on the next open.
+    const { ctx, page } = await start(HOME, { sw: "allow" }); await page.goto(base + "/", { waitUntil: "load" });
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }); await page.close();
+    const next = await ctx.newPage(); let loads = 0; next.on("load", () => loads++);
+    const deploy = () => { stamp += 60e3; override.set("/sw.js", readFileSync(join(ROOT, "sw.js"), "utf8").replace(/SW_VERSION="[^"]+"/, 'SW_VERSION="2099-01-01-1"')); };
+    if (!later) deploy();
+    await next.goto(base + "/", { waitUntil: "load" }); if (later) { await next.waitForTimeout(2500); deploy(); }   // Chrome holds a new worker back while the old one is still answering
+    // Asked until it lands: an update already under way when the deploy happens answers for the old one.
+    for (let i = 0; i < 25; i++) {
+      if (await next.evaluate(async () => { if ((await caches.keys()).some((k) => k.startsWith("ufc-2099"))) return true; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); return false; }).catch(() => false)) break;
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    await next.waitForFunction(async () => (await caches.keys()).join().includes("ufc-2099") && !(await caches.keys()).some((k) => /^ufc-202/.test(k)), null, { timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 40 && loads < (later ? 2 : 9) && (later || i < 10); i++) await new Promise((r) => setTimeout(r, 200));
+    await next.waitForLoadState("load");
+    check("an update arrives and " + what, loads === (later ? 2 : 1) && await next.evaluate(() => ![...document.body.children].some((e) => /^Update ready/.test(e.textContent))), "loads " + loads);
+    override.clear(); await ctx.close();
+  }
   for (const still of [false, true]) {
     const { ctx, page, errors } = await start(HOME, { still });
     await page.goto(base + "/", { waitUntil: "load" });
-    check(`it is gone once the cards are drawn${still ? ", at once with motion turned off" : ""}`, (still ? await page.evaluate(() => !document.getElementById("boot")) : await down(page, 3000)) && await page.evaluate(() => document.getElementById("app").childElementCount > 0 && !document.documentElement.classList.contains("booting")) && errors.length === 0, errors.join("\n"));
+    check(`it is gone once the cards are drawn${still ? ", with motion turned off too" : ""}`, await down(page, 5000) && await page.evaluate(() => document.getElementById("app").childElementCount > 0 && !document.documentElement.classList.contains("booting")) && errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
   {
@@ -119,7 +176,7 @@ try {
   }
   {
     const { ctx, page } = await start(null); await page.goto(base + "/?join=ABCD2345", { waitUntil: "load" });
-    check("an invite link: it lifts, and the opening screen stays out of the way", await down(page, 1500) && await page.evaluate(() => !document.getElementById("landing").classList.contains("open")));
+    check("an invite link: it lifts, and the opening screen stays out of the way", await down(page, 3000) && await page.evaluate(() => !document.getElementById("landing").classList.contains("open")));
     await ctx.close();
   }
 } catch (e) { failures++; console.error("  ✗ stopped: " + e.message.split("\n").slice(0, 5).join(" ")); } finally { letGo(); await browser.close(); server.close(); }
