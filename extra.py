@@ -451,6 +451,30 @@ def apply_odds(bouts, date, lines, previous_bouts, now):
     return bouts
 
 
+# Fights called off that Wikipedia still lists. Its RIZIN page can run days
+# behind the promotion, and a dead fight at the top of a card takes picks that
+# can never score. Add one only from the promotion's own word (source in `why`).
+# It is that pair on that date and nothing else: a new opponent, or the same two
+# on another night, shows as usual, and so does the bout if a result turns up.
+PULLED = [
+    {"promotion": "rizin", "date": "2026-12-31", "a": "Luiz Gustavo", "b": "Mikuru Asakura",
+     "why": "Gustavo's knee; RIZIN's own notice of 2026-12-27 (jp.rizinff.com/_ct/17884866)"},
+]
+
+
+def without_pulled(promotion, date, bouts):
+    """The card without its called-off fights, the next one down the main event."""
+    def off(b):
+        return not b.get("winner") and any(
+            x["promotion"] == promotion and x["date"] == date and
+            ((scrape.names_match(b["a"], x["a"]) and scrape.names_match(b["b"], x["b"])) or
+             (scrape.names_match(b["a"], x["b"]) and scrape.names_match(b["b"], x["a"]))) for x in PULLED)
+    kept = [b for b in bouts if not off(b)]
+    if len(kept) == len(bouts):
+        return bouts
+    return [dict(b, label="Main Event") if not i else b for i, b in enumerate(kept)]
+
+
 # ------------------------------------------------------------------- build --
 def build(fetch, now, previous=None, lines=None):
     """Build the feed. `fetch(slug) -> wikitext or ""` (scrape.fetch_wikitext
@@ -538,6 +562,8 @@ def build(fetch, now, previous=None, lines=None):
                      "bouts": bouts}
             apply_odds(bouts, ev["date"], lines, (prev_events.get((p["id"], ev["date"], ev["name"])) or {}).get("bouts"), now)
             _publishable(p, ev, bouts, entry, source, prev_events, events, report)
+    # Last, so a card kept through a failed fetch loses them too.
+    events = [dict(e, bouts=without_pulled(e.get("promotion"), e.get("date"), e.get("bouts") or [])) for e in events]
     events.sort(key=lambda e: (e["date"], e["promotion"]))
     feed = {"about": ABOUT, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "promotions": promos, "events": events}
@@ -546,6 +572,7 @@ def build(fetch, now, previous=None, lines=None):
 
 def _publishable(p, ev, bouts, entry, source, prev_events, events, report):
     """Add the card, or, if it parsed to a stub, the previous version of it."""
+    entry["bouts"] = bouts = without_pulled(p["id"], ev["date"], bouts)
     if len(bouts) < MIN_BOUTS:
         old = prev_events.get((p["id"], ev["date"], ev["name"]))
         report.append({"promotion": p["id"], "event": ev["name"], "date": ev["date"],

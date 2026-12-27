@@ -135,6 +135,27 @@ def test_a_failed_fetch_keeps_the_previous_card():
     assert any(r.get("kept_previous") for r in report2)
 
 
+def test_a_called_off_fight_leaves_the_card_however_it_got_there(monkeypatch):
+    pages = {extra.PROMOTIONS[0]["list_page"]: LIST, "PFL_Chicago": CHICAGO.replace("|Timur Khizriev", "|Alan Third\n|vs.\n|Bob Fourth\n}}\n{{MMAevent bout\n|Featherweight\n|Timur Khizriev", 1)}
+    card = lambda feed: next(e for e in feed["events"] if e["name"].startswith("PFL Chicago"))["bouts"]
+    prev, _ = extra.build(fetcher(pages), NOW)
+    assert len(card(prev)) == 3
+    off = [{"promotion": "pfl", "date": "2026-10-16", "a": "Jena Bishop", "b": "Liz Carmouche"}]
+    monkeypatch.setattr(extra, "PULLED", off)
+    feed, report = extra.build(fetcher(pages), NOW)
+    assert [b["a"] for b in card(feed)] == ["Alan Third", "Timur Khizriev"]
+    assert [b["label"] for b in card(feed)] == ["Main Event", ""]                 # the next fight down leads the card
+    assert any(r.get("main_event") == "Alan Third vs Bob Fourth" for r in report)
+    kept, _ = extra.build(fetcher({}), NOW, prev)                                 # a failed fetch keeps the old card, not the dead fight
+    assert len(card(kept)) == 2 and card(kept)[0]["label"] == "Main Event"
+    for x in ({"date": "2026-10-17"}, {"promotion": "rizin"}, {"a": "Somebody Else"}):
+        monkeypatch.setattr(extra, "PULLED", [dict(off[0], **x)])                 # that pair, that night, that promotion
+        assert len(card(extra.build(fetcher(pages), NOW)[0])) == 3
+    b = {"a": "Liz Carmouche", "b": "Jena Bishop", "label": "Main Event", "winner": "Liz Carmouche"}
+    monkeypatch.setattr(extra, "PULLED", off)
+    assert extra.without_pulled("pfl", "2026-10-16", [b]) == [b]                  # it happened after all
+
+
 def test_results_are_attached_to_the_right_bout():
     done = CHICAGO.replace("|Liz Carmouche (c)\n|vs.\n|Jena Bishop", "|Jena Bishop\n|def.\n|Liz Carmouche (c)\n|Decision (unanimous)\n|5\n|5:00")
     bouts = extra.card_from_wikitext(done)
