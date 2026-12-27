@@ -178,7 +178,8 @@ var BOOT_SLOW_MS=7000,BOOT_HOLD_MS=document.documentElement.classList.contains("
 requestAnimationFrame(function(){_bootAt=performance.now();});   // its first frame
 // No hold at all when _bootQuick (above), or with motion turned off: just a short fade.
 function _bootName(){document.documentElement.classList.remove("nm");}
-document.getElementById("boot").onclick=function(e){if(e.target.closest("button")||!_bootUp())return;_bootQuick=true;if(!_bootGoing)_bootName();};
+// A listener, not onclick: the page turns anything with an onclick into a button for screen readers.
+document.getElementById("boot").addEventListener("click",function(e){if(e.target.closest("button")||!_bootUp())return;_bootQuick=true;if(!_bootGoing)_bootName();});
 
 function _bootUp(){var b=document.getElementById("boot");return b&&!b.classList.contains("bye")&&!b.classList.contains("over")?b:null;}
 function bootSlow(why){

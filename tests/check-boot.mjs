@@ -120,7 +120,7 @@ try {
     if (ready) await page.waitForFunction(() => typeof _bootGoing !== "undefined" && _bootGoing, null, { timeout: 9000 });
     const t = Date.now(); await page.mouse.click(195, 300);
     if (ready) check(`a tap goes straight to the cards, and only that (${Date.now() - t} ms)`, await down(page, 1500) && await page.evaluate(() => !document.querySelector(".open:not(#app *)") && scrollY === 0));
-    else { await page.waitForTimeout(120); check("a tap before the cards are in: the button, waiting", await up(page) && await page.evaluate(() => getComputedStyle(document.getElementById("boot-n")).display === "none" && getComputedStyle(document.getElementById("boot-b")).opacity === "1")); letGo(); check("…and no wait once they are", await down(page, 4000)); }
+    else { await page.waitForTimeout(120); check("a tap before the cards are in: the button, waiting", await up(page) && await page.evaluate(() => getComputedStyle(document.getElementById("boot-n")).display === "none" && getComputedStyle(document.getElementById("boot-b")).opacity === "1" && !document.getElementById("boot").hasAttribute("role"))); letGo(); check("…and no wait once they are", await down(page, 4000)); }
     await ctx.close();
   }
   {
