@@ -1,14 +1,14 @@
-"""Draws landing/stickers.webp, the opening screen's art (index.html, landing:start).
+"""Draws landing/stickers-2.webp, the opening screen's art (index.html, landing:start).
 
 Every piece is ours: stickers.cpp describes the solid ones as distance fields and
 renders them, flat.mjs draws the scorecard, the phone and the bubbles. No photo, no
 fighter, no promotion's mark. In this folder, with Pillow and numpy:
 
     g++ -O3 -march=native -ffast-math -o r stickers.cpp -lpthread
-    node flat.mjs && python3 atlas.py
+    node flat.mjs && python3 atlas.py && python3 tint.py
 
-Then copy landing.webp over landing/stickers.webp, the printed rectangles into
-LD_ART, and raise the ?v= on LD_SRC. Nothing here is published or run by CI.
+Then copy landing.webp to landing/ under a new number, and the rectangles tint.py
+prints into LD_ART. Nothing here is published or run by CI.
 """
 import json
 import subprocess

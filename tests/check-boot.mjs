@@ -25,7 +25,7 @@ const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : 
 
 const end = html.indexOf("<!-- boot:end -->"), top = html.slice(0, end);
 check("it is all in the page's first 40 KB, ahead of the app's CSS and scripts", end > 0 && end < 40e3 && !/<script[^>]+src=|<link[^>]+stylesheet/.test(top) && top.indexOf('<style id="fonts">') < 0, String(end));
-check("nothing in it to download", !/url\(|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
+check("nothing in it to download", !/url\((?!data:)|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
 check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.indexOf('<div id="boot">')).replace(/base64,[^"]+/g, "")));
 {
   const want = [...html.matchAll(/<script src="((?:data|fighter-stats|scoring|kernel)\.js[^"]*)"/g)].map((m) => m[1]);
@@ -38,6 +38,19 @@ check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.i
   const land = (t) => new RegExp(t ? `data-theme="${t}"\\] #landing\\{--ld-a:([\\d,]+)` : "\\n#landing\\{--ld-a:([\\d,]+)").exec(html)?.[1];
   const off = ["", "silver", "fire", "usa", "neon", "noche"].filter((t) => !boot(t) || boot(t) !== land(t));
   check("each theme's light is the opening screen's", off.length === 0, off.join());
+  // Its button is the theme's own accent: the same as every other button's.
+  const css = (re) => re.exec(html)?.[1]?.trim(), rgb = (h) => h?.match(/\w\w/g).map((x) => parseInt(x, 16)).join();
+  const wrong = ["", "silver", "fire", "usa", "neon", "noche"].filter((t) => {
+    const b = t ? `data-boot="${t}"\\] #boot\\{--bt:` : "\\n#boot\\{--bt:", a = t ? `\\nbody\\[data-theme="${t}"\\]\\{\\s*--bg:[^}]*` : ":root\\{[^}]*";
+    const one = (v, k, d) => (css(new RegExp(b + (k ? "[^}]*--bk:" : "") + "(#\\w+)")) || d) === (css(new RegExp(a + `--${v}:(#\\w+)`)) || (k ? "#fff" : "?"));
+    return !one("red") || !one("on-accent", true, "#fff");
+  });
+  check("each theme's button is that theme's accent, its words too", wrong.length === 0, wrong.join());
+  const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].filter((m) => {
+    const s = new RegExp(`data-season="${m}"\\]\\{[^}]*--se-accent:#(\\w{6});--se-accent2:#(\\w{6})`).exec(html), b = new RegExp(`data-month="${m}"\\]\\{--sr:([\\d,]+);--sh:([\\d,]+)\\}`).exec(html);
+    return !s || !b || rgb(s[1]) !== b[1] || rgb(s[2]) !== b[2];
+  });
+  check("each month's too", months.length === 0, months.join());
 }
 
 let chromium = null;

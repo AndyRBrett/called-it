@@ -168,6 +168,38 @@ try {
       preds[pk(ev, ev.fights[0])] = ev.fights[0].f1.n; box._sig = null; _heroPicks(ev, false); out.push(off()); return out;
     });
     check("on the home screen it says \"Called it!\" once every fight is called", hero.join() === "true,true,false", hero.join());
+    // Pressed before that, it goes down without a word. Looked at, not asked: the
+    // animation once ended on a bubble its class said was hidden.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const said = async (quiet) => { await page.evaluate((q) => { bbGo(document.querySelector("#cd-bb .bb"), q); }, quiet); await page.waitForTimeout(700); return page.evaluate(() => getComputedStyle(document.querySelector("#cd-bb .bb-w")).opacity); };
+    const loud = await said(false), quiet = await said(true);
+    check("pressed with fights still to call, it doesn't say it", loud === "1" && quiet === "0", loud + "," + quiet);
+    await page.evaluate(() => { bbGo(document.querySelector("#cd-bb .bb")); }); await page.waitForTimeout(700); await page.emulateMedia({ reducedMotion: "reduce" });
+    const tight = [], names = await page.evaluate(() => [...new Set(EVENTS.map((e) => e.name))].concat("UFC Fight Night: Cortes-Acosta vs. Walker", "UFC Fight Night: Della Maddalena vs. Nurmagomedov"));
+    for (const w of [340, 351, 375, 396, 430, 900]) for (const theme of ["octagon", "seasonal", "silver", "noche"]) for (const big of [false, true]) {
+      await page.setViewportSize({ width: w, height: 860 });
+      tight.push(...await page.evaluate(([w, theme, big, names]) => {
+        applyTheme(theme); const out = [], q = (s) => document.querySelector(s), R = (s) => q(s).getBoundingClientRect(), el = q("#cd-event");
+        let st = q("#big"); if (!st) { st = document.createElement("style"); st.id = "big"; document.head.appendChild(st); }
+        st.textContent = big ? ".hero #cd-wrap .cd-event{font-size:44px}.hero #cd-wrap .cd-label{font-size:14px}.hero #cd-wrap .cd-when{font-size:17px}" : "";   // larger text
+        for (const n of names) {
+          el.textContent = n; _heroFit(true);
+          const words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; };
+          const b = R("#cd-bb .bb-b"), say = R("#cd-bb .bb-w"), card = R("#cd-wrap"), hit = [];
+          if (document.documentElement.scrollWidth > innerWidth) hit.push("wider than the phone");
+          if (b.width) {
+            for (const r of [...words(el), ...words(q("#cd-when"))]) if (r.bottom > b.top && r.top < b.bottom && b.left - r.right < 10) hit.push("on the words by " + Math.round(b.left - r.right));
+            if (say.top - card.top < 10 || card.right - Math.max(b.right, say.right) < 10) hit.push("against the edge");
+            if (R("#cd-timer").top - b.bottom < 6) hit.push("on the clock");
+          }
+          if (el.offsetHeight > parseFloat(getComputedStyle(el).lineHeight) * (big ? 5.5 : 3.5)) hit.push("too many lines");
+          if (hit.length) out.push(`${w} ${theme}${big ? " larger text" : ""} ${n}: ${hit[0]}`);
+        }
+        const hue = getComputedStyle(q("#cd-bb .bb-b"), "::after").backgroundColor, cta = getComputedStyle(q("#cd-cta")).backgroundColor; if (hue !== cta) out.push(`${theme}: ${hue} beside ${cta}`);
+        return out;
+      }, [w, theme, big, names]));
+    }
+    check("it has room beside every name, and is the color of the button under it", !tight.length, tight.length + ": " + tight.slice(0, 6).join("; "));
     const rv = await page.evaluate(() => { const f = _ev.fights[0], see = () => getComputedStyle(document.getElementById("rv-bb")).display !== "none"; document.getElementById("fnMode").classList.add("open"); rvShow(f, "Ann Ace", { hit: true, method: 0, dog: 0, lock: 0, total: 1 }); const a = see(); rvShow(f, "Bea Bow", { hit: false, method: 0, dog: 0, lock: 0, total: 0 }); return [a, see()]; });
     check("in the live view it goes down on a hit, never on a miss", rv.join() === "true,false", rv.join());
     await ctx.close();

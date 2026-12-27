@@ -90,8 +90,8 @@ other.
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
-| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, or flashing the home page before the opening screen |
-| `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone |
+| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, or its button in a color that isn't the theme's |
+| `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone; and the home screen's button on top of a fight's name, against the card's edge, or saying "Called it!" before the card is full |
 | `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
 | `npm run check:iq` | the AI Fight IQ write-up stating a number it wasn't given, drifting onto Grok, repeating one voice, or escaping its daily cap |
@@ -1725,8 +1725,8 @@ a notification, and any sheet that opens itself closes it unseen. The main
 button is what is left to do (`_ldNext`), and someone signed in gets **Skip**.
 A phone that can't keep up steps down by itself (`_ldPace`), to a still picture
 at worst. The art is ours, drawn by `scripts/landing-art/`
-(how to redraw it is in `atlas.py`): no fighter, no promotion's mark, no
-eight-sided ring. Only this screen downloads `landing/stickers.webp`.
+(how to redraw it is in `atlas.py`, then `tint.py`): no fighter, no promotion's mark, no
+eight-sided ring. Only this screen downloads `landing/stickers-2.webp`.
 
 `check:newcomer` holds the first three, `check:landing` the opening screen and
 `check:howto` the sheet.
@@ -1739,6 +1739,11 @@ says "Called it!" only for something called: a hit in the live view (`rvPress`),
 a card with every fight picked (home, the pick summary), your night played back.
 Another sport's next card has the same one and shares the UFC card's layout
 (`:is(.hero #cd-wrap,.sport-hero .cd-wrap)`), so change both at once.
+It is always the theme's own `--red` (and `--on-accent` for its words), laid
+through a mask over a colorless plate, so a new theme gets its own by itself.
+Only the loading screen has to be told: `--bt`/`--bk` per theme and `--sr`/`--sh`
+per month in `#boot-css`, which `check:boot` holds to the themes. `_heroFit`
+sizes the next card's name to stay clear of it.
 
 **Your night, call by call** (`#rp`, `openReplay`) is what a finished card opens
 with, in place of the recap sheet (`_recapPop`), which is one tap further on. It

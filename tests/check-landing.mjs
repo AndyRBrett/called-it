@@ -23,7 +23,7 @@ const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : 
 
 const markup = html.slice(html.indexOf("<!-- landing:start"), html.indexOf("<!-- landing:end -->"));
 check("no promotion's or broadcaster's name on it, and no betting", !/\bUFC\b|ESPN|Octagon|PFL|RIZIN|\bbets?\b|wager|odds|\$\d/i.test(markup.replace(/<!--[\s\S]*?-->/, "")));
-const art = join(ROOT, "landing/stickers.webp");
+const art = join(ROOT, "landing/stickers-2.webp");
 check("its art is one file, under 260 KB, and ships with the site", existsSync(art) && statSync(art).size < 260e3 && /"landing"/.test(readFileSync(join(ROOT, "scripts/site_files.py"), "utf8")));
 check("installing the app doesn't download it", !/landing/.test(readFileSync(join(ROOT, "sw.js"), "utf8")));
 
