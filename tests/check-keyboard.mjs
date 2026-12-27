@@ -142,6 +142,12 @@ try {
     const h = await page.evaluate(() => { const r = document.getElementById("botHistory").getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; });
     const msgs = [await drag(...h, 0, 90), await drag(...h, 2, -60), (await page.evaluate(() => { document.getElementById("botHistory").scrollTop = 1e6; }), await drag(...h, 0, -90))];
     check("...while its chips and its messages still scroll, and stop at the end", row.join() === "scrolled,still" && msgs.join() === "scrolled,scrolled,still", JSON.stringify([row, msgs]));
+    const turn = await page.evaluate(() => {
+      const h = document.getElementById("botHistory"), out = []; h.scrollTop = 0;
+      const send = (type, y) => { const t = new Touch({ identifier: 1, target: h, clientX: 100, clientY: y }), e = new TouchEvent(type, { bubbles: true, cancelable: true, touches: [t] }); h.dispatchEvent(e); if (type === "touchmove") out.push(e.defaultPrevented ? "stopped" : "free"); };
+      send("touchstart", 100); [120, 180, 170, 169, 120].forEach((y) => send("touchmove", y)); return out.join();
+    });
+    check("...and a finger that turns round at the top scrolls the messages again", turn === "stopped,stopped,free,free,free", turn);
     await page.evaluate(() => { _kbDown(); closeBot(); }); await page.waitForTimeout(60);
     check("...and closing it puts the page back where it was", y0 === 500 && (await page.evaluate(() => window.scrollY)) === 500 && (await drag(200, 500, 0, -90)) === "scrolled");
     const slid = [];

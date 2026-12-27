@@ -5021,11 +5021,14 @@ function unlockScroll(){
 // here: the title, the empty middle, the dark around the sheet, a list already at
 // its end. What does scroll (messages, a row of chips) still does.
 var _still=null;
-function _stillStart(e){var t=e.touches[0];_still=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;}
+function _stillStart(e){var t=e.touches[0];_still=e.touches.length===1?{x:t.clientX,y:t.clientY,ok:null}:null;}
 function _stillMove(e){
   var vv=window.visualViewport;
   if(!_scrollHeld||!_still||!e.cancelable||e.touches.length!==1||vv&&vv.scale>1.05)return;   // two fingers, or zoomed in: theirs to move
-  var t=e.touches[0];if(!_stillCan(e.target,t.clientX-_still.x,t.clientY-_still.y))e.preventDefault();
+  // Which way it is going now, not since it landed: a finger can turn round.
+  var t=e.touches[0],dx=t.clientX-_still.x,dy=t.clientY-_still.y,far=Math.max(Math.abs(dx),Math.abs(dy))>3;
+  if(far){_still.ok=_stillCan(e.target,dx,dy);_still.x=t.clientX;_still.y=t.clientY;}
+  if(_still.ok===null?!_stillCan(e.target,dx,dy):!_still.ok)e.preventDefault();
 }
 function _stillCan(el,dx,dy){
   var ax=Math.abs(dx),ay=Math.abs(dy),sure=Math.max(ax,ay)>3,across=!sure||ax>ay/2,along=!sure||ay>ax/2;
