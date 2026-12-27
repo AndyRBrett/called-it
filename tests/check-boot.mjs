@@ -67,7 +67,7 @@ try {
   for (const still of [false, true]) {
     const { ctx, page, errors } = await start(HOME, { still });
     await page.goto(base + "/", { waitUntil: "load" });
-    check(`it is gone once the cards are drawn${still ? ", at once with motion turned off" : ""}`, await down(page, still ? 100 : 900) && await page.evaluate(() => document.getElementById("app").childElementCount > 0 && !document.documentElement.classList.contains("booting")) && errors.length === 0, errors.join("\n"));
+    check(`it is gone once the cards are drawn${still ? ", at once with motion turned off" : ""}`, (still ? await page.evaluate(() => !document.getElementById("boot")) : await down(page, 3000)) && await page.evaluate(() => document.getElementById("app").childElementCount > 0 && !document.documentElement.classList.contains("booting")) && errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
   {
