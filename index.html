@@ -9,7 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org https://a.espncdn.com data:; font-src 'self'; connect-src 'self' https://gkccophrdqtqcowmblre.supabase.co wss://gkccophrdqtqcowmblre.supabase.co https://en.wikipedia.org https://api.github.com https://raw.githubusercontent.com https://site.api.espn.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Called It! MMA Picks</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0e0f12">
+<meta name="theme-color" content="#07070a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- black, not black-translucent. black-translucent opts the web view into
@@ -56,7 +56,7 @@
    needs (its two pictures are in the page). Kept tiny. The colours are the
    opening screen's (#landing), which it turns into for whoever is owed one. */
 html.booting{background:#07070a}
-#boot{--a:229,40,48;position:fixed;inset:0;z-index:430;overflow:hidden;color:#fff;font:600 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center}
+#boot{--a:229,40,48;will-change:opacity;position:fixed;inset:0;z-index:430;overflow:hidden;color:#fff;font:600 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;text-align:center}
 #boot-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 52%,rgba(var(--a),.5),rgba(var(--a),.17) 36%,rgba(var(--a),0) 72%) #07070a}
 html[data-boot="silver"],html[data-boot="silver"] #boot-bg{background-color:#04080f}
 html[data-boot="silver"] #boot{--a:70,160,255}html[data-boot="fire"] #boot{--a:255,106,26}html[data-boot="usa"] #boot{--a:60,110,255}
@@ -73,15 +73,17 @@ html[data-boot="neon"] #boot{--a:22,224,207}html[data-boot="noche"] #boot{--a:21
 @keyframes bootTap{0%,58%,100%{transform:none}70%{transform:translateY(3%) scale(1.02,.94)}84%{transform:translateY(-1.5%) scale(.99,1.02)}}
 @keyframes bootRing{0%,68%{transform:scale(.9);opacity:0}70%{opacity:.9}100%{transform:scale(2.7);opacity:0}}
 @keyframes bootBob{0%,64%,100%{transform:rotate(-5deg)}78%{transform:translateY(-9%) rotate(-1deg) scale(1.05)}}
-@keyframes bootBye{from{clip-path:circle(75vmax at 50% 52%)}to{clip-path:circle(0 at 50% 52%)}}
 #boot-w{transform:rotate(-5deg)}
 @media (prefers-reduced-motion:no-preference){
-  #boot-p{animation:bootTap 1.1s ease-in-out infinite}#boot-r{animation:bootRing 1.1s ease-out infinite}#boot-w{animation:bootBob 1.1s ease-in-out infinite}
-  #boot.bye{animation:bootBye .32s cubic-bezier(.6,0,.8,.5) forwards}
+  /* Started partway in, so the push comes at once and it is at rest when it leaves (BOOT_HOLD_MS). */
+  #boot-p{animation:bootTap 1.1s -.55s ease-in-out infinite}#boot-r{animation:bootRing 1.1s -.55s ease-out infinite}#boot-w{animation:bootBob 1.1s -.55s ease-in-out infinite}
+  #boot.bye:not(.quick) #boot-b{transform:scale(1.1);transition:transform .55s cubic-bezier(.4,0,.6,1)}
   #boot.over #boot-bg{opacity:0;transition:opacity .26s}#boot.over #boot-w{opacity:0;transform:translateY(60%) scale(.2);transition:transform .24s ease-in,opacity .13s}
   #boot.over #boot-b{transition:transform .32s cubic-bezier(.5,0,.3,1)}
 }
+#boot.bye{opacity:0;transition:opacity .55s cubic-bezier(.45,0,.35,1)}#boot.quick{transition-duration:.22s}
 #boot.bye,#boot.over{pointer-events:none}
+#boot.bye #boot-r{visibility:hidden}
 #boot.over #boot-p,#boot.over #boot-r,#boot.over #boot-w{animation:none}
 /* boot:end */
 </style>
@@ -114,10 +116,18 @@ try{
   <div id="boot-m" role="status"><p id="boot-t">Loading</p><button type="button" onclick="location.reload()">Try again</button></div>
 </div>
 <script>
-// No wait of its own: it is gone as soon as there is something to show. If
-// that takes long it says so and offers a way out, and it still goes by itself
-// if the rest turns up.
-var BOOT_SLOW_MS=7000,_bootAt=Date.now(),_bootFailed=false;
+// It stays for one full pulse of the button from the moment it is first seen,
+// then melts into the cards: gone any faster it is a flash, not a screen. A
+// slow load uses that second up while it loads. If loading takes long it says
+// so and offers a way out, and it still goes by itself if the rest turns up.
+var BOOT_SLOW_MS=7000,BOOT_HOLD_MS=1100,_bootAt=performance.now(),_bootFailed=false,_bootGoing=false;
+requestAnimationFrame(function(){_bootAt=performance.now();});   // its first frame
+// No hold when they came for something (an invite, a notification), with motion
+// turned off, or when this is the same visit loading again: iOS dropping the
+// page in the background, an update, Try again. Then it's just a short fade.
+var _bootQuick=!!_bootQ&&!/^\?intro\b/.test(_bootQ);
+try{if(sessionStorage.getItem("ufc_opened"))_bootQuick=true;sessionStorage.setItem("ufc_opened","1");}catch(e){}
+
 function _bootUp(){var b=document.getElementById("boot");return b&&!b.classList.contains("bye")&&!b.classList.contains("over")?b:null;}
 function bootSlow(why){
   var b=_bootUp();if(!b)return;
@@ -128,19 +138,42 @@ function bootSlow(why){
 var _bootTimer=setTimeout(function(){bootSlow();},BOOT_SLOW_MS);
 function _bootOff(b){clearTimeout(_bootTimer);if(b.parentNode)b.parentNode.removeChild(b);}
 function _bootStill(){try{return matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){return false;}}
-// It closes into the button, like the opening screen does. On an open too quick
-// to have seen it, it just isn't there.
+if(_bootStill())_bootQuick=true;
+// The page under it, if it is drawn and could be looked at: its fonts and the
+// pictures on screen are in. Where things stand, so a change shows.
+function _bootSight(){
+  if(document.fonts&&document.fonts.status!=="loaded")return "";
+  var im=document.images,a=document.getElementById("app"),h=window.innerHeight;
+  for(var i=0;i<im.length;i++)if(!im[i].complete){var r=im[i].getBoundingClientRect();if(r.width&&r.top<h&&r.bottom>0)return "";}
+  return document.documentElement.scrollHeight+"/"+(a?a.getBoundingClientRect().top:0);
+}
+// Calls go() once the pulse is done and, with `calm`, the page has stood still
+// for a few frames in a row: a fade that starts while the phone is still busy
+// drops its frames and reads as a flash. Never waits long for that.
+function _bootWait(calm,go){
+  var from=performance.now(),last=from,n=0,was="";
+  (function look(){
+    var now=performance.now(),is=calm?_bootSight():"";
+    n=is&&is===was&&now-last<50?n+1:0;was=is;last=now;
+    if((_bootQuick||now-_bootAt>=BOOT_HOLD_MS)&&(!calm||n>3||now-from>700))return go();
+    if(document.hidden)setTimeout(look,60);else requestAnimationFrame(look);
+  })();
+}
 function bootDone(){
-  var b=_bootUp();if(!b)return;
-  clearTimeout(_bootTimer);document.documentElement.classList.remove("booting");
-  if(_bootStill()||Date.now()-_bootAt<180)return _bootOff(b);
-  b.classList.add("bye");setTimeout(function(){_bootOff(b);},330);
+  if(!_bootUp()||_bootGoing)return;
+  _bootGoing=true;clearTimeout(_bootTimer);
+  _bootWait(true,function(){
+    var b=_bootUp();if(!b)return;
+    document.documentElement.classList.remove("booting");if(typeof _themeBar==="function")_themeBar();
+    if(_bootQuick)b.classList.add("quick");
+    b.classList.add("bye");setTimeout(function(){_bootOff(b);},_bootQuick?240:570);
+  });
 }
 // …or its button moves to where the opening screen's is (`r`) and becomes it.
 // Returns what to call once that one is drawn.
 function bootInto(r,again){
   var b=again?document.getElementById("boot"):_bootUp();if(!b)return null;
-  clearTimeout(_bootTimer);document.documentElement.classList.remove("booting");
+  clearTimeout(_bootTimer);document.documentElement.classList.remove("booting");if(typeof _themeBar==="function")_themeBar();
   if(_bootStill()){_bootOff(b);return null;}
   // Where it stands by the page's own layout, wherever it has got to by now.
   var p=document.getElementById("boot-b"),w=p.offsetWidth,h=p.offsetHeight;
@@ -6021,14 +6054,19 @@ function applyTheme(t){
   // Replace the node rather than setting its attribute: several engines only
   // pick up theme-color when the element is inserted, so mutating it in place
   // left the previous theme's colour on the status bar.
-  var col=t==="seasonal"?curSeason().bar:THEMES[t];
+  _themeBar();
+  var items=document.querySelectorAll(".theme-item");
+  for(var i=0;i<items.length;i++)items[i].classList.toggle("active",items[i].getAttribute("data-theme")===t);
+}
+// Dark like the loading screen while that is up, so the strip above it doesn't
+// change colour before the page does.
+function _themeBar(){
+  var t=document.body.getAttribute("data-theme"),col=document.documentElement.classList.contains("booting")?"#07070a":t==="seasonal"?curSeason().bar:THEMES[t];
   var old=document.querySelector('meta[name="theme-color"]');
   if(old&&old.parentNode)old.parentNode.removeChild(old);
   var m=document.createElement("meta");
   m.setAttribute("name","theme-color");m.setAttribute("content",col);
   document.head.appendChild(m);
-  var items=document.querySelectorAll(".theme-item");
-  for(var i=0;i<items.length;i++)items[i].classList.toggle("active",items[i].getAttribute("data-theme")===t);
 }
 /* Stars & Stripes flag band, sliced so it can wave (see the .us-flag CSS).
    Slice geometry: US_UNION px of navy union at the hoist, stripes after it.
@@ -23708,10 +23746,10 @@ document.addEventListener("DOMContentLoaded",function(){
     }
   }
   // The loading screen turns into the opening screen for whoever is owed it, and
-  // otherwise lifts now. ldOnce gets a beat first: a tapped notification is
+  // otherwise melts into the cards. ldOnce gets a beat first: a tapped notification is
   // read from storage, and it goes ahead of any hello.
-  if(document.documentElement.classList.contains("ld-boot")){ldFont();openLanding();}
-  else if(_ldMay()){ldFont();setTimeout(ldOnce,250);}
+  if(document.documentElement.classList.contains("ld-boot")){ldFont();_bootWait(false,openLanding);}
+  else if(_ldMay()){ldFont();setTimeout(function(){_bootWait(false,ldOnce);},250);}
   else bootDone();
   setTimeout(checkWhatsNew, 1200);
   setTimeout(syncAllPicks, 2000);
@@ -24277,6 +24315,22 @@ function _ensureAppVer(){
     sw.postMessage({type:'getVersion'},[mc.port2]);
   }).catch(function(){});
 }
+// Is this page older than the one the new service worker has just saved? The
+// page is fetched fresh on every open, so on the first open after a deploy it
+// is already the new one, and reloading it a second later was the whole app
+// blinking for nothing. Pages stamps every deploy's files (Last-Modified). With
+// no stamp to go by, yes: the reload it always did.
+function _swStale(){
+  var mine=Date.parse(document.lastModified)||0;
+  if(!window.caches||!mine||Math.abs(mine-performance.timing.responseStart)<3000)return Promise.resolve(true);
+  // Any of ours: a late write can bring the old version's cache back for a while.
+  return caches.keys().then(function(ks){
+    return Promise.all(ks.filter(function(x){return /^ufc-\d/.test(x);}).map(function(k){return caches.open(k).then(function(c){return c.match("./");});}));
+  }).then(function(rs){
+    var at=rs.map(function(r){return r?Date.parse(r.headers.get("last-modified")||"")||0:0;}).filter(Boolean);
+    return !at.length||at.some(function(t){return t>mine;});
+  }).catch(function(){return true;});
+}
 if('serviceWorker'in navigator){
   // Was this page already under a service worker when it loaded? If not, this is
   // a first-ever visit (or a hard reload): sw.js calls skipWaiting()+clients.claim(),
@@ -24290,20 +24344,21 @@ if('serviceWorker'in navigator){
     reg.addEventListener('updatefound',function(){
       var newSW=reg.installing;
       newSW.addEventListener('statechange',function(){
-        if(newSW.state==='activated'&&_hadSW){
+        if(newSW.state==='activated'&&_hadSW)_swStale().then(function(old){
+          if(!old)return;
           // New SW just took over — show tap-to-refresh banner
           var b=document.createElement('div');
           b.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:9999;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4);white-space:nowrap';
           b.textContent='Update ready — tap to refresh';
           b.onclick=function(){window.location.reload();};
           document.body.appendChild(b);
-        }
+        });
       });
     });
   }).catch(function(){});
   // Also catch SW controller change (activated from waiting) — but only when a
   // previous controller is being replaced, never on the initial claim (see _hadSW).
-  navigator.serviceWorker.addEventListener('controllerchange',function(){if(_hadSW)window.location.reload();});
+  navigator.serviceWorker.addEventListener('controllerchange',function(){if(_hadSW)_swStale().then(function(old){if(old)window.location.reload();});});
   // Receive routed notification taps from the service worker
   navigator.serviceWorker.addEventListener('message',function(e){
     // sw.js stashes every tap in the 'ufc-tap' cache before routing it, because
@@ -24745,7 +24800,7 @@ function _routeTap(kind,msg,sender,ts,delay){
   // A tap always beats the What's New popup: hold it off while this is on its
   // way, and if it is already up, step it aside WITHOUT checkpointing — it
   // comes back once the roast (and anything under it) is closed.
-  _wnTapIncoming=true;
+  _wnTapIncoming=true;_bootQuick=true;   // the loading screen makes way too
   var suspended=_suspendWhatsNew();
   if(suspended&&!_wnRetry)_wnRetry=setTimeout(checkWhatsNew,1500);
   setTimeout(function(){
