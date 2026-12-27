@@ -279,6 +279,19 @@ else {
       closeFN(); return out;
     });
     check("a new fight's corners come in from their own sides, and your pick jumps", moves.open.join() === "fnInL,fnInR" && moves.pick[1] === "fnPop" && moves.pick[0] !== "fnPop" && moves.next.join() === "fnInL,fnInR", JSON.stringify(moves));
+    // The fighter's own page: who's next, and the pick, right there.
+    const own = await page.evaluate(async () => {
+      const wait = () => new Promise((r) => setTimeout(r, 60)), el = document.getElementById("mNext"), txt = () => el.innerText.replace(/\s+/g, " ");
+      const at = EVENTS.flatMap((e) => evConcluded(e) ? [] : e.fights.map((f) => [e, f])).find(([e, f]) => !f.winner && !fightLocked(e, f)), [ev, b] = at, k = pk(ev, b), page = (f) => openFighter({ ...f, s: { rec: "10-2-0", slpm: 3 } });
+      delete preds[k]; page(b.f1); await wait(); const out = { first: txt(), opp: b.f2.n };
+      el.querySelector(".m-pick").click(); await wait(); out.saved = preds[k] === b.f1.n; out.mine = txt(); out.still = _isOpen("statsModal"); closeModal();
+      page(b.f2); await wait(); out.other = txt(); el.querySelector(".m-pick").click(); await wait(); out.moved = preds[k] === b.f2.n; closeModal();
+      const locked = fightLocked; fightLocked = () => true; page(b.f1); await wait(); out.shut = !el.querySelector(".m-pick"); el.querySelector(".m-cmp").click(); await wait(); out.cmp = _isOpen("cmpBg") && !_isOpen("statsModal"); closeCmp(); fightLocked = locked;
+      page({ n: "Nobody Booked", r: "10-2-0" }); out.none = el.hidden; out.rec = document.getElementById("mSub").textContent; closeModal();
+      return out;
+    });
+    check("a fighter's page says who's next and takes the pick, or changes it", /^Next · /.test(own.first) && own.first.includes("vs. " + own.opp) && own.saved && /✓ Your pick/.test(own.mine) && own.still && /You picked .*Switch to /.test(own.other) && own.moved, JSON.stringify(own));
+    check("...once the fight locks it offers the matchup, and with nothing booked it offers nothing", own.shut && own.cmp && own.none && own.rec === "10-2", JSON.stringify(own));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }

@@ -1354,7 +1354,7 @@ body.sport-other .ps-all{display:none}
 .fz-hero-mid{flex:1;min-width:0}.fz-hero-name{font:700 15px var(--font-body);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fz-hero-sub{font:500 12px var(--font-body);color:var(--muted);margin-top:2px}
 .fz-hero-pts{text-align:center}.fz-hero-p{font:800 28px var(--font-display);color:var(--gold);line-height:1}.fz-hero-pl{font:700 11px var(--font-body);color:var(--muted);letter-spacing:.1em}
 .lb-mv{flex:none;font:700 11px var(--font-body);margin-left:6px}.lb-mv.up{color:var(--green)}.lb-mv.dn{color:var(--loss)}
-.lb-hot{flex:none;font:700 11px var(--font-body);margin-left:6px;color:var(--gold)}
+.lb-hot{flex:none;font:700 11px var(--font-body);color:var(--gold)}
 .fz-mv{font:700 11px var(--font-body);margin-left:4px}.fz-mv.up{color:var(--green)}.fz-mv.dn{color:var(--loss)}.fz-mv.sm{font-size:10px;margin-left:2px}
 .fz-cta,.fz-lobby{margin-top:12px;padding:14px;border-radius:14px;border:1px dashed var(--gold-border);background:var(--gold-dim)}
 .fz-cta-t,.fz-lobby-t{font:700 15px var(--font-body);color:var(--text)}.fz-cta-s,.fz-lobby-s,.fz-lobby-h{font:500 12.5px var(--font-body);color:var(--muted);margin:4px 0 10px}
@@ -1674,6 +1674,7 @@ body.sport-other .ps-all{display:none}
 .intel-note{padding:4px 8px 2px;font-size:11px;color:var(--muted);letter-spacing:.03em}
 /* Chat modal */
 .chat-modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ev-name,.chat-ev-name,.modal-name{text-wrap:balance}
 .chat-ev-name{font-family:var(--font-display);text-transform:uppercase;font-size:18px;letter-spacing:.05em;color:var(--text);line-height:1.1}
 .chat-history{display:flex;flex-direction:column;gap:10px;min-height:60px;margin-bottom:12px;max-height:320px;overflow-y:auto}
 .chat-bubble{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.55}
@@ -1751,7 +1752,10 @@ button.ps-row:hover{background:var(--btn-bg)}
 .modal-name{font-family:var(--font-display);text-transform:uppercase;font-size:28px;letter-spacing:.05em;line-height:1}
 .m-top{gap:14px;margin-bottom:16px;align-items:center}.m-top .modal-xbtn{align-self:flex-start;flex-shrink:0}
 .m-id{flex:1;min-width:0}.m-id .modal-name{font-size:26px;overflow-wrap:anywhere}.m-id .modal-sub{margin:5px 0 0}
-.ft-photo.m-photo{width:64px;height:64px;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);font:700 20px var(--font-display)}
+.m-next{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:10px 10px 10px 14px;margin-bottom:14px}.m-next[hidden]{display:none}
+.m-next-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.m-next-t b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}.m-next-t small{font-size:12px;color:var(--muted)}.m-next-t .on{color:var(--green);font-weight:600}
+.m-next button{flex-shrink:0;max-width:48%;min-height:44px;padding:0 14px;border-radius:10px;font:700 14px/1.15 var(--font-body);cursor:pointer}.m-pick{background:var(--red);color:var(--on-accent);border:0}.m-cmp{background:none;color:var(--text);border:1px solid var(--border2)}
+.ft-photo.m-photo{width:84px;height:84px;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);font:700 26px var(--font-display)}
 .modal-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
 .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .ms{background:var(--card2);border-radius:10px;padding:12px 14px;border:1px solid var(--border)}
@@ -1759,14 +1763,15 @@ button.ps-row:hover{background:var(--btn-bg)}
 .ms-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;margin-top:3px;letter-spacing:.08em;font-weight:500}
 #mGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #mGrid .ms{padding:10px}#mGrid .ms-val{font-size:20px}#mGrid .ms-lbl{letter-spacing:.03em;line-height:1.3}
-.modal-next{font:600 13px/1.4 var(--font-body);color:var(--text);margin-top:3px}.modal-next[hidden]{display:none}
 .m-sec{margin-top:16px}
 .m-sec h3{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}
-.m-how{display:grid;grid-template-columns:82px 1fr 22px;gap:10px;align-items:center;font-size:13px;color:var(--text);padding:3px 0}
-.m-how-t{height:8px;border-radius:4px;background:var(--border);overflow:hidden}.m-how-t i{display:block;height:100%;border-radius:4px;background:var(--green)}.m-how.loss .m-how-t i{background:var(--loss)}
-.m-how b{text-align:right;font-variant-numeric:tabular-nums}
+.m-how-hd{display:flex;justify-content:space-between}.m-how-hd .win{color:var(--green)}.m-how-hd .loss{color:var(--loss)}
+.m-how{display:grid;grid-template-columns:1fr 84px 1fr;gap:8px;align-items:center;font-size:13px;color:var(--text);padding:4px 0}
+.m-how-l{text-align:center}.m-how-s{display:flex;align-items:center;gap:8px}.m-how-s.loss{flex-direction:row-reverse}
+.m-how-t{flex:1;height:8px;border-radius:4px;background:var(--border);overflow:hidden;display:flex;justify-content:flex-end}.m-how-t i{display:block;height:100%;border-radius:4px;background:var(--green)}.m-how-s.loss .m-how-t{justify-content:flex-start}.m-how-s.loss .m-how-t i{background:var(--loss)}
+.m-how b{min-width:16px;font-variant-numeric:tabular-nums}.m-how .loss b{text-align:right}
 .m-lf{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border)}.m-lf:last-child{border-bottom:0}
-.m-lf .form-pill{min-width:22px;text-align:center}
+.m-lf .form-pill{min-width:24px;text-align:center;padding:4px 0;border-radius:6px;background:var(--border);color:var(--text)}.m-lf .form-w{background:var(--green);color:#06260f}.m-lf .form-l{background:var(--loss);color:#fff}
 .m-lf-t{flex:1;min-width:0;font-size:14px;font-weight:600;color:var(--text)}.m-lf-t small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:1px}
 .m-lf-w{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .mbar-wrap{margin-top:10px}
@@ -1967,7 +1972,7 @@ button.ps-row:hover{background:var(--btn-bg)}
 .fn-mode-wait #fnPreBody,.fn-mode-wait .fn-tvpre{display:none}
 .fnw-bb{display:flex;justify-content:center;margin:0 auto 18px;--bw:132px}
 .fnw-h{font:700 26px var(--font-display);text-transform:uppercase;letter-spacing:.03em;color:#fff;margin:0 0 10px}
-.fnw-next{font:600 16px var(--font-body);color:#fff;margin:0 0 4px}
+.fnw-next{font:600 16px var(--font-body);color:#fff;margin:0 0 4px;text-wrap:balance}
 .fnw-cd{font:500 14px var(--font-body);color:rgba(255,255,255,.72);margin:0 0 18px}
 .fnw-hd{font:600 13px var(--font-body);color:rgba(255,255,255,.72);text-align:left;margin:0 0 6px}
 #fnWaitBody .cd-cta{width:100%}
@@ -2377,6 +2382,7 @@ body.tv-on .tabbar{display:none}
 .ev-qp{background:none;border:1px solid var(--border2);color:var(--text);font:600 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:0 10px;min-height:44px;margin-inline-start:auto;border-radius:8px;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
 .ev-qp:hover{background:var(--btn-bg);color:var(--text)}
 .fn-ctr{font-size:11px;color:rgba(255,255,255,.2);margin-top:14px}
+.acct-in #acctEmail,.acct-in .acct-agree,.acct-in #acctSendBtn,#acctBg:not(.acct-in) #acctOther{display:none!important}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .nm-bg.open{display:flex}
 .notif-box{max-width:400px;max-height:92vh;overflow-y:auto;padding:16px 18px}
@@ -3251,7 +3257,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-top m-top"><div id="mPhoto"></div><div class="m-id"><div class="modal-name" id="mName"></div>
-    <div class="modal-sub" id="mSub"></div><div class="modal-next" id="mNext" hidden></div></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
+    <div class="modal-sub" id="mSub"></div></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
+    <div class="m-next" id="mNext" hidden></div>
     <div class="modal-grid" id="mGrid"></div>
     <div id="mBars"></div>
   </div>
@@ -3462,6 +3469,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <p id="acctDesc">Make picks, join rooms and keep your stats on any phone.</p>
     <div id="acctSignedRow" style="display:none;font-size:13px;color:var(--muted);margin:-6px 0 14px">Signed in as <b id="acctEmailCur" style="color:var(--text)"></b>
       <button type="button" class="acct-out" id="acctOutBtn" onclick="acctSignOut()">Sign out</button></div>
+    <button type="button" class="nm-del-link" id="acctOther" onclick="acctSwitch()">Use a different email</button>
     <input class="nm-input" id="acctEmail" type="email" placeholder="you@email.com" aria-label="Email address" autocomplete="email" oninput="document.getElementById('acctErr').style.display='none';_acctReviewSync()" onkeydown="if(event.key==='Enter'&&!_acctIsReview(this.value))acctSend()">
     <div class="nm-err" id="acctErr"></div>
     <label class="acct-agree"><input type="checkbox" id="acctAgree" onchange="document.getElementById('acctErr').style.display='none'"><span>I'm 18 or older and I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, including zero tolerance for abusive content and abusive players.</span></label>
@@ -4365,7 +4373,7 @@ function openBot(screen,card){
   var hEl=document.getElementById("botHistory");
   if(!_botBusy){
     hEl.innerHTML="";
-    if(!_botHist.length)_botBubble("bot","Hi, I'm FightBot. Ask me anything about MMA: fighters, history, promotions, rules, judging, techniques or news. I also know this app’s picks, scoring, locks, belt, rooms and Fight Lab.");
+    if(!_botHist.length)_botBubble("bot","I'm FightBot. Ask me anything about MMA, or how this app works.");
     _botHist.forEach(function(h){_aiSourceLinks(_botBubble(h.role,h.text),h.sources);});
   }
   var qq=document.getElementById("botQuickQs");qq.innerHTML="";
@@ -7322,7 +7330,7 @@ function searchMore(){
     hits.forEach(function(x){
       var b=document.createElement("button");b.type="button";b.className="search-hit";
       var t=document.createElement("span");t.textContent=x.n;b.appendChild(t);
-      var m=document.createElement("small");m.textContent=[x.rk<99?"#"+x.rk:"",x.s.rec||""].filter(Boolean).join(" · ");b.appendChild(m);
+      var m=document.createElement("small");m.textContent=[x.rk<99?"#"+x.rk:"",recTxt(x.s.rec)].filter(Boolean).join(" · ");b.appendChild(m);
       b.onclick=function(){openFighter({n:x.n,r:x.s.rec||"",s:x.s});};box.appendChild(b);
     });
   }
@@ -7371,10 +7379,8 @@ function openFighter(f){
   if(!s){toast("Stats not available");return;}
   document.getElementById("mName").textContent=f.n;
   var subEl=document.getElementById("mSub"),_rl=_fnRankLbl(f);
-  subEl.textContent=[f.r||s.rec||"",_rl==="CHAMP"?"Champion":_rl==="INT"?"Interim champion":_rl?"Ranked "+_rl:""].filter(Boolean).join(" · ");
-  var nxEl=document.getElementById("mNext"),nx=null;
-  EVENTS.forEach(function(ev){if(!nx&&!evConcluded(ev))ev.fights.forEach(function(b){if(!nx&&!boutDecided(b)&&(nmEq(b.f1.n,f.n)||nmEq(b.f2.n,f.n)))nx={ev:ev,opp:nmEq(b.f1.n,f.n)?b.f2.n:b.f1.n};});});
-  nxEl.hidden=!nx;nxEl.textContent=nx?"Next: "+nx.opp+", "+new Date(nx.ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
+  subEl.textContent=[recTxt(f.r||s.rec),_rl==="CHAMP"?"Champion":_rl==="INT"?"Interim champion":_rl?"Ranked "+_rl:""].filter(Boolean).join(" · ");
+  _mNext(f.n);
   // The photo every other screen uses (_photoInto): only free Commons files, only
   // a page about a fighter, and listed under Photo credits. This page used to take
   // whatever picture Wikipedia had under the plain name, which could be somebody
@@ -7419,16 +7425,22 @@ function openFighter(f){
   }
   var sect=function(title){var d=document.createElement("div");d.className="m-sec";var h=document.createElement("h3");h.textContent=title;d.appendChild(h);bars.appendChild(d);return d;};
   if(_ur&&_ur.w.n+_ur.l.n){
-    [["w","UFC wins","win"],["l","UFC losses","loss"]].forEach(function(x){
-      var t=_ur[x[0]];if(!t.n)return;
-      var d=sect(x[1]+": "+t.n);
-      [["KO/TKO",t.ko],["Submission",t.sub],["Decision",t.dec],["Other",t.other]].forEach(function(m){
-        if(m[0]==="Other"&&!m[1])return;
-        var row=document.createElement("div");row.className="m-how "+x[2];
-        var l=document.createElement("span");l.textContent=m[0];row.appendChild(l);
-        var tr=document.createElement("span");tr.className="m-how-t";tr.setAttribute("aria-hidden","true");var f=document.createElement("i");f.style.width=Math.round(m[1]/t.n*100)+"%";tr.appendChild(f);row.appendChild(tr);
-        var v=document.createElement("b");v.textContent=String(m[1]);row.appendChild(v);d.appendChild(row);
+    // Wins one way, losses the other, off one scale: how they finish people and
+    // how they get finished, in one look.
+    var _w=_ur.w,_l=_ur.l,_how=[["KO/TKO","ko"],["Submission","sub"],["Decision","dec"],["Other","other"]].filter(function(m){return _w[m[1]]||_l[m[1]]||m[1]==="ko"||m[1]==="dec";});
+    var _mx=Math.max.apply(null,_how.map(function(m){return Math.max(_w[m[1]]||0,_l[m[1]]||0);}))||1;
+    var hd=sect("");hd.firstChild.className="m-how-hd";
+    [[_w.n+(_w.n===1?" UFC win":" UFC wins"),"win"],[_l.n+(_l.n===1?" loss":" losses"),"loss"]].forEach(function(x){var h=document.createElement("span");h.className=x[1];h.textContent=x[0];hd.firstChild.appendChild(h);});
+    _how.forEach(function(m){
+      var row=document.createElement("div");row.className="m-how";
+      [["win",_w[m[1]]||0],null,["loss",_l[m[1]]||0]].forEach(function(x){
+        if(!x){var l=document.createElement("span");l.className="m-how-l";l.textContent=m[0];row.appendChild(l);return;}
+        var c=document.createElement("span");c.className="m-how-s "+x[0];
+        var v=document.createElement("b");v.textContent=String(x[1]);
+        var tr=document.createElement("span");tr.className="m-how-t";tr.setAttribute("aria-hidden","true");var f=document.createElement("i");f.style.width=Math.round(x[1]/_mx*100)+"%";tr.appendChild(f);
+        c.appendChild(v);c.appendChild(tr);row.appendChild(c);
       });
+      hd.appendChild(row);
     });
   }
   var _lf=ufcLastFights(s,5);
@@ -7451,6 +7463,31 @@ function openFighter(f){
   document.getElementById("statsModal").classList.add("open");
   lockScroll();
 }
+// Who they fight next, and the pick itself: the page you read before choosing
+// used to send you back to the card to do it.
+function _mNext(n){
+  var el=document.getElementById("mNext"),nx=null;el.textContent="";
+  EVENTS.forEach(function(ev,ei){if(!nx&&!evConcluded(ev))ev.fights.forEach(function(b,fi){if(!nx&&!boutDecided(b)&&(nmEq(b.f1.n,n)||nmEq(b.f2.n,n)))nx={ev:ev,b:b,ri:getRegIdx(ei,fi),side:nmEq(b.f1.n,n)?0:1};});});
+  el.hidden=!nx;if(!nx)return;
+  var me=nx.side?nx.b.f2:nx.b.f1,opp=nx.side?nx.b.f1:nx.b.f2,mine=preds[pk(nx.ev,nx.b)],shut=fightLocked(nx.ev,nx.b);
+  var t=document.createElement("div");t.className="m-next-t";
+  var w=document.createElement("small");w.textContent="Next · "+new Date(nx.ev.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});t.appendChild(w);
+  var o=document.createElement("b");o.textContent="vs. "+opp.n;t.appendChild(o);
+  if(mine){var y=document.createElement("small");y.textContent=mine===me.n?"✓ Your pick":"You picked "+shortNm(mine);y.className=mine===me.n?"on":"";t.appendChild(y);}
+  el.appendChild(t);
+  var b=document.createElement("button");b.type="button";
+  if(!shut&&mine!==me.n){
+    b.className="m-pick";b.textContent=(mine?"Switch to ":"Pick ")+shortNm(me.n).replace(/^\S\. /,"");
+    b.onclick=function(){
+      // Signing in, the Terms or a name come first for some: those sheets need the room.
+      if(!_sessEmail()||_termsNeeded||!userName)closeModal();
+      pick(nx.ri,nx.side);if(_isOpen("statsModal"))_mNext(n);
+    };
+  }else{b.className="m-cmp";b.textContent="Matchup ›";b.onclick=function(){closeModal();openCmp(nx.b.f1,nx.b.f2);};}
+  el.appendChild(b);
+}
+// A record the way people say it: the draws only when there are some.
+function recTxt(r){return String(r||"").replace(/^(\d+-\d+)-0(?!\d)/,"$1");}
 function closeModal(){document.getElementById("statsModal").classList.remove("open");unlockScroll();}
 
 function closeNameModal(){
@@ -7650,14 +7687,16 @@ function _onSessionLost(){
 }
 // One line for every "you need an account" prompt shown to a signed-out player.
 var LOST_LINE="Your sign-in on this phone expired. Sign back in with the same email and everything is where you left it.";
+function acctSwitch(){document.getElementById("acctBg").classList.remove("acct-in");document.getElementById("acctEmail").focus();}
 function openAcct(why){
   var em=_sessEmail();
   // "link" upgrades the current anonymous identity in place (same user_id, picks
   // kept); "signin" requests an OTP for an email account (new or existing).
   _acctMode=(em||!_sbToken)?"signin":"link";
+  document.getElementById("acctBg").classList.toggle("acct-in",!!em);
   document.getElementById("acctTitle").textContent=em?"Account":why&&why.title||"Sign In";
   document.getElementById("acctDesc").textContent=em
-    ?"Your picks are protected. To switch accounts, sign out or enter a different email."
+    ?"Your picks and stats follow this email to any phone."
     :(why&&why.text||"Make picks, join rooms and keep your stats on any phone.")+" Enter your email and we'll send a one-time code. No password.";
   var row=document.getElementById("acctSignedRow");
   if(em){row.style.display="block";document.getElementById("acctEmailCur").textContent=em;}
@@ -8786,8 +8825,8 @@ function updateFNPre(){
   wc.appendChild(document.createTextNode(f.lbl+" · "+wcLabel(f.wc)));
   if(f.title||f.belt){var tt=document.createElement("span");tt.className="fn-tag fn-tag-title";tt.textContent=f.belt?String(f.belt).toUpperCase():"TITLE";wc.appendChild(tt);}
   if(f.rematch){var rm=document.createElement("span");rm.className="fn-tag fn-tag-rematch";rm.textContent="REMATCH";wc.appendChild(rm);}
-  document.getElementById("fn-f1").textContent=f.f1.n;document.getElementById("fn-r1").textContent=f.f1.r||"";
-  document.getElementById("fn-f2").textContent=f.f2.n;document.getElementById("fn-r2").textContent=f.f2.r||"";
+  document.getElementById("fn-f1").textContent=f.f1.n;document.getElementById("fn-r1").textContent=recTxt(f.f1.r);
+  document.getElementById("fn-f2").textContent=f.f2.n;document.getElementById("fn-r2").textContent=recTxt(f.f2.r);
   [["fn-fm1",f.f1],["fn-fm2",f.f2]].forEach(function(x){var el=document.getElementById(x[0]);if(el){el.textContent="";_formPills(el,stOf(x[1]),true);}});
   fnFlowRender(f);
   var myPick=fnEv?preds[pk(fnEv,f)]:"";
@@ -9605,8 +9644,8 @@ function updateFNLive(){
   // for its main event, which read as the fight being shown (Andy, 2026-12-05).
   document.getElementById("fnl-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night:\s*/,"Fight Night · "):"";
   document.getElementById("fnl-fightlbl").textContent=f.lbl+" · "+wcShort(f.wc)+(f.belt?" · "+String(f.belt).toUpperCase():f.title?" · TITLE":"")+" · Fight "+(fnIdx+1)+" of "+fnFights.length;
-  document.getElementById("fnl-n1").textContent=f.f1.n;document.getElementById("fnl-r1").textContent=f.f1.r||"";
-  document.getElementById("fnl-n2").textContent=f.f2.n;document.getElementById("fnl-r2").textContent=f.f2.r||"";
+  document.getElementById("fnl-n1").textContent=f.f1.n;document.getElementById("fnl-r1").textContent=recTxt(f.f1.r);
+  document.getElementById("fnl-n2").textContent=f.f2.n;document.getElementById("fnl-r2").textContent=recTxt(f.f2.r);
   var s1=document.getElementById("fnl-s1"),s2=document.getElementById("fnl-s2");
   var myPick=fnEv?preds[pk(fnEv,f)]:"";
   s1.className="fnl-side"+(f.winner?(f.winner===f.f1.n?" win":" lose"):"");
@@ -9761,7 +9800,7 @@ function wkCorner(f,side){
   if(st.stn)facts.push(String(st.stn));
   var form=(Array.isArray(st.form)?st.form:[]).slice(0,3).map(function(r){return String(r&&r.r||"").toUpperCase().slice(0,1);}).filter(function(r){return /^[WLD]$/.test(r);});
   var o=f.odds?f.odds[side]:null,odds=o!=null&&o!==""&&isFinite(Number(o))?fmtOdds(Number(o)):"";
-  return {name:String(x.n||""),rec:String(x.r||st.rec||""),tag:/^c$/i.test(rk)?"👑 Champion":/^\d{1,2}$/.test(rk)?"Ranked #"+rk:"",facts:facts,form:form,odds:odds};
+  return {name:String(x.n||""),rec:String(x.r||st.rec||"").replace(/^(\d+-\d+)-0$/,"$1"),tag:/^c$/i.test(rk)?"👑 Champion":/^\d{1,2}$/.test(rk)?"Ranked #"+rk:"",facts:facts,form:form,odds:odds};
 }
 function wkBilling(f){
   return [f.lbl||"",wcShort(f.wc),f.belt?String(f.belt).toUpperCase()+" title":f.title?"Title fight":""].filter(Boolean).join(" · ");
@@ -10666,8 +10705,8 @@ function makeFighter(fighter,right,size,regIdx,side,isWinner){
   // it UFC form, a UFC record or a UFC rank, and "NR" would claim it was
   // unranked in a ranking it was never part of.
   var _fst=fighter.other?null:stOf(fighter);
-  var recTxt=fighter.r||(_fst&&_fst.rec)||"";
-  if(recTxt){var rec=document.createElement("div");rec.className="frec";rec.textContent=recTxt;wrap.appendChild(rec);}
+  var rcd=recTxt(fighter.r||(_fst&&_fst.rec));
+  if(rcd){var rec=document.createElement("div");rec.className="frec";rec.textContent=rcd;wrap.appendChild(rec);}
   var _form=fighter.other?fighter.form:_fst&&_fst.form;
   if(_form&&_form.length){
     var fstrip=document.createElement("div");fstrip.className="form-strip";
@@ -11756,6 +11795,8 @@ var WHATS_NEW=[
     desc:"Tap or swipe a winner, choose how it ends, and the next fight comes up by itself. Picks close Wednesday night, before the New Year's Eve card."}
   ,{id:"2026-12-28-year-in-pictures",emoji:"🎬",title:"Your 2026, in pictures",
     desc:"Year Wrapped and Room Playback have a new look: your nights, streaks and upsets drawn out, and a podium for your room. Both are in the menu, and the room's year now shares as a picture too."}
+  ,{id:"2026-12-29-pick-from-the-page",emoji:"🥋",title:"Pick from a fighter's page",
+    desc:"Tap any fighter: who they face next is at the top with a button to pick them, and how they win and how they lose sit side by side."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -14868,7 +14909,7 @@ function _whenReady(ready,go){
   if(!_commRows)fetchCommunityPicks();
   (function look(){
     if(n!==_waitN||where()!==from)return;
-    if(ready())return go();
+    if(ready()){document.getElementById("toast").classList.remove("show");return go();}
     if(Date.now()-t0>9000)return toast("Couldn't load the picks. Check your connection and try again.");
     setTimeout(look,150);
   })();
@@ -22780,7 +22821,7 @@ function seasonHotEl(sr,uid){
   if(!h||!(h.gain>0)||!uid||h.ids.indexOf(uid)<0)return null;
   var g=h.gain%1===0?String(h.gain):h.gain.toFixed(1);
   var e=document.createElement("span");e.className="lb-hot";
-  e.textContent="🔥+"+g;
+  e.textContent="⚡+"+g;
   var t=(h.ids.length>1?"Joint top score":"Top score")+" on the "+_seasonDayTxt(sr.last)+" card: +"+g+(h.gain===1?" pt":" pts");
   e.title=t;e.setAttribute("aria-label",t);
   return e;
@@ -23263,7 +23304,7 @@ function loadLeaderboard(isLive){
       }
       if(u.isMe){var you=document.createElement("span");you.className="lb-you";you.textContent="YOU";nameLine.appendChild(you);}
       // ▲/▼ places moved on the season's latest card (from the race above).
-      if(_season&&_race){var _mv=seasonMoveEl(_race,u.user_id);if(_mv)nameLine.appendChild(_mv);var _hot=seasonHotEl(_race,u.user_id);if(_hot)nameLine.appendChild(_hot);}
+      if(_season&&_race){var _mv=seasonMoveEl(_race,u.user_id);if(_mv)nameLine.appendChild(_mv);}
       main.appendChild(nameLine);
       // Meta line: accuracy · streak · correct/method breakdown
       var metaLine=document.createElement("div");metaLine.className="lb-metaline";
@@ -23275,6 +23316,7 @@ function loadLeaderboard(isLive){
       var _tN=_titleN[seasonWho(u)]||0;
       if(_tN){var tc=document.createElement("div");tc.className="lb-titles";tc.textContent="👑 ×"+_tN;
         tc.title=_tN+(_tN===1?" season title":" season titles")+" on this board";tc.setAttribute("aria-label",tc.title);metaLine.appendChild(tc);}
+      if(_season&&_race){var _hot=seasonHotEl(_race,u.user_id);if(_hot)metaLine.appendChild(_hot);}
       var det=document.createElement("div");det.className="lb-detail";
       if(u.hiddenCount)det.textContent="🙈 "+u.hiddenCount+" picked, hidden until each fight locks";
       else det.textContent="";
