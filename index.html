@@ -2959,6 +2959,26 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
 .modal-bg,.nm-bg,.cmp-bg,.share-modal-bg{padding-top:calc(env(safe-area-inset-top,0px) + 20px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 20px)}
 #picksSheet,#botModal{padding-bottom:20px}
 .modal-bg>.modal{max-height:min(85vh,100%)}
+/* While a phone's keyboard is up (// keyboard:start sets these): --kt is how far
+   the phone has slid the page up, --kb how much the keyboard covers. Every sheet
+   keeps to what is left between them, and the tab bar gets out of the way. */
+html.kb :is(.tabbar,#offlineStrip){display:none}
+html.kb :is(.modal-bg,.nm-bg,.cmp-bg,.share-modal-bg){bottom:0!important;align-items:flex-end;padding:calc(var(--kt) + env(safe-area-inset-top,0px) + 8px) 10px calc(var(--kb) + 8px)!important}
+html.kb :is(.modal,.nm-box,.cmp-box){max-height:100%!important}
+html.kb .nm-box{padding-top:16px;padding-bottom:16px}
+html.kb .nm-box>.nm-top{position:sticky;top:0;z-index:2;background:var(--surface)}
+html.kb .nm-emoji-row{max-height:104px}
+html.kb #lbPanel{top:calc(var(--kt) + env(safe-area-inset-top,0px));bottom:var(--kb)!important}
+html.kb .fn-mode{top:var(--kt);bottom:var(--kb)!important}
+html.kb #lbPanel .lb-trash-persona-list{max-height:26vh}
+html.kb .lb-wheel-sheet{max-height:calc(100% - 12px);overflow-y:auto}
+html.kb :is(.lb-trash-close,.lb-wheel-close){position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 0 -34px auto;background:var(--card2);border-radius:50%}
+html.kb .toast:not(.top){bottom:calc(var(--kb) + 14px)}
+/* FightBot is a chat: it fills the space, and only the messages scroll. */
+html.kb #botModal .modal{height:100%;overflow:hidden;padding:14px 12px 10px!important}
+html.kb #botModal .quick-qs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+html.kb #botModal .chat-history{flex:1 1 0;min-height:0;max-height:none}
+html.kb #botModal .chat-history>:first-child{margin-top:auto}
 .nm-bg>.nm-box,.cmp-bg>.cmp-box,.share-modal-bg>.share-modal-box{max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .fz-fc-bg{padding-top:env(safe-area-inset-top,0px)}
 .fz-fc{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
@@ -4333,7 +4353,9 @@ function openBot(screen,card){
   var lb=document.getElementById("lbPanel");
   if(!_botLocked&&!(lb&&lb.classList.contains("open"))){_botLocked=true;lockScroll();}
   clearTimeout(_botFocusTimer);
-  _botFocusTimer=setTimeout(function(){var i=document.getElementById("botInput");if(i)i.focus({preventScroll:true});},300);
+  // On a phone the questions are there to tap: the keyboard waits until the box is.
+  if(!(window.matchMedia&&matchMedia("(pointer:coarse)").matches))
+    _botFocusTimer=setTimeout(function(){var i=document.getElementById("botInput");if(i)i.focus({preventScroll:true});},300);
 }
 function closeBot(){
   clearTimeout(_botFocusTimer);
@@ -4962,6 +4984,79 @@ function unlockScroll(){
   _scrollHeld=false;
   var b=document.body.style;b.overflow="";b.position="";b.width="";b.top="";window.scrollTo(0,_scrollY);
 }
+// keyboard:start
+// ===== Making room for the phone's keyboard =====
+//
+// An iPhone (and Chrome on Android) doesn't shrink the page for its keyboard: it
+// covers the bottom and slides the whole page up under the status bar until the
+// box being typed in shows. A sheet centred on the page went with it, its title
+// and ✕ off the top, a gap under it and the tab bar riding on the keyboard.
+// visualViewport says what is really on screen, so while a text box has the
+// focus the sheets are laid out in that instead (html.kb in the CSS). A page that
+// does shrink for the keyboard only needs the tab bar gone, which this does too.
+var _kbTall=0,_kbWide=0,_kbTap=null,_kbGuess=0,_kbOn=false,_kbPut=0;
+function _kbBox(){
+  var a=document.activeElement;
+  try{if(a&&a.tagName==="IFRAME")a=a.contentDocument.activeElement;}catch(e){a=null;}   // Matchup, in its sheet
+  return a&&!a.readOnly&&!a.disabled&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"&&!/^(checkbox|radio|range|button|submit|color|file)$/.test(a.type))?a:null;
+}
+function _kbSync(){
+  var vv=window.visualViewport,h=document.documentElement,box=_kbBox();if(!vv)return;
+  var tall=h.clientHeight,wide=h.clientWidth,seen=Math.round(vv.height*vv.scale);
+  if(wide!==_kbWide||!box){_kbTall=tall;_kbWide=wide;}                    // turned round, or nothing being typed
+  var up=!!box&&vv.scale<1.05&&_kbTall-seen>120;
+  if(up)_kbGuess=0;
+  // The first moment after a tap on a box: the keyboard is on its way, as tall as
+  // last time. Making room now means the phone has nothing to slide.
+  var cover=up?Math.max(0,tall-vv.height-vv.offsetTop):box&&_kbGuess?_kbGuess:0,on=up||cover>0;
+  if(on){
+    h.style.setProperty("--kt",(up?Math.max(0,Math.round(vv.offsetTop)):0)+"px");
+    h.style.setProperty("--kb",Math.round(cover)+"px");
+  }
+  h.classList.toggle("kb",on);
+  if(up&&tall-seen>120)try{localStorage.setItem("ufc_kb",wide+"x"+(tall-seen));}catch(e){}
+  if(on)_kbShow(box);
+  // A sheet holds the page still, so there is nothing to have slid to: put it back.
+  // A few tries, no more: a phone that insists is not argued with (--kt follows it).
+  if(!on)_kbPut=0;
+  else if(_scrollHeld&&vv.offsetTop>0&&_kbPut<3){_kbPut++;window.scrollTo(0,0);}
+  _kbOn=on;
+}
+// The box and the button under it, inside the sheet that scrolls them. Never
+// scrollIntoView: that slides the page as well.
+function _kbShow(box){
+  if(box.ownerDocument!==document)return;
+  for(var p=box.parentElement;p&&p!==document.body;p=p.parentElement){
+    if(p.scrollHeight<=p.clientHeight+1||!/auto|scroll/.test(getComputedStyle(p).overflowY))continue;
+    var a=box.getBoundingClientRect(),b=p.getBoundingClientRect();
+    if(a.bottom+64>b.bottom)p.scrollTop+=Math.min(a.bottom+64-b.bottom,a.top-b.top-8);
+    else if(a.top<b.top+8)p.scrollTop-=b.top+8-a.top;
+  }
+}
+if(window.visualViewport){
+  ["resize","scroll"].forEach(function(t){visualViewport.addEventListener(t,_kbSync);});
+  document.addEventListener("touchend",function(e){_kbTap=e.target;setTimeout(function(){_kbTap=null;},600);},{capture:true,passive:true});
+  document.addEventListener("focusin",function(){
+    var box=_kbBox(),last="";
+    if(!box){_kbSync();return;}
+    try{last=localStorage.getItem("ufc_kb")||"";}catch(e){}
+    var m=/^(\d+)x(\d+)$/.exec(last);
+    // Only for the box under the finger: a keyboard that never comes (one on a
+    // desk, focus moved by the app) must not leave a hole behind.
+    if(!_kbOn&&m&&_kbTap===box&&+m[1]===document.documentElement.clientWidth&&+m[2]<document.documentElement.clientHeight*.65){
+      // Once the tap is over: moving the sheet under the finger lands its click on
+      // the backdrop, which closes it.
+      setTimeout(function(){
+        if(_kbOn||_kbBox()!==box)return;
+        _kbGuess=+m[2];_kbSync();setTimeout(function(){if(_kbGuess){_kbGuess=0;_kbSync();}},900);
+      },0);
+    }
+    _kbSync();
+  });
+  // Moving from one box to the next is not the keyboard closing.
+  document.addEventListener("focusout",function(){setTimeout(function(){if(!_kbBox()){_kbGuess=0;_kbSync();}},60);});
+}
+// keyboard:end
 function _sheetBox(el){return el.matches("[role=dialog],nav")?el:el.querySelector("[role=dialog]")||el;}
 function _sheetSync(){
   if(_sheetsHold())lockScroll();else unlockScroll();
