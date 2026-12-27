@@ -250,7 +250,7 @@ else {
       const who = await page.evaluate(() => ["sp-r1", "sp-fm1", "sp-r2", "sp-fm2"].map((id) => document.getElementById(id).textContent).concat([...document.querySelectorAll("#sportApp .frec")].map((x) => x.textContent), document.querySelectorAll("#sportApp .form-pill").length));
       check("...with the record and last fights the feed has, and nothing it can't read", JSON.stringify(who) === '["19-6","L TKOW Dec","","","19-6",2]', JSON.stringify(who));
       writes.length = 0;
-      await page.click("#sp-c1"); v = await view();
+      await page.click("#sp-c1"); await page.waitForTimeout(400); v = await view();
       check("a tap picks the fighter, saved to that promotion", v.on.join() === "First One" && /How:/.test(v.extras) && posts().some((p) => p.pick === "First One" && p.promotion === "pfl"));
       check("...with no message over a screen that already shows it", !/Picked/.test(v.toast));
       await page.waitForTimeout(400); writes.length = 0;
