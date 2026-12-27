@@ -192,7 +192,8 @@ try {
             if (say.top - card.top < 10 || card.right - Math.max(b.right, say.right) < 10) hit.push("against the edge");
             if (R("#cd-timer").top - b.bottom < 6) hit.push("on the clock");
           }
-          if (el.offsetHeight > parseFloat(getComputedStyle(el).lineHeight) * (big ? 5.5 : 3.5)) hit.push("too many lines");
+          const lines = new Set(words(el).map((r) => Math.round(r.top))).size;
+          if (lines > (big ? 5 : n === "UFC Fight Night: Rodriguez vs. Garcia" && w > 380 ? 2 : 3)) hit.push(lines + " lines");
           if (hit.length) out.push(`${w} ${theme}${big ? " larger text" : ""} ${n}: ${hit[0]}`);
         }
         const hue = getComputedStyle(q("#cd-bb .bb-b"), "::after").backgroundColor, cta = getComputedStyle(q("#cd-cta")).backgroundColor; if (hue !== cta) out.push(`${theme}: ${hue} beside ${cta}`);

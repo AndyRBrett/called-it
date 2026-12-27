@@ -8724,11 +8724,12 @@ function _heroFit(again){
   document.querySelectorAll("#cd-event,.sport-hero .cd-event").forEach(function(el){
     var key=el.textContent+"|"+el.parentNode.clientWidth+"|"+document.querySelectorAll(".cd-bb:not([hidden])").length;
     if(!el.offsetHeight||(!again&&el._fit===key))return;
-    el._fit=key;el.style.fontSize="";
+    el._fit=key;el.style.fontSize="";el.style.minHeight="0";
     var full=parseFloat(getComputedStyle(el).fontSize);
     [2,3].some(function(n){
       for(var px=full;px>full*.74;px--){el.style.fontSize=px+"px";if(el.offsetHeight<parseFloat(getComputedStyle(el).lineHeight)*(n+.5))return true;}
     });
+    el.style.minHeight="";
   });
 }
 window.addEventListener("resize",function(){
