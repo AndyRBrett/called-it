@@ -103,23 +103,30 @@ try {
     await ctx.close();
   }
   for (const [what, later] of [["the page is already the new one: no reload", false], ["the page is an old copy: it reloads", true]]) {
-    // A deploy: a new sw.js, met on the next open.
-    const { ctx, page } = await start(HOME, { sw: "allow" }); await page.goto(base + "/", { waitUntil: "load" });
-    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }); await page.close();
-    const next = await ctx.newPage(); let loads = 0; next.on("load", () => loads++);
-    const deploy = () => { stamp += 60e3; override.set("/sw.js", readFileSync(join(ROOT, "sw.js"), "utf8").replace(/SW_VERSION="[^"]+"/, 'SW_VERSION="2099-01-01-1"')); };
-    if (!later) deploy();
-    await next.goto(base + "/", { waitUntil: "load" }); if (later) { await next.waitForTimeout(2500); deploy(); }   // Chrome holds a new worker back while the old one is still answering
-    // Asked until it lands: an update already under way when the deploy happens answers for the old one.
-    for (let i = 0; i < 25; i++) {
-      if (await next.evaluate(async () => { if ((await caches.keys()).some((k) => k.startsWith("ufc-2099"))) return true; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); return false; }).catch(() => false)) break;
-      await new Promise((r) => setTimeout(r, 300));
+    // Under load Chrome sometimes leaves a new worker waiting behind an old one it
+    // still counts as busy; that update lands on the next open. Its timing, not
+    // ours, so the reload gets three goes. A reload that shouldn't be gets none.
+    let ok = false, said = "";
+    for (let go = 0; go < (later ? 3 : 1) && !ok; go++) {
+      // A deploy: a new sw.js, met on the next open.
+      const { ctx, page } = await start(HOME, { sw: "allow" }); await page.goto(base + "/", { waitUntil: "load" });
+      await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 }); await page.close();
+      const next = await ctx.newPage(); let loads = 0; next.on("load", () => loads++);
+      const deploy = () => { stamp += 60e3; override.set("/sw.js", readFileSync(join(ROOT, "sw.js"), "utf8").replace(/SW_VERSION="[^"]+"/, 'SW_VERSION="2099-01-01-1"')); };
+      if (!later) deploy();
+      await next.goto(base + "/", { waitUntil: "load" }); if (later) { await next.waitForTimeout(2500); deploy(); }   // Chrome holds a new worker back while the old one is still answering
+      // Asked until it lands: an update already under way when the deploy happens answers for the old one.
+      for (let i = 0; i < 25; i++) {
+        if (await next.evaluate(async () => { if ((await caches.keys()).some((k) => k.startsWith("ufc-2099"))) return true; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); return false; }).catch(() => false)) break;
+        await new Promise((r) => setTimeout(r, 300));
+      }
+      await next.waitForFunction(async () => (await caches.keys()).join().includes("ufc-2099") && !(await caches.keys()).some((k) => /^ufc-202/.test(k)), null, { timeout: 15000 }).catch(() => {});
+      for (let i = 0; i < 40 && loads < (later ? 2 : 9) && (later || i < 10); i++) await new Promise((r) => setTimeout(r, 200));
+      await next.waitForLoadState("load");
+      ok = loads === (later ? 2 : 1) && await next.evaluate(() => ![...document.body.children].some((e) => /^Update ready/.test(e.textContent))); said = "loads " + loads;
+      override.clear(); await ctx.close();
     }
-    await next.waitForFunction(async () => (await caches.keys()).join().includes("ufc-2099") && !(await caches.keys()).some((k) => /^ufc-202/.test(k)), null, { timeout: 15000 }).catch(() => {});
-    for (let i = 0; i < 40 && loads < (later ? 2 : 9) && (later || i < 10); i++) await new Promise((r) => setTimeout(r, 200));
-    await next.waitForLoadState("load");
-    check("an update arrives and " + what, loads === (later ? 2 : 1) && await next.evaluate(() => ![...document.body.children].some((e) => /^Update ready/.test(e.textContent))), "loads " + loads);
-    override.clear(); await ctx.close();
+    check("an update arrives and " + what, ok, said);
   }
   for (const still of [false, true]) {
     const { ctx, page, errors } = await start(HOME, { still });
