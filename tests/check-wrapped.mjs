@@ -435,6 +435,18 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   check("playback borrows Wrapped's scroll lock and focus return",
     /_wrLocked=document\.body\.style\.position!=="fixed"/.test(op) && /_wrPrevFocus=document\.activeElement/.test(op));
   check("the shared renderer draws list slides with textContent rows", /sl\.rows/.test(fn("_wrRender")));
+  {
+    // Every slide but the lists has a picture, drawn only from numbers the slide says.
+    const w = wrap(rows, "2026", "ann"), ws = ctx.wrappedSlides(w), all = ws.concat(sl);
+    const kinds = /^(btn|em|bars|ring|dots|run|face|duo|crew|pod)$/;
+    check("every slide but a list has its own picture", all.every((x) => x.rows && !x.done || x.summary || x.art && kinds.test(x.art.k)));
+    check("...the ring is the accuracy, the dots are the best night, the podium is the board's top three",
+      ws.find((x) => x.art && x.art.k === "ring").art.p === w.accuracy && ws.find((x) => x.art && x.art.k === "dots").art.ok === w.bestCard.correct &&
+      JSON.stringify(sl[sl.length - 1].art.v.map((p) => p.name)) === JSON.stringify(pb.standings.slice(0, 3).map((p) => p.name)));
+    const ra = fn("_wrArt"); vm.runInContext(fn("_pbShareText"), ctx);
+    check("...hidden from a screen reader, which hears the words", /aria-hidden","true"/.test(ra) && !/innerHTML/.test(ra));
+    check("the room's year shares as a picture too, drawn when it opens", /_wrPrepareImage\(pb\)/.test(op) && /drawPlaybackCard/.test(fn("_wrPrepareImage")) && /#1 /.test(ctx._pbShareText(pb)));
+  }
   check("Room Playback is in the More menu, shown in December and January",
     /id="playbackBtn"[^>]*openPlayback\(\)/.test(html) && /playbackBtn[\s\S]{0,80}playbackDue\(\)/.test(html));
 }
