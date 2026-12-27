@@ -886,6 +886,10 @@ def test_a_live_or_finished_card_reads_no_fighter_pages(monkeypatch):
     today = NOW.strftime("%Y-%m-%d")
     extra.add_fighters(_card(today), {}, get, NOW)
     extra.add_fighters(_card("2026-01-01"), {}, get, NOW)
+    # A US evening card past midnight UTC still shows what it had.
+    evs = _card((NOW - timedelta(days=1)).strftime("%Y-%m-%d"))
+    kept = extra.add_fighters(evs, {"Aki Sato": {"rec": "19-6", "form": [], "at": "2026-01-01T00:00:00Z"}}, get, NOW)
+    assert evs[0]["bouts"][0]["aRecord"] == "19-6" and "Aki Sato" in kept
     # ...and a slow Wikipedia can't hold the run past its budget.
     ticks = iter([0, 1000])
     extra.add_fighters(_card(), {}, get, NOW, clock=lambda: next(ticks))

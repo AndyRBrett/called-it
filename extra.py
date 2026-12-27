@@ -596,19 +596,20 @@ def fighter_facts(wikitext):
 
 
 def add_fighters(events, cache, fetch, now, clock=time.monotonic):
-    """Put aRecord/bRecord and aForm/bForm on every bout still to come, reading
-    the articles that are due. Returns the cache to store ({name: facts + "at"})."""
+    """Put aRecord/bRecord and aForm/bForm on every bout, reading the articles
+    that are due for the ones still to come. Returns the cache to store ({name: facts + "at"})."""
     live, started, seen = live_card(events, now), clock(), {}
     for ev in events:
-        if ev["date"] < now.strftime("%Y-%m-%d"):
-            continue
+        # A US evening card runs past midnight UTC: it keeps what it has shown,
+        # and only a card still to come has anything read for it.
+        past = ev["date"] < now.strftime("%Y-%m-%d")
         for b in ev["bouts"]:
             for side in ("a", "b"):
                 name = b[side]
                 have = seen.get(name) or (cache or {}).get(name) or {}
                 title = scrape._CARD_WIKI_TITLES.get(name)
                 due = have.get("at", "") <= (now - FIGHTER_REFRESH).strftime("%Y-%m-%dT%H:%M:%SZ")
-                if title and due and not live and not b.get("winner") and clock() - started < FIGHTER_BUDGET_S:
+                if title and due and not past and not live and not b.get("winner") and clock() - started < FIGHTER_BUDGET_S:
                     page = fetch(title.replace(" ", "_"), follow_redirects=True)
                     got = fighter_facts(page)
                     # A page that failed, or that is a fight behind the last one
