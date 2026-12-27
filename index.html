@@ -8589,8 +8589,7 @@ function updateFNPre(){
   // A new bout starts at the top, with its fighters in reach; a re-render of the
   // same bout (a pick, a method, a lock) keeps where the user scrolled to.
   var shownKey=fnEv?pk(fnEv,f):null;
-  if(shownKey!==_fnPreShown){_fnPreShown=shownKey;var fm=document.getElementById("fnMode");if(fm)fm.scrollTop=0;
-    ["fn-f1-wrap","fn-f2-wrap"].forEach(function(id){var e=document.getElementById(id);if(e&&e.classList)e.classList.remove("pop");_fnMove(id,"new");});}
+  var newBout=shownKey!==_fnPreShown;if(newBout){_fnPreShown=shownKey;var fm=document.getElementById("fnMode");if(fm)fm.scrollTop=0;}
   document.getElementById("fn-ev").textContent=fnEv?fnEv.name.replace(/^UFC Fight Night: /,""):"";
   var wc=document.getElementById("fn-wc");wc.innerHTML="";
   wc.appendChild(document.createTextNode(f.lbl+" · "+wcLabel(f.wc)));
@@ -8616,6 +8615,7 @@ function updateFNPre(){
     hint.style.display="";hint.textContent=fnLocked?"🔒 Picks locked":_fnSwap(fnEv,f)||"Tap a fighter to pick · Swipe to pick";
     lbl.textContent="";
   }
+  if(newBout){_fnMove("fn-f1-wrap","new");_fnMove("fn-f2-wrap","new");}   // after the lines above set their classes
   _fnExtras(f,myPick,fnLocked||!!f.winner);
   if(typeof bcRenderPick==="function")try{bcRenderPick();}catch(e){console.warn("[bold]",e);}
   if(typeof svRenderPick==="function")try{svRenderPick();}catch(e){console.warn("[survivor]",e);}
