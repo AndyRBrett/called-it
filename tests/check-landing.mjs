@@ -198,7 +198,7 @@ try {
 
   {
     const { ctx, page } = await open({ still: false }); await page.waitForFunction(() => _ldImg !== null);
-    const lv = await page.evaluate(() => { cancelAnimationFrame(_ld.raf); let ms = 1000; _ld.ms = ms; const go = (n, gap) => { for (let i = 0; i < n; i++) { if (_ld.still) break; _ldTick(ms += gap); cancelAnimationFrame(_ld.raf); } }, out = []; go(60, 17); out.push(_ld.lv); go(22, 30); out.push(_ld.lv); go(300, 30); out.push(_ld.lv); go(1, 5000); out.push(_ld.lv); go(60, 60); out.push(_ld.lv + ":" + _ld.still); return out; });
+    const lv = await page.evaluate(() => { cancelAnimationFrame(_ld.raf); let ms = 1000; _ld.ms = ms; _ld.lv = _ld.f = _ld.fn = _ld.sum = 0; /* frames already drawn don't count */ const go = (n, gap) => { for (let i = 0; i < n; i++) { if (_ld.still) break; _ldTick(ms += gap); cancelAnimationFrame(_ld.raf); } }, out = []; go(3 + 48, 17); /* three to settle, then whole samples of 16 */ out.push(_ld.lv); go(22, 30); out.push(_ld.lv); go(300, 30); out.push(_ld.lv); go(1, 5000); out.push(_ld.lv); go(60, 60); out.push(_ld.lv + ":" + _ld.still); return out; });
     check("a phone that can't keep up steps down by itself, to a still picture at worst", lv.join() === "0,1,2,2,3:true", lv.join());
     check("…with every button still working", await btn(page, "Look around first").click().then(() => gone(page)));
     await ctx.close();
