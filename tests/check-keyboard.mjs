@@ -4,8 +4,9 @@
 // one behaves: the keyboard covers the bottom, the page keeps its size, and it is
 // slid up until the box shows. Guards: whatever text box is in use, its sheet, the
 // sheet's ✕ and the box stay on what is left of the screen, the tab bar is out of
-// the way, everything goes back when the keyboard does, and a page that isn't
-// covered (a keyboard on a desk) is left alone.
+// the way, everything goes back when the keyboard does, a drag on a sheet never
+// moves the page behind it (`// still:start`), and a page that isn't covered (a
+// keyboard on a desk) is left alone.
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -110,6 +111,50 @@ try {
     check("...and gives it back if no keyboard comes", await page.evaluate(() => !document.documentElement.classList.contains("kb") && document.activeElement.id === "botInput"));
     // Pinched to zoom, the visible part shrinks with no keyboard at all.
     check("a page zoomed in is left alone", await page.evaluate(() => { const v = visualViewport; v.scale = 2; v.height = 430; v.dispatchEvent(new Event("resize")); return !document.documentElement.classList.contains("kb"); }));
+    await ctx.close();
+  }
+  {
+    // With the keyboard up, a drag nothing takes is what an iPhone slides the page
+    // with. So every drag on a sheet must scroll something in it or be stopped.
+    const { ctx, page, errors } = await open([396, 859]), cdp = await ctx.newCDPSession(page);
+    await page.evaluate(() => { window.addEventListener("touchmove", (e) => { if (!e.defaultPrevented) window._free = 1; }); window._pos = () => [...document.querySelectorAll(".open, .open *")].concat(document.scrollingElement).map((e) => e.scrollTop + e.scrollLeft).join(); });
+    const drag = async (x, y, dx, dy) => {
+      const was = await page.evaluate(() => { window._free = 0; return _pos(); }), at = (type, i) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: i === null ? [] : [{ x: x + dx * i / 6, y: y + dy * i / 6 }] });
+      await at("touchStart", 0); for (let i = 1; i <= 6; i++) await at("touchMove", i);
+      await page.waitForTimeout(90); await at("touchMove", 6); await at("touchEnd", null);     // held at the end: a flick would still be going at the next drag
+      if (await page.evaluate((was) => _pos() !== was, was)) return "scrolled";
+      return page.evaluate(() => window._free ? "SLID" : "still");
+    };
+    const spots = async (id) => page.evaluate((id) => {
+      const el = document.getElementById(id), box = el.querySelector("[role=dialog]") || el, r = box.getBoundingClientRect(), end = visualViewport.height, y = (n) => Math.min(end - 6, Math.max(6, n));
+      return [["title", r.left + 40, y(r.top + 22)], ["middle", r.left + r.width / 2, y((r.top + Math.min(r.bottom, end)) / 2)], ["foot", r.left + r.width / 2, y(r.bottom - 10)], ["around it", 4, 30], ["over the keyboard", 190, end - 3]];
+    }, id);
+    await page.evaluate(() => { window.scrollTo(0, 500); }); await page.waitForTimeout(60);
+    const y0 = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => { openBot("Home"); _kbUp("#botInput", 383, 0); }); await page.waitForTimeout(120);
+    const bot = {};
+    for (const [n, x, y] of [...await spots("botModal"), ["the box", 120, await page.evaluate(() => { const r = document.getElementById("botInput").getBoundingClientRect(); return r.top + r.height / 2; })]])
+      bot[n] = [await drag(x, y, 0, 90), await drag(x, y, 3, -90)].join();
+    check("a drag anywhere on FightBot leaves the page behind it alone", Object.values(bot).every((v) => v === "still,still"), JSON.stringify(bot));
+    const chips = await page.evaluate(() => { const r = document.querySelector("#botQuickQs .quick-q").getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; });
+    const row = [await drag(...chips, -120, 4), await drag(...chips, 0, 90)];
+    await page.evaluate(() => { for (let i = 0; i < 30; i++) _botBubble(i % 2 ? "bot" : "user", "Message " + i + " about a fight"); }); await page.waitForTimeout(60);
+    const h = await page.evaluate(() => { const r = document.getElementById("botHistory").getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; });
+    const msgs = [await drag(...h, 0, 90), await drag(...h, 2, -60), (await page.evaluate(() => { document.getElementById("botHistory").scrollTop = 1e6; }), await drag(...h, 0, -90))];
+    check("...while its chips and its messages still scroll, and stop at the end", row.join() === "scrolled,still" && msgs.join() === "scrolled,scrolled,still", JSON.stringify([row, msgs]));
+    await page.evaluate(() => { _kbDown(); closeBot(); }); await page.waitForTimeout(60);
+    check("...and closing it puts the page back where it was", y0 === 500 && (await page.evaluate(() => window.scrollY)) === 500 && (await drag(200, 500, 0, -90)) === "scrolled");
+    const slid = [];
+    await page.evaluate(() => { _kbSync = () => {}; });   // the keyboard stays up through all of them
+    for (const id of await page.evaluate(() => Object.keys(SHEETS).filter((id) => document.getElementById(id) && !/^(landing|botModal|spMode|rp)$/.test(id)))) {
+      const panel = /^(trashSheet|wheelSheet|chalSheet|lbInfoModal)$/.test(id);
+      await page.evaluate(([id, panel]) => { if (panel) document.getElementById("lbPanel").classList.add("open"); document.getElementById(id).classList.add("open"); document.documentElement.classList.add("kb"); }, [id, panel]); await page.waitForTimeout(panel || id === "moreMenu" ? 320 : 60);
+      if (await page.evaluate((id) => _isOpen(id) && document.getElementById(id).getClientRects().length > 0, id))
+        for (const [n, x, y] of (await spots(id)).filter((s) => !/foot|over the/.test(s[0]))) for (const d of n === "middle" ? [90, -90] : [90]) if ((await drag(x, y, 0, d)) === "SLID") slid.push(id + " " + n);
+      await page.evaluate((id) => { document.getElementById(id).classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); document.documentElement.classList.remove("kb"); }, id); await page.waitForTimeout(30);
+    }
+    check("...nor does any other sheet", !slid.length, [...new Set(slid)].join(", "));
+    check("...with no page errors", !errors.length, errors.join("\n      "));
     await ctx.close();
   }
 } finally { await browser.close(); server.close(); }

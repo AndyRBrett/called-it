@@ -91,7 +91,7 @@ other.
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, or its button in a color that isn't the theme's |
-| `npm run check:keyboard` | typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
+| `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
 | `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone; and the home screen's button on top of a fight's name, against the card's edge, or saying "Called it!" before the card is full |
 | `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
@@ -1763,6 +1763,9 @@ bar is hidden. A new sheet with a text box in it must be a `.modal-bg`, `.nm-bg`
 `.cmp-bg` or `.share-modal-bg`, or sit inside Ranks, or get its own `html.kb`
 rule, and a row in `check:keyboard`. Never call `scrollIntoView` on a text box.
 Opening a sheet on a phone never brings the keyboard up by itself.
+A drag on a sheet never moves the page behind it (`// still:start`): with the
+keyboard up an iPhone would slide it, so a touch that nothing under it can scroll
+is stopped. A new sheet in `SHEETS` gets this by itself.
 
 ## Sim Showdown (0037, 0038)
 

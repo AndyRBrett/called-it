@@ -3004,6 +3004,7 @@ html.kb #botModal .modal{height:100%;overflow:hidden;padding:14px 12px 10px!impo
 html.kb #botModal .quick-qs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
 html.kb #botModal .chat-history{flex:1 1 0;min-height:0;max-height:none}
 html.kb #botModal .chat-history>:first-child{margin-top:auto}
+.modal,#sim-body,#botHistory,#fnMode{overscroll-behavior:contain}
 .nm-bg>.nm-box,.cmp-bg>.cmp-box,.share-modal-bg>.share-modal-box{max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .fz-fc-bg{padding-top:env(safe-area-inset-top,0px)}
 .fz-fc{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
@@ -5002,13 +5003,43 @@ function lockScroll(){
   if(_scrollHeld)return;
   _scrollHeld=true;_scrollY=window.scrollY;
   var b=document.body.style;b.overflow="hidden";b.position="fixed";b.width="100%";b.top="-"+_scrollY+"px";
+  document.addEventListener("touchmove",_stillMove,{passive:false});
 }
 // Lets go only when nothing is open any more, whoever asks.
 function unlockScroll(){
   if(!_scrollHeld||_sheetsHold())return;
   _scrollHeld=false;
   var b=document.body.style;b.overflow="";b.position="";b.width="";b.top="";window.scrollTo(0,_scrollY);
+  document.removeEventListener("touchmove",_stillMove,{passive:false});
 }
+// still:start
+// ===== A drag on a sheet never moves the page behind it =====
+//
+// lockScroll holds the page, but with the keyboard up an iPhone still lets a finger
+// slide what it covered into view: the sheet follows (html.kb), the page behind
+// goes past. CSS can't stop that, so a drag nothing under it can use is stopped
+// here: the title, the empty middle, the dark around the sheet, a list already at
+// its end. What does scroll (messages, a row of chips) still does.
+var _still=null;
+function _stillStart(e){var t=e.touches[0];_still=e.touches.length===1?{x:t.clientX,y:t.clientY}:null;}
+function _stillMove(e){
+  var vv=window.visualViewport;
+  if(!_scrollHeld||!_still||!e.cancelable||e.touches.length!==1||vv&&vv.scale>1.05)return;   // two fingers, or zoomed in: theirs to move
+  var t=e.touches[0];if(!_stillCan(e.target,t.clientX-_still.x,t.clientY-_still.y))e.preventDefault();
+}
+function _stillCan(el,dx,dy){
+  var ax=Math.abs(dx),ay=Math.abs(dy),sure=Math.max(ax,ay)>3,across=!sure||ax>ay/2,along=!sure||ay>ax/2;
+  if(across&&ax>=ay&&el.matches&&el.matches("input,textarea"))return true;   // the cursor, a slider
+  var doc=el.ownerDocument,kb=document.documentElement.classList.contains("kb");
+  for(var p=el;p&&p!==document.body;p=p.parentElement){
+    var root=doc!==document&&p===doc.scrollingElement,cs=getComputedStyle(p),y=p.scrollHeight-p.clientHeight,x=p.scrollWidth-p.clientWidth;
+    if(along&&y>1&&(root||/auto|scroll/.test(cs.overflowY))&&(!sure||(dy>0?p.scrollTop>0:p.scrollTop<y-1)||!kb))return true;
+    if(across&&x>1&&(root||/auto|scroll/.test(cs.overflowX))&&(!sure||(dx>0?p.scrollLeft>0:p.scrollLeft<x-1)||!kb))return true;
+  }
+  return false;
+}
+document.addEventListener("touchstart",_stillStart,{passive:true,capture:true});
+// still:end
 // keyboard:start
 // ===== Making room for the phone's keyboard =====
 //
@@ -9993,6 +10024,8 @@ function openCmp(f1,f2){
   _cmpDrop();
   fr.className="cmp-frame";fr.title=f1.n+" vs "+f2.n;fr.allowFullscreen=true;
   fr.src="lab.html?sheet#matchup="+encodeURIComponent(f1.n)+"|"+encodeURIComponent(f2.n);
+  // Its own page, so its own fingers: the same stillness under them.
+  fr.onload=function(){try{var d=fr.contentDocument;d.addEventListener("touchstart",_stillStart,{passive:true});d.addEventListener("touchmove",_stillMove,{passive:false});}catch(e){}};
   box.appendChild(fr);
   document.getElementById("cmpBg").classList.add("open");
   lockScroll();
