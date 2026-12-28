@@ -2469,6 +2469,10 @@ body.tv-on .tabbar{display:none}
 .nm-btn:hover{opacity:.88}
 .nm-btn:disabled{opacity:.5;cursor:not-allowed}
 .nm-err{color:#ff5555;font-size:12px;text-align:center;margin:-4px 0 10px;display:none}
+/* The name box's line is always there, so the button under it never moves. */
+#nmErr{display:flex;align-items:center;justify-content:center;gap:4px;height:30px;font-size:13px;color:var(--muted)}
+#nmErr.ok{color:var(--green)}#nmErr.bad{color:#ff5555}
+#nmErr button{border:0;background:none;color:var(--text);font:700 13px var(--font-body);padding:14px 6px;margin:-8px 0;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .credits-box{max-width:360px;max-height:80vh;overflow:auto}
 .credits-sub{color:var(--muted);font-size:12.5px}
 .credits-row{padding:8px 0;border-top:1px solid var(--border)}
@@ -3508,8 +3512,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <button type="button" class="nm-emoji-btn" data-e="💯" aria-label="hundred points" aria-pressed="false" onclick="selectEmoji(this)">💯</button>
       <button type="button" class="nm-emoji-btn" data-e="🛡️" aria-label="shield" aria-pressed="false" onclick="selectEmoji(this)">🛡️</button>
     </div>
-    <input class="nm-input" id="nmInput" type="text" placeholder="Your name" maxlength="20" aria-label="Your display name" autocomplete="nickname" oninput="document.getElementById('nmErr').style.display='none'">
-    <div class="nm-err" id="nmErr"></div>
+    <input class="nm-input" id="nmInput" type="text" placeholder="Your name" maxlength="20" aria-label="Your display name" autocomplete="nickname" autocorrect="off" spellcheck="false" aria-describedby="nmErr" oninput="nameTyped()">
+    <div class="nm-err on" id="nmErr" role="status"></div>
     <button class="nm-btn" id="nmBtn" onclick="saveName()">Let's go</button>
     <button class="nm-del-link" id="nmSigninLink" onclick="closeNameModal();openAcct()">Played before? Sign in with email</button>
     <button class="nm-del-link" id="nmDelBtn" onclick="confirmDeleteAccount()" style="display:none">Delete my account</button>
@@ -4124,6 +4128,7 @@ try{
 var _authReady=_ensureAuth().catch(function(){var id=null;try{id=localStorage.getItem("ufc_uid");}catch(e){}if(!id){id=(typeof crypto!=="undefined"&&crypto.randomUUID)?crypto.randomUUID():"u"+Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("ufc_uid",id);}catch(e){}}USER_ID=id;_sbToken=null;return USER_ID;});
 _authReady.then(function(){if(_hashSignIn&&typeof _postSignIn==="function")_postSignIn(_hashPrevId,null);});
 _authReady.then(function(){if(!_hashSignIn&&typeof _checkTerms==="function")_checkTerms();});
+_authReady.then(function(){if(!_hashSignIn&&typeof _nameSettle==="function")_nameSettle();});
 _authReady.then(function(){if(!_hashSignIn&&typeof _otpResume==="function")setTimeout(_otpResume,400);});
 var VAPID_PUBLIC_KEY="BDsk51TS3jHISYUwDIyiAayIq5-W1U8RqZsBdAbIZ45aKurpDIwIsCjImxF8g5zUQnIhn2kIIWTYf6BbNA_swGU";
 var userEmoji="🥊";
@@ -7547,8 +7552,7 @@ function closeNameModal(){
   document.getElementById("nmBg").classList.remove("open");unlockScroll();
   document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display="";
   window._pp=null;
-  document.getElementById("nmInput").value="";
-  document.getElementById("nmErr").style.display="none";
+  document.getElementById("nmInput").value="";clearTimeout(_nameT);_nameN++;
   if(window._nmEditMode){
     window._nmEditMode=false;
     document.querySelector(".nm-box h3").textContent="What should we call you?";
@@ -7581,12 +7585,12 @@ function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName){cb();return;
   document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display=_sessEmail()?"none":"";
   // Pre-select current emoji if set
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
+  _nameSay("",NAME_HINT);
   document.getElementById("nmBg").classList.add("open");document.getElementById("nmInput").focus();window._pp=cb;}
 function openEditName(){
   var namePart=userName?splitNick(userName).name:"";
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
-  document.getElementById("nmInput").value=namePart;
-  document.getElementById("nmErr").style.display="none";
+  document.getElementById("nmInput").value=namePart;_nameSay("",NAME_HINT);
   document.querySelector(".nm-box h3").textContent="Edit Your Profile";
   document.querySelector(".nm-box p").textContent="Update your avatar or name.";
   document.getElementById("nmBtn").textContent="Save changes";
@@ -7640,61 +7644,32 @@ function deleteAccount(){
 }
 function selectEmoji(btn){document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.remove("selected");b.setAttribute("aria-pressed","false");});btn.classList.add("selected");btn.setAttribute("aria-pressed","true");}
 function saveName(){
-  var v=document.getElementById("nmInput").value.trim().replace(/[<>]/g,"");if(!v)return;
-  if(typeof textObjectionable==="function"&&textObjectionable(v)){var tfErr=document.getElementById("nmErr");tfErr.textContent=TF_MSG;tfErr.style.display="block";return;}
+  // An older name can have a space in it: left as it was, it's still theirs.
+  var v=document.getElementById("nmInput").value.trim(),had=userName?splitNick(userName).name:"";
+  if(v!==had)v=v.replace(/\s+/g,"_");
+  if(!v)return;
   var selBtn=document.querySelector(".nm-emoji-btn.selected");
   var emoji=selBtn?selBtn.dataset.e:"🥊";
-  var errEl=document.getElementById("nmErr");var btn=document.getElementById("nmBtn");
-  var _btnLabel=window._nmEditMode?"Save changes":"Let's go";
-  // In edit mode, if the name text hasn't changed (only emoji changed), skip the uniqueness check
-  var currentNamePart=userName?splitNick(userName).name:"";
-  if(window._nmEditMode&&v===currentNamePart){_commitName(emoji,v);return;}
-  // Names previously used on this device are always reclaimable — renaming strands
-  // the old name on rows from other devices/old IDs, and you shouldn't be locked
-  // out of your own former name by your own ghost rows.
-  var prevNames=[];try{prevNames=JSON.parse(localStorage.getItem("ufc_prev_names")||"[]");}catch(e){}
-  if(prevNames.indexOf(v.toLowerCase())>=0){_commitName(emoji,v);return;}
-  errEl.style.display="none";btn.disabled=true;btn.textContent="Checking…";
-  // Only block when that name is actively playing — i.e. has picks on a
-  // current/upcoming event. Abandoned identities (ghost rows under old IDs,
-  // historical events only) don't reserve the name forever.
-  var cutoff=new Date(Date.now()-2*DAY_MS).toISOString().slice(0,10);
-  var hdr={apikey:SUPABASE_ANON,Authorization:_authBearer(),"Content-Type":"application/json"};
-  // Other players' picks on the current card are hidden until each bout locks
-  // (0017), so the server answers the yes/no itself (nickname_taken). The old
-  // read is the fallback for a database without that function yet.
-  fetch(SUPABASE_URL+"/rest/v1/rpc/nickname_taken",{method:"POST",headers:hdr,body:JSON.stringify({p_name:v,p_since:cutoff})})
-  .then(function(r){
-    if(r.ok)return r.json().then(function(t){return t===true;});
-    return fetch(SUPABASE_URL+"/rest/v1/picks?select=event_date&nickname=ilike."+encodeURIComponent("% "+v)+"&user_id=neq."+encodeURIComponent(USER_ID)+"&limit=200",{headers:hdr})
-      .then(function(r2){return r2.ok?r2.json():[];})
-      .then(function(rows){return Array.isArray(rows)&&rows.some(function(p){return (p.event_date||"")>=cutoff;});});
-  }).then(function(active){
-    btn.disabled=false;btn.textContent=_btnLabel;
-    if(active){
-      errEl.textContent="That name is taken. Pick another.";errEl.style.display="block";
-      return;
-    }
-    _commitName(emoji,v);
+  // Only the emoji changed: the name is already theirs.
+  if(window._nmEditMode&&v===had){_commitName(emoji,v);return;}
+  if(textObjectionable(v)){_nameNo({why:"words"});return;}
+  var btn=document.getElementById("nmBtn"),label=btn.textContent;
+  clearTimeout(_nameT);var n=++_nameN;
+  btn.disabled=true;btn.textContent="Checking…";
+  _nameAsk(true,v).then(function(r){
+    btn.disabled=false;btn.textContent=label;
+    if(n!==_nameN)return;                       // closed, or typed on, while it was asked
+    if(r.why)_nameNo(r);else _commitName(emoji,r.name||v);
   }).catch(function(){
-    btn.disabled=false;btn.textContent=_btnLabel;
-    _commitName(emoji,v); // allow on network error rather than blocking
+    btn.disabled=false;btn.textContent=label;
+    if(n===_nameN)_nameSay("bad","Couldn't check that name. Try again in a moment.");
   });
 }
 function _commitName(emoji,v){
   var wasEdit=window._nmEditMode;
-  // Remember the outgoing name so it can be reclaimed later on this device
-  var oldBase=userName?_lbBaseName(userName):"";
-  if(oldBase&&oldBase!==v.toLowerCase()){
-    try{
-      var pn=JSON.parse(localStorage.getItem("ufc_prev_names")||"[]");
-      if(pn.indexOf(oldBase)<0){pn.push(oldBase);localStorage.setItem("ufc_prev_names",JSON.stringify(pn));}
-    }catch(e){}
-  }
   userEmoji=emoji;
   try{localStorage.setItem("ufc_emoji",userEmoji);}catch(e){}
-  userName=userEmoji+" "+v;
-  try{localStorage.setItem("ufc_name",userName);}catch(e){}if(typeof _syncProfile==="function")_syncProfile();
+  _setNick(userEmoji,v);
   window._nmEditMode=false;
   if(wasEdit){
     document.querySelector(".nm-box h3").textContent="What should we call you?";
@@ -8022,8 +7997,10 @@ function _postSignIn(prevId,email){
     // Every completed sign-in (code or magic link) passed the Terms tick in
     // acctSend before its email went out, so record it here, once, for both.
     _termsNeeded=false;_recordTerms();
-    if(window._pp&&userName){window._pp();window._pp=null;}
+    // The tapped pick waits for the name, so it carries the one the account holds.
+    if(window._pp&&userName)_nameSettle().then(function(){var pp=window._pp;window._pp=null;if(pp)pp();});
     else if(window._pp)checkName(window._pp);   // a new account names itself, then the tapped pick lands
+    else _nameSettle();
     syncAllPicks();           // merge this device's local picks into the signed-in identity
     // ...and bring that identity's own picks down, which nothing else does.
     // Re-armed because the boot restore already ran under the PREVIOUS identity
@@ -8051,13 +8028,13 @@ function _postSignIn(prevId,email){
     // Signed into a different identity: restore its name + avatar from its picks
     fetch(SUPABASE_URL+"/rest/v1/picks?select=nickname&user_id=eq."+encodeURIComponent(USER_ID)+"&order=updated_at.desc&limit=1",{headers:{apikey:SUPABASE_ANON,Authorization:_authBearer()}})
       .then(function(r){return r.ok?r.json():[];})
-      .then(function(rows){
-        if(rows&&rows[0]&&rows[0].nickname){
-          userName=rows[0].nickname;newbie=false;
-          try{localStorage.setItem("ufc_name",userName);}catch(e){}if(typeof _syncProfile==="function")_syncProfile();
-          var _e=splitNick(userName).emoji;
-          if(_e){userEmoji=_e;try{localStorage.setItem("ufc_emoji",userEmoji);}catch(e){}}
-        }
+      .then(function(rows){return _heldName().then(function(held){
+        // The picks say which emoji; the account says which name.
+        var last=splitNick(rows&&rows[0]&&rows[0].nickname);
+        if(last.emoji){userEmoji=last.emoji;try{localStorage.setItem("ufc_emoji",userEmoji);}catch(e){}}
+        if(held||last.name){_setNick(userEmoji,held||last.name);newbie=false;}
+      });})
+      .then(function(){
         if(typeof render==="function")render();
         finish();
       }).catch(finish);
@@ -23685,6 +23662,93 @@ function textObjectionable(t){
 // A refusal from the database's filter (0039), however the RPC wrapped it.
 function tfRefused(e){return /objectionable text/i.test(String((e&&(e.message||e.hint||e))||""));}
 // text-filter:end
+// names:start
+// One name per account (supabase/migrations/0050_player_names.sql). The
+// database decides; this copy of its rules answers before the network does.
+// check:usernames holds the two to the same answers.
+var NAME_HINT="3 to 20 letters, numbers, . _ or -";
+var NAME_WHY={short:"Use at least 3 characters.",long:"Keep it to 20 characters.",chars:"Use letters, numbers, . _ or -",
+  reserved:"That name is reserved. Try another.",taken:"That name is taken.",words:TF_MSG};
+function nameProblem(n){
+  if(!/^[A-Za-z0-9._-]*$/.test(n))return"chars";
+  if(n.length<3)return"short";
+  if(n.length>20)return"long";
+  if(!/[A-Za-z0-9]/.test(n))return"chars";
+  var q=n.toLowerCase().replace(/[013457]/g,function(c){return"oieast"["013457".indexOf(c)];}).replace(/[^a-z]/g,"");
+  if(/(^|[^b])admin|moderator|fightbot|calledit|official/.test(q)||
+    /^(mods?|support|staff|system|help|helpdesk|root|owner|security|team|bot|apple|ufc|pfl|rizin|everyone|nobody|you|guest|null|undefined)$/.test(q))return"reserved";
+  if(textObjectionable(n)||textObjectionable(n.replace(/[._-]+/g,"")))return"words";
+  return null;
+}
+// check only answers; claim takes the name for this account (a guest holds none).
+function _nameAsk(claim,n){
+  claim=claim&&!!_sessEmail();
+  return _authReady.then(claim?_accountToken:function(){}).then(function(){
+    return fetch(SUPABASE_URL+"/rest/v1/rpc/"+(claim?"claim_name":"check_name"),{method:"POST",headers:_sbHeaders(),body:JSON.stringify({p_name:n})});
+  }).then(function(r){if(!r.ok)throw new Error("name "+r.status);return r.json();})
+    .then(function(j){if(!j||typeof j!=="object")throw new Error("name");return j;});
+}
+// The line under the box: the rules, then yes or why not, with a free name to tap.
+function _nameSay(kind,text,offer){
+  var el=document.getElementById("nmErr");
+  el.className="nm-err on "+kind;el.textContent=text;
+  if(!offer)return;
+  var b=document.createElement("button");b.type="button";b.textContent="Use "+offer;
+  b.addEventListener("click",function(){document.getElementById("nmInput").value=offer;nameTyped();});
+  el.appendChild(b);
+}
+function _nameNo(r){_nameSay("bad",NAME_WHY[r.why]||NAME_WHY.chars,(r.why==="taken"||r.why==="chars")&&r["try"]);}
+var _nameT=0,_nameN=0;
+function nameTyped(){
+  var inp=document.getElementById("nmInput"),raw=inp.value,at=inp.selectionStart;
+  // A space becomes an underscore; one still at the end may only be the keyboard's.
+  var v=raw.replace(/^\s+/,"").replace(/\s+(?=\S)/g,"_");
+  if(v!==raw){inp.value=v;try{inp.setSelectionRange(at-raw.length+v.length,at-raw.length+v.length);}catch(e){}}
+  v=v.trim();
+  clearTimeout(_nameT);var n=++_nameN;
+  if(!v||(window._nmEditMode&&userName&&v===splitNick(userName).name)){_nameSay("",NAME_HINT);return;}
+  var why=nameProblem(v);
+  if(why&&why!=="short")_nameNo({why:why});else _nameSay("",why?NAME_HINT:"Checking…");
+  _nameT=setTimeout(function(){
+    _nameAsk(false,v).then(function(r){
+      if(n!==_nameN)return;
+      if(!r.why)_nameSay("ok","✓ "+v+" is available");
+      else if(r.why!=="short")_nameNo(r);
+    }).catch(function(){if(n===_nameN&&!why)_nameSay("",NAME_HINT);});
+  },350);
+}
+// The name this account holds: null when it has none, undefined when the
+// question didn't get through.
+function _heldName(){
+  if(!_sbToken||!_sessEmail())return Promise.resolve(undefined);
+  return fetch(SUPABASE_URL+"/rest/v1/player_names?select=name&user_id=eq."+encodeURIComponent(USER_ID),{headers:_sbHeaders()})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(rows){return Array.isArray(rows)?(rows[0]&&rows[0].name)||null:undefined;}).catch(function(){return undefined;});
+}
+function _setNick(emoji,name){
+  userName=emoji+" "+name;
+  try{localStorage.setItem("ufc_name",userName);}catch(e){}
+  if(typeof _syncProfile==="function")_syncProfile();
+}
+// A signed-in phone goes by the name its account holds. One that holds none yet
+// takes the name this phone was using, or the nearest free one, and says so.
+function _nameSettle(){
+  var me=USER_ID;
+  return _heldName().then(function(held){
+    if(held===undefined||!userName||USER_ID!==me)return;
+    var sp=splitNick(userName);
+    if(held){if(held!==sp.name)_setNick(sp.emoji||userEmoji,held);return;}
+    return _nameAsk(true,sp.name).then(function(r){
+      if(!r.why||!r["try"])return r;
+      return _nameAsk(true,r["try"]).then(function(r2){
+        if(r2.why||USER_ID!==me)return r2;
+        _setNick(sp.emoji||userEmoji,r2.name);
+        toast(r.why==="taken"?sp.name+" is taken, so you're "+r2.name+". Change it in Profile.":"Your name is now "+r2.name+". Change it in Profile.");
+      });
+    });
+  }).catch(function(){});
+}
+// names:end
 // safety:start
 // Report and block (supabase/migrations/0013_safety.sql). Roasts, challenges,
 // nudges and nicknames are other people's words on your phone, so anything
