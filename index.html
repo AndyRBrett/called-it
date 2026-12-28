@@ -1633,6 +1633,8 @@ body.sport-other .ps-all{display:none}
 .cd-first em{flex:none;font:700 15px var(--font-body);background:var(--red);color:var(--on-accent);border-radius:11px;padding:12px 16px}
 .cd-first.done em{background:var(--btn-bg);color:var(--text)}
 .odds-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.odds-note{margin:0;padding:12px 16px;border-bottom:1px solid var(--border);font:400 13px/1.4 var(--font-body);color:var(--muted2)}
+.fn-no-odds{margin:0;text-align:center;font:400 13px/1.4 var(--font-body);color:var(--muted2)}
 .odds-side{display:flex;flex-direction:column;gap:2px}
 .odds-side.osr{align-items:flex-end;justify-self:end}
 .odds-nm{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:500}
@@ -4918,9 +4920,9 @@ function renderParlayBuilder(ev){
   mine.onclick=function(){usePlMyPicks(ev);};
   head.appendChild(mine);
   host.appendChild(head);
-  if(!bouts.length){
+  if(bouts.length<2){
     var none=document.createElement("div");none.className="pl-empty";
-    none.textContent="No fights with odds left on this card to build with.";
+    none.textContent=bouts.length?"Only one fight here has odds right now. It takes two to build one.":"No fights here have odds right now. It takes two to build one.";
     host.appendChild(none);return;
   }
   var sel=_plPicks[_plKey(ev)]||{};
@@ -9086,7 +9088,7 @@ function _fnInfo(f){
     }
     row.appendChild(side(1));row.appendChild(ctr);row.appendChild(side(2));
     box.appendChild(row);
-  }
+  }else if(fnEv&&!f.winner&&!fightLocked(fnEv,f))box.appendChild(mk("p","fn-no-odds","Odds not out yet"));
   var qr=quickRead(f);if(qr)tbox.appendChild(mk("p","fn-read",qr));
   var tape=mk("div","fnl-tape"),rows=_tapeRows(f,{odds:!hasOdds,model:true,age:true,form:true});
   if(rows.length){
@@ -11311,6 +11313,18 @@ function sgAttach(body,f,ev){
 }
 // sim-guess:end
 
+// Fights that have no odds say so, or the gap reads as a bug. UFC lines arrive one
+// fight at a time, so those are still to come; the other promotions' feed may
+// never have any, so that promises nothing and says what it costs: no odds, no
+// underdog bonus. One line a card, from the fights still open.
+function hasLine(o){return !!o&&typeof o.f1==="number"&&typeof o.f2==="number";}
+function oddsSay(lines,ufc){
+  var t=lines.length,n=lines.filter(hasLine).length;
+  if(!t||n===t)return "";
+  if(!ufc)return n?"Odds are out for "+n+" of "+t+" fights. The rest have no underdog bonus.":"No odds for this card, so no underdog bonus.";
+  return n?"Odds are out for "+n+" of "+t+" fights so far.":"Odds aren't out yet. They usually come closer to the card.";
+}
+function _oddsNote(lines,ufc){var t=oddsSay(lines,ufc);return t?_spEl("p","odds-note",t):null;}
 // The moneyline row (odds, ▲/▼ movement against `po`, the opening line, and what
 // a correct call on each dog is worth). Shared by the UFC rows and the other
 // promotions' rows so the two can't drift apart.
@@ -12591,6 +12605,8 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var prelims=ev.fights.filter(function(f){return f.lbl==="Prelim"||f.lbl==="Early Prelim";});
   var totalExtra=mainCard.length+prelims.length;
   var mainFight=ev.fights[0],coFight=ev.fights[1];
+  var noOdds=_oddsNote(ev.fights.filter(function(f){return !f.winner&&!fightLocked(ev,f);}).map(function(f){return f.odds;}),true);
+  if(noOdds)fw.appendChild(noOdds);
   // A weight-class filter (or a search) shows only the bouts that match, in
   // card order and straight on the card: hiding the rest behind "N more
   // fights" would leave a filtered card looking empty.
@@ -21712,6 +21728,8 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   var poly=document.createElementNS("http://www.w3.org/2000/svg","polyline");poly.setAttribute("points","6 9 12 15 18 9");svg.appendChild(poly);colBtn.appendChild(svg);band.appendChild(colBtn);
   frag.appendChild(band);
   var fw=_spEl("div","fights-wrap");
+  var noOdds=_oddsNote(ev.bouts.filter(function(b){return !b.winner&&!sportLocked(ev,b);}).map(sportOdds),false);
+  if(noOdds)fw.appendChild(noOdds);
   ev.bouts.slice(0,2).forEach(function(b,bi){fw.appendChild(sportFightRow(promo,ev,b,bi));});
   var rest=ev.bouts.slice(2);
   if(rest.length){
@@ -21912,7 +21930,8 @@ function spDraw(focus){
 }
 function _spExtras(ev,b,mine,meta,shut,lockOn){
   var box=document.getElementById("sp-extras"),promo=_sp.promo;box.textContent="";
-  if(!mine||shut)return;
+  if(shut)return;
+  if(!mine){if(!sportOdds(b))box.appendChild(_spEl("p","fn-no-odds","No odds for this fight, so no underdog bonus"));return;}
   var mr=_spEl("div","fn-ex-row");mr.setAttribute("role","group");mr.setAttribute("aria-label","Method of victory");mr.appendChild(_spEl("span","fn-ex-lbl","How:"));
   SPORT_METHODS.forEach(function(m){
     var x=_spEl("button","fn-ex-btn"+(meta.m===m?" on":""),m);x.type="button";x.setAttribute("aria-pressed",meta.m===m?"true":"false");
