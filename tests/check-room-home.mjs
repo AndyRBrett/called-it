@@ -105,6 +105,17 @@ try {
     check("…and the same gap above it", g.gaps.every((x) => x === 12), g.gaps.join(" "));
     check("…the first ring starts where the room's name does" + (width >= 375 ? ", and five players plus Invite fit without scrolling" : ", and the row rests on a whole ring"), g.ring < .6 && (width >= 375 ? g.spill <= 0 : /mandatory/.test(g.snap)), JSON.stringify(g));
   }
+  // A card of another promotion that closes before the next UFC one leads the page.
+  const first = await page.evaluate(() => {
+    const keep = [_sportFeed, SPORT, currentEvent], day = new Date(Date.now() + 2 * DAY_MS + 6e6).toISOString().slice(0, 10), went = [], open = openSportPick;
+    SPORT = "ufc"; _sportFeed = { promotions: [{ id: "rizin", name: "RIZIN" }], events: [{ promotion: "rizin", date: day, name: "Super Card", bouts: [{ a: "Ana Cruz", b: "Eve Park" }, { a: "Rosa Vega", b: "Mia Stone" }] }] };
+    currentEvent = () => ({ date: "2099-01-01", fights: [{}] }); openSportPick = (id, ev, at) => went.push([id, ev.name, at].join());
+    const b = document.getElementById("cdOther"), say = () => { _syncSooner(); return [b.hidden, b.innerText.replace(/\s+/g, " "), b.nextElementSibling.id]; }, out = [say()];
+    const k = _sportFeed.events[0].bouts.map((x) => sportKey("rizin", day, x.a, x.b)); _sportPicks[k[0]] = "Ana Cruz"; out.push(say()); _sportPicks[k[1]] = "Mia Stone"; out.push(say());
+    b.click(); const sport = SPORT; _sportPicks = Object.fromEntries(Object.entries(_sportPicks).filter(([x]) => !k.includes(x))); [_sportFeed, SPORT, currentEvent] = keep; openSportPick = open; renderSportBar(); renderSportView();
+    return { out, went, sport };
+  });
+  check("a card that closes first leads the home page, says how long and how many, and opens its picks", !first.out[0][0] && first.out[0][2] === "cd-wrap" && /^SUPER CARD Closes in \d.* · 0 of 2 picked Pick now$/i.test(first.out[0][1]) && /1 of 2 picked Finish/.test(first.out[1][1]) && /all 2 picked See picks/.test(first.out[2][1]) && first.went.join() === "rizin,Super Card,pick" && first.sport === "rizin", JSON.stringify(first));
   // Sections come and go: a new or signed-out player has no room, no activity
   // and no My Picks, and the gaps have to hold without them.
   const bare = await page.evaluate(() => {

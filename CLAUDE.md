@@ -2158,6 +2158,9 @@ follows the same circle, and a challenge can be sent only by an email account to
 a roommate. `send-push` keeps every social push inside `circleOf` (pick alerts
 used to go to every subscriber there is). Rules that follow:
 
+- **The room games don't wait for a room to be chosen.** Bold calls, survivor and
+  the races between rounds play in `_gameRoom()`: the room picked on League, else
+  the biggest. Only the board, the belt and the crowd meter follow `_curRoom()`.
 - **No room = just you.** The board with no room selected is **All friends**
   (it was Everyone): every roommate, whatever the room. `boardPrivateEl` explains
   an empty one and offers the room sheet or the sign-in.

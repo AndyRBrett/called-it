@@ -9399,7 +9399,7 @@ function _fnDoneDraw(focus){
   }
   if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
   var crew=_gameRoom();
-  if(crew&&crew.members.length>1&&_chalNextEv())row("⚔️","Challenge a friend","Set the stakes",function(){closeFN();openChallengeInbox();});
+  if(crew&&(crew.members||[]).length>1&&_chalNextEv())row("⚔️","Challenge a friend","Set the stakes",function(){closeFN();openChallengeInbox();});
   if(!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
   // One main button: the picks still to make while there are any, then sharing.
   var share=function(){openShare(fnEv);},cta=mk("button","cd-cta",s.open?"Finish your picks":"Share my card");cta.type="button";
@@ -11849,6 +11849,10 @@ var WHATS_NEW=[
     desc:"Tap any fighter: who they face next is at the top with a button to pick them, and how they win and how they lose sit side by side."}
   ,{id:"2026-12-29-the-tally",emoji:"⚔️",title:"The challenge tally",
     desc:"⚔️ Challenges now counts how often each of you was challenged, accepted, spun the wheel and did the punishment, this season and all year. Lost one? It stays on your list until you tap I did it."}
+  ,{id:"2026-12-30-finish-line",emoji:"🎯",title:"One place to finish your card",
+    desc:"Done picking? Your bold call, survivor pick and a challenge for a friend now wait on the same screen. No need to choose a room first."}
+  ,{id:"2026-12-30-your-name",emoji:"🪪",title:"Your name is yours",
+    desc:"No two players can have the same name anymore. Type a new one in ✏️ Profile and it says right away if it's free."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
