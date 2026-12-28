@@ -26137,11 +26137,11 @@ function checkChallengeInbox(force){
 sportsBoot();
 // Blocks: adopt the server's list (and send up any made offline).
 syncBlocks();
+_pickLink();      // #pick: Fight Lab sent them to a fight
 // Rooms read ?join= before the tap router below rewrites the URL.
 _invitesBoot();   // before the tap router below rewrites the URL, like ?join=
 _tvBoot();        // ?tv=1: tonight's card in TV party mode
 _roomsBoot();
-_pickLink();      // #pick: Fight Lab sent them to a fight
 (function(){
   var params=new URLSearchParams(window.location.search);
   var pTrash=params.get('trash'),pFrom=params.get('from'),pInbox=params.get('inbox');
