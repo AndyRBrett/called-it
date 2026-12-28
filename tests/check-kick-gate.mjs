@@ -38,14 +38,14 @@ const src = readFileSync(SRC, "utf8");
 const stub = `
 globalThis.Deno = { env: { get: () => undefined }, serve: () => {} };
 `;
-const { code } = await transform(stub + src + "\nexport { cardStatus, extraLive };", {
+const { code } = await transform(stub + src + "\nexport { cardStatus, extraLive, extraSoon };", {
   loader: "ts",
   format: "esm",
 });
 // A data: URL has no base to resolve ../_shared/ against, so point those imports at the files.
 const linkShared = (js) => js.replace(/from "\.\.\/_shared\/([\w-]+\.js)"/g,
   (_m, f) => `from "${pathToFileURL(join(ROOT, "supabase/functions/_shared", f)).href}"`);
-const { cardStatus, extraLive } = await import(
+const { cardStatus, extraLive, extraSoon } = await import(
   "data:text/javascript;base64," + Buffer.from(linkShared(code)).toString("base64")
 );
 
@@ -132,12 +132,20 @@ ok("a feed card two days gone is not live", extraLive(feed(ymd(Date.now() - 2 * 
 ok("an unreadable feed is not live (data.js's gate is the one that fails open)",
    extraLive(null) === null && extraLive({}) === null && extraLive({ events: "x" }) === null &&
    extraLive({ events: [null, { date: today, bouts: "x" }] }) === null);
+// A draw or no contest has a method and no winner: over, not live.
+const nc = (m) => ({ events: [{ name: "NYE", date: today, bouts: [{ a: "A", b: "B", winner: "A" }, { a: "C", b: "D", winner: "", method: m }] }] });
+ok("a draw or no contest doesn't keep a card live", extraLive(nc("NC")) === null && extraLive(nc("Draw")) === null && extraLive(nc("")) !== null);
+// RIZIN's New Year's Eve card sat in a gap between UFC cards with only the
+// daily schedule behind it, so a called-off fight could outlast its pick lock.
+ok("a feed card inside fight week is seen, with its distance", extraSoon(feed(plus(3), ["", ""]))?.daysOut === 3);
+ok("one further out, over or unreadable isn't", extraSoon(feed(plus(8), ["", ""])) === null && extraSoon(feed(plus(3), ["A0", "B1"])) === null && extraSoon(null) === null && extraSoon({ events: [{ date: "soon", bouts: [{}] }] }) === null);
 // The feed only adds dispatches: it is read only when data.js says not live,
-// and it can only set live.
+// it can set live, and it can lift an idle week to the hourly fight-week pace.
 const extraBranch = src.slice(src.indexOf('if (gate.mode !== "live")'), src.indexOf("if (!force && gate.mode === \"idle\")"));
-ok("the feed is consulted only when data.js isn't already live, and can only set live",
-   extraBranch.length > 0 && extraBranch.length < 800 &&
-   /extraLive\(/.test(extraBranch) && !/mode:\s*"(idle|fight-week)"/.test(extraBranch));
+ok("the feed is consulted only when data.js isn't already live, and only ever adds",
+   extraBranch.length > 0 && extraBranch.length < 1000 &&
+   /extraLive\(/.test(extraBranch) && !/mode:\s*"idle"/.test(extraBranch) &&
+   /else if \(gate\.mode === "idle" && soon\) gate = \{ mode: "fight-week"/.test(extraBranch));
 
 // --- force takes its own credential -----------------------------------------
 //
