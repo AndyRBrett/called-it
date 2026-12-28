@@ -330,6 +330,8 @@ if(!_css&&_t!=="octagon"){document.documentElement.style.visibility="hidden";
 <script src="data.js"></script>
 <!-- FIGHTER_STATS, split from data.js; wins over data.js's own copy while one exists. -->
 <script src="fighter-stats.js"></script>
+<!-- Spoiler-free mode: the app's own switch, so a card hidden there is hidden here. -->
+<script src="spoiler.js?v=2026-12-28-1"></script>
 <script src="lab/engine.js"></script>
 <script src="lab/analytics.js"></script>
 <script>
@@ -514,8 +516,8 @@ function load(){
     fetch("./kernel.js",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("kernel.js HTTP "+r.status);return r.text();}).then(function(t){L.kernelSrc=t;}),
     fetch("./scoring.js",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("scoring.js HTTP "+r.status);return r.text();}).then(function(t){L.scoring=t;}),
     getJSON("./odds-series.json").then(function(j){L.oddsRaw=j;L.odds=FL.oddsIndex(j);}).catch(function(e){console.warn("odds: "+e.message);L.errors.push("Couldn't load the odds history, so line moves are missing.");L.odds=FL.oddsIndex(null);}),
-    getJSON("./intel.json").then(function(j){L.intel=j;}).catch(function(){L.intel=null;}),
-    getJSON("./events-extra.json").then(function(j){L.feed=j;}).catch(function(){L.feed=null;})
+    getJSON("./intel.json").then(function(j){L.intel=Spoiler.intel(j);}).catch(function(){L.intel=null;}),
+    getJSON("./events-extra.json").then(function(j){L.feed=Spoiler.feed(j);}).catch(function(){L.feed=null;})
   ];
   // Slow picks don't hold up the tabs that need none: after PICKS_WAIT_MS the
   // Lab opens without them and redraws when they land.
@@ -1556,7 +1558,7 @@ function viewParty(root){
 function refreshLive(){
   if(L.tab!=="party"){clearInterval(L.partyTimer);L.partyTimer=null;return;}
   var s=document.createElement("script");s.src="data.js?t="+Date.now();
-  s.onload=function(){s.remove();fetchPicks().then(setRows).catch(function(){}).then(function(){buildEngine();if(L.tab==="party"){var y=scrollY;render();scrollTo(0,y);}});};
+  s.onload=function(){s.remove();Spoiler.apply(window);fetchPicks().then(setRows).catch(function(){}).then(function(){buildEngine();if(L.tab==="party"){var y=scrollY;render();scrollTo(0,y);}});};
   s.onerror=function(){s.remove();};
   document.body.appendChild(s);
 }

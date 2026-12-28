@@ -598,6 +598,23 @@ export async function optedOut(sb: string, h: Record<string, string>, kind: stri
   } catch (e) { console.error("notif_off read failed", e); return null; }
 }
 
+// Spoiler-free mode (0053): accounts keeping a card's results hidden until
+// they've watched it. While a card of theirs is under way or over and still
+// unwatched, nothing that could give it away reaches their phone: results,
+// "your night", and trash talk (which also waits in the app's inbox). Every
+// other kind goes out as always, "card starting" above all. A failed read
+// holds nobody: a result push is worth more than a guess at who hides them.
+const SPOILER_KINDS = new Set(["result", "roast"]);
+export async function heldForSpoilers(sb: string, h: Record<string, string>, kind: string | null): Promise<Set<string>> {
+  if (!kind || !SPOILER_KINDS.has(kind)) return new Set();
+  try {
+    const r = await fetch(`${sb}/rest/v1/rpc/spoiler_held`, { method: "POST", headers: { ...h, "Content-Type": "application/json" }, body: "{}" });
+    if (!r.ok) { console.error("spoiler_held read failed", r.status); return new Set(); }
+    const rows = await r.json();
+    return new Set((Array.isArray(rows) ? rows : []).filter((u): u is string => typeof u === "string" && !!u));
+  } catch (e) { console.error("spoiler_held read failed", e); return new Set(); }
+}
+
 async function alreadySent(sb: string, h: Record<string, string>, date: string, type: string): Promise<boolean> {
   const r = await fetch(`${sb}/rest/v1/notif_log?event_date=eq.${encodeURIComponent(date)}&type=eq.${encodeURIComponent(type)}&select=event_date`, { headers: h });
   const rows = await r.json().catch(() => null);
@@ -947,7 +964,9 @@ Deno.serve(async (req) => {
   // still lands in the in-app inbox below (the switch is about the phone
   // buzzing, not about what the app shows when opened).
   const kind = notifKind(body.type);
-  const off = kind ? await optedOut(SUPABASE_URL, sbHeaders, kind) : null;
+  const [optOff, held] = await Promise.all([
+    kind ? optedOut(SUPABASE_URL, sbHeaders, kind) : null, heldForSpoilers(SUPABASE_URL, sbHeaders, kind)]);
+  const off = held.size ? new Set([...(optOff ?? []), ...held]) : optOff;
   const pushSubs = off && off.size ? subs.filter((sub) => !(sub.user_id && off.has(sub.user_id))) : subs;
 
   // iPhones on the App Store build, by the same audience: the same targeting
