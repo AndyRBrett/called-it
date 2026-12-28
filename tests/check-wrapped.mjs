@@ -21,7 +21,7 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8") + "\n" + readFileSyn
 
 let failures = 0;
 const fail = (m) => { console.error("  ✗ " + m); failures++; };
-const check = (name, cond) => cond ? console.log("  ✓ " + name) : fail(name);
+const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : fail(name + (extra ? "\n      " + extra : ""));
 
 function block(name) {
   const a = html.indexOf(`// ${name}:start`), b = html.indexOf(`// ${name}:end`);
@@ -354,7 +354,7 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
     /return _commRows\|\|_lbRows/.test(fn("_wrRows")));
   // Share hands over an IMAGE. It's drawn when Wrapped opens so the share call
   // itself runs synchronously inside the tap — iOS drops the sheet otherwise.
-  check("the share image is drawn up front, when Wrapped opens", /_wrPrepareImage\(w\)/.test(ow));
+  check("the share image is drawn up front, when Wrapped opens", /_wrPrepareImage\(w\|\|pb\)/.test(ow));
   const sw = fn("shareWrapped");
   check("Share sends the card as a PNG file where files can be shared",
     /navigator\.canShare\(\{files:\[f\]\}\)/.test(sw) && /navigator\.share\(\{files:\[f\]/.test(sw));
@@ -375,82 +375,77 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   check("reachable from the leaderboard", /wrappedYear\(rows,/.test(fn("_lbDraw")) && /openWrapped\(\)/.test(fn("_lbDraw")));
 }
 
-// --- Room Playback: the whole board's year, from the same scorers ----------
+// --- The room's year: one page of Wrapped, from the same scorers ------------
 {
-  vm.runInContext(block("year-playback").replace(/function openPlayback\([\s\S]*$/, ""), ctx);
-  const pb = ctx.computeYearPlayback(rows, "2026");
+  vm.runInContext(block("room-year"), ctx);
+  const pb = ctx.computeRoomYear(rows, "2026");
   const board = ctx.boardStandings(ctx._recapBoardOrder(rows), { year: "2026" });
-  check("playback covers every player on the year's board, ranked as the board ranks them",
-    pb.players === 3 && pb.standings.every((s) => s.rank === boardRank(ctx._lbBaseName(s.name))) &&
+  check("the room's year covers every player on the year's board, ranked as the board ranks them",
+    pb.standings.length === 3 && pb.standings.every((s) => s.rank === boardRank(ctx._lbBaseName(s.name))) &&
     pb.standings.every((s) => s.pts === ctx.userPts(board.find((u) => u.nickname === s.name))));
-  check("last year's archived card is not one of the year's cards", pb.cards === 3 && pb.first.date === C1);
-  check("the perfect night is card 1, with Ann and Cat perfect and Bob not",
-    pb.perfect && pb.perfect.date === C1 && pb.perfect.who.length === 2 &&
-    pb.perfect.who.every((w) => /Ann|Cat/.test(w.name) && w.correct === w.total));
-  const belt = ctx.computeBeltLineage(rows), in26 = belt.reigns.filter((r) => r.date.startsWith("2026"));
-  check("belt changes are Title History's reigns begun this year, not last year's",
-    pb.beltChanges === in26.length && pb.belt.reduce((n, b) => n + b.n, 0) === in26.length &&
-    pb.endHolder === in26[in26.length - 1].name);
+  check("last year's archived card is not one of the year's cards", pb.cards === 3);
   check("the biggest upset is the longest line anyone called (Bob, D2 +400)",
     pb.upset.pick === "D2" && pb.upset.line === 400 && pb.upset.by.length === 1 && /Bob/.test(pb.upset.by[0]));
   const wraps = ["ann", "bob", "cat"].map((x) => wrap(rows, "2026", x));
   check("the best night and longest heater are the best of everyone's Wrapped",
     pb.best.card.pts === Math.max(...wraps.map((w) => w.bestCard ? w.bestCard.pts : 0)) &&
     pb.streak.n === Math.max(...wraps.map((w) => w.bestStreak)));
-  check("the year-end holder is the lineage's holder at year end, not the last reign begun",
-    pb.endHolder === ctx.computeBeltLineage(rows).holderName &&
-    ctx.computeYearPlayback(rows, "2025").endHolder === ctx.computeBeltLineage(rows.filter((r) => r.event_date < "2026")).holderName &&
-    /holderName/.test(fn("computeYearPlayback")));
+  check("the belt is the lineage's holder at year end",
+    pb.holder === ctx.computeBeltLineage(rows).holderName &&
+    ctx.computeRoomYear(rows, "2025").holder === ctx.computeBeltLineage(rows.filter((r) => r.event_date < "2026")).holderName);
+  const withIds = rows.map((r) => Object.assign({ user_id: r.nickname.replace(/^\S+\s+/, "").toLowerCase() }, r));
+  const room = ctx.computeRoomYear(withIds, "2026", ["ann", "cat"]);
+  check("in a room it counts only the room's members (board, belt and Wrapped)",
+    room.standings.length === 2 && room.standings.every((x) => !/Bob/.test(x.name)) && !room.upset.by.some((n) => /Bob/.test(n)) &&
+    room.standings.every((x) => x.rank === wrap(withIds.filter((r) => r.user_id !== "bob"), "2026", ctx._lbBaseName(x.name)).rank));
+  check("a room with no picks, or one player, has no page", ctx.computeRoomYear(withIds, "2026", ["nobody"]) === null && ctx.computeRoomYear(withIds, "2026", ["ann"]) === null);
+  check("no scored picks, no page", ctx.computeRoomYear(rows, "2024") === null && ctx.computeRoomYear([], "2026") === null);
   {
-    const withIds = rows.map((r) => Object.assign({ user_id: r.nickname.replace(/^\S+\s+/, "").toLowerCase() }, r));
-    const room = ctx.computeYearPlayback(withIds, "2026", ["ann", "cat"]);
-    check("in a room, playback counts only its members (board, belt and Wrapped)",
-      room.players === 2 && room.standings.every((x) => !/Bob/.test(x.name)) && !room.upset.by.some((n) => /Bob/.test(n)) &&
-      room.standings.every((x) => x.rank === wrap(withIds.filter((r) => r.user_id !== "bob"), "2026", ctx._lbBaseName(x.name)).rank));
-    check("a room with no picks has no playback", ctx.computeYearPlayback(withIds, "2026", ["nobody"]) === null);
-    check("openPlayback scopes to the selected room", /_curRoom\(\)/.test(fn("openPlayback")) && /room\.members/.test(fn("openPlayback")));
+    // Two players, all losses: no belt is ever won, no upset, no heater.
+    const lost = ctx.computeRoomYear([pick("Bob", C1, "A1", "B1", "B1"), pick("Cat", C1, "A1", "B1", "B1")], "2026");
+    check("no belt ever won: the page opens without a belt row", lost && lost.holder === null && !ctx.roomYearSlide(lost).rows.some((r) => /Belt|upset|heater/.test(r[0])));
   }
+  // Which room, whose challenges, and the page itself.
+  let cur = null, asked = null;
+  ctx.roomStripRoom = () => cur; ctx._challenges = [];
+  ctx.chalTally = (list, a, b) => { asked = [a, b]; return [{ key: "bob", name: "🥊 Bob", todo: [1, 2] }, { key: "ann", name: "🥊 Ann", todo: [] }, { key: "zed", name: "🥊 Zed", todo: [1] }]; };
+  const all = ctx.roomYearFor(withIds, "2026"); cur = { name: "Fight Club", members: ["ann", "bob"] };
+  const mine = ctx.roomYearFor(withIds, "2026"), sl = ctx.roomYearSlide(mine);
+  check("it's the room you're in, else everyone", all.standings.length === 3 && all.room === "" && mine.standings.length === 2 && mine.room === "Fight Club" && sl.big === "Fight Club" && /Everyone's 2026/.test(ctx.roomYearSlide(all).kicker));
+  check("challenges still to do are the year's, for players on the page only",
+    asked.join() === "2026-01-01,2026-12-31" && JSON.stringify(mine.owed) === '[{"name":"🥊 Bob","n":2}]' && sl.rows.some((r) => r[0] === "Challenges to do" && r[1] === "Bob 2"));
+  check("the podium is the board's top three and the rows never repeat it",
+    JSON.stringify(ctx.roomYearSlide(all).art.v.map((p) => p.name)) === JSON.stringify(pb.standings.slice(0, 3).map((p) => p.name)) && !sl.rows.some((r) => /^#[123] /.test(r[0])));
+  const big = ctx.roomYearSlide({ year: "2026", room: "R", standings: Array.from({ length: 12 }, (_, i) => ({ name: "P" + i, rank: i + 1, pts: 9, accuracy: 5 })), best: { name: "P1", card: { pts: 9 } }, upset: { pick: "X", line: 300, by: ["a", "b", "c", "d"] }, streak: { n: 5, who: ["a", "b"] }, holder: "P1", owed: Array.from({ length: 5 }, (_, i) => ({ name: "P" + i, n: 1 })) });
+  check("a big room still fits one page", big.rows.length === 8 && big.rows.every((r) => typeof r[0] === "string" && typeof r[1] === "string") && big.rows.some((r) => / & 3 more$/.test(r[1])), JSON.stringify(big.rows));
+  const d = (y, m) => new Date(y, m, 5);
+  check("in the menu in December and January, and January looks back at last year",
+    ctx.wrappedSeason(d(2026, 11)) === "2026" && ctx.wrappedSeason(d(2027, 0)) === "2026" && ctx.wrappedSeason(d(2027, 1)) === "" &&
+    /wrappedBtn[\s\S]{0,60}wrappedSeason\(\)/.test(html) && !/playbackBtn|openPlayback/.test(html));
   {
-    // One pick, a loss: no belt is ever won, so the lineage is null. Playback still opens.
-    const lossOnly = [pick("Bob", C1, "A1", "B1", "B1")];
-    let pl = null, threw = false;
-    try { pl = ctx.computeYearPlayback(lossOnly, "2026"); } catch (e) { threw = true; }
-    check("no belt ever won: playback opens without a belt slide",
-      !threw && pl && pl.beltChanges === 0 && pl.endHolder === null && !ctx.playbackSlides(pl).some((x) => /belt/.test(x.kicker)));
+    const jan = rows.concat([pick("Ann", "2027-01-16", "N1", "N2", "N1")]); ctx.EVENTS = [card1, card2, card3, { name: "UFC New Year", date: "2027-01-16", fights: [bout("N1", "N2", "N1")] }];
+    check("one card into January, your Wrapped is still last year's; in February it's the new year's",
+      ctx.wrappedYear(jan, "ann", d(2027, 0)) === "2026" && ctx.wrappedYear(jan, "ann", d(2027, 1)) === "2027" && ctx.wrappedYear(jan, "ann") === "2027");
+    check("…and someone who only started in January gets the year they have", ctx.wrappedYear([pick("Dee", "2027-01-16", "N1", "N2", "N1")], "dee", d(2027, 0)) === "2027");
+    ctx.EVENTS = [card1, card2, card3];
   }
-  check("no scored picks, no playback", ctx.computeYearPlayback(rows, "2024") === null && ctx.computeYearPlayback([], "2026") === null);
-  const sl = ctx.playbackSlides(pb);
-  check("playback opens on the year and ends on the final standings with Done",
-    /2026 Playback/.test(sl[0].kicker) && sl[sl.length - 1].done === true && sl[sl.length - 1].rows.length === 3);
-  check("every playback slide has a headline and is plain text",
-    sl.every((x) => x.big && (x.rows ? x.rows.every((r) => typeof r[0] === "string" && typeof r[1] === "string") : typeof x.sub === "string")));
-  check("shown in December and January; January looks back at last year",
-    ctx.playbackDue(new Date(2026, 11, 5)) && ctx.playbackDue(new Date(2027, 0, 5)) && !ctx.playbackDue(new Date(2027, 1, 5)) &&
-    ctx.playbackYear(new Date(2027, 0, 5)) === "2026" && ctx.playbackYear(new Date(2026, 11, 5)) === "2026");
-  const pbBlock = block("year-playback"), op = fn("openPlayback");
-  check("playback never writes markup from data (textContent only)", !/innerHTML/.test(pbBlock));
-  check("playback scores through boardStandings, the belt lineage and each player's Wrapped",
-    /boardStandings\(ordered,\{year:year\}\)/.test(pbBlock) && /computeBeltLineage\(/.test(pbBlock) && /computeYearWrapped\(/.test(pbBlock));
-  check("closing playback doesn't checkpoint December's Wrapped popup", /_wrData=null/.test(op));
-  check("playback borrows Wrapped's scroll lock and focus return",
-    /_wrLocked=document\.body\.style\.position!=="fixed"/.test(op) && /_wrPrevFocus=document\.activeElement/.test(op));
-  check("the shared renderer draws list slides with textContent rows", /sl\.rows/.test(fn("_wrRender")));
+  const src = block("room-year"), op = fn("openWrapped"), re = fn("_wrRender");
+  check("the page never writes markup from data (textContent only)", !/innerHTML/.test(src + re));
+  check("it scores through boardStandings, the belt lineage and each player's Wrapped",
+    /boardStandings\(ordered,\{year:year\}\)/.test(src) && /computeBeltLineage\(/.test(src) && /computeYearWrapped\(/.test(src));
+  check("it sits just before your own card, which still ends the story", /splice\(Math\.max\(0,_wrSlides\.length-1\),0,roomYearSlide\(pb\)\)/.test(op));
+  check("someone who sat the year out still sees their room's, and it doesn't checkpoint December's popup", /if\(!w&&!pb\)/.test(op) && /_wrData=w;/.test(op) && /_wrData&&now\.getMonth/.test(fn("closeWrapped")));
   {
-    // Every slide but the lists has a picture, drawn only from numbers the slide says.
-    const w = wrap(rows, "2026", "ann"), ws = ctx.wrappedSlides(w), all = ws.concat(sl);
-    const kinds = /^(btn|em|bars|ring|dots|run|face|duo|crew|pod)$/;
-    check("every slide but a list has its own picture", all.every((x) => x.rows && !x.done || x.summary || x.art && kinds.test(x.art.k)));
-    check("...the ring is the accuracy, the dots are the best night, the podium is the board's top three",
-      ws.find((x) => x.art && x.art.k === "ring").art.p === w.accuracy && ws.find((x) => x.art && x.art.k === "dots").art.ok === w.bestCard.correct &&
-      JSON.stringify(sl[sl.length - 1].art.v.map((p) => p.name)) === JSON.stringify(pb.standings.slice(0, 3).map((p) => p.name)));
+    const w = wrap(rows, "2026", "ann"), ws = ctx.wrappedSlides(w).concat(sl);
+    check("every slide but your card has its own picture", ws.every((x) => x.summary || x.art && /^(btn|em|bars|ring|dots|run|face|duo|pod)$/.test(x.art.k)));
+    check("...the ring is the accuracy and the dots are the best night",
+      ws.find((x) => x.art && x.art.k === "ring").art.p === w.accuracy && ws.find((x) => x.art && x.art.k === "dots").art.ok === w.bestCard.correct);
     const ra = fn("_wrArt"); vm.runInContext(fn("_pbShareText"), ctx);
-    check("...hidden from a screen reader, which hears the words", /aria-hidden","true"/.test(ra) && !/innerHTML/.test(ra));
+    check("...hidden from a screen reader, which hears the words, the podium's too", /aria-hidden","true"/.test(ra) && !/innerHTML/.test(ra) && /sl\.art\.v\.map\(function\(p\)\{return "#"\+p\.rank/.test(re));
     const card = fn("drawYearCard").replace(/\s+/g, " ");
     check("...where a long name shrinks into the room its points leave", /_wrFit\(c,r\[0\],maxW-vw-28/.test(card) && !/fillText\(r\[0\]/.test(card));
-    check("the room's year shares as a picture too, drawn when it opens", /_wrPrepareImage\(pb\)/.test(op) && /drawPlaybackCard/.test(fn("_wrPrepareImage")) && /#1 /.test(ctx._pbShareText(pb)));
+    check("each page shares its own picture, drawn when its page comes up", /pic!==_wrPic\)_wrPrepareImage\(pic\)/.test(re) && sl.pic === mine && /drawPlaybackCard/.test(fn("_wrPrepareImage")) && /#1 /.test(ctx._pbShareText(mine)));
   }
-  check("Room Playback is in the More menu, shown in December and January",
-    /id="playbackBtn"[^>]*openPlayback\(\)/.test(html) && /playbackBtn[\s\S]{0,80}playbackDue\(\)/.test(html));
 }
 
 if (failures) { console.error(`\ncheck:wrapped — ${failures} failure(s)`); process.exit(1); }

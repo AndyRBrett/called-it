@@ -20,7 +20,7 @@ const at = html.indexOf('id="moreMenu"'), menu = html.slice(html.indexOf('class=
 const ORDER = {
   "": ["Sign In / Link Email", "Edit Profile"],
   "Play with friends": ["Rooms", "Invite friends", "Challenges"],
-  "Your game": ["My Cards", "Fight Lab", "Year Wrapped", "Room Playback"],
+  "Your game": ["My Cards", "Fight Lab", "Year Wrapped"],
   "Help": ["How to play", "Ask FightBot"],
   "Settings": ["Notifications", "Spoiler-free", "Theme", "Privacy &amp; Safety", "Add to Home Screen", "Sign Out"],
 };
@@ -35,7 +35,7 @@ check("the themes are folded under one row, closed to start", /<div id="themeLis
   && (themes.match(/class="btn-more-item theme-item"/g) || []).length >= 6 && (menu.match(/theme-item/g) || []).length === (themes.match(/theme-item/g) || []).length);
 const guide = read("supabase/functions/ai-breakdown/index.ts"), top = guide.split("\n").find((l) => l.startsWith("- Top bar:")) || "";
 let i = 0;
-const flat = Object.entries(ORDER).flatMap(([g, rows]) => [g, ...rows]).filter((x) => x && x !== "Room Playback").map((x) => x.replace("&amp;", "&"));
+const flat = Object.entries(ORDER).flatMap(([g, rows]) => [g, ...rows]).filter((x) => x).map((x) => x.replace("&amp;", "&"));
 check("FightBot's guide lists the menu in the same order", flat.every((x) => (i = top.indexOf(x, i)) >= 0 && (i += x.length)), top);
 check("no real brand or announcer in the themes or the wheel", !/silver bullet|rockies|coors|label:"bruce buffer/i.test(html) && !/silver bullet/i.test(guide));
 if (failures) { console.error(`\ncheck:menu: ${failures} failure(s).`); process.exit(1); }

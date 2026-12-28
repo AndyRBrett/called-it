@@ -123,7 +123,7 @@ try {
   check("…and stays out of a search for a fighter", !s.garcia.length && !s.one.length && !s.the.length && !s.junk.length, JSON.stringify(s));
   const opens = await page.evaluate(async () => {
     const wait = (ms) => new Promise((r) => setTimeout(r, ms)), bad = [];
-    const calls = []; for (const n of ["openMyCards", "openWrapped", "openPlayback", "openInvite", "openChallengeInbox", "openEditName", "openRoomSheet", "_lbGoPick"]) { const w = window[n]; if (typeof w !== "function") { bad.push(n); continue; } window[n] = () => { calls.push(n); }; }
+    const calls = []; for (const n of ["openMyCards", "openWrapped", "openInvite", "openChallengeInbox", "openEditName", "openRoomSheet", "_lbGoPick"]) { const w = window[n]; if (typeof w !== "function") { bad.push(n); continue; } window[n] = () => { calls.push(n); }; }
     for (const p of APP_PLACES) {
       if (p.t === "Fight Lab") continue;
       calls.length = 0; goTab("cards"); await wait(30);

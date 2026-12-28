@@ -912,19 +912,20 @@ button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-
 .wr-art>i{font-style:normal}.wr-a-dots i,.wr-a-run i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 var(--font-body);border:2px solid rgba(255,255,255,.4)}
 .wr-a-dots i.ok,.wr-a-run i.ok{background:#fff;border-color:#fff;color:#111}
 .wr-face{width:min(40vw,21vh,168px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:700 min(15vw,8vh,62px)/1 var(--font-display);background:rgba(0,0,0,.28);border:4px solid #fff;overflow:hidden}
-.wr-a-face,.wr-a-crew.one{position:relative}
+.wr-a-face{position:relative}
 .wr-tag{font:700 24px/1 var(--font-display);background:#fff;color:#111;border-radius:999px;padding:9px 15px 7px;box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:1}
-.wr-a-face .wr-tag,.wr-a-crew.one .wr-tag{margin:min(28vw,15vh,118px) 0 0 -46px}
+.wr-a-face .wr-tag{margin:min(28vw,15vh,118px) 0 0 -46px}
 .wr-who{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}.wr-who i{font-style:normal;font-size:38px;line-height:1;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.55)}
 .wr-who b{font:600 13px/1.2 var(--font-body);max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wr-a-duo{gap:14px}.wr-a-duo .wr-who i{width:92px;height:92px;font-size:48px}
-.wr-a-crew{flex-wrap:wrap;gap:12px 14px}.wr-a-crew.one .wr-who i{width:128px;height:128px;font-size:68px}.wr-a-crew.one .wr-who b{display:none}.wr-a-crew:not(.one) .wr-tag{display:none}.wr-a-crew.few .wr-who i{width:88px;height:88px;font-size:46px}
 .wr-slide.list .wr-a-pod{align-items:flex-end;gap:8px;margin-bottom:20px}.wr-a-pod .wr-who{width:30%;max-width:104px}.wr-a-pod .wr-who i{width:62px;height:62px;font-size:32px}.wr-a-pod small{font:600 13px/1 var(--font-body);opacity:.85;margin:-3px 0 2px}
 .wr-a-pod em{width:100%;border-radius:10px 10px 0 0;background:rgba(255,255,255,.16);font:700 28px/1 var(--font-display);display:grid;place-items:center;height:44px}.wr-a-pod .p1 em{height:76px;background:#d4af37;color:#1a1200}.wr-a-pod .p2 em{height:58px}
+@media (max-height:720px){.wr-slide.list .wr-a-pod{margin-bottom:10px}.wr-a-pod .wr-who i{width:36px;height:36px;font-size:19px}.wr-a-pod .wr-who{gap:5px}.wr-a-pod em{height:24px;font-size:18px}.wr-a-pod .p1 em{height:40px}.wr-a-pod .p2 em{height:32px}.wr-a-pod~.wr-name{font-size:24px;margin-bottom:8px}.wr-a-pod~.wr-sum .wr-sum-row{padding:5px 0;font-size:13px}.wr-a-pod~.wr-acts{margin-top:10px}}
+@media (max-height:600px){.wr-a-pod .wr-who i{display:none}}
 .wr-sum{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 14px}
 .wr-sum-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .wr-sum-row:last-child{border-bottom:none}
-.wr-sum-row span:first-child{opacity:.7}
+.wr-sum-row span:first-child{opacity:.7;text-align:left;flex-shrink:0}
 .wr-sum-row span:last-child{font-weight:700;text-align:right}
 .wr-acts{display:flex;gap:10px;margin-top:18px}
 .wr-act{flex:1;padding:13px;border-radius:999px;border:none;background:#fff;color:#000;font:700 15px var(--font-body);cursor:pointer}
@@ -937,7 +938,7 @@ button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-
 #wr-next{right:0;width:67%}
 .wr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.wr-slide{animation:wrIn .4s ease-out}
-.wr-a-bars i{animation:wrUp .5s cubic-bezier(.2,.9,.3,1) both}.wr-a-dots i,.wr-a-run i,.wr-a-crew .wr-who{animation:wrPop .35s cubic-bezier(.2,1.4,.4,1) both}
+.wr-a-bars i{animation:wrUp .5s cubic-bezier(.2,.9,.3,1) both}.wr-a-dots i,.wr-a-run i{animation:wrPop .35s cubic-bezier(.2,1.4,.4,1) both}
 .wr-em,.wr-face,.wr-ring,.wr-a-duo .wr-who{animation:wrPop .45s cubic-bezier(.2,1.3,.4,1) both}.wr-tag{animation:wrPop .3s .35s cubic-bezier(.2,1.6,.4,1) both}}
 @keyframes wrUp{from{transform:scaleY(0)}}@keyframes wrPop{from{opacity:0;transform:scale(.5)}}
 @keyframes wrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -3846,10 +3847,6 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-1.5-3-5-4-5-1.5S10 8 12 8zm0 0c1.5-3 5-4 5-1.5S14 8 12 8z"/></svg>
           <span>Year Wrapped</span>
         </button>
-        <button class="btn-more-item" id="playbackBtn" onclick="closeMoreMenu();openPlayback()" title="The whole room's year of picks, as a story">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
-          <span>Room Playback</span>
-        </button>
         </section>
         <section class="drawer-sec drawer-two" aria-labelledby="mnHelp">
         <h2 class="btn-more-label" id="mnHelp">Help</h2>
@@ -6262,10 +6259,8 @@ function _syncProfile(){
   // Edit Profile sits under the sign-in row, for a signed-in account.
   var pb=document.getElementById("profileBtn");if(pb)pb.style.display=em?"":"none";
   var so=document.getElementById("signOutBtn");if(so)so.style.display=em?"":"none";
-  // Year Wrapped is a December thing: the year is nearly done by then.
-  var wb=document.getElementById("wrappedBtn");if(wb)wb.style.display=new Date().getMonth()===11?"":"none";
-  // Room Playback: December, and January to look back at the year just ended.
-  var pbb=document.getElementById("playbackBtn");if(pbb)pbb.style.display=playbackDue()?"":"none";
+  // Year Wrapped: December, and January to look back at the year just ended.
+  var wb=document.getElementById("wrappedBtn");if(wb)wb.style.display=wrappedSeason()?"":"none";
 }
 // Themes fold under one row that names the one you're on: six of them open
 // pushed everything after them off the screen.
@@ -7519,8 +7514,7 @@ var APP_PLACES=[
   {t:"Mystery fighter",d:"One a day, from clues",w:"mystery fighter daily guess game clue question streak",go:function(){mfOpen();}},
   {t:"Live",d:"Fight night, as it happens",w:"live results tonight bingo trivia finish calls hedges scorecard tv",go:function(){goTab("live");}},
   {t:"Fight Lab",d:"Matchups, odds and your Fight IQ",w:"fight lab compare matchup odds fight iq simulator sim analysis",go:function(){location.href="lab.html";}},
-  {t:"Year Wrapped",d:"Your year of picks",w:"year wrapped recap",go:function(){openWrapped();}},
-  {t:"Room Playback",d:"The room's year, as a story",w:"room playback story year",go:function(){openPlayback();}},
+  {t:"Year Wrapped",d:"Your year of picks, and your room's",w:"year wrapped recap room playback story",go:function(){openWrapped();}},
   {t:"Watch your night back",d:"Your last card, call by call",w:"replay watch back night recap results last card how did i do button called it",go:function(){var e=rpLast();if(!e||!openReplay(e.date)){goTab("league");toast("It's here after your next card.");}}},
   {t:"How to play",d:"Points, locks and the words you'll see",w:"how to play help rules points scoring underdog lock method ko tko submission decision odds meaning when",go:function(){openHowTo(false);}},
   {t:"What counts in your room",d:"Choose what scores points",w:"room scoring settings points rules what counts methods locks bingo rounds switch custom setup",go:function(){var r=roomStripRoom();openRoomSheet();if(r){_wcOpen=r.owner_id===USER_ID?r.id:"";openRoomDetail(r.id);}}},
@@ -12271,7 +12265,7 @@ var WHATS_NEW=[
   ,{id:"2026-12-29-the-tally",emoji:"⚔️",title:"The challenge tally",
     desc:"⚔️ Challenges now counts how often each of you was challenged, accepted, spun the wheel and did the punishment, this season and all year. Lost one? It stays on your list until you tap I did it."}
   ,{id:"2026-12-30-finish-line",emoji:"🎯",title:"One place to finish your card",
-    desc:"Done picking? Your bold call, survivor pick and a challenge for a friend now wait on the same screen. No need to choose a room first."}
+    desc:"Done picking? Your bold call and a challenge for a friend now wait on the same screen. No need to choose a room first."}
   ,{id:"2026-12-30-your-name",emoji:"🪪",title:"Your name is yours",
     desc:"No two players can have the same name anymore. Type a new one in ✏️ Profile and it says right away if it's free."}
   ,{id:"2026-12-31-tournament",emoji:"🏆",title:"A new tournament every day",
@@ -12288,6 +12282,8 @@ var WHATS_NEW=[
     desc:"Your last board is up straight away, even on a weak signal, and the fresh one takes over when it lands."}
   ,{id:"2026-12-31-zzz-whos-in",emoji:"👥",title:"See who's in your room",
     desc:"Tap 👥 on League, then Manage, then Who's in. If you run the room, you can take someone out there too."}
+  ,{id:"2026-12-31-zzzz-year-in-one",emoji:"🎁",title:"Your year and your room's, together",
+    desc:"Year Wrapped now has your room's year in it: the podium, the best night, the biggest upset and who's still got a challenge to do. It took over from Room Playback."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -14890,17 +14886,19 @@ var WRAPPED_TWIN_MIN=5;    // shared bouts before a pick twin / nemesis counts
 var WRAPPED_RIDE_MIN=3;
 function _wrYearOf(d){return String(d||"").slice(0,4);}
 // Newest year in which this player has a SCORED pick — the year to wrap.
-function wrappedYear(rows,myBase){
+// With `now` in January it's the year just ended, if they played it: one card
+// into the new year isn't a year to look back on.
+function wrappedYear(rows,myBase,now){
   if(!myBase)return null;
-  var best=null;
+  var best=null,last=now&&now.getMonth()===0?String(now.getFullYear()-1):"";
   (rows||[]).forEach(function(p){
     if(_lbBaseName(p.nickname)!==myBase)return;
     var y=_wrYearOf(p.event_date);
-    if(!/^\d{4}$/.test(y)||(best&&y<=best))return;
+    if(!/^\d{4}$/.test(y)||(last&&y>last)||(best&&y<=best))return;
     var r=_findFightResult(p.event_date,p.f1,p.f2);
     if(r&&r.winner)best=y;
   });
-  return best;
+  return best||(last?wrappedYear(rows,myBase):null);
 }
 // The closing line on the fighter a pick backed: EVENTS first (frozen at the
 // close once the card is over), then the archive, which usually has none.
@@ -15245,16 +15243,16 @@ function drawPlaybackCard(canvas,pb){
   if(pb.upset)rows.push(["Biggest upset",pb.upset.pick+" +"+pb.upset.line]);
   if(pb.streak)rows.push(["Longest heater",pb.streak.n+" straight"]);
   if(pb.best)rows.push(["Best night",_pbName(pb.best.name)+" · "+pb.best.card.pts+" pts"]);
-  return drawYearCard(canvas,{kicker:pb.year+" PLAYBACK",name:pb.room||"The room's year",line:"👑 "+_pbName(pb.standings[0].name)+" takes the year",
+  return drawYearCard(canvas,{kicker:pb.year+" WRAPPED",name:pb.room||"Everyone's year",line:"👑 "+_pbName(pb.standings[0].name)+" takes the year",
     heroes:[["CARDS",String(pb.cards)],["PICKS",pb.picks.toLocaleString("en-US")]],rows:rows});
 }
 function _pbShareText(pb){
-  return (pb.room||"Our room")+", "+pb.year+" on Called It! 🥊\n"+pb.standings.slice(0,5).map(function(p){return "#"+p.rank+" "+_pbName(p.name)+" · "+p.pts+" pts";}).join("\n");
+  return (pb.room||"All of us")+", "+pb.year+" on Called It! 🥊\n"+pb.standings.slice(0,5).map(function(p){return "#"+p.rank+" "+_pbName(p.name)+" · "+p.pts+" pts";}).join("\n");
 }
 // "pending" while drawing, "ready" once _wrFile holds the PNG, "failed" if the
 // canvas or File couldn't be made — then Share goes straight to the text
 // fallback instead of saying "still drawing" forever.
-// _wrPic is whose picture it is: a player's Wrapped, or the room's Playback.
+// _wrPic is whose picture it is: the player's own, or their room's.
 var _wrFile=null,_wrFileState="pending",_wrPic=null;
 function _wrPrepareImage(w){
   _wrPic=w;_wrFile=null;_wrFileState="pending";
@@ -15334,7 +15332,6 @@ function _wrArt(a){
     box.appendChild(x);if(a.tag)box.appendChild(_rcEl("span","wr-tag",a.tag));
   }
   else if(a.k==="duo"){box.appendChild(who(a.a));box.appendChild(_rcEl("span","wr-tag",a.p+"%"));box.appendChild(who(a.b));}
-  else if(a.k==="crew"){a.v.slice(0,8).forEach(function(n,j){x=who(n);x.style.animationDelay=j*60+"ms";box.appendChild(x);});if(a.tag)box.appendChild(_rcEl("span","wr-tag",a.tag));if(a.v.length<4)box.classList.add(a.v.length===1?"one":"few");}
   else if(a.k==="pod"){[1,0,2].forEach(function(j){var p=a.v[j];if(!p)return;x=who(p.name," p"+(j+1));x.appendChild(_rcEl("small","",p.pts+" pts"));x.appendChild(_rcEl("em","",String(p.rank)));box.appendChild(x);});}
   return box;
 }
@@ -15353,6 +15350,8 @@ function _wrCount(el,txt){
 }
 function _wrRender(){
   var sl=_wrSlides[_wrIdx];if(!sl)return;
+  // Two pictures, one Share: whichever slide is up has its own ready before the tap.
+  var pic=sl.pic||(sl.summary?_wrData:null);if(pic&&pic!==_wrPic)_wrPrepareImage(pic);
   var panel=document.getElementById("wr-panel");
   panel.className=sl.bg;
   var bars=document.getElementById("wr-bars");bars.textContent="";
@@ -15369,17 +15368,15 @@ function _wrRender(){
     var dn=_rcEl("button","wr-act wr-act-2","Done");dn.type="button";dn.onclick=function(e){e.stopPropagation();closeWrapped();};
     acts.appendChild(sh);acts.appendChild(dn);inner.appendChild(acts);
   }else if(sl.rows){
-    // A list slide (Playback): a heading and label/value rows, plus Done on the last.
+    // The room's year: a podium, then label/value rows, with its own picture to share.
     inner.appendChild(_rcEl("div","wr-name",sl.big));
     var box=_rcEl("div","wr-sum");
-    // The podium has already said the first three.
-    (sl.art&&sl.art.k==="pod"?sl.rows.slice(sl.art.v.length):sl.rows).forEach(function(r){var row=_rcEl("div","wr-sum-row");row.appendChild(_rcEl("span","",r[0]));row.appendChild(_rcEl("span","",r[1]));box.appendChild(row);});
+    sl.rows.forEach(function(r){var row=_rcEl("div","wr-sum-row");row.appendChild(_rcEl("span","",r[0]));row.appendChild(_rcEl("span","",r[1]));box.appendChild(row);});
     if(box.firstChild)inner.appendChild(box);
-    if(sl.done){
-      var pa=_rcEl("div","wr-acts"),ps=_rcEl("button","wr-act","Share image"),pd=_rcEl("button","wr-act wr-act-2","Done");
-      ps.type="button";ps.onclick=function(e){e.stopPropagation();shareWrapped();};pa.appendChild(ps);pd.type="button";pd.onclick=function(e){e.stopPropagation();closeWrapped();};
-      pa.appendChild(pd);inner.appendChild(pa);
-    }
+    var pa=_rcEl("div","wr-acts"),ps=_rcEl("button","wr-act"+(_wrData?" wr-act-2":""),"Share image");
+    ps.type="button";ps.onclick=function(e){e.stopPropagation();shareWrapped();};pa.appendChild(ps);
+    if(!_wrData){var pd=_rcEl("button","wr-act wr-act-2","Done");pd.type="button";pd.onclick=function(e){e.stopPropagation();closeWrapped();};pa.appendChild(pd);}
+    inner.appendChild(pa);
   }else{
     var big=_rcEl("div","wr-big");if(sl.art&&sl.art.k==="ring"&&!sl.art.txt)big.hidden=true;_wrCount(big,sl.big);inner.appendChild(big);
     inner.appendChild(_rcEl("div","wr-sub",sl.sub));
@@ -15387,7 +15384,7 @@ function _wrRender(){
   st.appendChild(inner);
   document.getElementById("wr-prev").disabled=_wrIdx===0;
   document.getElementById("wr-next").disabled=_wrIdx===_wrSlides.length-1;
-  document.getElementById("wr-live").textContent="Slide "+(_wrIdx+1)+" of "+_wrSlides.length+". "+sl.kicker+(sl.summary?"":sl.rows?": "+sl.big+". "+sl.rows.map(function(r){return r[0]+", "+r[1];}).join(". "):": "+sl.big+". "+sl.sub);
+  document.getElementById("wr-live").textContent="Slide "+(_wrIdx+1)+" of "+_wrSlides.length+". "+sl.kicker+(sl.summary?"":sl.rows?": "+sl.big+". "+sl.art.v.map(function(p){return "#"+p.rank+" "+_pbName(p.name)+", "+p.pts+" pts";}).concat(sl.rows.map(function(r){return r[0]+", "+r[1];})).join(". "):": "+sl.big+". "+sl.sub);
 }
 function wrappedStep(d){
   var n=_wrIdx+d;
@@ -15435,14 +15432,19 @@ function openWrapped(){
   var rows=_wrRows();
   if(!userName){toast("Set a name and make some picks to get your Wrapped");return;}
   if(!rows){_whenReady(_wrRows,openWrapped);return;}
-  var base=_lbBaseName(userName),year=wrappedYear(rows,base);
+  var now=new Date(),base=_lbBaseName(userName),year=wrappedYear(rows,base,now);
   var w=year?computeYearWrapped(rows,year,base):null;
-  if(!w){toast("No scored picks yet. Your Wrapped fills in once a card finishes.");return;}
-  // Each night's share of winners, for the bars: My Cards' own numbers.
-  w.cardList=((myCardHistory(rows,base)||{}).cards||[]).filter(function(c){return c.final&&c.total&&_wrYearOf(c.date)===year;}).map(function(c){return c.acc;});
-  w.chal=chalTally(_challenges,year+"-01-01",year+"-12-31").filter(function(u){return u.key===base;})[0]||null;
-  _wrData=w;_wrSlides=wrappedSlides(w);_wrIdx=0;
-  _wrPrepareImage(w);
+  // The room's year goes with yours, and stands alone for someone who sat it out.
+  var pb=roomYearFor(rows,w?year:wrappedSeason(now));
+  if(!w&&!pb){toast("No scored picks yet. Your Wrapped fills in once a card finishes.");return;}
+  if(w){
+    // Each night's share of winners, for the bars: My Cards' own numbers.
+    w.cardList=((myCardHistory(rows,base)||{}).cards||[]).filter(function(c){return c.final&&c.total&&_wrYearOf(c.date)===year;}).map(function(c){return c.acc;});
+    w.chal=chalTally(_challenges,year+"-01-01",year+"-12-31").filter(function(u){return u.key===base;})[0]||null;
+  }
+  _wrData=w;_wrSlides=w?wrappedSlides(w):[];_wrIdx=0;
+  if(pb)_wrSlides.splice(Math.max(0,_wrSlides.length-1),0,roomYearSlide(pb));   // before your own card, which ends it
+  _wrPrepareImage(w||pb);
   _wrPrevFocus=document.activeElement;
   document.getElementById("wr-overlay").classList.add("open");
   // The board may already hold the scroll lock; lockScroll doesn't nest, so
@@ -15490,135 +15492,67 @@ function _wrappedAfterOverlay(){
   },400);
 }
 // year-wrapped-ui:end
-// year-playback:start
-// The Room's Year: the whole board's season as one story, in the same overlay
-// as Year Wrapped (tap through, arrows, Escape). Wrapped is one player's year;
-// this is everyone's. Every number is read from boardStandings (year scope),
-// computeBeltLineage and each player's computeYearWrapped, never a private
-// recount, so it can't disagree with the board, the belt or anyone's Wrapped.
-// Shown in December and January: January looks back at the year just ended.
-function playbackYear(now){var d=now||new Date();return String(d.getMonth()===0?d.getFullYear()-1:d.getFullYear());}
-function playbackDue(now){var m=(now||new Date()).getMonth();return m===11||m===0;}
+// room-year:start
+// The room's year, one page of Year Wrapped (it was a story of its own, Room
+// Playback, until 2026-12-28): the podium, everyone else, and the year's bests.
+// Every number is read from boardStandings (year scope), computeBeltLineage and
+// each player's computeYearWrapped, never a private recount, so it can't
+// disagree with the board, the belt or anyone's Wrapped.
+// Year Wrapped's season, December and January, as the year it tells ("" the rest
+// of the year). January looks back at the year just ended.
+function wrappedSeason(now){var d=now||new Date(),m=d.getMonth();return m===11?String(d.getFullYear()):m===0?String(d.getFullYear()-1):"";}
 function _pbName(n){return splitNick(n).name||String(n||"");}
-// members: the selected room's user ids (null = everyone). Rows are cut to the
-// room first, so the board, the belt and every Wrapped are the room's own.
-function computeYearPlayback(rows,year,members){
+// members: the room's user ids (null = everyone). Rows are cut to the room
+// first, so the board, the belt and every Wrapped are the room's own.
+function computeRoomYear(rows,year,members){
   if(!year||!rows||!rows.length)return null;
   if(members){
     var inRoom=Object.create(null);members.forEach(function(u){inRoom[u]=true;});
     rows=rows.filter(function(r){return !!inRoom[r.user_id];});
     if(!rows.length)return null;
   }
-  var ordered=_recapBoardOrder(rows);
-  var users=boardStandings(ordered,{year:year});
-  var seen=Object.create(null),players=[];
-  users.forEach(function(u){
+  var ordered=_recapBoardOrder(rows),seen=Object.create(null),dates=Object.create(null),players=[];
+  boardStandings(ordered,{year:year}).forEach(function(u){
+    (u.picks||[]).forEach(function(p){if(p.result!==null)dates[p.evDate]=true;});
     var b=_lbBaseName(u.nickname);if(!b||seen[b])return;seen[b]=true;
-    var w=computeYearWrapped(rows,year,b);if(w)players.push({base:b,name:u.nickname,w:w});
+    var w=computeYearWrapped(rows,year,b);if(w)players.push({name:u.nickname,w:w});
   });
-  if(!players.length)return null;
+  if(players.length<2)return null;   // a year alone is just your own Wrapped again
   players.sort(function(a,b){return a.w.rank-b.w.rank||b.w.pts-a.w.pts;});
-  // Scored picks per card per player, from the board's own pick results.
-  var cards=Object.create(null),dates=[],cardName=Object.create(null);
-  users.forEach(function(u){
-    var b=_lbBaseName(u.nickname);
-    (u.picks||[]).forEach(function(p){
-      if(p.result===null)return;
-      var c=cards[p.evDate];if(!c){c=cards[p.evDate]=Object.create(null);dates.push(p.evDate);cardName[p.evDate]=_recapEvName(p.evDate);}
-      var s=c[b]||(c[b]={name:u.nickname,correct:0,total:0});
-      s.total++;if(p.result===true)s.correct++;
-    });
-  });
-  dates.sort();
-  // The perfect night: the card with the most perfect cards (Wrapped's rule:
-  // 3+ scored picks, all right), earliest on a tie.
-  var perfect=null;
-  dates.forEach(function(d){
-    var who=Object.keys(cards[d]).map(function(b){return cards[d][b];}).filter(function(s){return s.total>=3&&s.correct===s.total;});
-    if(who.length&&(!perfect||who.length>perfect.who.length))perfect={date:d,evName:cardName[d],who:who};
-  });
-  // The belt, replayed up to the year's last day: reigns that began this year,
-  // and its holder at year end (null if vacant, or if no belt was ever won).
+  // Who held the belt on the year's last day (null: vacant, or never won).
   var belt=computeBeltLineage(ordered.filter(function(r){return _wrYearOf(r.event_date)<=year;}));
-  var reigns=belt?belt.reigns.filter(function(r){return _wrYearOf(r.date)===year;}):[];
-  var byBase=Object.create(null),beltRows=[];
-  reigns.forEach(function(r){var e=byBase[r.base];if(!e){e=byBase[r.base]={name:r.name,n:0};beltRows.push(e);}e.n++;});
-  beltRows.sort(function(a,b){return b.n-a.n;});
-  var top=function(get){var best=null;players.forEach(function(p){var v=get(p);if(v!=null&&(best===null||v>best))best=v;});return best;};
-  var streak=top(function(p){return p.w.bestStreak||null;});
-  var upLine=top(function(p){return p.w.upset?p.w.upset.line:null;});
-  var upset=null;
-  if(upLine!==null)players.forEach(function(p){
-    var u=p.w.upset;if(!u||u.line!==upLine)return;
-    if(!upset)upset={pick:u.pick,opp:u.opp,line:u.line,evName:u.evName,by:[]};
-    if(nmEq(u.pick,upset.pick))upset.by.push(p.name);
+  var top=function(get){return players.reduce(function(m,p){return Math.max(m,get(p)||0);},0);};
+  var streak=top(function(p){return p.w.bestStreak;}),line=top(function(p){return p.w.upset&&p.w.upset.line;}),upset=null,best=null;
+  players.forEach(function(p){
+    var u=p.w.upset,c=p.w.bestCard;
+    if(u&&u.line===line){if(!upset)upset={pick:u.pick,line:line,by:[]};if(nmEq(u.pick,upset.pick))upset.by.push(p.name);}
+    if(c&&(!best||c.pts>best.card.pts||(c.pts===best.card.pts&&c.correct>best.card.correct)))best={name:p.name,card:c};
   });
-  var best=null;
-  players.forEach(function(p){var c=p.w.bestCard;if(c&&(!best||c.pts>best.card.pts||(c.pts===best.card.pts&&c.correct>best.card.correct)))best={name:p.name,card:c};});
-  var twin=null;
-  players.forEach(function(p){var t=p.w.twin;if(t&&(!twin||t.pct>twin.pct||(t.pct===twin.pct&&t.shared>twin.shared)))twin={a:p.name,b:t.name,pct:t.pct,shared:t.shared,agree:t.agree};});
-  var w0=players[0].w;
-  return {
-    year:year,cards:dates.length,players:players.length,picks:w0.groupPicks,groupAccuracy:w0.groupAccuracy,
-    first:{date:dates[0],evName:cardName[dates[0]]},firstBelt:reigns.length&&reigns[0].date===dates[0]?reigns[0].name:null,
-    perfect:perfect,beltChanges:reigns.length,belt:beltRows,king:w0.title.king,endHolder:belt?belt.holderName||null:null,
-    streak:streak?{n:streak,who:players.filter(function(p){return p.w.bestStreak===streak;}).map(function(p){return p.name;})}:null,
-    upset:upset,best:best,twin:twin,
-    standings:players.map(function(p){return {name:p.name,rank:p.w.rank,pts:p.w.pts,accuracy:p.w.accuracy,archetype:p.w.archetype};})
-  };
+  return {year:year,cards:Object.keys(dates).length,picks:players[0].w.groupPicks,holder:belt?belt.holderName||null:null,
+    streak:streak?{n:streak,who:players.filter(function(p){return p.w.bestStreak===streak;}).map(function(p){return p.name;})}:null,upset:upset,best:best,
+    standings:players.map(function(p){return {name:p.name,rank:p.w.rank,pts:p.w.pts,accuracy:p.w.accuracy};})};
 }
-function _pbDate(d){var t=Date.parse(d+"T12:00:00Z");return isNaN(t)?String(d||""):new Date(t).toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});}
-function _pbAnd(names){names=names.map(_pbName);return names.length<2?names.join(""):names.slice(0,-1).join(", ")+" and "+names[names.length-1];}
-function playbackSlides(pb){
-  var s=[];
-  s.push({bg:"wr-bg1",art:{k:"btn"},kicker:"🎞️ "+pb.year+" Playback",big:pb.room||"The room's year",
-          sub:_wrPlural(pb.cards,"card")+", "+_wrPlural(pb.players,"player")+". Tap to start."});
-  s.push({bg:"wr-bg12",art:{k:"crew",v:pb.standings.map(function(p){return p.name;})},kicker:"The season in numbers",big:pb.picks.toLocaleString("en-US")+" "+(pb.picks===1?"pick":"picks"),
-          sub:"scored across "+_wrPlural(pb.cards,"card")+(pb.groupAccuracy!=null?". Together you called "+pb.groupAccuracy+"% of winners.":".")});
-  if(pb.first.date)s.push({bg:"wr-bg9",art:pb.firstBelt?{k:"crew",v:[pb.firstBelt],tag:"🏆"}:{k:"em",e:"📅"},kicker:"Where it started",big:_pbDate(pb.first.date),
-          sub:_wrShort(pb.first.evName||pb.first.date)+(pb.firstBelt?". "+_pbName(pb.firstBelt)+" walked out with the first belt.":".")});
-  if(pb.perfect)s.push({bg:"wr-bg3",art:{k:"crew",v:pb.perfect.who.map(function(x){return x.name;}),tag:"🎯"},kicker:"The perfect night",big:_wrPlural(pb.perfect.who.length,"perfect card"),
-          sub:_pbDate(pb.perfect.date)+", "+_wrShort(pb.perfect.evName||pb.perfect.date)+": "+
-              pb.perfect.who.map(function(w){return _pbName(w.name)+" "+w.correct+"/"+w.total;}).join(", ")+"."});
-  if(pb.beltChanges||pb.endHolder)s.push({bg:"wr-bg10",art:pb.endHolder?{k:"crew",v:[pb.endHolder],tag:"🏆"}:{k:"em",e:"🏆"},kicker:"The belt",big:pb.beltChanges?"Changed hands "+_wrPlural(pb.beltChanges,"time"):"Held all year",
-          sub:(pb.beltChanges?pb.belt.map(function(b){return _pbName(b.name)+" "+b.n;}).join(" · ")+".":"Nobody took it this year.")+
-              (pb.king?" Longest with it: "+_pbName(pb.king.name)+" ("+_wrPlural(pb.king.cards,"card")+").":"")+
-              (pb.endHolder?" Ended the year with it: "+_pbName(pb.endHolder)+".":"")});
-  if(pb.streak&&pb.streak.n>=2)s.push({bg:"wr-bg6",art:{k:"run",n:pb.streak.n},kicker:"Longest heater",big:pb.streak.n+" straight",sub:_pbAnd(pb.streak.who)+", without a miss in between."});
-  if(pb.upset)s.push({bg:"wr-bg5",art:{k:"face",n:pb.upset.pick,tag:"+"+pb.upset.line},kicker:"Biggest upset called",big:pb.upset.pick,
-          sub:"+"+pb.upset.line+" over "+pb.upset.opp+(pb.upset.evName?" · "+_wrShort(pb.upset.evName):"")+". Called by "+_pbAnd(pb.upset.by)+"."});
-  if(pb.best)s.push({bg:"wr-bg4",art:{k:"dots",n:pb.best.card.total,ok:pb.best.card.correct},kicker:"Best night of the year",big:pb.best.card.pts+" pts",
-          sub:_pbName(pb.best.name)+" · "+_wrShort(pb.best.card.evName||pb.best.card.date)+" · "+pb.best.card.correct+"/"+pb.best.card.total+" winners."});
-  if(pb.twin)s.push({bg:"wr-bg7",art:{k:"duo",a:pb.twin.a,b:pb.twin.b,p:pb.twin.pct},kicker:"Pick twins",big:_pbName(pb.twin.a)+" & "+_pbName(pb.twin.b),
-          sub:"Same pick on "+pb.twin.pct+"% of the "+pb.twin.shared+" fights they both picked."});
-  s.push({bg:"wr-bg11",kicker:"Pick personalities",big:"Who picked how",
-          rows:pb.standings.map(function(p){return [_pbName(p.name),p.archetype.em+" "+p.archetype.name];})});
-  if(pb.chal&&pb.chal.length)s.push({bg:"wr-bg7",kicker:"Challenges",big:"Still to do",
-          rows:pb.chal.map(function(u){return [_pbName(u.name),u.todo.length?chalTodoBig(u.todo.length):u.done?"✅ All done":"Nothing lost"];})});
-  var champ=pb.standings[0];
-  s.push({bg:"wr-bg12",art:{k:"pod",v:pb.standings.slice(0,3)},kicker:pb.year+" final standings",big:_pbName(champ.name),done:true,
-          rows:pb.standings.map(function(p){return ["#"+p.rank+" "+_pbName(p.name),p.pts+" pts · "+p.accuracy+"%"];})});
-  return s;
-}
-function openPlayback(){
-  var rows=_wrRows();
-  if(!rows){_whenReady(_wrRows,openPlayback);return;}
-  var room=_curRoom();   // the room the board is showing; null = everyone
-  var pb=computeYearPlayback(rows,playbackYear(),room?room.members:null);
-  if(!pb){toast("No scored picks this year yet");return;}
+// The room on League, else your biggest, else everyone.
+function roomYearFor(rows,year){
+  var room=roomStripRoom(),pb=computeRoomYear(rows,year,room?room.members:null);if(!pb)return null;
   pb.room=room?room.name:"";
   var on=pb.standings.map(function(p){return _lbBaseName(p.name);});
-  pb.chal=chalTally(_challenges,pb.year+"-01-01",pb.year+"-12-31").filter(function(u){return on.indexOf(u.key)>=0;}).sort(function(a,b){return b.todo.length-a.todo.length||b.done-a.done;});
-  _wrData=null;   // not a Wrapped: closing it mustn't checkpoint December's Wrapped popup
-  _wrSlides=playbackSlides(pb);_wrIdx=0;_wrPrepareImage(pb);
-  _wrPrevFocus=document.activeElement;
-  document.getElementById("wr-overlay").classList.add("open");
-  _wrLocked=document.body.style.position!=="fixed";
-  if(_wrLocked)lockScroll();
-  _wrRender();
-  try{document.getElementById("wr-next").focus();}catch(e){}
+  pb.owed=chalTally(_challenges,year+"-01-01",year+"-12-31").filter(function(u){return u.todo.length&&on.indexOf(u.key)>=0;})
+    .sort(function(a,b){return b.todo.length-a.todo.length;}).map(function(u){return {name:u.name,n:u.todo.length};});
+  return pb;
 }
-// year-playback:end
+function roomYearSlide(pb){
+  // Names for a row: a tie of three or more says how many, so it can't run off the page.
+  var who=function(l){l=l.map(_pbName);return l.length>2?l[0]+" & "+(l.length-1)+" more":l.join(" & ");};
+  var rows=pb.standings.slice(3,6).map(function(p){return ["#"+p.rank+" "+_pbName(p.name),p.pts+" pts"];});
+  if(pb.best)rows.push(["Best night",_pbName(pb.best.name)+", "+pb.best.card.pts+" pts"]);
+  if(pb.upset)rows.push(["Biggest upset",pb.upset.pick+" +"+pb.upset.line+", "+who(pb.upset.by)]);
+  if(pb.streak&&pb.streak.n>1)rows.push(["Longest heater",who(pb.streak.who)+", "+pb.streak.n+" straight"]);
+  if(pb.holder)rows.push(["🏆 Belt",_pbName(pb.holder)]);
+  if(pb.owed&&pb.owed.length)rows.push(["Challenges to do",pb.owed.slice(0,2).map(function(u){return _pbName(u.name)+" "+u.n;}).join(", ")+(pb.owed.length>2?" & "+(pb.owed.length-2)+" more":"")]);
+  return {bg:"wr-bg12",art:{k:"pod",v:pb.standings.slice(0,3)},kicker:pb.room?"Your room's "+pb.year:"Everyone's "+pb.year,big:pb.room||_pbName(pb.standings[0].name)+" takes the year",rows:rows,pic:pb};
+}
+// room-year:end
 // my-cards:start
 // 📈 My Cards: one player's own record, card by card — how many they got
 // right, the points the board gave them and where they finished on the night,
@@ -20541,9 +20475,13 @@ setInterval(function(){
 // Results come from EVENTS and RESULTS_ARCHIVE, so a season outlives the
 // EVENTS window. Shown on the fight night picking screen (#fn-survivor) and
 // in the live view (#fnl-survivor). Names go in with textContent.
+// Parked (Andy, 2026-12-28): no room had started one. SURVIVOR_ON false keeps
+// it off both screens and asks the database nothing. The tables and this code
+// stay, and true brings it all back.
+var SURVIVOR_ON=false;
 var SV_POLL_MS=30000;
 var _sv={off:false,busy:false,draft:"",room:{key:"",rows:null,state:"",at:0}};
-function _svOn(){return !!_sessEmail()&&!_sv.off;}
+function _svOn(){return SURVIVOR_ON&&!!_sessEmail()&&!_sv.off;}
 function _svRoom(){return typeof _gameRoom==="function"?_gameRoom():null;}
 function _svLow(n){return String(n||"").trim().toLowerCase();}
 // Every card from the season's start on: {date, started, name, fights:[{a,b,winner,decided}]}.
@@ -24430,7 +24368,7 @@ function _lbDraw(_gen,_nextEv0,res,isLive,kept){
       _moreRow("📋 Card Recap: "+(_recapEvName(_rcDate)||_rcDate).replace("UFC Fight Night: ",""),function(){openCardRecap(_rcDate);});
     }
     // Year Wrapped — only once this player has a scored pick to wrap.
-    var _wrY=userName?wrappedYear(rows,_lbBaseName(userName)):null;
+    var _wrY=userName?wrappedYear(rows,_lbBaseName(userName),new Date()):null;
     if(_wrY)_moreRow("🎁 Your "+_wrY+" Wrapped",function(){openWrapped();});
     // My Cards — this player's card-by-card record, once they've picked a card.
     var _mcBase=userName?_lbBaseName(userName):"";
