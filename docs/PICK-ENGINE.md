@@ -82,6 +82,7 @@ An adapter is `{ id, promotion?, events() → Event[] }`.
       { "a": "Fighter One", "b": "Fighter Two", "label": "Main Event",
         "division": "Lightweight", "title": false,
         "odds": { "a": -150, "b": 130 },
+        "aRecord": "19-6", "aForm": [{ "r": "L", "m": "TKO" }],
         "winner": "", "method": "", "round": null }
     ]
   }]
@@ -93,6 +94,9 @@ Rules the validator enforces:
 - `promotion.id` is 2–20 chars of `[a-z0-9-]`, and **`ufc` is reserved**. The feed
   can't shadow or duplicate the scraped card.
 - `date` is `YYYY-MM-DD`; every event has a name and at least one bout.
+- `aRecord` / `bRecord` and `aForm` / `bForm` (last fights, newest first) are
+  optional: `extra.py` reads them once a day from the article the card links the
+  fighter to, and leaves them out when there is none.
 - Every bout names two different fighters; a `winner`, if set, must be one of them.
 
 Feed promotions in the *Lab* score on `simpleRules()`: 1 for the winner, +0.5

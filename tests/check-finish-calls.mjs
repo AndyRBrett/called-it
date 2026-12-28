@@ -48,7 +48,7 @@ const ctx = vm.createContext({
   picksLocked: () => true, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => null, toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
   _espnLive: { okAt: 0, comps: [] }, ESPN_LIVE_STALE_MS: 90000, _espnLiveSurname: n => String(n || "").trim().split(/\s+/).pop().toLowerCase(),
-  _curRoom: () => null, fnLive: false, fnModeOpen: () => false,
+  _gameRoom: () => null, fnLive: false, fnModeOpen: () => false,
   setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
   _roomRpc: () => { rpcCalls++; return rpcNext(); }
 });
@@ -144,7 +144,7 @@ check("panel shows, scores the calls, no open round", !els["fnl-calls"].hidden &
 // Room reads back off after a failure, and a timer polls on its own.
 {
   check("one poll timer at FC_POLL_MS", timers.length === 1 && timers[0].ms === ctx.FC_POLL_MS);
-  ctx._sessEmail = () => "a@b.c"; ctx._curRoom = () => ({ id: "room1" }); ctx.fnEv = { date: "2026-12-12" };
+  ctx._sessEmail = () => "a@b.c"; ctx._gameRoom = () => ({ id: "room1" }); ctx.fnEv = { date: "2026-12-12" };
   ctx._fc.off = false; ctx._fc.room = { key: "", rows: null, state: "", at: 0 };
   rpcCalls = 0; rpcNext = () => Promise.reject(new Error("network down"));
   await ctx.fcLoadRoom(true);
@@ -159,7 +159,7 @@ check("panel shows, scores the calls, no open round", !els["fnl-calls"].hidden &
   ctx.fnLive = true; ctx.fnModeOpen = () => true; ctx.fnFights = [three()]; ctx.fnIdx = 0;
   timers[0].fn(); await Promise.resolve(); await Promise.resolve();
   check("timer re-reads the room while the live view is open", rpcCalls === 3);
-  ctx.fnLive = false; ctx.fnModeOpen = () => false; ctx._sessEmail = () => null; ctx._curRoom = () => null;
+  ctx.fnLive = false; ctx.fnModeOpen = () => false; ctx._sessEmail = () => null; ctx._gameRoom = () => null;
   ctx._fc.room = { key: "", rows: null, state: "", at: 0 };
 }
 

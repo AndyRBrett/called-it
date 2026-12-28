@@ -49,7 +49,7 @@ const ctx = vm.createContext({
   picksLocked: () => true, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""), shortNm: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => null, toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
   _espnLive: { okAt: 0, comps: [] }, ESPN_LIVE_STALE_MS: 90000, _espnLiveSurname: n => String(n || "").trim().split(/\s+/).pop().toLowerCase(),
-  _curRoom: () => null, fnLive: false, fnModeOpen: () => false,
+  _gameRoom: () => null, fnLive: false, fnModeOpen: () => false,
   preds, pk: (ev, f) => ev.date + "|" + f.f1.n + "|" + f.f2.n,
   setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
   _roomRpc: (fn, args) => { rpcLog.push({ fn, args }); return rpcNext(fn, args); }
@@ -126,14 +126,14 @@ check("panel shows the locked hedge and its score", !els["fnl-calls"].hidden && 
 // One panel, two scores: neither is ever added to the other.
 {
   const c = store.ufc_finish_calls; store.ufc_finish_calls = JSON.stringify({ [DATE]: { [ctx._rsBoutKey("Ana Ruiz", "Bea Cole")]: { 2: "finish" } } }); ctx._fc.calls = null;
-  ctx._curRoom = () => ({ id: "R", owner_id: "me" }); ctx._sessEmail = () => "a@b.c";
+  ctx._gameRoom = () => ({ id: "R", owner_id: "me" }); ctx._sessEmail = () => "a@b.c";
   ctx._fc.room = { key: "R|" + DATE, state: "ok", at: Date.now(), rows: [{ user_id: "u1", nickname: "🦁 Jordan", f1: "Ana Ruiz", f2: "Bea Cole", round: 1, call: "finish" }] };
   ctx._hg.room = { key: "R|" + DATE, state: "ok", at: Date.now(), rows: [{ user_id: "u1", nickname: "🦁 Jordan", f1: "Ana Ruiz", f2: "Bea Cole", round: 2, side: "Ana Ruiz" }, { user_id: "u2", nickname: "🐻 Sam", f1: "Ana Ruiz", f2: "Bea Cole", round: 2, side: "Bea Cole" }] };
   ctx.fcRender(winA); const t = flat(els["fnl-calls"]).filter(Boolean).join(" | ");
   check("the title line keeps finish calls and hedges apart", /3 pts tonight · 1 of 1 hit · 🔀 −1/.test(t));
   check("one board: ranked by finish calls, hedge points beside them, someone who only hedged last", /🏆 You \| 3 pts · 1\/1 · 🔀 −1 \| Jordan \| 0 pts · 0\/1 · 🔀 \+2 \| Sam \| 0 pts · 0\/0 · 🔀 −1/.test(t), t);
   check("the room's hedges on this fight are named", /Room hedges: Jordan → Ruiz \(R2\) \+2 · Sam → Cole \(R2\) −1/.test(t));
-  ctx._curRoom = () => null; ctx._sessEmail = () => null; ctx._fc.room = { key: "", rows: null, state: "", at: 0 }; ctx._hg.room = { key: "", rows: null, state: "", at: 0 };
+  ctx._gameRoom = () => null; ctx._sessEmail = () => null; ctx._fc.room = { key: "", rows: null, state: "", at: 0 }; ctx._hg.room = { key: "", rows: null, state: "", at: 0 };
   if (c === undefined) delete store.ufc_finish_calls; else store.ufc_finish_calls = c; ctx._fc.calls = null;
 }
 ctx._hgSetLocal(DATE, winA, null);

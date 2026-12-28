@@ -152,7 +152,7 @@ function makeCtx(opts = {}) {
     document: { getElementById: el, createElement: node },
     fnEv: { date: "2026-12-05", name: "UFC 999" }, fnFights: opts.fights, fnIdx: 0, fnLive: true, fnModeOpen: () => true,
     fightLocked: (ev, f) => f.state !== "pre",
-    _curRoom: () => (opts.room ? { id: "r1", name: "Room", members: ["u-me", "u-jp"] } : null),
+    _gameRoom: () => (opts.room ? { id: "r1", name: "Room", members: ["u-me", "u-jp"] } : null),
     _refreshToken: () => Promise.reject(new Error("no")), _adoptSession() {}, _refreshSession: () => Promise.resolve(false),
     fetch: (url, init = {}) => {
       const body = init.body ? JSON.parse(init.body) : null;
@@ -255,7 +255,7 @@ const btns = (ctx) => all(ctx.__els["fnl-score"], (n) => n.tag === "button");
     ? [{ user_id: "u-jp", nickname: "Room One", f1: "Jon Jones", f2: "Tom Aspinall", round: 1, s1: 9, s2: 10 }]
     : [{ user_id: "u-zz", nickname: "Room Two", f1: "Jon Jones", f2: "Tom Aspinall", round: 1, s1: 10, s2: 9 }] }) } });
   ctx.fnRenderScore(f); await settle();
-  ctx._curRoom = () => ({ id: "r2", name: "Other" });
+  ctx._gameRoom = () => ({ id: "r2", name: "Other" });
   ctx.fnRenderScore(f); await settle();
   const t = texts(ctx.__els["fnl-score"]);
   check("switching rooms reads the new room's cards, never the old room's", t.includes("Room Two") && !t.includes("Room One") &&

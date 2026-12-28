@@ -1,5 +1,5 @@
 {
- "last_fetch": "2026-12-27T11:12:39Z",
+ "last_fetch": "2026-12-27T20:22:57Z",
  "publish": true,
  "events": 1,
  "report": [
@@ -11,5 +11,237 @@
    "source": "year page",
    "main_event": "Luiz Gustavo vs Mikuru Asakura"
   }
- ]
+ ],
+ "fighters": {
+  "Mikuru Asakura": {
+   "rec": "20-6",
+   "form": [
+    {
+     "r": "W",
+     "m": "KO"
+    },
+    {
+     "r": "L",
+     "m": "TKO"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Razhabali Shaydullaev": {
+   "rec": "20-0",
+   "form": [
+    {
+     "r": "W",
+     "m": "Dec"
+    },
+    {
+     "r": "W",
+     "m": "TKO"
+    },
+    {
+     "r": "W",
+     "m": "TKO"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Danny Sabatello": {
+   "rec": "19-4-1",
+   "form": [
+    {
+     "r": "W",
+     "m": "KO"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Chihiro Suzuki": {
+   "rec": "13-6",
+   "form": [
+    {
+     "r": "L",
+     "m": "TKO"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Ren Sugiyama": {
+   "rec": "3-3",
+   "form": [
+    {
+     "r": "L",
+     "m": "Dec"
+    },
+    {
+     "r": "W",
+     "m": "KO"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Shinya Aoki": {
+   "rec": "49-13",
+   "form": [
+    {
+     "r": "L",
+     "m": "KO"
+    },
+    {
+     "r": "L",
+     "m": "TKO"
+    },
+    {
+     "r": "W",
+     "m": "Sub"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Tsuyoshi Sudario": {
+   "rec": "10-4",
+   "form": [
+    {
+     "r": "W",
+     "m": "TKO"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    },
+    {
+     "r": "W",
+     "m": "TKO"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Saori Oshima": {
+   "rec": "17-7",
+   "form": [
+    {
+     "r": "W",
+     "m": "Sub"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Natalia Kuziutina": {
+   "rec": "11-1",
+   "form": [
+    {
+     "r": "W",
+     "m": "Sub"
+    },
+    {
+     "r": "W",
+     "m": "Sub"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Kleber Koike Erbst": {
+   "rec": "35-10-1",
+   "form": [
+    {
+     "r": "L",
+     "m": "Dec"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Jose Torres": {
+   "rec": "14-6-1",
+   "form": [
+    {
+     "r": "W",
+     "m": "TKO"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    },
+    {
+     "r": "L",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Tatsuki Shinotsuka": {
+   "rec": "1-1",
+   "form": [
+    {
+     "r": "W",
+     "m": "KO"
+    },
+    {
+     "r": "L",
+     "m": "TKO"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  },
+  "Genji Umeno": {
+   "rec": "2-2",
+   "form": [
+    {
+     "r": "L",
+     "m": "Dec"
+    },
+    {
+     "r": "L",
+     "m": "Sub"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-27T20:22:57Z"
+  }
+ }
 }

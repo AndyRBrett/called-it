@@ -47,7 +47,7 @@ const ctx = vm.createContext({
   boutDecided: f => !!(f && (f.winner || f.state === "post")),
   picksLocked: ev => !!(ev && ev.started), _eventFinished: d => d < "2026-10-22", _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => "a@b.c", toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
-  _curRoom: () => ({ id: "room1", name: "Fight Club", owner_id: "me" }), fnLive: false, fnModeOpen: () => false,
+  _gameRoom: () => ({ id: "room1", name: "Fight Club", owner_id: "me" }), fnLive: false, fnModeOpen: () => false,
   confirm: () => true,
   setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
   _roomRpc: (fn, args) => { rpc.push({ fn, args }); return rpcNext(fn, args); }
@@ -157,7 +157,7 @@ check("owner can start a season on an upcoming card", flat(el).some(t => /Start 
 rpc = [];
 await ctx.svStart();
 check("starting sends the card date", rpc.some(c => c.fn === "survivor_start" && c.args.p_date === "2026-10-22"));
-ctx._curRoom = () => ({ id: "room1", name: "Fight Club", owner_id: "u1" });
+ctx._gameRoom = () => ({ id: "room1", name: "Fight Club", owner_id: "u1" });
 ctx.svRenderPick();
 check("a member can't start one", !flat(el).some(t => /Start a season/.test(t)) && flat(el).some(t => /host starts a season/.test(t)));
 rpc = []; await ctx.svStart();

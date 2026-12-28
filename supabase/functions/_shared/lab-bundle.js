@@ -1143,6 +1143,16 @@ export function analyticsInto(globalThis) {
   // ---------------------------------------------------------- Matchup Lab --
   function parseInches(s) { var m = /(\d+)'\s*(\d+)?/.exec(String(s || "")); if (m) return +m[1] * 12 + (+m[2] || 0); var r = /(\d+(?:\.\d+)?)/.exec(String(s || "")); return r ? +r[1] : null; }
   function ageOf(dob, now) { var t = Date.parse(dob); if (!isFinite(t)) return null; return Math.floor(((now || new Date()) - t) / (365.25 * DAY)); }
+  // The card says who holds a belt. The rankings can't: a champion is only in the
+  // pound-for-pound list there, so its number read as a champion ranked sixth.
+  function rankSaid(n, ctx) {
+    var rk = "";
+    (ctx.events || []).forEach(function (e) { (e.fights || []).forEach(function (f) { [f.f1, f.f2].forEach(function (x) { if (x && x.n === n && x.rk) rk = x.rk; }); }); });
+    if (rk === "C") return "Champion";
+    if (rk === "IC") return "Interim";
+    rk = rk || (ctx.rankings && ctx.rankings[n]);
+    return rk ? "#" + rk : "—";
+  }
   function matchup(a, b, ctx) {
     var S = ctx.stats || {}, sa = S[a], sb = S[b];
     if (!sa || !sb) return { a: a, b: b, missing: [!sa ? a : null, !sb ? b : null].filter(Boolean) };
@@ -1152,7 +1162,7 @@ export function analyticsInto(globalThis) {
     var ra = rated(sa), rb = rated(sb);
     var rows = [
       ["Record", sa.rec || "—", sb.rec || "—", null],
-      ["Rank", ctx.rankings && ctx.rankings[a] ? "#" + ctx.rankings[a] : "—", ctx.rankings && ctx.rankings[b] ? "#" + ctx.rankings[b] : "—", null],
+      ["Rank", rankSaid(a, ctx), rankSaid(b, ctx), null],
       ["Age", ageOf(sa.dob, now), ageOf(sb.dob, now), "lower"],
       ["Height", sa.ht || "—", sb.ht || "—", null, parseInches(sa.ht), parseInches(sb.ht)],
       ["Reach", sa.rch || "—", sb.rch || "—", "higher", parseInches(sa.rch), parseInches(sb.rch)],
@@ -1351,6 +1361,73 @@ export function analyticsInto(globalThis) {
     return { a: a, b: b, p1: p1, model: model, rounds: rounds, seed: seed, winner: W, loser: Lz, method: method,
       round: endRound, time: time, cards: cards, log: log, headline: headline };
   }
+  // The tournament: eight fighters from one weight class, one bracket, seven
+  // calls. Every fight is a dreamMatch, so the same names and seed always play out
+  // the same way: everyone who opens a day's bracket gets that day's results.
+  //
+  // The rankings list one class after another, best first, then the pound-for-pound
+  // lists, which are the only place a champion's name is left. So each class is a
+  // run of rising ranks, its label is the weight most of its fighters' bouts carry,
+  // and a leftover name joins the class it fights
+  // in: ahead of the rest if it is that list's first of the class, else after them.
+  var CLASSES = ["Heavyweight", "Light Heavyweight", "Middleweight", "Welterweight", "Lightweight", "Featherweight", "Bantamweight", "Flyweight",
+    "Women's Bantamweight", "Women's Flyweight", "Women's Strawweight"];
+  function weightClasses(ctx) {
+    var S = ctx.stats || {}, R = ctx.rankings || {}, wcs = Object.create(null), groups = [], prev = 99;
+    var rated = function (n) { return !!S[n] && S[n].slpm > 0; };
+    var saw = function (n, wc) { if (!n || !wc || /catch|open/i.test(wc)) return; (wcs[n] = wcs[n] || []).push(wc); };
+    (ctx.events || []).forEach(function (e) { (e.fights || []).forEach(function (f) { saw(f.f1 && f.f1.n, f.wc); saw(f.f2 && f.f2.n, f.wc); }); });
+    var most = function (list) {
+      var n = Object.create(null), best = "", top = 0;
+      list.forEach(function (w) { n[w] = (n[w] || 0) + 1; if (n[w] > top) { top = n[w]; best = w; } });
+      return best;
+    };
+    Object.keys(R).forEach(function (n) { if (R[n] <= prev) groups.push([]); prev = R[n]; groups[groups.length - 1].push(n); });
+    var out = [], by = Object.create(null), rest = [], ranked = Object.create(null);
+    var labels = groups.map(function (g) {
+      var known = g.filter(function (n) { return wcs[n]; }), label = most(known.map(function (n) { return most(wcs[n]); }));
+      return g.length >= 10 && known.filter(function (n) { return most(wcs[n]) === label; }).length > known.length / 2 ? label : "";
+    });
+    // A class with no bout on the cards we hold: heaviest first is the order the
+    // rankings come in, trusted only while every class that has a label agrees.
+    var inOrder = labels.every(function (l, i) { return !l || l === CLASSES[i]; });
+    groups.forEach(function (g, i) {
+      var label = labels[i] || (inOrder && g.length >= 10 && CLASSES[i]) || "";
+      if (label && !by[label]) { by[label] = { name: label, fighters: g.slice() }; out.push(by[label]); ranked[label] = g; }
+      else rest.push(g);
+    });
+    rest.forEach(function (g) {
+      var led = Object.create(null);
+      g.forEach(function (n) {
+        // Its own next or last bout says the class; else the last opponent who is in one.
+        var w = wcs[n] ? most(wcs[n]) : "";
+        if (!by[w]) ((S[n] || {}).opp || []).slice(0, 3).some(function (x) { return out.some(function (c) { if (ranked[c.name].indexOf(x) < 0) return false; w = c.name; return true; }); });
+        if (!by[w] || by[w].fighters.indexOf(n) >= 0) return;
+        if (!led[w] && g.length >= 6) by[w].fighters.unshift(n); else by[w].fighters.push(n);
+        led[w] = true;
+      });
+    });
+    return out.map(function (c) { return { name: c.name, fighters: c.fighters.filter(rated).slice(0, 8) }; }).filter(function (c) { return c.fighters.length === 8; });
+  }
+  // Best against eighth, fourth against fifth and so on, so the top two can only meet in the final.
+  var SEEDS = [0, 7, 3, 4, 1, 6, 2, 5];
+  // `day` counts days, so the class changes every day and comes round again.
+  function tournament(day, ctx) {
+    var all = weightClasses(ctx);
+    if (!all.length) return null;
+    var c = all[((day % all.length) + all.length) % all.length];
+    return { name: c.name, bracket: SEEDS.map(function (i) { return c.fighters[i]; }) };
+  }
+  // Seven fights: four, two, then the final. fights[i].a/b are who really got there.
+  function runTournament(bracket, seed, ctx) {
+    var out = [], play = function (a, b, rounds) {
+      return dreamMatch(a, b, { stats: ctx.stats, rankings: ctx.rankings, archive: ctx.archive, kernel: ctx.kernel, rounds: rounds, seed: seed });
+    };
+    for (var i = 0; i < 4; i++) out.push(play(bracket[2 * i], bracket[2 * i + 1], 3));
+    out.push(play(out[0].winner, out[1].winner, 3), play(out[2].winner, out[3].winner, 3));
+    out.push(play(out[4].winner, out[5].winner, 5));
+    return out;
+  }
   // How the app's model would have done on every archived result it can rate.
   // Walk-forward on results: each card is rated from an archive that stops
   // the day before it (the model replays results into its ratings, so handing
@@ -1451,7 +1528,7 @@ export function analyticsInto(globalThis) {
     fightCard: fightCard, sinceLast: sinceLast, nextBadges: nextBadges, onPaper: onPaper, CARD_QUIPS: CARD_QUIPS, fightXP: fightXP, levelFor: levelFor, xpForLevel: xpForLevel, XP: XP, BADGES: BADGES,
     marketMovers: marketMovers, versusMarket: versusMarket, crowdVsMarket: crowdVsMarket,
     fightWeekBrief: fightWeekBrief, matchup: matchup, backtest: backtest, activityTicker: activityTicker,
-    dreamMatch: dreamMatch,
+    dreamMatch: dreamMatch, weightClasses: weightClasses, tournament: tournament, runTournament: runTournament,
     dreamFinishRate: dreamFinishRate
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

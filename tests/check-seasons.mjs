@@ -474,8 +474,8 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   const sr4 = ctx.seasonRaceSeries(swap, ctx.seasonOf("2027-01-10", 2), (rr) => dedupe(rr), "2027-02-01", 5, "A");
   check("a kept id that switches on the latest card counts only that card's points", sr4 && sr4.hot.ids.join() === "A" && sr4.hot.gain === 3);
   const hf = blk.slice(blk.indexOf("function seasonHotEl("), blk.indexOf("function seasonHotEl(") + 700);
-  check("the 🔥 chip is text only", /e\.textContent="🔥\+"\+g/.test(hf) && !/innerHTML/.test(hf));
-  check("each Season row gets its 🔥 from the same race", /var _hot=seasonHotEl\(_race,u\.user_id\);if\(_hot\)nameLine\.appendChild\(_hot\);/.test(lb));
+  check("the ⚡ chip is text only", /e\.textContent="⚡\+"\+g/.test(hf) && !/innerHTML/.test(hf));
+  check("each Season row gets its ⚡ from the same race", /var _hot=seasonHotEl\(_race,u\.user_id\);if\(_hot\)metaLine\.appendChild\(_hot\);/.test(lb));
 }
 
 // The season kickoff card: a new season's first two weeks, once per board.

@@ -1,9 +1,33 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-26T15:37:28.964434+00:00",
+  "last_fetch_at": "2026-12-27T15:59:34.535531+00:00",
   "last_status": 200,
-  "lines_digest": "250bd0f3e3fddbd9384a85f26c652686f66d1a1d",
+  "lines_digest": "06341280fc23ecf7c11fc2414ed681b45acf3c40",
   "markets": {
+    "2026-12-29": {
+      "fighters": [
+        "skvor",
+        "fleury",
+        "aksu",
+        "buchinger",
+        "lengal",
+        "hala",
+        "muradov",
+        "jotko"
+      ],
+      "listed": 4,
+      "priced": 4
+    },
+    "2026-12-30": {
+      "fighters": [
+        "chikadze",
+        "tsarukyan",
+        "mousasi",
+        "magomedov"
+      ],
+      "listed": 2,
+      "priced": 2
+    },
     "2026-12-31": {
       "fighters": [
         "gaethje",
@@ -183,25 +207,25 @@
       "priced": 1
     }
   },
-  "markets_at": "2026-12-26T15:37:28.964434+00:00",
-  "next_event_days_out": 21,
+  "markets_at": "2026-12-27T15:59:34.535531+00:00",
+  "next_event_days_out": 20,
   "providers": {
     "the-odds-api": {
-      "bouts": 34,
-      "last_fetch_at": "2026-12-26T15:37:28.964434+00:00",
-      "last_ok_at": "2026-12-26T15:37:28.964434+00:00",
+      "bouts": 40,
+      "last_fetch_at": "2026-12-27T15:59:34.535531+00:00",
+      "last_ok_at": "2026-12-27T15:59:34.535531+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 70
+      "requests_remaining": 65
     },
     "the-odds-api-backup": {
-      "bouts": 35,
-      "last_fetch_at": "2026-12-26T15:37:28.964434+00:00",
-      "last_ok_at": "2026-12-26T15:37:28.964434+00:00",
+      "bouts": 41,
+      "last_fetch_at": "2026-12-27T15:59:34.535531+00:00",
+      "last_ok_at": "2026-12-27T15:59:34.535531+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 414
+      "requests_remaining": 413
     }
   },
-  "requests_remaining": 70
+  "requests_remaining": 65
 }

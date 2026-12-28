@@ -2,6 +2,54 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
+   "a": "Daniel Skvor",
+   "b": "Will Fleury",
+   "a_odds": 275,
+   "b_odds": -425,
+   "commence_time": "2026-12-29T15:00:00Z",
+   "seen_at": "2026-12-27T15:59:34Z"
+  },
+  {
+   "a": "Gokhan Aksu",
+   "b": "Ivan Buchinger",
+   "a_odds": 118,
+   "b_odds": -155,
+   "commence_time": "2026-12-29T15:00:00Z",
+   "seen_at": "2026-12-27T15:59:34Z"
+  },
+  {
+   "a": "Makhmud Muradov",
+   "b": "Krzysztof Jotko",
+   "a_odds": -165,
+   "b_odds": 125,
+   "commence_time": "2026-12-29T15:00:00Z",
+   "seen_at": "2026-12-27T15:59:34Z"
+  },
+  {
+   "a": "Vladimir Lengal",
+   "b": "Josef Hala",
+   "a_odds": 245,
+   "b_odds": -362,
+   "commence_time": "2026-12-29T15:00:00Z",
+   "seen_at": "2026-12-27T15:59:34Z"
+  },
+  {
+   "a": "Gegard Mousasi",
+   "b": "Shara Magomedov",
+   "a_odds": -270,
+   "b_odds": 180,
+   "commence_time": "2026-12-30T13:00:00Z",
+   "seen_at": "2026-12-27T15:59:34Z"
+  },
+  {
+   "a": "Giga Chikadze",
+   "b": "Arman Tsarukyan",
+   "a_odds": 1200,
+   "b_odds": -5000,
+   "commence_time": "2026-12-30T13:00:00Z",
+   "seen_at": "2026-12-27T15:59:34Z"
+  },
+  {
    "a": "Justin Gaethje",
    "b": "Ilia Topuria",
    "a_odds": 210,
@@ -68,10 +116,10 @@
   {
    "a": "Yair Rodriguez",
    "b": "Steve Garcia Jr.",
-   "a_odds": 112,
-   "b_odds": -138,
+   "a_odds": 118,
+   "b_odds": -143,
    "commence_time": "2027-01-16T22:00:00Z",
-   "seen_at": "2026-12-26T15:37:28Z"
+   "seen_at": "2026-12-27T15:59:34Z"
   },
   {
    "a": "Gabriel Bonfim",

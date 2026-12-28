@@ -32,7 +32,7 @@ async function pickBy(page, full) {
 }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let failures = 0;
-const check = (name, ok) => { if (ok) console.log("  ✓ " + name); else { failures++; console.error("  ✗ " + name); } };
+const check = (name, ok, got) => { if (ok) console.log("  ✓ " + name); else { failures++; console.error("  ✗ " + name + (typeof got === "string" ? " " + got : "")); } };
 
 // --- scoring -----------------------------------------------------------------------
 {
@@ -229,6 +229,61 @@ else {
       const s = await state(page);
       check("nothing pickable (only an old card and a one-bout stub): no switcher", !s.bar && !s.other);
       await page.close();
+    }
+    // --- one fight at a time (#spMode): UFC's pick view over a sport's own card ---
+    {
+      const F3 = { promotions: [{ id: "pfl", name: "PFL" }], events: [
+        { promotion: "pfl", name: "PFL Flow", date: future, bouts: [
+          { a: "Main One", b: "Main Two", title: true, division: "Lightweight" }, { a: "Mid One", b: "Mid Two" }, { a: "First One", b: "<img src=x onerror=alert(1)>", aRecord: "19-6", aForm: [{ r: "L", m: "TKO" }, { r: "W", m: "Dec" }, { r: "X", m: "<b>" }], bRecord: "<i>9</i>" } ] }] };
+      const { page, errors, writes } = await boot(F3);
+      await page.click("#sportBar .sport-tab:nth-child(2)");
+      await page.waitForTimeout(300);
+      const view = () => page.evaluate(() => { const t = (id) => document.getElementById(id).textContent; return {
+        open: document.getElementById("spMode").classList.contains("open"), done: document.getElementById("spMode").classList.contains("fn-mode-done"),
+        a: t("sp-n1"), b: t("sp-n2"), ctr: t("sp-ctr"), next: t("sp-next"), wc: t("sp-wc"), extras: t("sp-extras"), sum: t("spDone"),
+        on: [...document.querySelectorAll("#spMode [aria-pressed=true].fn-ft")].map((x) => x.getAttribute("aria-label")), segs: document.querySelectorAll("#sp-prog .fn-seg.on").length, toast: (document.getElementById("toast") || {}).textContent || "" }; });
+      const posts = () => writes.filter((w) => w.method === "POST").map((w) => JSON.parse(w.body));
+      await page.click("#sportCdCta");
+      let v = await view();
+      check("the RIZIN / PFL button opens one fight at a time, on the opener", v.open && v.a === "First One" && /Fight 1 of 3 · 0 picked/.test(v.ctr) && /Skip/.test(v.next));
+      check("...feed names are text there too, never HTML", v.b === "<img src=x onerror=alert(1)>" && (await page.evaluate(() => document.querySelectorAll("#spMode .fn-nm img").length)) === 0);
+      const who = await page.evaluate(() => ["sp-r1", "sp-fm1", "sp-r2", "sp-fm2"].map((id) => document.getElementById(id).textContent).concat([...document.querySelectorAll("#sportApp .frec")].map((x) => x.textContent), document.querySelectorAll("#sportApp .form-pill").length));
+      check("...with the record and last fights the feed has, and nothing it can't read", JSON.stringify(who) === '["19-6","L TKOW Dec","","","19-6",2]', JSON.stringify(who));
+      writes.length = 0;
+      await page.click("#sp-c1"); await page.waitForTimeout(400); v = await view();
+      check("a tap picks the fighter, saved to that promotion", v.on.join() === "First One" && /How:/.test(v.extras) && posts().some((p) => p.pick === "First One" && p.promotion === "pfl"));
+      check("...with no message over a screen that already shows it", !/Picked/.test(v.toast));
+      await page.waitForTimeout(400); writes.length = 0;
+      await page.click("#sp-c1"); await page.waitForTimeout(200); v = await view();
+      check("tapping your own pick again keeps it", v.on.join() === "First One" && !writes.some((w) => w.method === "DELETE" && /f1=eq\.First%20One/.test(w.url)));
+      await page.click("#sp-extras .fn-ex-lock");
+      await page.click('#sp-extras .fn-ex-btn:has-text("Sub")');
+      await page.waitForTimeout(1700); v = await view();
+      check("choosing how it ends moves on by itself", v.a === "Mid One" && v.segs === 1 && posts().some((p) => p.method === "Sub" && p.confidence === 1));
+      await page.click("#sp-next"); v = await view();
+      check("a fight can be skipped; the main event comes last, with its belt", v.a === "Main One" && /Main Event · Lightweight/.test(v.wc) && /TITLE/.test(v.wc) && v.next === "Finish");
+      await page.click("#sp-c2"); await page.click("#sp-next"); v = await view();
+      check("Finish sums the card up and offers the one still open", v.done && /2 of 3 called/.test(v.sum) && /1\/2Locks/.test(v.sum) && /Riding on/.test(v.sum) && /Finish your picks/.test(v.sum));
+      await page.click("#spDone .cd-cta"); v = await view();
+      check("...which opens on that fight", !v.done && v.a === "Mid One" && v.next === "Finish");
+      await page.click("#sp-c1"); await page.click("#sp-next"); v = await view();
+      check("a full card reads Card called, with the picks still without a method", v.done && /Card called/.test(v.sum) && /3\/3Picks/.test(v.sum) && /2 picks have no method/.test(v.sum));
+      await page.click('#spDone .fnd-row:has-text("no method")'); v = await view();
+      check("...and that line walks only those", v.a === "Mid One" && /Next/.test(v.next));
+      await page.keyboard.press("Escape");
+      check("Escape closes it and the page scrolls again", !(await view()).open && (await page.evaluate(() => document.body.style.position)) !== "fixed");
+      // A result arriving while it is open closes that fight under it.
+      await page.evaluate(() => { const ev = _sportFeed.events[0]; openSportPick("pfl", ev, ev.bouts[1]); ev.bouts[1].winner = "Mid Two"; renderSportView(); });
+      await page.click("#sp-c2"); v = await view();
+      check("a fight decided while it is open takes no pick", v.on.join() === "Mid One" && v.extras === "" && !posts().some((p) => p.pick === "Mid Two") && (await page.evaluate(() => /Two won/.test(document.getElementById("sp-hint").textContent))));
+      check("one fight at a time: no page errors", errors.length === 0 || (console.error("    " + errors.join("\n    ")), false));
+      await page.close();
+      // A guest's tap waits for sign-in and shows no pick until it is really saved.
+      const g = await boot(F3, { anonymous: true });
+      await g.page.click("#sportBar .sport-tab:nth-child(2)"); await g.page.waitForTimeout(300);
+      await g.page.click("#sportCdCta"); await g.page.click("#sp-c1"); await g.page.waitForTimeout(300);
+      check("a guest's tap there asks them to sign in, nothing sent or shown as picked", await g.page.evaluate(() => document.getElementById("acctTitle").textContent === "Sign In to Pick" && !document.querySelector("#spMode [aria-pressed=true].fn-ft")) && !g.writes.some((w) => w.method === "POST"));
+      await g.page.close();
     }
     // --- UFC's pick options on the other sports: method, 🔒, the two-per-card cap ---
     {
