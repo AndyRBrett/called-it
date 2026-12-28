@@ -850,6 +850,14 @@ button.mc-row{cursor:pointer}
 .mcf-list{display:grid;gap:4px}
 .mcf-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:10px;background:var(--card2);color:var(--text);font:500 14px/1.3 var(--font-body);text-align:left}
 button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-size:12.5px;color:var(--muted)}
+.tr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tr-b{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border:1px solid transparent;border-radius:12px;background:none;color:var(--text);cursor:pointer}
+.tr-b[aria-pressed=true]{background:var(--card2);border-color:var(--border)}
+.tr-m{display:grid;place-items:center;width:46px;height:46px;margin-bottom:2px;border:2px dashed var(--border2);border-radius:50%;font-size:21px;line-height:1}
+.t0 .tr-m{filter:grayscale(1);opacity:.55}
+.t1 .tr-m{border:3px solid #b8743a;background:rgba(184,116,58,.18)}.t2 .tr-m{border:3px solid #a9b2bd;background:rgba(169,178,189,.2)}.t3 .tr-m{border:3px solid #d4af37;background:rgba(212,175,55,.22);box-shadow:0 0 12px rgba(212,175,55,.35)}
+.tr-t{max-width:100%;font:600 12px/1.2 var(--font-body);text-align:center}.tr-n{font:500 12px var(--font-body);color:var(--muted);font-variant-numeric:tabular-nums}
+.tr-say{margin-top:3px;font-size:14px;color:var(--muted)}
 .mc-next{margin-top:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card2)}
 .mc-next-t{display:flex;justify-content:space-between;gap:10px;font-size:14px}.mc-next-t span{color:var(--muted)}
 .mc-next-bar{height:6px;margin-top:8px;border-radius:3px;background:var(--border2);overflow:hidden}.mc-next-bar i{display:block;height:100%;border-radius:3px;background:var(--red)}
@@ -1828,6 +1836,11 @@ button.ps-row:hover{background:var(--btn-bg)}
 .m-next button{flex-shrink:0;max-width:48%;min-height:44px;padding:0 14px;border-radius:10px;font:700 14px/1.15 var(--font-body);cursor:pointer}.m-pick{background:var(--red);color:var(--on-accent);border:0}.m-cmp{background:none;color:var(--text);border:1px solid var(--border2)}
 .ft-photo.m-photo{width:84px;height:84px;margin:0;display:flex;align-items:center;justify-content:center;background:var(--card2);color:var(--muted);font:700 26px var(--font-display)}
 .modal-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.m-follow{min-height:36px;margin-top:8px;padding:0 14px;border:1px solid var(--border2);border-radius:18px;background:none;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
+.m-follow[aria-pressed=true]{background:var(--gold-dim);border-color:var(--gold-border);color:var(--gold)}
+.follow-strip{margin:0 0 var(--sec)}.follow-strip[hidden]{display:none}.follow-strip h2{margin:0 var(--gut) 8px;font:600 14px var(--font-body)}
+.fw-row{display:flex;gap:8px;padding:0 var(--gut);overflow-x:auto;scrollbar-width:none}.fw-row::-webkit-scrollbar{display:none}
+.fw-chip{flex:0 0 auto;min-height:44px;padding:8px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--card);color:var(--text);font:600 14px/1.3 var(--font-body);text-align:left;cursor:pointer}.fw-chip small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
 .modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
 .ms{background:var(--card2);border-radius:10px;padding:12px 14px;border:1px solid var(--border)}
 .ms-val{font-family:var(--font-display);text-transform:uppercase;font-size:24px}
@@ -2320,7 +2333,7 @@ path.lb-race-l{fill:none}
 .fnl-lead-side+ .fnl-lead-side{border-color:var(--gold)}
 .fnl-lead-fighter,.fnl-lead-note{font:600 11px var(--font-body);color:#c5c1b8}
 .fnl-lead-name{font:700 14px var(--font-body);color:#fff;overflow-wrap:anywhere;margin:3px 0}
-.fnl-lead-note{margin-top:6px}
+.fnl-lead-note{margin-top:6px}.fn-mode:not(.fn-tv) .fnl-lead-note{display:none}.fnl-lead>.fnl-lead-name{margin:0;text-align:center}
 .fnl-more{margin:0 16px 14px}
 .fnl-more>summary{list-style:none;cursor:pointer;font:600 11px var(--font-body);color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.12em;text-align:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07)}
 .fnl-more>summary::-webkit-details-marker{display:none}
@@ -2463,7 +2476,7 @@ body.tv-on .tabbar{display:none}
 .nm-bg.open{display:flex}
 .notif-box{max-width:400px;max-height:92vh;overflow-y:auto;padding:16px 18px}
 .notif-box .nm-top{margin-bottom:10px}
-.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:13px 2px 2px}
+.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 2px 2px}
 .notif-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:6px 2px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
 .notif-row+.notif-row{border-top:1px solid var(--border)}
 .notif-row.master{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:9px 12px}
@@ -2578,7 +2591,7 @@ body.tv-on .tabbar{display:none}
 .search-more[hidden]{display:none}
 /* Results start right under the box: with the countdown above them, a phone's
    keyboard covered the only match. */
-body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .bot-strip,body.search-on .daily,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
+body.search-on .sport-bar:not(.lb-sport-bar),body.search-on .hero,body.search-on .start-card,body.search-on .room-strip,body.search-on .bot-strip,body.search-on .follow-strip,body.search-on .daily,body.search-on .feed-wrap,body.search-on .stats{display:none!important}
 .search-more h2{font:600 11px var(--font-body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 4px}
 .search-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-top:1px solid var(--border);color:var(--text);font:600 15px var(--font-body);text-align:left;cursor:pointer}
 h2+.search-hit{border-top:0}
@@ -3337,7 +3350,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="modal-top m-top"><div id="mPhoto"></div><div class="m-id"><div class="modal-name" id="mName"></div>
-    <div class="modal-sub" id="mSub"></div></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
+    <div class="modal-sub" id="mSub"></div><button type="button" class="m-follow" id="mFollow" aria-pressed="false">☆ Follow</button></div><button type="button" aria-label="Close" class="modal-xbtn" onclick="closeModal()">✕</button></div>
     <div class="m-next" id="mNext" hidden></div>
     <div class="modal-grid" id="mGrid"></div>
     <div id="mBars"></div>
@@ -3408,7 +3421,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
         <div class="fnl-mm" id="fnl-mm" hidden></div>
         <div class="fnl-panel-hd">League tonight <span class="fnl-checked" id="fnlChecked"></span></div>
         <div class="fnl-stand" id="fnl-stand"></div>
-        <section class="fnl-lead" id="fnl-lead" aria-label="Room Lead Watch" hidden></section>
+        <section class="fnl-lead" id="fnl-lead" aria-label="Who leads the room after this fight" hidden></section>
         <div class="fnl-stakes" id="fnl-stakes"></div>
         <section class="fnl-szn" id="fnl-szn" aria-label="Season standings" hidden></section>
       </div>
@@ -3918,6 +3931,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <section class="start-card" id="startCard" aria-label="First things to do" hidden></section>
 <section class="room-strip" id="roomStrip" aria-label="Your room" hidden></section>
 <section class="bot-strip" id="botStrip" aria-label="You vs. FightBot" hidden></section>
+<section class="follow-strip" id="followStrip" aria-label="Fighters you follow" hidden></section>
 <section class="start-card daily" id="dailyQ" aria-label="Today" hidden></section>
 <div class="stats">
   <div class="stat"><div class="sv" id="sev">-</div><div class="sl">Events</div></div>
@@ -6043,15 +6057,6 @@ function computeStreak(){
   res.sort(function(a,b){return b.date.localeCompare(a.date);});
   var s=0;for(var i=0;i<res.length;i++){if(res[i].r==="win")s++;else break;}return s;
 }
-function computeBestStreak(){
-  var res=[];
-  Object.keys(resolvedPicks).forEach(function(k){if(resolvedPicks[k])res.push({date:k.split("|")[0],r:resolvedPicks[k]});});
-  EVENTS.forEach(function(ev){ev.fights.forEach(function(f){var k=pk(ev,f);if(preds[k]&&f.winner&&!resolvedPicks[k])res.push({date:ev.date,r:preds[k]===f.winner?"win":"loss"});});});
-  res.sort(function(a,b){return a.date.localeCompare(b.date);});
-  var best=0,curr=0;
-  res.forEach(function(r){if(r.r==="win"){curr++;if(curr>best)best=curr;}else curr=0;});
-  return best;
-}
 // ios-shell:start
 // The iOS-style shell: the menu drawer (what was the ⋯ More dropdown, opened by
 // the header's avatar) and the five-tab bar. Neither owns a view. Each tab opens
@@ -6407,32 +6412,6 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("scroll",function(){if(_tabPicks&&window.scrollY<80){_tabPicks=false;_syncTabs();}},{passive:true});
 });
 // ios-shell:end
-function countPerfectCards(){
-  var count=0;
-  EVENTS.forEach(function(ev){
-    var results=ev.fights.map(function(f){var k=pk(ev,f);if(!preds[k]||!f.winner)return null;return preds[k]===f.winner;}).filter(function(x){return x!==null;});
-    if(results.length>=3&&results.every(function(r){return r===true;}))count++;
-  });
-  return count;
-}
-function countUpsetsCorrect(){
-  var count=0;
-  EVENTS.forEach(function(ev){ev.fights.forEach(function(f){
-    var k=pk(ev,f);if(!preds[k]||!f.winner||!f.odds)return;
-    var pickedF1=preds[k]===f.f1.n;
-    var pickedOdds=pickedF1?f.odds.f1:f.odds.f2;
-    if(pickedOdds>0&&preds[k]===f.winner)count++;
-  });});
-  return count;
-}
-function countMethodsCorrect(){
-  var count=0;
-  EVENTS.forEach(function(ev){ev.fights.forEach(function(f){
-    var k=pk(ev,f);if(!preds[k]||!f.winner||!f.method||!preds_method[k])return;
-    if(scoreMethod(preds_method[k],f.method))count++;
-  });});
-  return count;
-}
 var THEMES={octagon:"#0e0f12",neon:"#050608",fire:"#0a0705",usa:"#070a13",seasonal:"#08050e",silver:"#c4cdd5",noche:"#04050a"};
 /* The .usa-stars / .usa-stars-lb overlays are shared by every theme that spawns
    ambient particles, and the nodes outlive a theme switch — a Noche petal lives
@@ -7366,6 +7345,7 @@ function setSearch(v){curSearch=_nmFold(v.trim());_animRender=true;render();sear
 function searchOpen(on){
   var w=document.querySelector(".filter-wrap");if(w)w.classList.toggle("searching",!!on);
   document.body.classList.toggle("search-on",!!on);
+  if(!curSearch)searchMore();
 }
 function closeSearch(){
   var i=document.getElementById("fighterSearch");if(!i)return;
@@ -7405,6 +7385,8 @@ var APP_PLACES=[
   {t:"Leaderboard",d:"Standings, season and the belt",w:"leaderboard league standings rank season belt title champion score board matchup rival",go:function(){goTab("league");}},
   {t:"Challenges",d:"Call out a friend on one fight",w:"challenge stakes duel call out",go:function(){openChallengeInbox();}},
   {t:"My Cards",d:"Your record, card by card",w:"my cards record history stats results past fightbot",go:function(){openMyCards();}},
+  {t:"Trophies",d:"What you've won, and what's next",w:"trophy trophies badges achievements awards medals gold silver bronze",go:function(){openMyCards();}},
+  {t:"Fighters you follow",d:"Star one on their page",w:"follow following favorite favourite star fighters alerts",go:function(){focusSearch();if(!_follows().length)toast("Search a fighter, open their page and tap Follow");}},
   {t:"Quick Pick",d:"Run through the next card",w:"quick pick picks make next card lock method",go:function(){_lbGoPick();}},
   {t:"Parlay Picks",d:"Several calls in one",w:"parlay combo",go:function(){var ev=currentEvent(Date.now());if(ev)openParlay(ev,EVENTS.indexOf(ev));}},
   {t:"Mystery fighter",d:"One a day, from clues",w:"mystery fighter daily guess game clue question streak",go:function(){mfOpen();}},
@@ -7435,7 +7417,12 @@ function searchPlaces(q,max){
 // Under the search box: anyone we have numbers for, on a card or not.
 function searchMore(){
   var box=document.getElementById("searchMore");if(!box)return;
-  box.textContent="";box.hidden=curSearch.length<2;if(box.hidden)return;
+  box.textContent="";box.hidden=curSearch.length<2;
+  if(!curSearch&&document.body.classList.contains("search-on")&&_follows().length){
+    box.hidden=false;var fh=document.createElement("h2");fh.textContent="Fighters you follow";box.appendChild(fh);
+    followRows(Date.now()).forEach(function(x){box.appendChild(_followChip(x,"search-hit"));});
+  }
+  if(box.hidden||!curSearch)return;
   var hits=searchFighters(curSearch,typeof FIGHTER_STATS!=="undefined"?FIGHTER_STATS:{},6);
   var on=EVENTS.some(function(ev){return !evConcluded(ev)&&ev.fights.some(matchFilter);});
   var places=searchPlaces(curSearch,3);
@@ -7503,7 +7490,7 @@ function openFighter(f){
   document.getElementById("mName").textContent=f.n;
   var subEl=document.getElementById("mSub"),_rl=_fnRankLbl(f);
   subEl.textContent=[recTxt(f.r||s.rec),_rl==="CHAMP"?"Champion":_rl==="INT"?"Interim champion":_rl?"Ranked "+_rl:""].filter(Boolean).join(" · ");
-  _mNext(f.n);
+  _mNext(f.n);_mFollow(f.n);
   // The photo every other screen uses (_photoInto): only free Commons files, only
   // a page about a fighter, and listed under Photo credits. This page used to take
   // whatever picture Wikipedia had under the plain name, which could be somebody
@@ -7586,6 +7573,81 @@ function openFighter(f){
   document.getElementById("statsModal").classList.add("open");
   lockScroll();
 }
+// follow:start
+// ⭐ Following a fighter. The list rides the account in the owner-only
+// user_prefs row (0051), so nobody else can see it, with this phone's copy for
+// a quick start. One name changes at a time (set_follow), for the reason
+// set_notif_kind does. send-reminders tells you when one is booked and on the
+// day they fight; the switch is Notifications → Fighters you follow.
+var FOLLOW_MAX=30,_followTouched=false,_followQ=Promise.resolve(),_followSeq=0;
+function _follows(){try{var a=JSON.parse(localStorage.getItem("ufc_follows")||"[]");return Array.isArray(a)?a.filter(function(n){return typeof n==="string"&&n;}).slice(0,FOLLOW_MAX):[];}catch(e){return [];}}
+function isFollowed(n){return _follows().some(function(x){return nmEq(x,n);});}
+function _followSet(list){try{localStorage.setItem("ufc_follows",JSON.stringify(list));}catch(e){}followStripSync();}
+function flipFollow(n){
+  var list=_follows(),was=list.filter(function(x){return nmEq(x,n);}),on=!was.length;
+  if(on&&list.length>=FOLLOW_MAX){toast("You can follow "+FOLLOW_MAX+" fighters. Unfollow one first");return;}
+  _followTouched=true;
+  _followSet(on?list.concat(n):list.filter(function(x){return !nmEq(x,n);}));
+  (on?[n]:was).forEach(function(x){_followWrite(x,on);});
+  toast(on?"Following "+n+(_pushOn()?". You'll hear when they're booked and on the day":""):"Unfollowed "+n);
+}
+function _followWrite(n,on){
+  if(!USER_ID)return;
+  var seq=++_followSeq,forId=USER_ID;
+  _followQ=_followQ.then(function(){
+    return _authReady.then(_accountToken).then(function(){
+      if(USER_ID!==forId)throw new Error("signed in as someone else since");   // waited behind another write: it isn't theirs
+      return fetch(SUPABASE_URL+"/rest/v1/rpc/set_follow",{method:"POST",headers:_sbHeaders(),body:JSON.stringify({fighter:n,enabled:on})});
+    }).then(function(r){if(!r.ok)throw new Error("follow save "+r.status);return r.json();}).then(function(list){
+      if(seq===_followSeq&&USER_ID===forId&&Array.isArray(list))_followSet(list.filter(function(x){return typeof x==="string";}));
+    });
+  }).catch(function(e){console.error("follow save failed",e);});
+}
+// On boot and after a sign-in. A star tapped on this phone since then wins.
+function _followsLoad(){
+  if(!USER_ID)return Promise.resolve();
+  var forId=USER_ID;
+  return _authReady.then(function(){
+    return fetch(SUPABASE_URL+"/rest/v1/user_prefs?select=follows&user_id=eq."+encodeURIComponent(forId),{headers:_sbHeaders()});
+  }).then(function(r){return r.ok?r.json():null;}).then(function(rows){
+    if(USER_ID!==forId||_followTouched||!Array.isArray(rows)||!rows[0]||!Array.isArray(rows[0].follows))return;
+    _followSet(rows[0].follows.filter(function(x){return typeof x==="string";}));
+  }).catch(function(){});
+}
+// Where each one stands: their next fight, else how the last week's went.
+function followRows(now){
+  var day=function(d){return new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});};
+  return _follows().map(function(n){
+    var nx=nextBoutOf(n),o={n:n,at:"",t:"No fight booked"};
+    if(nx){o.at=nx.ev.date;o.t=day(nx.ev.date)+" vs. "+shortNm((nx.side?nx.b.f1:nx.b.f2).n);o.on=true;return o;}
+    EVENTS.forEach(function(ev){ev.fights.forEach(function(b){
+      if(b.winner&&(nmEq(b.f1.n,n)||nmEq(b.f2.n,n))&&Date.parse(ev.date+"T12:00:00Z")>now-8*DAY_MS){o.at=ev.date;o.on=true;o.t=(nmEq(b.winner,n)?"Won":"Lost")+", "+day(ev.date);}
+    });});
+    return o;
+  }).sort(function(a,b){return (a.on?0:1)-(b.on?0:1)||(a.at<b.at?-1:a.at>b.at?1:0)||(a.n<b.n?-1:1);});
+}
+function _followChip(x,cls){
+  var b=document.createElement("button");b.type="button";b.className=cls;
+  var t=document.createElement("span");t.textContent=x.n;b.appendChild(t);
+  var m=document.createElement("small");m.textContent=x.t;b.appendChild(m);
+  b.onclick=function(){openFighter({n:x.n});};return b;
+}
+// Home: one row of the ones with something on. No row at all without any.
+function followStripSync(){
+  var box=document.getElementById("followStrip");if(!box)return;
+  var on=curSport()==="ufc"?followRows(Date.now()).filter(function(x){return x.on;}):[],sig=JSON.stringify(on);
+  box.hidden=!on.length;if(box._sig===sig)return;box._sig=sig;box.textContent="";
+  if(!on.length)return;
+  var h=document.createElement("h2");h.textContent="⭐ Your fighters";box.appendChild(h);
+  var r=document.createElement("div");r.className="fw-row";on.forEach(function(x){r.appendChild(_followChip(x,"fw-chip"));});box.appendChild(r);
+}
+// The star on a fighter's page.
+function _mFollow(n){
+  var b=document.getElementById("mFollow");if(!b)return;
+  var draw=function(){var on=isFollowed(n);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"★ Following":"☆ Follow";};
+  b.setAttribute("aria-label","Follow "+n);b.onclick=function(){flipFollow(n);draw();};draw();
+}
+// follow:end
 // Who they fight next, and the pick itself: the page you read before choosing
 // used to send you back to the card to do it.
 function nextBoutOf(n){
@@ -8078,8 +8140,8 @@ function _postSignIn(prevId,email){
     _prefsLoad(!changed);     // ...and restore that identity's toggles (never seed B from A)
     // A different account never inherits the last one's switches: start from
     // "all on" and take this account's own list, if it has one.
-    if(changed){_notifOffTouched=false;_notifKindSeq++;try{localStorage.removeItem("ufc_notif_off");}catch(e){}_renderNotifSheet();}
-    _notifOffLoad();
+    if(changed){_notifOffTouched=false;_notifKindSeq++;try{localStorage.removeItem("ufc_notif_off");}catch(e){}_renderNotifSheet();_followTouched=false;_followSeq++;_followSet([]);}
+    _notifOffLoad();_followsLoad();
     // The browser's push subscription is still registered under the PREVIOUS
     // user_id. Until something re-registers it, account-targeted pushes keep
     // going to the old identity and the signed-in one gets none. _ensurePushFresh
@@ -8326,6 +8388,7 @@ function _prefsApply(p){
 var NOTIF_KINDS=[
   {k:"start",g:"Before a card",i:"⏰",t:"Card starting",d:"Last call to pick, UFC and RIZIN"},
   {k:"swap",g:"Before a card",i:"🔄",t:"Fight changes",d:"A fight you picked has changed"},
+  {k:"follow",g:"Before a card",i:"⭐",t:"Fighters you follow",d:"Booked, and the day they fight"},
   {k:"brief",g:"Before a card",i:"📰",t:"Friday brief",d:"A quick preview of the card"},
   {k:"result",g:"During and after",i:"🏁",t:"Fight results",d:"Fights you picked, your score the morning after"},
   {k:"nudge",g:"From friends",i:"👉",t:"Nudges",d:"Reminders to make your picks"},
@@ -8349,6 +8412,7 @@ function _notifKindWrite(k,enabled){
   var seq=++_notifKindSeq,forId=USER_ID;
   _notifKindQ=_notifKindQ.then(function(){
     return _authReady.then(_accountToken).then(function(){
+      if(USER_ID!==forId)throw new Error("signed in as someone else since");
       return fetch(SUPABASE_URL+"/rest/v1/rpc/set_notif_kind",{method:"POST",headers:_sbHeaders(),body:JSON.stringify({kind:k,enabled:enabled})});
     }).then(function(r){
       if(!r.ok)throw new Error("notif kind save "+r.status);
@@ -11924,6 +11988,10 @@ var WHATS_NEW=[
     desc:"No two players can have the same name anymore. Type a new one in ✏️ Profile and it says right away if it's free."}
   ,{id:"2026-12-31-tournament",emoji:"🏆",title:"A new tournament every day",
     desc:"Fight Lab has an eight-fighter bracket, the same one for everyone. Call all seven fights, watch it play out and see who called more. Find it in the menu or under the question of the day."}
+  ,{id:"2026-12-31-trophies",emoji:"🏆",title:"Eight trophies to win",
+    desc:"Bronze, silver and gold, for right calls, underdogs, locks, streaks and more. Every card you've played already counts, so look in My Cards: you may have won some."}
+  ,{id:"2026-12-31-your-fighters",emoji:"⭐",title:"Follow your fighters",
+    desc:"Tap a fighter, then Follow. Their next fight waits on the home screen, and with notifications on you hear when they're booked and on the day they fight. Only you can see who you follow."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -12696,17 +12764,16 @@ function renderPicksWidget(){
   var total=Object.keys(preds).length;
   if(!total){var e=document.createElement("p");e.style.cssText="font-size:13px;color:var(--muted);padding:12px 0";e.textContent="No picks yet.";body.appendChild(e);return;}
   // Achievement badges
-  var achvStreak=computeStreak();var achvBest=computeBestStreak();
-  var achvPerf=countPerfectCards();var achvUpset=countUpsetsCorrect();var achvMethod=countMethodsCorrect();
+  var achvStreak=computeStreak();
   var achvList=[];
-  if(achvStreak>=3)achvList.push({cls:"achv-streak",text:"🔥 "+achvStreak+" in a row"});
-  if(achvBest>=3&&achvBest>achvStreak)achvList.push({cls:"achv-gold",text:"⭐ Best: "+achvBest});
-  if(achvPerf>=1)achvList.push({cls:"achv-gold",text:"🏆 "+(achvPerf>1?achvPerf+"× ":"")+"Perfect Card"});
-  if(achvUpset>=3)achvList.push({cls:"achv-green",text:"💥 Upset Caller ×"+achvUpset});
-  if(achvMethod>=5)achvList.push({cls:"achv-green",text:"🎯 Method Man ×"+achvMethod});
+  if(achvStreak>=3)achvList.push({text:"🔥 "+achvStreak+" in a row",cls:"achv-streak"});
+  // The rest of what these chips used to count is a trophy now: one place, one count.
+  var achvRows=_wrRows(),achvH=achvRows&&userName?myCardHistory(achvRows,_lbBaseName(userName)):null;
+  var achvN=achvH?myTrophies(achvH.cards).filter(function(t){return t.tier;}).length:0;
+  if(achvN)achvList.push({text:"🏆 "+achvN+(achvN===1?" trophy ›":" trophies ›"),cls:"achv-gold",go:openMyCards});
   if(achvList.length){
     var ar=document.createElement("div");ar.className="achv-row";
-    achvList.forEach(function(a){var c=document.createElement("span");c.className="achv-chip "+a.cls;c.textContent=a.text;ar.appendChild(c);});
+    achvList.forEach(function(a){var c=document.createElement(a.go?"button":"span");if(a.go){c.type="button";c.onclick=function(){a.go();};}c.className="achv-chip "+a.cls;c.textContent=a.text;ar.appendChild(c);});
     body.appendChild(ar);
   }
   var correct=0,resolved=0;
@@ -14227,6 +14294,7 @@ function renderCardRecap(rc){
     var bb=bbCard(_recapRows||_lbRows||_commRows,rc.date,USER_ID);
     if(bb&&bb.res)_rcStat(you,"🤖 vs. FightBot",bbLine(bb),bb.res==="w"?"rc-up":bb.res==="l"?"rc-down":"");
     if(rc.bonus)_rcStat(you,"Bonus Pick",rc.bonus.text,rc.bonus.hit?"rc-up":"");
+    (rc.trophies||[]).forEach(function(t){_rcStat(you,"New trophy",t.e+" "+t.t+", "+TROPHY_TIERS[t.tier-1].toLowerCase(),"rc-up");});
     if(m.upset)_rcStat(you,"Best upset",m.upset.pick+" ("+_recapLine(m.upset.line)+") over "+m.upset.opp);
   }
   body.appendChild(you);
@@ -14272,6 +14340,12 @@ function renderCardRecap(rc){
   try{_recapPrevFocus=document.activeElement;document.getElementById("rc-gotit-btn").focus();}catch(e){}
   return true;
 }
+// Trophies this card won you, once its last result is in.
+function _recapTrophies(rows,rc){
+  if(!rc.me||!userName)return [];
+  var h=myCardHistory(rows,_lbBaseName(userName));
+  return h&&h.cards.some(function(c){return c.date===rc.date&&c.final;})?trophiesFrom(h.cards,rc.date):[];
+}
 function openCardRecap(date){
   var rows=_recapRows||_lbRows||_commRows;
   if(!rows)return;
@@ -14279,6 +14353,7 @@ function openCardRecap(date){
   if(!rc)return;
   rc.bonus=preds_fotn["fotn_"+rc.date]?bonusSaid(rc.date,preds_fotn["fotn_"+rc.date]):null;
   try{rc.stories=cardStories(rows,rc.date,rc.standings);}catch(e){console.warn("[recap stories]",e);rc.stories=[];}
+  try{rc.trophies=_recapTrophies(rows,rc);}catch(e){console.warn("[trophies]",e);}
   renderCardRecap(rc);
 }
 function closeCardRecap(){
@@ -15331,12 +15406,63 @@ function myFighterLedger(h){
   return {picks:n,top:list.slice(0,5),lucky:lucky,bane:bane};
 }
 // my-fighters:end
+// trophies:start
+// 🏆 Eight trophies in bronze, silver and gold, worked out from the same
+// finished cards as the rest of My Cards: nothing is stored and none is worth
+// a point, so there is nothing to sync, buy or lose. A result that is
+// corrected later corrects the trophy.
+var TROPHY_TIERS=["Bronze","Silver","Gold"],TROPHIES=[
+  {k:"calls",e:"🎯",t:"Right calls",m:[10,50,200],u:["right pick","right picks"]},
+  {k:"dogs",e:"🐶",t:"Upset caller",m:[3,15,40],u:["underdog called","underdogs called"]},
+  {k:"methods",e:"🥋",t:"How it ends",m:[5,25,100],u:["method called","methods called"]},
+  {k:"locks",e:"🔒",t:"Lock landed",m:[5,20,60],u:["lock landed","locks landed"]},
+  {k:"run",e:"🔥",t:"On a run",m:[5,8,12],u:["right in a row","right in a row"]},
+  {k:"perfect",e:"💎",t:"Perfect card",m:[1,3,5],u:["perfect card","perfect cards"]},
+  {k:"wins",e:"🏆",t:"Card winner",m:[1,3,10],u:["card won","cards won"]},
+  {k:"cards",e:"📅",t:"Always in",m:[5,15,40],u:["card played","cards played"]}
+];
+// A card's scored picks in the order the fights happened: the card lists the
+// main event first. "In a row" has to follow the night, not the row order.
+function _trophyOrder(c){
+  var ev=_recapEvent(c.date),a=RESULTS_ARCHIVE[c.date],fs=(ev&&ev.fights)||(a&&a.fights)||[];
+  // An archived card holds plain names where a live one holds fighters.
+  var nm=function(x){return x&&x.n||x||"";},at=function(p){for(var i=0;i<fs.length;i++)if(nmBout({f1:{n:nm(fs[i].f1)},f2:{n:nm(fs[i].f2)}},p.f1,p.f2))return i;return -1;};
+  return c.resolved.map(function(p){return {p:p,i:at(p)};}).sort(function(x,y){return y.i-x.i;}).map(function(x){return x.p;});
+}
+// `cards` is myCardHistory's list, oldest first. Every trophy with how far it
+// has got (n), its tier (0 none to 3 gold) and what the next one takes.
+function myTrophies(cards){
+  var n={calls:0,dogs:0,methods:0,locks:0,run:0,perfect:0,wins:0,cards:0},cur=0;
+  (cards||[]).forEach(function(c){
+    if(!c.final||!c.total)return;
+    n.cards++;n.calls+=c.correct;n.dogs+=c.dogs;n.methods+=c.methods;n.locks+=c.locksHit;
+    if(c.perfect)n.perfect++;
+    if(c.rank===1&&c.of>1)n.wins++;
+    _trophyOrder(c).forEach(function(p){cur=p.result===true?cur+1:0;if(cur>n.run)n.run=cur;});
+  });
+  return TROPHIES.map(function(t){
+    var v=n[t.k],tier=t.m.filter(function(x){return v>=x;}).length;
+    return {k:t.k,e:t.e,t:t.t,u:t.u,n:v,tier:tier,next:t.m[tier]||0,from:tier?t.m[tier-1]:0};
+  });
+}
+// What one card won you: the trophies whose tier is higher with it than before it.
+function trophiesFrom(cards,date){
+  var before=myTrophies(cards.filter(function(c){return c.date<date;}));
+  return myTrophies(cards.filter(function(c){return c.date<=date;})).filter(function(t,i){return t.tier>before[i].tier;});
+}
+function trophyFar(t){return t.next?(t.n-t.from)/(t.next-t.from):1;}
+// The one closest to its next tier, so there's always something in reach.
+function trophyNearest(list){
+  return list.filter(function(t){return t.next;}).sort(function(a,b){return trophyFar(b)-trophyFar(a)||(a.next-a.n)-(b.next-b.n);})[0]||null;
+}
+function trophySay(t){return t.n+" "+t.u[t.n===1?0:1]+(t.next?". "+(t.next-t.n)+" more for "+TROPHY_TIERS[t.tier].toLowerCase():t.tier===3?". That's gold":"");}
+// trophies:end
 // my-cards-ui:start
 // The sheet. User-opened from the board, so it closes on the X, Escape and
 // a backdrop tap. Every string goes in via textContent: event names come from
 // pick rows and the scraper. A card row opens that card's recap when the app
 // still has the card (openCardRecap reads EVENTS).
-var _mcPrevFocus=null,_mcLocked=false,MC_ROWS=5,MC_MARKS=[10,25,50,75,100,150,200,300,400,500,750,1000,1500,2000,3000,5000];
+var _mcPrevFocus=null,_mcLocked=false,MC_ROWS=5;
 function _mcEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function _mcOrd(n){var s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 function _mcPts(p){return (Math.round(p*10)/10)+" pt"+(p===1?"":"s");}
@@ -15346,6 +15472,29 @@ function _mcWhen(date,today){
   return d>1?"in "+d+" days":d===1?"tomorrow":"live";
 }
 function _mcNum(n){return String(Math.round(n*10)/10);}
+// The trophy shelf: tap one to see what it takes. It opens on the one you're
+// closest to, so the page has something ahead of you as well as behind.
+function _mcTrophies(body,list){
+  var won=list.filter(function(t){return t.tier;}).length;
+  body.appendChild(_mcEl("div","rc-sec","Trophies"+(won?" · "+won+" of "+list.length:"")));
+  var g=_mcEl("div","tr-grid"),say=_mcEl("div","mc-next");say.setAttribute("aria-live","polite");
+  function show(t){
+    say.textContent="";
+    var tx=_mcEl("div","mc-next-t");tx.appendChild(_mcEl("b","",t.e+" "+t.t+(t.tier?", "+TROPHY_TIERS[t.tier-1].toLowerCase():"")));say.appendChild(tx);
+    say.appendChild(_mcEl("div","tr-say",trophySay(t)));
+    if(t.next){var tr=_mcEl("div","mc-next-bar"),fi=_mcEl("i");tr.setAttribute("aria-hidden","true");fi.style.width=Math.max(4,Math.round(trophyFar(t)*100))+"%";tr.appendChild(fi);say.appendChild(tr);}
+    [].forEach.call(g.children,function(b){b.setAttribute("aria-pressed",b.dataset.k===t.k?"true":"false");});
+  }
+  list.forEach(function(t){
+    var b=_mcEl("button","tr-b t"+t.tier);b.type="button";b.dataset.k=t.k;
+    var m=_mcEl("span","tr-m",t.e);m.setAttribute("aria-hidden","true");b.appendChild(m);
+    b.appendChild(_mcEl("span","tr-t",t.t));b.appendChild(_mcEl("span","tr-n",t.next?t.n+"/"+t.next:"Gold"));
+    b.setAttribute("aria-label",t.t+", "+(t.tier?TROPHY_TIERS[t.tier-1].toLowerCase():"not won yet")+". "+trophySay(t));
+    b.onclick=function(){show(t);};g.appendChild(b);
+  });
+  body.appendChild(g);body.appendChild(say);
+  show(trophyNearest(list)||list[0]);
+}
 function renderMyCards(h){
   var today=_fzTodayET();
   var body=document.getElementById("mc-body"),sub=document.getElementById("mc-sub");
@@ -15359,14 +15508,7 @@ function renderMyCards(h){
     var d=_mcEl("div","mc-tile");d.appendChild(_mcEl("div","mc-tile-v",t[0]));d.appendChild(_mcEl("div","mc-tile-l",t[1]));tiles.appendChild(d);
   });
   body.appendChild(tiles);
-  // The next round number, so the page has something ahead of you as well as behind.
-  var mark=MC_MARKS.filter(function(x){return x>h.correct;})[0];
-  if(h.played&&mark){
-    var to=_mcEl("div","mc-next"),from=MC_MARKS[MC_MARKS.indexOf(mark)-1]||0,tx=_mcEl("div","mc-next-t");
-    tx.appendChild(_mcEl("b","",mark+" right picks"));tx.appendChild(_mcEl("span","",(mark-h.correct)+" to go"));to.appendChild(tx);
-    var tr=_mcEl("div","mc-next-bar"),fi=_mcEl("i");tr.setAttribute("aria-hidden","true");fi.style.width=Math.max(4,Math.round((h.correct-from)/(mark-from)*100))+"%";tr.appendChild(fi);to.appendChild(tr);
-    body.appendChild(to);
-  }
+  if(h.played)_mcTrophies(body,myTrophies(h.cards));
   var bb=bbRecord(_wrRows(),USER_ID);
   if(bb.cards.length)_rcStat(body,"🤖 vs. FightBot, which takes every favorite",bbSay(bb));
   // Pick rate per card, oldest to newest (last 12), each bar's height its own
@@ -15769,7 +15911,7 @@ function roomStripSay(people,total){
   return t+(me&&!me.n?". You're not in yet.":".");
 }
 function roomStripSync(){
-  if(typeof bbStripSync==="function")bbStripSync();
+  if(typeof bbStripSync==="function")bbStripSync();if(typeof followStripSync==="function")followStripSync();
   var box=document.getElementById("roomStrip");if(!box)return;
   var room=roomStripRoom(),ev=room&&typeof _lbNextEvent==="function"?_lbNextEvent(Date.now()):null;
   var on=room&&ev&&ev.fights&&ev.fights.length&&curSport()==="ufc"&&!picksLocked(ev)&&!evConcluded(ev);
@@ -21192,8 +21334,9 @@ function cmRender(f){
 }
 // crowd-meter:end
 // room-lead-watch:start
-// TV-only, unresolved bout, current room and card, and only once the shared
-// pick reveal gate has opened. Match the standings' score (not Belt tiebreaks).
+// Who leads the room tonight if each side wins, on the phone and the TV. An
+// unresolved bout, the room on the board, and only once the shared pick reveal
+// gate has opened. Match the standings' score (not Belt tiebreaks).
 function fnRoomLeadCases(users,ev,f){
   var picks=users.map(function(u){
     return u.picks.find(function(p){return p.evDate===ev.date&&nmBout(f,p.f1,p.f2);});
@@ -21213,7 +21356,7 @@ function fnRoomLeadCases(users,ev,f){
     });
     var first=groups[0];
     if(groups.some(function(g){return g.join(",")!==first.join(",");}))return {side:side,lead:"Method could change the lead"};
-    if(first.length===1)return {side:side,lead:(_fnNameShort(users[first[0]].nickname||"")||"A room player")+" leads"};
+    if(first.length===1)return {side:side,sure:true,lead:(_fnNameShort(users[first[0]].nickname||"")||"A room player")+" leads"};
     if(first.length===2){
       var tied=first.map(function(i){return _fnNameShort(users[i].nickname||"")||"Room player";});
       return {side:side,lead:tied.join(" & ")+" tied"};
@@ -21226,20 +21369,21 @@ function fnRenderRoomLead(f){
   if(!el)return;
   el.hidden=true;el.textContent="";
   var r=_curRoom();
-  if(!_tv.on||!r||!fnEv||!f||boutDecided(f)||!_picksRevealed(fnEv,f)||!Array.isArray(_lbRows))return;
+  if(!r||!fnEv||!f||boutDecided(f)||!_picksRevealed(fnEv,f)||!Array.isArray(_lbRows))return;
   if(typeof curSport==="function"&&curSport()!=="ufc")return;
   var cases=fnRoomLeadCases(boardStandings(_lbRows,{date:fnEv.date,users:r.members}),fnEv,f);
   if(!cases.length)return;
   function put(parent,cls,txt){
     var n=document.createElement("div");n.className=cls;n.textContent=txt;parent.appendChild(n);return n;
   }
-  put(el,"fnl-lead-hd","Room Lead Watch");
-  var grid=put(el,"fnl-lead-grid","");
-  cases.forEach(function(c){
+  put(el,"fnl-lead-hd","Who leads after this");
+  // Nothing hangs on it: one line, not the same name twice.
+  if(cases[0].lead===cases[1].lead&&cases[0].sure)put(el,"fnl-lead-name",cases[0].lead+" whoever wins");
+  else{var grid=put(el,"fnl-lead-grid","");cases.forEach(function(c){
     var cell=put(grid,"fnl-lead-side","");
-    put(cell,"fnl-lead-fighter","If "+c.side+" wins");
+    put(cell,"fnl-lead-fighter","If "+shortNm(c.side)+" wins");
     put(cell,"fnl-lead-name",c.lead);
-  });
+  });}
   put(el,"fnl-lead-note","Tonight’s points after this fight, not a final result");
   el.hidden=false;
 }
@@ -21579,7 +21723,7 @@ function _syncSooner(){
   b.onclick=function(){sportGoPick(s);};
 }
 function renderSportBar(){
-  _syncSooner();rpStripSync();if(typeof bbStripSync==="function")bbStripSync();   // FightBot plays UFC only: gone with the switch, not a tick later
+  _syncSooner();rpStripSync();if(typeof bbStripSync==="function")bbStripSync();if(typeof followStripSync==="function")followStripSync();   // FightBot plays UFC only: gone with the switch, not a tick later
   var bars=[document.getElementById("sportBar"),document.getElementById("lbSportBar")];
   var promos=sportPromos(),cur=curSport();
   bars.forEach(function(bar){
@@ -25011,7 +25155,7 @@ document.addEventListener("DOMContentLoaded",function(){
   // Preferences ride the account: pull them once auth has settled, so a fresh
   // install that signs in gets its toggles back instead of showing them off.
   _authReady.then(function(){_prefsLoad(true);});
-  _authReady.then(function(){_notifOffLoad();});
+  _authReady.then(function(){_notifOffLoad();_followsLoad();});
   _setLiveResActive(_liveResultsOn());
   setTimeout(startLivePolling,4000);
   _initSwipe();

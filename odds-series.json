@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-28T13:44:42Z",
+  "generated_at": "2026-12-28T16:15:56Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27787,7 +27787,7 @@
           "f1": "Yair Rodriguez",
           "f2": "Steve Garcia",
           "lbl": "Main Event",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
@@ -27808,6 +27808,11 @@
               "at": "2026-12-27T15:59:59Z",
               "f1_odds": 118,
               "f2_odds": -143
+            },
+            {
+              "at": "2026-12-28T16:15:55Z",
+              "f1_odds": 114,
+              "f2_odds": -138
             }
           ],
           "open": {
@@ -27915,7 +27920,7 @@
           "f1": "Joshua Van",
           "f2": "Manel Kape",
           "lbl": "Main Event",
-          "points": 9,
+          "points": 10,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -27961,6 +27966,11 @@
               "at": "2026-12-26T15:38:05Z",
               "f1_odds": -137,
               "f2_odds": 112
+            },
+            {
+              "at": "2026-12-28T16:15:55Z",
+              "f1_odds": -141,
+              "f2_odds": 115
             }
           ],
           "open": {
@@ -29293,7 +29303,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Yair Rodriguez",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": -125,
         "close": null,
         "clv": null
@@ -29313,7 +29323,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Joshua Van",
         "side": "f2",
-        "points": 9,
+        "points": 10,
         "open": -103,
         "close": null,
         "clv": null
@@ -33000,7 +33010,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Manel Kape",
         "side": "f1",
-        "points": 9,
+        "points": 10,
         "open": -123,
         "close": null,
         "clv": null
@@ -36133,7 +36143,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Steve Garcia",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": 105,
         "close": null,
         "clv": null
