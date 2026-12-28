@@ -6306,9 +6306,9 @@ function _fnJumpTo(ev,f,want){
 }
 // Fight Lab's way in: #pick=One~Two opens that fight, #pick alone the first one
 // still to call. Names from an address only ever find a fight on a card we hold.
-function _pickLink(){
-  var m=/^#pick(?:=(.*))?$/.exec(location.hash);if(!m)return;
-  history.replaceState(null,"",location.pathname+location.search);
+function _pickLink(to){
+  var m=/^#pick(?:=(.*))?$/.exec(to||location.hash);if(!m)return;
+  if(!to)history.replaceState(null,"",location.pathname+location.search);
   var two=[];try{two=(m[1]||"").split("~").map(decodeURIComponent);}catch(e){}
   var ev=null,f=null,open=function(e,x){return !x.winner&&!fightLocked(e,x);};
   if(two.length===2)EVENTS.forEach(function(e){(e.fights||[]).forEach(function(x){if(!f&&open(e,x)&&((x.f1.n===two[0]&&x.f2.n===two[1])||(x.f1.n===two[1]&&x.f2.n===two[0]))){ev=e;f=x;}});});
@@ -19457,7 +19457,7 @@ function dqSync(){
   var box=document.getElementById("dailyQ");if(!box)return;
   var now=Date.now(),day=_dqDay(now),ev=currentEvent(now),d=_dqLoad(),said=d.last===day&&d.q?d.said:"";
   // Fight night has its own trivia, and another sport's page its own fighters.
-  var off=!ev||evConcluded(ev)||ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})||document.body.classList.contains("sport-other");
+  var off=!ev||(SPORT!=="ufc"&&!_sportFeed)||evConcluded(ev)||ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})||document.body.classList.contains("sport-other");
   var q=off?null:said?d.q:dqQuestion(ev,day),mf=off?null:mfToday(now);
   if(!q&&!mf){box.hidden=true;box._sig="";return;}
   var mfDid=mf&&mfDone(mf)?mfSay(mfScore(mf)):mf&&mf.tries.length?"Clue "+(mf.tries.length+1)+" of "+MF_CLUES:mf?"Name today's":"";
@@ -21567,6 +21567,7 @@ function renderSportBar(){
     });
   });
   document.body.classList.toggle("sport-other",cur!=="ufc");
+  if(typeof dqSync==="function")dqSync();   // the daily games are UFC's: there from the start, or not at all
   // The header's badge is the app's own mark on every sport, never a
   // promotion's name dressed as a logo (the switcher already says which).
   var oct=document.querySelector(".hdr .logo-oct");if(oct)oct.textContent="C!T";

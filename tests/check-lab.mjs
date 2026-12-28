@@ -606,12 +606,12 @@ else {
     const go = await page.evaluate(() => {
       const box = () => document.querySelector("#main a.dm-btn"), two = document.querySelector("#main select.mu-bout").value.split("\n"), rows = L.rows, ls = localRows, o = {};
       L.rows = []; localRows = () => []; render(); o.pick = [box().textContent, box().getAttribute("href")];
-      localRows = () => [{ f1: two[1], f2: two[0], pick: two[1] }]; render(); o.have = [box().textContent, /You have /.test(document.getElementById("main").textContent)];
-      o.want = "./#pick=" + two.map(encodeURIComponent).join("~"); localRows = ls; L.rows = rows; o.old = canPick("Nobody", two[1]);
+      const day = pickDate(two[0], two[1]), had = (d) => { localRows = () => [{ event_date: d, f1: two[1], f2: two[0], pick: two[1] }]; render(); }; had("2020-01-01"); o.rematch = box().textContent; had(day); o.have = [box().textContent, /You have /.test(document.getElementById("main").textContent)];
+      o.want = "./#pick=" + two.map(encodeURIComponent).join("~"); localRows = ls; L.rows = rows; o.old = pickDate("Nobody", two[1]);
       setTab("market"); const mv = document.querySelector("#main button.mv"), vs = mv && mv.getAttribute("aria-label"); if (mv) { mv.click(); o.mv = L.tab === "matchup" && L.pair.split("\n").every((n) => vs.includes(n)); } else { o.mv = true; setTab("matchup"); }
       L.pair = two.join("\n"); render(); return o;
     });
-    check("a fight you've read about can be picked from there, and says who you have", go.pick[0] === "Pick this fight" && go.pick[1] === go.want && go.have[0] === "Change your pick" && go.have[1] && !go.old, JSON.stringify(go));
+    check("a fight you've read about can be picked from there, and says who you have", go.pick[0] === "Pick this fight" && go.pick[1] === go.want && go.have[0] === "Change your pick" && go.have[1] && !go.old && go.rematch === "Pick this fight", JSON.stringify(go));
     check("a fight whose odds moved opens those two in Matchup", go.mv, JSON.stringify(go));
     check("one tap on a matchup plays that same fight out", await page.evaluate(() => {
       const two = document.querySelector("#main select.mu-bout").value.split("\n");

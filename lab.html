@@ -1192,14 +1192,23 @@ function toMatchup(b){L.mode="";L.pair=b.competitors[0].name+"\n"+b.competitors[
 // (#pick in index.html) and does all the deciding: this page still writes nothing.
 function pickHref(a,b){return "./#pick="+encodeURIComponent(a)+"~"+encodeURIComponent(b);}
 // Who you have in it: this phone's own picks first, they're the newest.
-function pickOf(a,b){
-  var has=function(r){return (r.f1===a&&r.f2===b)||(r.f1===b&&r.f2===a);};
+function pickOf(a,b,date){
+  var has=function(r){return r.event_date===date&&((r.f1===a&&r.f2===b)||(r.f1===b&&r.f2===a));};
   var r=localRows().filter(has)[0]||L.rows.filter(function(x){return x.user_id===L.me&&has(x);}).pop();
   return r?r.pick:"";
 }
-function canPick(a,b){
-  return L.engine.upcoming(new Date(),"ufc").some(function(e){return e.bouts.some(function(x){var c=x.competitors;
-    return x.state==="pre"&&!x.result&&c&&((c[0].name===a&&c[1].name===b)||(c[0].name===b&&c[1].name===a));});});
+// The date of the card these two are still to fight on, or "": a rematch's first
+// meeting is somebody else's pick.
+function pickDate(a,b){
+  var at=L.engine.upcoming(new Date(),"ufc").filter(function(e){return e.bouts.some(function(x){var c=x.competitors;
+    return x.state==="pre"&&!x.result&&c&&((c[0].name===a&&c[1].name===b)||(c[0].name===b&&c[1].name===a));});})[0];
+  return at?at.date:"";
+}
+// In the app's Compare sheet this page is a frame: the app behind it does the picking.
+function pickGo(e){
+  if(!L.sheet)return;
+  e.preventDefault();var to=this.getAttribute("href").slice(2);
+  try{var app=parent;app.closeCmp();app._pickLink(to);}catch(x){try{top.location.href=this.href;}catch(_){}}
 }
 function studyRow(ico,b,lines){
   return h("button",{class:"study",type:"button",onclick:function(){toMatchup(b);},"aria-label":"Compare "+vsName(b.competitors)+". "+lines},h("span",{class:"ico",text:ico,"aria-hidden":"true"}),
@@ -1301,8 +1310,8 @@ function viewBout(root){
     var m=matchupOf(pair[0],pair[1]);
     if(m.missing){out.appendChild(card(null,h("div",{class:"empty",text:"No numbers yet for "+m.missing.join(" or ")+". They show up closer to the card."})));return;}
     var play=h("button",{type:"button",class:"dm-btn ghost",text:"Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};L.mode="any";L.autoplay=true;render();window.scrollTo(0,0);}});
-    var can=canPick(m.a,m.b),have=can?pickOf(m.a,m.b):"";
-    var pick=can?h("a",{class:"dm-btn"+(have?" ghost":""),href:pickHref(m.a,m.b),text:have?"Change your pick":"Pick this fight"}):null;
+    var can=pickDate(m.a,m.b),have=can?pickOf(m.a,m.b,can):"";
+    var pick=can?h("a",{class:"dm-btn"+(have?" ghost":""),href:pickHref(m.a,m.b),onclick:pickGo,text:have?"Change your pick":"Pick this fight"}):null;
     if(m.model){
       var p1=Math.round(m.model.p1*100);
       out.appendChild(card(null,

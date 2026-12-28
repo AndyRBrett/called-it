@@ -76,10 +76,10 @@ try {
   });
   const bot = await page.evaluate(() => {
     const box = document.getElementById("botStrip"), keep = [_sessEmail, _rooms, SPORT, _sportFeed], o = {}; _sessEmail = () => null; _rooms = [];
-    SPORT = "ufc"; bbStripSync(); o.ufc = !box.hidden; SPORT = "rizin"; _sportFeed = null; bbStripSync(); o.loading = box.hidden;
-    [_sessEmail, _rooms, SPORT, _sportFeed] = keep; bbStripSync(); return o;
+    SPORT = "ufc"; bbStripSync(); o.ufc = !box.hidden; SPORT = "rizin"; _sportFeed = null; bbStripSync(); dqSync(); o.loading = box.hidden && document.getElementById("dailyQ").hidden;
+    [_sessEmail, _rooms, SPORT, _sportFeed] = keep; bbStripSync(); dqSync(); return o;
   });
-  check("the FightBot box waits for another promotion's card instead of flashing up first", bot.ufc && bot.loading, JSON.stringify(bot));
+  check("the FightBot box and the daily games wait for another promotion's card instead of flashing up", bot.ufc && bot.loading, JSON.stringify(bot));
   check("the question of the day shows in a small box, and not at all without the numbers for one", dq.bare && dq.none && dq.shown && dq.tall < 215, JSON.stringify(dq));
   check("the mystery fighter opens from the same box, and it says where you got to", dq.mf && dq.back, JSON.stringify(dq));
   check("...it's the same for everyone, true to the numbers, and doesn't repeat day to day", dq.same && dq.fresh && dq.true, JSON.stringify(dq));

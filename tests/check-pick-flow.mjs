@@ -320,6 +320,14 @@ else {
       history.replaceState(null, "", location.pathname); closeFN(); return out;
     });
     check("a link from Fight Lab opens the pick for that fight, and a broken one the first fight left", Object.values(lab).every(Boolean), JSON.stringify(lab));
+    // The same button in Compare Fighters, a frame over the card: the app itself opens the pick.
+    const two = await page.evaluate(() => { const [f, s] = EVENTS.filter((e) => !evConcluded(e)).flatMap((e) => e.fights.filter((x) => !x.winner && !fightLocked(e, x))).filter((x) => FIGHTER_STATS[x.f1.n] && FIGHTER_STATS[x.f2.n]); const x = s || f; if (!x) return null; openCmp(x.f1, x.f2); return x.f1.n + "~" + x.f2.n; });
+    if (two) {
+      await page.frameLocator("#cmpBg iframe").locator('a.dm-btn').click({ timeout: 15000 });
+      const cmp = await page.evaluate(() => ({ at: _isOpen("fnMode") && [fnFights[fnIdx].f1.n, fnFights[fnIdx].f2.n].join("~"), shut: !_isOpen("cmpBg") && !document.querySelector("#cmpBg iframe") }));
+      check("...and from Compare Fighters it closes the sheet and opens it in the app", cmp.at === two && cmp.shut, JSON.stringify([two, cmp]));
+      await page.evaluate(() => closeFN());
+    }
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }
