@@ -63,7 +63,7 @@ check("a money forfeit is refused on the wheel", /mentionsMoney\(label\+" "\+emo
 check("an old money stake shows as bragging rights", vm.runInContext(`stakeText("$5 💵")`, ctx) === "Bragging rights 🏆"
   && vm.runInContext(`stakeText("Dinner")`, ctx) === "Dinner");
 check("every place a stake is shown goes through stakeText", !/\+\s*c\.stake\s*\+|"💰|textContent="[^"]*"\+c\.stake/.test(html));
-check("a challenge settled on an old money wheel slot shows no amount", /paid\.spin&&!mentionsMoney\(paid\.spin\)/.test(html)
+check("a challenge settled on an old money wheel slot shows no amount", /what=spin&&!mentionsMoney\(spin\)\?spin:/.test(html)
   && !/"\s*\+\s*paid\.spin/.test(html.replace(/paid\.spin&&!mentionsMoney\(paid\.spin\)\?" · "\+paid\.spin/, "")));
 ctx.store.ufc_wheel_challenges = JSON.stringify([{ label: "Beer", emoji: "🍺", on: true }, { label: "$5 Side Bet", emoji: "💵", on: true }, { label: "$20", emoji: "🎲", on: false }]);
 const wheel = vm.runInContext("loadWheelChallenges();_wheelChallenges", ctx);

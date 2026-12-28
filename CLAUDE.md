@@ -91,6 +91,7 @@ other.
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
+| `npm run check:tally` | the challenge tally miscounting, a spin counting as the punishment being done, a player marking someone else's, or a money word in it |
 | `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
 | `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone; and the home screen's button on top of a fight's name, against the card's edge, or saying "Called it!" before the card is full |
 | `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
@@ -1429,6 +1430,8 @@ promotion** (`publish` on its `PROMOTIONS` entry; add it as `False`):
 published promotions (their cards and their `promotions` entries), and the
 candidate file always carries every promotion so a shadowed one can be
 checked. Before that split, adding a promotion published it on its first run.
+**PFL ran its last card on 2026-12-19 and becomes MVP MMA in 2027**; its tab
+hides by itself, and MVP MMA needs its own `PROMOTIONS` entry once it has a card.
 RIZIN and DWCS were checked and published on 2026-09-28 (DWCS week 8: 5 of 5
 bouts matched UFC.com; RIZIN Landmark 16: 8 of 13 confirmed, none
 contradicted). Their pages are unlike PFL's: RIZIN's year page is both the
@@ -1762,6 +1765,14 @@ turned off the recap opens as before and the replay is only there to ask for.
 Nothing before the press may say how it went, the home strip (`rpStripSync`)
 included. Closed early, the strip stays and nothing else opens.
 `check:replay` holds it.
+
+**The challenge tally** (`// chal-tally:start`, 0049) counts, per player: called
+out, accepted, wheel spins, punishments done and still to do. It is worked out
+from `challenges` and each loser's own `challenge_marks` row, never stored as a
+number and never points. The loser marks it done (I did it); their friend doesn't
+have to confirm. What you still have to do heads the Challenges sheet, and the
+year's Wrapped, Room Playback and the season's end each say what is left.
+`check:tally` holds it.
 
 **A phone's keyboard** (`// keyboard:start`, `html.kb` in the CSS). An iPhone
 doesn't shrink the page for its keyboard: it covers the bottom and slides the page
@@ -2186,6 +2197,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0049 challenge tally',         exists(select 1 from pg_proc where proname='mark_challenge') and to_regclass('public.challenge_marks') is not null),
   ('0048 ai budget',               to_regclass('public.ai_budget') is not null and exists(select 1 from pg_proc where proname='ai_spend_settle')),
   ('0047 ai usage cleanup',        exists(select 1 from cron.job where jobname='ufc_ai_usage_cleanup' and active)),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),
