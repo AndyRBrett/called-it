@@ -17533,7 +17533,7 @@ function _ldSeen(){
 function _ldLive(){
   var now=Date.now(),ev=currentEvent(now);
   if((ev&&picksLocked(ev)&&!evConcluded(ev))||EVENTS.some(function(e){return new Date(e.date)>=now-2*DAY_MS&&fnIsLive(e);}))return true;
-  return sportPromos().some(function(p){return sportEvents(p.id).some(function(e){var at=sportLockMs(e);return now>=at&&now<at+8*36e5;});});
+  return sportPromos().some(function(p){return sportEvents(p.id).some(function(e){var at=sportLockMs(e);return now>=at&&now<at+14*36e5&&!_sportOver(e);});});
 }
 function _ldMay(){
   var join=null;try{join=localStorage.getItem("ufc_room_join");}catch(e){}
@@ -21527,12 +21527,16 @@ function sportLockMs(ev){
   if(m)return Date.UTC(+d[0],+d[1]-1,+d[2],+m[1]+_etOffsetAt(+d[0],+d[1]-1,+d[2]),+m[2]);
   return Date.UTC(+d[0],+d[1]-1,+d[2],_sportLockH(ev),0);
 }
-function sportLocked(ev,b){return !!b.winner||Date.now()>=sportLockMs(ev);}
+function sportLocked(ev,b){return _sportDecided(b)||Date.now()>=sportLockMs(ev);}
+// A finished card keeps its results and board for most of a week, not one day:
+// a New Year's Eve card was gone by New Year's night. extra.py's
+// WINDOW_PAST_DAYS is the same number.
+var SPORT_KEEP_DAYS=6;
 function sportEvents(promo){
   var now=Date.now();
   return (_sportFeed?_sportFeed.events:[]).filter(function(e){
     var t=Date.parse(e.date+"T00:00:00Z");
-    return e.promotion===promo&&e.bouts.length>=2&&t>=now-2*DAY_MS&&t<=now+65*DAY_MS;
+    return e.promotion===promo&&e.bouts.length>=2&&t>=now-SPORT_KEEP_DAYS*DAY_MS&&t<=now+65*DAY_MS;
   }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
 }
 function sportPromos(){return _sportFeed?_sportFeed.promotions.filter(function(p){return sportEvents(p.id).length>0;}):[];}
@@ -21611,11 +21615,30 @@ function _sportCdHtml(ms){
 // the next card and that card's buttons lock. Re-render once per lock crossed
 // (the re-render starts a timer on the same lock, which must not loop).
 var _sportLockDone=0;
+// Your night on a card whose picks have closed, from this phone's own picks and
+// scored the way the board scores them.
+function _sportMine(promo,ev){
+  var r={picked:0,done:0,right:0,pts:0};
+  ev.bouts.forEach(function(b){
+    var k=sportKey(promo,ev.date,b.a,b.b),p=_sportPicks[k];if(!p)return;
+    var m=_sportMetaOf(k);r.picked++;
+    if(!b.winner)return;
+    r.done++;if(nmEq(p,b.winner))r.right++;
+    r.pts+=pickPts({pick:p,method:m.m,confidence:m.l,event_date:ev.date},{winner:b.winner,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b});
+  });
+  return r;
+}
+function _sportOver(ev){return ev.bouts.every(_sportDecided);}
+function _sportCdSay(promo,ev){
+  var me=_sportMine(promo,ev),n=ev.bouts.filter(_sportDecided).length;
+  if(me.done)return me.right+" of "+me.done+" right"+(_sportOver(ev)?"":" so far")+" · "+me.pts+" pt"+(me.pts===1?"":"s");
+  return n?n+" of "+ev.bouts.length+" fights done":"Picks closed";
+}
 function _sportTick(){
   var t=document.getElementById("sportCdTimer");if(!t||!t._lock)return;
   if(Date.now()>=t._lock&&_sportLockDone!==t._lock){_sportLockDone=t._lock;renderSportView();return;}
   var parts=_sportCdHtml(t._lock);t.innerHTML="";
-  if(!parts){t.appendChild(_spEl("span","cd-live","Picks closed"));return;}
+  if(!parts){t.appendChild(_spEl("span","cd-live",t._say||"Picks closed"));return;}
   parts.forEach(function(p,i){
     if(i)t.appendChild(_spEl("span","cd-sep",":"));
     var u=_spEl("div","cd-unit");u.appendChild(_spEl("div","cd-num",i?("0"+p[0]).slice(-2):String(p[0])));u.appendChild(_spEl("div","cd-lbl",p[1]));t.appendChild(u);
@@ -21651,6 +21674,12 @@ function sportFightRow(promo,ev,b,bi){
     rw.appendChild(_spEl("span",null,shortNm(fw)+" wins"));rr.appendChild(rw);
     if(b.method)rr.appendChild(_spEl("div","result-method",b.method+(b.round?" R"+b.round:"")));
     row.appendChild(rr);row.classList.add("fresult");
+  }else if(_sportDecided(b)){
+    // No winner: a draw or a no contest. Nobody scores it, and it's over.
+    var dr=_spEl("div","result-row"),dw=_spEl("div","result-winner");
+    dw.appendChild(_spEl("span",null,/draw/i.test(b.method)?"Draw":"No contest"));dr.appendChild(dw);
+    dr.appendChild(_spEl("div","result-method","No points either way"));
+    row.appendChild(dr);row.classList.add("fresult");
   }
   var pr=_spEl("div","pick-row"),pl=_spEl("span","pick-lbl");
   if(lk&&!fw){pl.textContent="\u{1F512}";pl.title="Picks locked";}else pl.textContent="Pick:";
@@ -21698,8 +21727,10 @@ function sportFightRow(promo,ev,b,bi){
 }
 function sportEventBlock(promo,ev,ei,total,isNext){
   var frag=document.createDocumentFragment(),ck=promo+"|"+ev.date;
-  var du=daysOut(ev.date),duLabel=du===0?"Tonight":du===1?"Tomorrow":du>0?"In "+du+" days":"Completed";
-  var locked=Date.now()>=sportLockMs(ev),feat=isNext&&!locked;
+  var du=daysOut(ev.date),locked=Date.now()>=sportLockMs(ev),over=_sportOver(ev);
+  // A card in Japan is on the evening before its date here: "Tomorrow" would be wrong once it starts.
+  var duLabel=over||du<0?"Completed":locked?"On now":du===0?"Tonight":du===1?"Tomorrow":"In "+du+" days";
+  var feat=isNext&&!locked;
   var band=_spEl("div","ev-band"+(isNext?"":" ev-future"));
   band.appendChild(_spEl("div","ev-num",_evWhen(ev.date)+" · "+duLabel));
   band.appendChild(_spEl("div","ev-name",ev.name));
@@ -21760,10 +21791,10 @@ function renderSportView(){
       bb.type="button";bb.setAttribute("aria-label",left.length<next.bouts.length?"Finish your picks":"Make your picks");bb.appendChild(bbEl("off"));
       bb.onclick=function(){bbGo(bb.firstChild,true);setTimeout(function(){openSportPick(promo,next,"pick");},rvReduced()?0:260);};cd.appendChild(bb);
     }else if(next.bouts.length&&Date.now()<sportLockMs(next)){var done=_spEl("div","cd-bb");done.appendChild(bbEl());cd.appendChild(done);}
-    info.appendChild(_spEl("div","cd-label",Date.now()<sportLockMs(next)?name+" picks close in":"Next "+name+" card"));
+    info.appendChild(_spEl("div","cd-label",Date.now()<sportLockMs(next)?name+" picks close in":_sportOver(next)?name+" results":name+" is on"));
     info.appendChild(_spEl("div","cd-event",next.name));
     cd.appendChild(info);
-    var tm=_spEl("div","cd-timer");tm.id="sportCdTimer";tm._lock=sportLockMs(next);
+    var tm=_spEl("div","cd-timer");tm.id="sportCdTimer";tm._lock=sportLockMs(next);tm._say=_sportCdSay(promo,next);
     cd.appendChild(tm);
     cd.appendChild(_sportHeroPicks(promo,next));
     hero.appendChild(cd);app.appendChild(hero);
@@ -21977,7 +22008,7 @@ document.getElementById("spMode").addEventListener("pointerdown",function(){if(_
 // sport-pick:end
 // The Picks tab's sheet for another promotion, built like renderPicksSheet:
 // the next card not over, else the latest card you picked on.
-function _sportDecided(b){return !!b.winner||/draw|no contest/i.test(b.method||"");}
+function _sportDecided(b){return !!b.winner||/draw|no contest|^nc$/i.test(b.method||"");}
 function _sportPicksCard(promo){
   var evs=sportEvents(promo);
   var live=evs.filter(function(e){return e.bouts.some(function(b){return !_sportDecided(b);});})[0];
@@ -22263,6 +22294,7 @@ function renderSportBoard(gen){
       var tied=users.filter(function(x){return x.pts===u.pts;}).length>1,me=!!(u.user_id&&u.user_id===USER_ID);
       var r=_spEl("div","lb-row sport-board-row"+(me?" lb-me":""));if(anyResolved)_lbBar(r,u.pts,users[0].pts,i);
       r.appendChild(anyResolved&&rank<=3&&!tied?_spEl("div","lb-medal",medals[rank-1]):_spEl("div","lb-rank",anyResolved?(tied?"T":"")+rank:String(i+1)));
+      var list=picksOf[u.user_id||u.nickname||"unknown"]||[],openN=list.filter(function(x){return !_sportDecided(x.b);}).length;   // a draw or no contest isn't open
       var main=_spEl("div","lb-main"),nl=_spEl("div","lb-nameline");
       nl.appendChild(_spEl("span","lb-name-txt",u.nickname||"?"));
       if(me)nl.appendChild(_spEl("span","lb-you","YOU"));
@@ -22270,12 +22302,11 @@ function renderSportBoard(gen){
       var ml=_spEl("div","lb-metaline");
       ml.appendChild(_spEl("div","lb-detail",anyResolved?u.correct+"/"+u.resolved+" correct"+
         (u.methods?" · "+u.methods+" method"+(u.methods===1?"":"s"):"")+(u.dogPts?" · +"+u.dogPts+" underdog":"")+(u.lockPts?" · 🔒 "+(u.lockPts>0?"+":"")+u.lockPts:"")+
-        (u.total>u.resolved?" · "+(u.total-u.resolved)+" open":""):u.total+" pending"));
+        (openN?" · "+openN+" open":""):u.total+" pending"));
       main.appendChild(ml);
       r.appendChild(main);
       var right=_spEl("div","lb-right");right.appendChild(_spEl("div","lb-pts",anyResolved?u.pts+" pt"+(u.pts===1?"":"s"):u.total+(u.total===1?" pick":" picks")));
       r.appendChild(right);
-      var list=picksOf[u.user_id||u.nickname||"unknown"]||[];
       var chips=_sportBoardChips(promo,nextEv,list,me),hist=_sportBoardHistory(list);
       var arr=_spEl("span","sport-board-arr","▼");r.appendChild(arr);
       r.style.cursor="pointer";r.setAttribute("role","button");r.tabIndex=0;r.setAttribute("aria-expanded","false");
@@ -22320,6 +22351,9 @@ function sportsBoot(){
       var v=PickEngine.validateFeed(j);
       _sportFeed={promotions:v.promotions,events:v.events};
       _sportFeedText=t;_sportFeedApplied=req;
+      // Opening on a card that's been over for days: start on UFC again. The tab
+      // is still there for its results.
+      if(!_sportRestored&&SPORT!=="ufc"&&sportEvents(SPORT).length&&sportEvents(SPORT).every(function(e){return _sportOver(e)&&Date.parse(e.date+"T00:00:00Z")<Date.now()-2*DAY_MS;}))SPORT="ufc";
       renderSportBar();renderSportView();
       if(curSport()!=="ufc"){
         if(_isOpen("picksSheet"))renderSportPicksSheet();

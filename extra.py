@@ -48,9 +48,11 @@ LINES_JSON = ROOT / "odds-lines.json"     # scrape.py's record of every priced b
 # undecided -- the rule kick-scraper's cardStatus applies to data.js. Before
 # this, results waited up to 4h: DWCS 94 had none two hours after its last bout.
 LIVE_INTERVAL = timedelta(minutes=int(os.environ.get("EXTRA_LIVE_MIN", "4")))
-WINDOW_PAST_DAYS = 2      # a card stays through its own fight night (UTC rollover)
+WINDOW_PAST_DAYS = 6      # a finished card keeps its results and board for most of a week
+                          # (under 7: a weekly show's last card is gone before the next one fights)
+                          # index.html's SPORT_KEEP_DAYS is the same number
 WINDOW_AHEAD_DAYS = int(os.environ.get("EXTRA_WINDOW_DAYS", "60"))
-MAX_EVENTS = int(os.environ.get("EXTRA_MAX_EVENTS", "4"))
+MAX_EVENTS = int(os.environ.get("EXTRA_MAX_EVENTS", "5"))
 MIN_BOUTS = 2             # fewer than this is a stub or a failed parse, not a card
 
 ABOUT = ("Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by "
@@ -260,6 +262,11 @@ _TITLE_RE = re.compile(r"\bchampionship\b|\btitle\s+(?:bout|fight)\b|\bfor the [
 _NOT_TITLE_RE = re.compile(r"\beliminator\b|\bcontender\b", re.I)
 
 
+def decided(b):
+    """The bout is over: a winner, or a draw / no contest (method, no winner)."""
+    return bool(b.get("winner")) or b.get("method") in ("Draw", "NC")
+
+
 def _title_pairs(wikitext):
     pairs = []
     for block in re.finditer(r"\{\{MMAevent bout\s*\n(.*?)\}\}", wikitext, re.DOTALL | re.IGNORECASE):
@@ -285,6 +292,15 @@ def card_from_wikitext(wikitext):
             continue
         winner, method, rnd = "", "", None
         for r in results:
+            if r.get("undecided"):
+                # A draw or no contest has no winner to match on. Without this
+                # it stayed open for good (Rizin 55's overturned result kept
+                # the card "live" for two days).
+                if (scrape.names_match(r["f1"], a) and scrape.names_match(r["f2"], b)) or \
+                   (scrape.names_match(r["f1"], b) and scrape.names_match(r["f2"], a)):
+                    method, rnd = r["method"], r["round"]
+                    break
+                continue
             pair = (scrape.names_match(r["winner"], a) and scrape.names_match(r["loser"], b)) or \
                    (scrape.names_match(r["winner"], b) and scrape.names_match(r["loser"], a))
             if pair:
@@ -443,7 +459,7 @@ def apply_odds(bouts, date, lines, previous_bouts, now):
             old = {"a": old["b"], "b": old["a"]}
         hit = _find_line(lines, b["a"], b["b"], date)
         line, start = (hit[0], hit[1]) if hit else (None, None)
-        started = bool(b.get("winner")) or (start is not None and now >= start)
+        started = decided(b) or (start is not None and now >= start)
         if old and (started or not line):
             b["odds"] = old              # frozen, or the market is gone: keep what we had
         elif line:
@@ -465,7 +481,7 @@ PULLED = [
 def without_pulled(promotion, date, bouts):
     """The card without its called-off fights, the next one down the main event."""
     def off(b):
-        return not b.get("winner") and any(
+        return not decided(b) and any(
             x["promotion"] == promotion and x["date"] == date and
             ((scrape.names_match(b["a"], x["a"]) and scrape.names_match(b["b"], x["b"])) or
              (scrape.names_match(b["a"], x["b"]) and scrape.names_match(b["b"], x["a"]))) for x in PULLED)
@@ -660,7 +676,7 @@ def live_card(events, now):
     """The first card that is live now (see LIVE_INTERVAL), or None."""
     days = {now.strftime("%Y-%m-%d"), (now - timedelta(days=1)).strftime("%Y-%m-%d")}
     for e in events or []:
-        if e.get("date") in days and any(not b.get("winner") for b in e.get("bouts") or []):
+        if e.get("date") in days and any(not decided(b) for b in e.get("bouts") or []):
             return e
     return None
 
