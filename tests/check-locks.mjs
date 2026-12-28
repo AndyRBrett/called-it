@@ -182,7 +182,7 @@ const res = (date, a, b) => ctx._findFightResult(date, a, b);
 
 // --- every per-pick scorer goes through pickPts ------------------------------
 {
-  const copies = html.match(/1\+\(scoreMethod\(p\.method\|\|"",res\.method\|\|""\)\?0\.5:0\)/g) || [];
+  const copies = html.match(/scoreMethod\(p\.method\|\|"",res\.method\|\|""\)\?0\.5:0\)/g) || [];
   check("only pickPts carries the per-pick formula (no stray copy skipping the lock)", copies.length === 1);
   check("the old 1–3 star picker is gone", !/\[1,2,3\]\.forEach\(function\(n\)\{\s*var sb=/.test(html));
 }

@@ -16,11 +16,11 @@ const check = (name, ok) => { if (ok) console.log("  ✓ " + name); else { failu
 const a = html.indexOf("// pick-reveal:start"), b = html.indexOf("// pick-reveal:end");
 if (a < 0 || b < 0) { console.error("  ✗ pick-reveal block not found"); process.exit(1); }
 const rv = html.slice(a, b);
-const reveal = html.slice(html.indexOf("function fnRevealResult"), html.indexOf("function fnRevealResult") + 2400);
+const reveal = html.slice(html.indexOf("function fnRevealResult"), html.indexOf("function fnRevealResult") + 2900);
 
 check("text only (no innerHTML)", !/innerHTML/.test(rv));
 check("never writes a pick, saves or fetches", !/preds\[[^\]]+\]\s*=|savePick|_pickPush|_roomRpc|fetch\(|localStorage/.test(rv));
-check("a hit passes the same sum the float shows", /var won=1\+\(bonus\?0\.5:0\)\+dog\+\(myLock\?LOCK_HIT:0\);[\s\S]{0,200}rvShow\(f,myPick,\{hit:true,method:bonus\?0\.5:0,dog:dog,lock:myLock\?LOCK_HIT:0,total:won\}\)/.test(reveal));
+check("a hit passes the same sum the float shows", /var won=1\+\(bonus\?0\.5:0\)\+rnd\+dog\+\(myLock\?LOCK_HIT:0\);[\s\S]{0,200}rvShow\(f,myPick,\{hit:true,method:bonus\?0\.5:0,round:rnd,dog:dog,lock:myLock\?LOCK_HIT:0,total:won\}\)/.test(reveal));
 check("a miss passes only the lock penalty", /rvShow\(f,myPick,\{hit:false,method:0,dog:0,lock:missLock\?LOCK_MISS:0,total:missLock\?LOCK_MISS:0\}\)/.test(reveal));
 check("the float stays as the fallback, both ways", /fnPtBadge\(\(myLock\?"🔒 ":""\)\+"\+"\+won,false\);/.test(reveal) && /fnPtBadge\(missLock\?"🔒 "\+LOCK_MISS:"MISS",true\);/.test(reveal));
 check("both calls are guarded", (reveal.match(/if\(typeof rvShow==="function"\)try\{/g) || []).length === 2);

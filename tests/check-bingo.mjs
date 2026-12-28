@@ -274,14 +274,17 @@ check("every finished line lights up on your card", /mine\.st\.lines\|\|\[\]\)\.
   check("off again: back to picks only, in picks order", total(list) === picksOnly.reduce((a, b) => a + b, 0) &&
     list.every((u) => u.bingoPts === 0 && u.bingoCards.length === 0) && list.map((u) => u.user_id).join() === members.join());
 
-  // The host's line says which cards switching it on scores.
-  check("the switch says it scores last night's card", ctx.bingoToggleNote(null, "2026-12-13") === "Turning it on also scores UFC 999, so this room's standings will change.");
-  check("the switch says when nothing is rescored", ctx.bingoToggleNote(null, "2026-12-20") === "Turning it on scores bingo from the next card on. Past cards stay as they are.");
-  check("on, it names what changing the amounts rescores", ctx.bingoToggleNote({ ...rule, since: "2026-12-11" }, "2026-12-13") === "Counting UFC 999 and later. Changing the amounts rescores it.");
-  check("a month boundary still counts the night before", ctx._bgDayBefore("2027-01-01") === "2026-12-31");
+  // A room with its own scoring (0052) pays bingo card by card: what a card
+  // paid when it was fought is what it always pays.
+  const own = { members: all, bingo_line: 5, bingo_extra: 5, bingo_blackout: 5, bingo_since: "2026-12-11", scoring: [{ from: "2026-12-20", m: true, d: true, l: true, b: true, r: false, bingo: [0, 0, 0] }] };
+  const later = ctx.bingoRule(own);
+  check("switched off from a later card, the ones before it keep their bingo", later.at("2026-12-12").line === 5 && later.at("2026-12-20") === null &&
+    JSON.stringify(ctx.roomBingoTally(rows, own, later, null)) === JSON.stringify(tally));
+  check("switched on from a later card, the ones before it stay at nothing", Object.keys(ctx.roomBingoTally(rows, { members: all },
+    ctx.bingoRule({ scoring: [{ from: "2026-12-20", bingo: [2, 1, 3] }] }), null)).length === 0);
+  check("...and the live view says the same", ctx._bgRuleFor(own, card).line === 5 && ctx._bgRuleFor({ scoring: [{ from: "2026-12-20", bingo: [2, 1, 3] }] }, card) === null);
   ctx.EVENTS = [card];
 }
-check("the host sees which cards the switch scores", /bingoToggleNote\(_br,_fzTodayET\(\)\)/.test(html));
 const lbSrc = html.slice(html.indexOf("function loadLeaderboard("), html.indexOf("function loadLeaderboard(") + 20000);
 check("the room board adds bingo points only for a room whose rule is on, after scoring, never in boardStandings",
   /var _bgRuleLb=_room&&typeof bingoRule==="function"\?bingoRule\(_room\):null;\s*if\(_bgRuleLb&&typeof roomBingoApply==="function"\)/.test(lbSrc) &&
