@@ -5997,7 +5997,7 @@ function _picksQuery(op,cut){
 // Everyone's UFC picks, newest first. A fresh array each call; the rows inside
 // are shared, so treat them as read-only.
 function loadPickRows(){
-  var st=_pickStore,now=Date.now(),cut=_picksCut(now);
+  var st=_pickStore,now=Date.now(),cut=_picksCut(now),uid=typeof USER_ID!=="undefined"?USER_ID:null;
   var isPast=function(p){return !!p&&typeof p.event_date==="string"&&p.event_date<cut;};
   var who=_picksWho();
   if(st.who!==who){st.stale=true;st.past=null;}
@@ -6026,7 +6026,8 @@ function loadPickRows(){
   });
   return Promise.all([pastP,openP]).then(function(r){
     var all=_picksMerge(r[0],r[1]);
-    if(typeof _keepPicks==="function")_keepPicks(all);
+    // Kept only for who asked: someone else may have signed in meanwhile.
+    if(typeof _keepPicks==="function"&&uid===USER_ID)_keepPicks(all);
     return all;
   });
 }
@@ -23898,7 +23899,7 @@ function loadLeaderboard(isLive){
   if(typeof curSport==="function"&&curSport()!=="ufc"){renderSportBoard(_gen);return;}
   var body=document.getElementById("lbBody");
   if(_sessEmail())lbCtl(false);
-  var _nextEv0=_lbNextEvent(Date.now()),_dt0=_nextEv0?_nextEv0.date:null,_rm0=(_curRoom()||{}).id||"";
+  var _who0=_picksWho(),_nextEv0=_lbNextEvent(Date.now()),_dt0=_nextEv0?_nextEv0.date:null,_rm0=(_curRoom()||{}).id||"";
   // The board you saw last goes up at once; the fresh one replaces it.
   var _was=isLive?null:_lbKept(_dt0,_rm0),_slow=0;
   if(_was){
@@ -23914,7 +23915,7 @@ function loadLeaderboard(isLive){
   ]).then(function(res){
     clearTimeout(_slow);
     if(_gen!==_lbGen)return;          // a newer load (e.g. a sport switch) owns the board now
-    _lbLast={who:_picksWho(),date:_dt0,room:_rm0,rows:res[0]||[],hidden:res[1]||[],early:res[2]||[],at:Date.now()};
+    _lbLast={who:_who0,date:_dt0,room:_rm0,rows:res[0]||[],hidden:res[1]||[],early:res[2]||[],at:Date.now()};
     // Nothing moved since the board already up: leave it under their finger.
     if(_was&&!_was.cold&&_lbSame(_was,_lbLast)){_lbNote(null);if(_lbLate)_lbLate();return;}
     _lbDraw(_gen,_nextEv0,res,isLive,null);

@@ -146,6 +146,18 @@ try {
   net = "hang";
   const other = await page.evaluate((id) => { const was = USER_ID; USER_ID = id; const r = { p: _keptPicks(), r: _keptRooms().length }; USER_ID = was; _keep.read = null; return r; }, OTHER);
   check("another account never sees it", other.p === null && other.r === 0, JSON.stringify(other));
+  // Someone else signs in while the picks are on their way: those rows are the first account's.
+  const swap = await page.evaluate(async (id) => {
+    const was = USER_ID, fetchAll = _sbFetchAll, copy = localStorage.getItem("ufc_kept_picks"), go = [];
+    localStorage.removeItem("ufc_kept_picks"); Object.assign(_keep, { sig: "", at: 0, read: null }); _pickStore.stale = true;
+    window._sbFetchAll = () => new Promise((r) => go.push(r));
+    const read = loadPickRows(), row = JSON.parse(copy).rows[0], cols = PICKS_COLS.split(",");
+    USER_ID = id; go.forEach((r) => r([Object.fromEntries(cols.map((c, i) => [c, row[i]]))])); await read;
+    const saved = localStorage.getItem("ufc_kept_picks");
+    USER_ID = was; window._sbFetchAll = fetchAll; localStorage.setItem("ufc_kept_picks", copy); Object.assign(_keep, { sig: "", read: null }); _pickStore.stale = true;
+    return saved;
+  }, OTHER);
+  check("picks on their way when the account changes are never kept for the new one", swap === null, String(swap).slice(0, 120));
   const out = await page.evaluate(() => { const s = localStorage.getItem("ufc_sb_session"), j = JSON.parse(s); localStorage.setItem("ufc_sb_session", JSON.stringify({ user_id: j.user_id, lost_email: j.email })); const r = { p: _keptPicks(), r: _keptRooms().length }; localStorage.setItem("ufc_sb_session", s); return r; });
   check("nor does a phone whose sign-in ran out", out.p === null && out.r === 0, JSON.stringify(out));
   const old = await page.evaluate(() => { const k = "ufc_kept_picks", s = localStorage.getItem(k), j = JSON.parse(s); j.at -= 31 * 864e5; localStorage.setItem(k, JSON.stringify(j)); _keep.read = null; const r = _keptPicks(); localStorage.setItem(k, "{broken"); const b = _keptPicks(); localStorage.setItem(k, s); return { r, b }; });
