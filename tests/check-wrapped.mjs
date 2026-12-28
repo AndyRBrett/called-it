@@ -434,6 +434,13 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   check("it scores through boardStandings, the belt lineage and each player's Wrapped",
     /boardStandings\(ordered,\{year:year\}\)/.test(src) && /computeBeltLineage\(/.test(src) && /computeYearWrapped\(/.test(src));
   check("it sits just before your own card, which still ends the story", /splice\(Math\.max\(0,_wrSlides\.length-1\),0,roomYearSlide\(pb\)\)/.test(op));
+  {
+    // Bob last played in 2025 and sat 2026 out: his own story is 2025's, the room's page is 2026's.
+    const c = vm.createContext({ Date: class extends Date { constructor(...a) { super(...(a.length ? a : [2026, 11, 20])); } }, userName: "🥊 Bob", _wrRows: () => rows, _lbBaseName: ctx._lbBaseName, wrappedSeason: ctx.wrappedSeason, wrappedYear: () => "2025", computeYearWrapped: () => ({ year: "2025" }), myCardHistory: () => null, chalTally: () => [], _challenges: [], asked: [],
+      wrappedSlides: () => [{}, {}], roomYearSlide: () => ({}), _wrPrepareImage() {}, lockScroll() {}, _wrRender() {}, toast() {}, document: { body: { style: {} }, activeElement: null, getElementById: () => ({ classList: { add() {} }, focus() {} }) } });
+    vm.runInContext("function roomYearFor(r,y){asked.push(y);return {};}var _wrData,_wrSlides,_wrIdx,_wrPrevFocus,_wrLocked;" + op + "openWrapped();", c);
+    check("the room's page is this season's, even for someone whose own last year was an older one", c.asked.join() === "2026" && c._wrSlides.length === 3, c.asked.join());
+  }
   check("someone who sat the year out still sees their room's, and it doesn't checkpoint December's popup", /if\(!w&&!pb\)/.test(op) && /_wrData=w;/.test(op) && /_wrData&&now\.getMonth/.test(fn("closeWrapped")));
   {
     const w = wrap(rows, "2026", "ann"), ws = ctx.wrappedSlides(w).concat(sl);

@@ -15434,8 +15434,9 @@ function openWrapped(){
   if(!rows){_whenReady(_wrRows,openWrapped);return;}
   var now=new Date(),base=_lbBaseName(userName),year=wrappedYear(rows,base,now);
   var w=year?computeYearWrapped(rows,year,base):null;
-  // The room's year goes with yours, and stands alone for someone who sat it out.
-  var pb=roomYearFor(rows,w?year:wrappedSeason(now));
+  // The room's year goes with yours, and stands alone for someone who has none. In
+  // season it's always this season's, even if the last year you played was an older one.
+  var pb=roomYearFor(rows,wrappedSeason(now)||(w?year:""));
   if(!w&&!pb){toast("No scored picks yet. Your Wrapped fills in once a card finishes.");return;}
   if(w){
     // Each night's share of winners, for the bars: My Cards' own numbers.
