@@ -38,7 +38,7 @@ export function engineInto(globalThis) {
     "nmKey", "nmEq", "nmBout", "setNameAliases", "splitNick",
     "dogPtsFor", "dogPtsForPick", "userPts", "locksOn", "isLockPick", "lockPtsFor",
     "pickPts", "scoreMethod", "_findFightResult", "_isMainCardPick", "_eventFinished",
-    "_lbScoreUsers", "boardStandings", "standingsKeep", "computeBeltLineage", "isMainCardBout", "isEarlyPrelimBout", "boutSegmentKey", "segmentRunOrder", "boutDecided", "intelKey", "intelItemsFor",
+    "_lbScoreUsers", "boardStandings", "standingsKeep", "computeBeltLineage", "roomScopeOf", "roomRules", "scoringCuts", "isMainCardBout", "isEarlyPrelimBout", "boutSegmentKey", "segmentRunOrder", "boutDecided", "intelKey", "intelItemsFor",
     "modelProb", "modelImplied", "modelDeVig", "modelEdge",
     "DOG_TIERS", "LOCKS_PER_CARD", "LOCK_HIT", "LOCK_MISS", "LOCKS_START"
   ];
@@ -1564,7 +1564,7 @@ export function kernelFactory(EVENTS, RESULTS_ARCHIVE, FIGHTER_STATS, RANKINGS, 
 // even offline with an old copy cached. Bump it on ANY change to this file, in
 // all three places (index.html's script src + SCORING_EXPECT, sw.js's precache);
 // check:lab fails if they disagree.
-var SCORING_VERSION="2026-12-23-1";
+var SCORING_VERSION="2026-12-28-1";
 
 // fighter-names:start
 var _NM_SUFFIX_RE=/\b(?:jr|sr|ii|iii|iv)\b/g;
@@ -1770,7 +1770,8 @@ function bonusHit(date,name){return bonusWinners(date).some(function(w){return n
 // and projection reads, so they can't drift apart. bingoPts is a room's Fight
 // Night Bingo bonus (0035): only a room board whose host switched it on sets
 // it, so every other board, the belt and the Lab score exactly as before.
-function userPts(u){return u.correct+u.methods*0.5+u.fotn+(u.dogPts||0)+(u.lockPts||0)+(u.bingoPts||0);}
+// u.rounds, right round calls, is only ever set for a room that counts them.
+function userPts(u){return u.correct+u.methods*0.5+u.fotn+(u.dogPts||0)+(u.lockPts||0)+(u.rounds||0)*ROUND_PTS+(u.bingoPts||0);}
 
 // Room bingo points (0035). A room's host can make Fight Night Bingo pay on the
 // room's board: `line` for a card's first bingo, `extra` for each line after it
@@ -1780,17 +1781,87 @@ function userPts(u){return u.correct+u.methods*0.5+u.fotn+(u.dogPts||0)+(u.lockP
 // bonus for one card from bingoState's {bingoAt, count, blackout}: nothing
 // without a bingo, and a blackout always has one.
 var BINGO_PTS_MAX=5;
-function bingoRule(r){
-  if(!r)return null;
+//
+// A room that has set its own scoring (0052, below) keeps bingo's points in
+// there, card by card. Its rule then has at(date), which answers with the
+// amounts for that card, or null: `since` is the first card that ever paid, and
+// line, extra and blackout are the newest amounts, for the words on screen.
+function _bingoAmounts(line,extra,blackout){
   var n=function(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?Math.min(v,BINGO_PTS_MAX):0;};
-  var line=n(r.bingo_line),extra=n(r.bingo_extra),blackout=n(r.bingo_blackout);
-  if(!line&&!extra&&!blackout)return null;
-  var since=typeof r.bingo_since==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.bingo_since)?r.bingo_since:"";
-  return {line:line,extra:extra,blackout:blackout,since:since};
+  line=n(line);extra=n(extra);blackout=n(blackout);
+  return line||extra||blackout?{line:line,extra:extra,blackout:blackout}:null;
+}
+function _bingoFirstRule(r){
+  var a=r&&_bingoAmounts(r.bingo_line,r.bingo_extra,r.bingo_blackout);
+  if(!a)return null;
+  a.since=typeof r.bingo_since==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(r.bingo_since)?r.bingo_since:"";
+  return a;
+}
+function bingoRule(r){
+  var first=_bingoFirstRule(r),cuts=scoringCuts(r);
+  if(!cuts.length)return first;
+  var paid=cuts.filter(function(c){return c.bingo;});
+  if(!first&&!paid.length)return null;
+  var last=paid.length?paid[paid.length-1].bingo:first;
+  return {line:last.line,extra:last.extra,blackout:last.blackout,since:first?first.since:paid[0].from,
+          at:function(date){return scoringAt(r,date).bingo;}};
 }
 function bingoBonusPts(st,rule){
   if(!rule||!st||!st.bingoAt)return 0;
   return rule.line+Math.max(0,(st.count||1)-1)*rule.extra+(st.blackout?rule.blackout:0);
+}
+
+// A room's own scoring (0052). A right winner is always 1 point; the room's
+// host picks what else counts on that room's board, belt, seasons and matchups:
+//   m methods   d underdog bonus   l locks   b Bonus Pick   r round calls
+// and bingo's points. rooms.scoring is the list of changes, oldest first, each
+// {from, m, d, l, b, r, bingo:[line,extra,blackout]}: it counts for cards dated
+// `from` or later, until the next one. The server writes `from` (always a card
+// still to come), so a card that has been fought never scores differently.
+// Before a room's first change, and everywhere outside a room (All friends,
+// challenges, trophies, Year Wrapped, the Lab), SCORE_USUAL counts, which is
+// the scoring the app has always had.
+var ROUND_PTS=0.5;
+var SCORE_USUAL={m:true,d:true,l:true,b:true,r:false};
+function scoringCuts(r){
+  var a=r&&Array.isArray(r.scoring)?r.scoring:[];
+  return a.filter(function(c){return !!c&&typeof c.from==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(c.from);}).map(function(c){
+    var g=Array.isArray(c.bingo)?c.bingo:[];
+    return {from:c.from,m:c.m===true,d:c.d===true,l:c.l===true,b:c.b===true,r:c.r===true,bingo:_bingoAmounts(g[0],g[1],g[2])};
+  }).sort(function(x,y){return x.from<y.from?-1:x.from>y.from?1:0;});
+}
+// What counts in a room for a card on `date`: {m,d,l,b,r,bingo}.
+function scoringAt(r,date){
+  var hit=null;
+  scoringCuts(r).forEach(function(c){if(c.from<=date)hit=c;});
+  if(hit)return hit;
+  var g=_bingoFirstRule(r);
+  return {from:"",m:SCORE_USUAL.m,d:SCORE_USUAL.d,l:SCORE_USUAL.l,b:SCORE_USUAL.b,r:SCORE_USUAL.r,
+          bingo:g&&g.since&&date>=g.since?{line:g.line,extra:g.extra,blackout:g.blackout}:null};
+}
+// A room's rules as the scorers take them, date -> rules, or null for a room
+// that never changed anything: it runs the very code it ran before.
+function roomRules(r){
+  if(!scoringCuts(r).length)return null;
+  var seen=Object.create(null);
+  return function(date){return seen[date]||(seen[date]=scoringAt(r,date));};
+}
+// A standings scope for a room: its members, by its rules.
+function roomScopeOf(r,scope){
+  var s={};
+  for(var k in (scope||{}))if(Object.prototype.hasOwnProperty.call(scope,k))s[k]=scope[k];
+  if(!r)return s;
+  s.users=(r.members||[]).slice();
+  var rules=roomRules(r);if(rules)s.rules=rules;
+  return s;
+}
+// A round call goes with a knockout or submission pick: right when that fighter
+// wins inside the distance in that round, however they do it.
+function roundHit(p,res){
+  if(!p||!res||!res.winner||!nmEq(res.winner,p.pick))return false;
+  if(p.method!=="KO/TKO"&&p.method!=="Sub")return false;
+  var n=Number(p.round);
+  return n>=1&&n===Number(res.round)&&/KO|SUB/i.test(res.method||"");
 }
 
 // Locks 🔒 — "this one's a lock." Up to LOCKS_PER_CARD per card: a lock that
@@ -1810,10 +1881,13 @@ function lockPtsFor(locked,winner,pickName){
 }
 // Points for one picks row against one result — every per-pick scorer (belt,
 // challenges, card score) reads this so a lock can't count in one and not another.
-function pickPts(p,res){
+// `ru` is a room's rules for the card (scoringAt); without it, the usual ones.
+function pickPts(p,res,ru){
   if(!res||!res.winner)return 0;
-  var base=nmEq(res.winner,p.pick)?1+(scoreMethod(p.method||"",res.method||"")?0.5:0)+dogPtsForPick(res.odds,res.f1n,res.f2n,p.pick):0;
-  return base+lockPtsFor(isLockPick(p),res.winner,p.pick);
+  ru=ru||SCORE_USUAL;
+  var base=nmEq(res.winner,p.pick)?1+(ru.m&&scoreMethod(p.method||"",res.method||"")?0.5:0)+(ru.d?dogPtsForPick(res.odds,res.f1n,res.f2n,p.pick):0)
+    +(ru.r&&roundHit(p,res)?ROUND_PTS:0):0;
+  return base+(ru.l?lockPtsFor(isLockPick(p),res.winner,p.pick):0);
 }
 
 function scoreMethod(userMethod, fightMethod){
@@ -1916,6 +1990,14 @@ function _pickInScope(p){
   if(lbScope!=="main")return true;
   return _isMainCardPick(p.event_date,p.f1,p.f2);
 }
+// The round an archived bout ended in. The archive's winners list has none; its
+// full copy of the card (scrape.py's bingo snapshot, December 2026 on) does.
+function _archRound(date,af){
+  if(af.round)return af.round;
+  var a=RESULTS_ARCHIVE[date],l=a&&Array.isArray(a.bingo)?a.bingo:[];
+  for(var i=0;i<l.length;i++)if((nmEq(l[i].f1,af.f1)&&nmEq(l[i].f2,af.f2))||(nmEq(l[i].f1,af.f2)&&nmEq(l[i].f2,af.f1)))return l[i].round||null;
+  return null;
+}
 // Resolve a finished fight by event date + fighter pair.
 function _findFightResult(date,f1,f2){
   var h=_boutLookup(date,f1,f2);
@@ -1924,8 +2006,8 @@ function _findFightResult(date,f1,f2){
   // odds/f1n/f2n ride along so callers can price the underdog bonus without
   // re-finding the bout. An archived bout keeps its closing line from December
   // 2026 on; an older one has none on record and scores no bonus.
-  if(h.live)return f.winner?{winner:f.winner,method:f.method||"",odds:f.odds||null,f1n:f.f1.n,f2n:f.f2.n}:null;
-  return f.winner?{winner:f.winner,method:f.method||"",odds:f.odds||null,f1n:f.f1,f2n:f.f2}:null;
+  if(h.live)return f.winner?{winner:f.winner,method:f.method||"",odds:f.odds||null,f1n:f.f1.n,f2n:f.f2.n,round:f.round||null}:null;
+  return f.winner?{winner:f.winner,method:f.method||"",odds:f.odds||null,f1n:f.f1,f2n:f.f2,round:_archRound(date,f)}:null;
 }
 
 // An event is "finished" when every fight is final, or the card is >2 days old
@@ -1953,7 +2035,9 @@ function _eventFinished(date){
 // A picks row belongs to the UFC board unless it says otherwise: rows written
 // before 0007_picks_promotion.sql, and fixtures, carry no promotion at all.
 function _isUfcRow(p){return !p.promotion||p.promotion==="ufc";}
-function _lbScoreUsers(rows,keep){
+// `rules` is a room's (roomRules): what it doesn't count is left off each pick
+// too, so nothing on its board shows a method, lock or bonus that pays nothing.
+function _lbScoreUsers(rows,keep,rules){
   // Keyed by user_id, nickname and base name, which are player-chosen strings:
   // prototype-free, or a player called "Constructor" or "toString" collides
   // with Object.prototype and crashes (or silently corrupts) the board.
@@ -1981,26 +2065,31 @@ function _lbScoreUsers(rows,keep){
       var af=_h.fight;
       fight={f1:{n:af.f1},f2:{n:af.f2},winner:af.winner||"",method:af.method||"",odds:af.odds||null};
     }
+    var ru=(rules&&rules(p.event_date))||SCORE_USUAL;
     var result=null;
-    var methodCorrect=false;
-    var pickedMethod=p.method||"";
+    var methodCorrect=false,roundCorrect=false;
+    var pickedMethod=ru.m||ru.r?p.method||"":"";
+    var pickedRound=ru.r&&(pickedMethod==="KO/TKO"||pickedMethod==="Sub")&&p.round||0;
     // The underdog bonus this pick is worth if it lands, computed from the line
     // on the card (which is frozen at the closing line once the event is over,
     // so every device replays the same score).
-    var dogPts=fight?dogPtsForPick(fight.odds,fight.f1.n,fight.f2.n,p.pick):0;
-    var locked=isLockPick(p),lockPts=0;
+    var dogPts=fight&&ru.d?dogPtsForPick(fight.odds,fight.f1.n,fight.f2.n,p.pick):0;
+    var locked=ru.l&&isLockPick(p),lockPts=0;
     users[uid].total++;
     if(fight&&fight.winner){
       if(nmEq(fight.winner,p.pick)){
         users[uid].correct++;result=true;users[uid].dogPts+=dogPts;
         console.log("[lb score]",p.f1,"vs",p.f2,"→ winner match. p.method="+JSON.stringify(p.method)+" fallback="+JSON.stringify(pickedMethod)+" fight.method="+JSON.stringify(fight.method));
-        if(scoreMethod(pickedMethod,fight.method||"")){users[uid].methods++;methodCorrect=true;}
+        if(scoreMethod(pickedMethod,fight.method||"")){if(ru.m)users[uid].methods++;methodCorrect=true;}
+        if(pickedRound&&roundHit(p,{winner:fight.winner,method:fight.method,round:_h.live?fight.round:_archRound(p.event_date,_h.fight)})){users[uid].rounds=(users[uid].rounds||0)+1;roundCorrect=true;}
       }else{result=false;}
       users[uid].decided++;
       lockPts=lockPtsFor(locked,fight.winner,p.pick);users[uid].lockPts+=lockPts;
     }
-    users[uid].picks.push({f1:p.f1,f2:p.f2,pick:p.pick,method:pickedMethod,result:result,outcome:voidOutcome(fight),methodCorrect:methodCorrect,dogPts:dogPts,locked:locked,lockPts:lockPts,evName:p.event_name,evDate:p.event_date});
-    if(p.bonus_pick)users[uid].bonusPicks[p.event_date]=p.bonus_pick;
+    var pk1={f1:p.f1,f2:p.f2,pick:p.pick,method:pickedMethod,result:result,outcome:voidOutcome(fight),methodCorrect:methodCorrect,dogPts:dogPts,locked:locked,lockPts:lockPts,evName:p.event_name,evDate:p.event_date};
+    if(rules){pk1.pts=fight&&fight.winner?pickPts(p,{winner:fight.winner,method:fight.method||"",odds:fight.odds,f1n:fight.f1.n,f2n:fight.f2.n,round:_h.live?fight.round:_archRound(p.event_date,_h.fight)},ru):0;pk1.round=pickedRound;pk1.roundCorrect=roundCorrect;}
+    users[uid].picks.push(pk1);
+    if(p.bonus_pick&&ru.b)users[uid].bonusPicks[p.event_date]=p.bonus_pick;
   });
   // De-duplicate by name (keep higher pick count)
   var seenNames=Object.create(null);
@@ -2077,7 +2166,8 @@ function sportOdds(bout){
   if(!o||typeof o.a!=="number"||typeof o.b!=="number"||!isFinite(o.a)||!isFinite(o.b))return null;
   return {f1:o.a,f2:o.b};
 }
-function sportStandings(rows,events,promo){
+// A room's own scoring applies to its board here too (rules, as above).
+function sportStandings(rows,events,promo,rules){
   var users=Object.create(null),seen=Object.create(null);
   (rows||[]).forEach(function(p){
     if(p.promotion!==promo)return;
@@ -2093,14 +2183,15 @@ function sportStandings(rows,events,promo){
     var b=hit.bout,w=b.winner;
     if(w){
       u.resolved++;
-      var res={winner:w,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b};
-      u.pts+=pickPts(p,res);
+      var res={winner:w,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b,round:b.round||null},ru=(rules&&rules(hit.ev.date))||SCORE_USUAL;
+      u.pts+=pickPts(p,res,ru);
       if(nmEq(w,p.pick)){
         u.correct++;
-        if(scoreMethod(p.method||"",res.method))u.methods++;
-        u.dogPts+=dogPtsForPick(res.odds,res.f1n,res.f2n,p.pick);
+        if(ru.m&&scoreMethod(p.method||"",res.method))u.methods++;
+        if(ru.d)u.dogPts+=dogPtsForPick(res.odds,res.f1n,res.f2n,p.pick);
+        if(ru.r&&roundHit(p,res))u.rounds=(u.rounds||0)+1;
       }
-      u.lockPts+=lockPtsFor(isLockPick(p),w,p.pick);
+      if(ru.l)u.lockPts+=lockPtsFor(isLockPick(p),w,p.pick);
     }
   });
   return Object.keys(users).map(function(k){
@@ -2131,6 +2222,7 @@ function sportStandings(rows,events,promo){
 //                         (user_id, else nickname) — a room's members.
 //                         Prototype-free, so a legacy nickname like
 //                         "constructor" can't pass as a member.
+//   rules: date -> rules  a room's own scoring (roomRules), else the usual
 // No scope (or {}) is the all-time board. Date fields are checked before
 // mainCard, so the bout lookup only runs for picks the dates already admit.
 function standingsKeep(scope){
@@ -2148,7 +2240,7 @@ function standingsKeep(scope){
   };
 }
 function boardStandings(rows,scope){
-  return _lbScoreUsers(rows,scope?standingsKeep(scope):null);
+  return _lbScoreUsers(rows,scope?standingsKeep(scope):null,scope&&scope.rules);
 }
 // standings:end
 
@@ -2163,6 +2255,7 @@ function computeBeltLineage(rows,scope){
   // A scoped belt (a room's own title) replays the same rules over that
   // scope's picks only; no scope is the app's belt, unchanged.
   if(scope)rows=rows.filter(standingsKeep(scope));
+  var rules=scope&&scope.rules||null;
   var evScores=Object.create(null);   // date -> base name -> {name,pts,correct,total}; prototype-free (see _lbScoreUsers)
   rows.forEach(function(p){
     if(!_isUfcRow(p))return;   // UFC belt only (see _lbScoreUsers)
@@ -2174,7 +2267,7 @@ function computeBeltLineage(rows,scope){
     var u=d[base]||(d[base]={name:p.nickname,pts:0,correct:0,total:0});
     u.total++;
     if(nmEq(res.winner,p.pick))u.correct++;
-    u.pts+=pickPts(p,res);
+    u.pts+=pickPts(p,res,rules&&rules(p.event_date));
   });
   // Finished events, oldest first
   var evNames={},dates=[];
@@ -2259,7 +2352,8 @@ function computeBeltLineage(rows,scope){
 function beltOnTheLine(rows,scope,date){
   if(!date)return null;
   if(scope)rows=rows.filter(standingsKeep(scope));
-  var lin=computeBeltLineage(rows);
+  var rules=scope&&scope.rules||null;
+  var lin=computeBeltLineage(rows,rules?{rules:rules}:null);
   if(_eventFinished(date)){
     if(!lin)return null;
     var out=null,evName=_beltEvName(date);
@@ -2286,7 +2380,7 @@ function beltOnTheLine(rows,scope,date){
     c.total++;if(hit)c.correct++;
     if(p.event_date!==date)return;
     var u=tonight[base]||(tonight[base]={base:base,name:p.nickname,pts:0});
-    u.pts+=pickPts(p,res);
+    u.pts+=pickPts(p,res,rules&&rules(date));
   });
   var entries=Object.keys(tonight).map(function(b){return tonight[b];}).sort(function(a,b){return b.pts-a.pts;});
   var out2={state:"none",champ:champ,champPts:champ&&tonight[champ.base]?tonight[champ.base].pts:0,
@@ -2763,10 +2857,10 @@ function intelItemsFor(intel,ev){
 }
 
 ;
-return {"nmKey":(typeof nmKey!=='undefined'?nmKey:undefined),"nmEq":(typeof nmEq!=='undefined'?nmEq:undefined),"nmBout":(typeof nmBout!=='undefined'?nmBout:undefined),"setNameAliases":(typeof setNameAliases!=='undefined'?setNameAliases:undefined),"splitNick":(typeof splitNick!=='undefined'?splitNick:undefined),"dogPtsFor":(typeof dogPtsFor!=='undefined'?dogPtsFor:undefined),"dogPtsForPick":(typeof dogPtsForPick!=='undefined'?dogPtsForPick:undefined),"userPts":(typeof userPts!=='undefined'?userPts:undefined),"locksOn":(typeof locksOn!=='undefined'?locksOn:undefined),"isLockPick":(typeof isLockPick!=='undefined'?isLockPick:undefined),"lockPtsFor":(typeof lockPtsFor!=='undefined'?lockPtsFor:undefined),"pickPts":(typeof pickPts!=='undefined'?pickPts:undefined),"scoreMethod":(typeof scoreMethod!=='undefined'?scoreMethod:undefined),"_findFightResult":(typeof _findFightResult!=='undefined'?_findFightResult:undefined),"_isMainCardPick":(typeof _isMainCardPick!=='undefined'?_isMainCardPick:undefined),"_eventFinished":(typeof _eventFinished!=='undefined'?_eventFinished:undefined),"_lbScoreUsers":(typeof _lbScoreUsers!=='undefined'?_lbScoreUsers:undefined),"boardStandings":(typeof boardStandings!=='undefined'?boardStandings:undefined),"standingsKeep":(typeof standingsKeep!=='undefined'?standingsKeep:undefined),"computeBeltLineage":(typeof computeBeltLineage!=='undefined'?computeBeltLineage:undefined),"isMainCardBout":(typeof isMainCardBout!=='undefined'?isMainCardBout:undefined),"isEarlyPrelimBout":(typeof isEarlyPrelimBout!=='undefined'?isEarlyPrelimBout:undefined),"boutSegmentKey":(typeof boutSegmentKey!=='undefined'?boutSegmentKey:undefined),"segmentRunOrder":(typeof segmentRunOrder!=='undefined'?segmentRunOrder:undefined),"boutDecided":(typeof boutDecided!=='undefined'?boutDecided:undefined),"intelKey":(typeof intelKey!=='undefined'?intelKey:undefined),"intelItemsFor":(typeof intelItemsFor!=='undefined'?intelItemsFor:undefined),"modelProb":(typeof modelProb!=='undefined'?modelProb:undefined),"modelImplied":(typeof modelImplied!=='undefined'?modelImplied:undefined),"modelDeVig":(typeof modelDeVig!=='undefined'?modelDeVig:undefined),"modelEdge":(typeof modelEdge!=='undefined'?modelEdge:undefined),"DOG_TIERS":(typeof DOG_TIERS!=='undefined'?DOG_TIERS:undefined),"LOCKS_PER_CARD":(typeof LOCKS_PER_CARD!=='undefined'?LOCKS_PER_CARD:undefined),"LOCK_HIT":(typeof LOCK_HIT!=='undefined'?LOCK_HIT:undefined),"LOCK_MISS":(typeof LOCK_MISS!=='undefined'?LOCK_MISS:undefined),"LOCKS_START":(typeof LOCKS_START!=='undefined'?LOCKS_START:undefined)};
+return {"nmKey":(typeof nmKey!=='undefined'?nmKey:undefined),"nmEq":(typeof nmEq!=='undefined'?nmEq:undefined),"nmBout":(typeof nmBout!=='undefined'?nmBout:undefined),"setNameAliases":(typeof setNameAliases!=='undefined'?setNameAliases:undefined),"splitNick":(typeof splitNick!=='undefined'?splitNick:undefined),"dogPtsFor":(typeof dogPtsFor!=='undefined'?dogPtsFor:undefined),"dogPtsForPick":(typeof dogPtsForPick!=='undefined'?dogPtsForPick:undefined),"userPts":(typeof userPts!=='undefined'?userPts:undefined),"locksOn":(typeof locksOn!=='undefined'?locksOn:undefined),"isLockPick":(typeof isLockPick!=='undefined'?isLockPick:undefined),"lockPtsFor":(typeof lockPtsFor!=='undefined'?lockPtsFor:undefined),"pickPts":(typeof pickPts!=='undefined'?pickPts:undefined),"scoreMethod":(typeof scoreMethod!=='undefined'?scoreMethod:undefined),"_findFightResult":(typeof _findFightResult!=='undefined'?_findFightResult:undefined),"_isMainCardPick":(typeof _isMainCardPick!=='undefined'?_isMainCardPick:undefined),"_eventFinished":(typeof _eventFinished!=='undefined'?_eventFinished:undefined),"_lbScoreUsers":(typeof _lbScoreUsers!=='undefined'?_lbScoreUsers:undefined),"boardStandings":(typeof boardStandings!=='undefined'?boardStandings:undefined),"standingsKeep":(typeof standingsKeep!=='undefined'?standingsKeep:undefined),"computeBeltLineage":(typeof computeBeltLineage!=='undefined'?computeBeltLineage:undefined),"roomScopeOf":(typeof roomScopeOf!=='undefined'?roomScopeOf:undefined),"roomRules":(typeof roomRules!=='undefined'?roomRules:undefined),"scoringCuts":(typeof scoringCuts!=='undefined'?scoringCuts:undefined),"isMainCardBout":(typeof isMainCardBout!=='undefined'?isMainCardBout:undefined),"isEarlyPrelimBout":(typeof isEarlyPrelimBout!=='undefined'?isEarlyPrelimBout:undefined),"boutSegmentKey":(typeof boutSegmentKey!=='undefined'?boutSegmentKey:undefined),"segmentRunOrder":(typeof segmentRunOrder!=='undefined'?segmentRunOrder:undefined),"boutDecided":(typeof boutDecided!=='undefined'?boutDecided:undefined),"intelKey":(typeof intelKey!=='undefined'?intelKey:undefined),"intelItemsFor":(typeof intelItemsFor!=='undefined'?intelItemsFor:undefined),"modelProb":(typeof modelProb!=='undefined'?modelProb:undefined),"modelImplied":(typeof modelImplied!=='undefined'?modelImplied:undefined),"modelDeVig":(typeof modelDeVig!=='undefined'?modelDeVig:undefined),"modelEdge":(typeof modelEdge!=='undefined'?modelEdge:undefined),"DOG_TIERS":(typeof DOG_TIERS!=='undefined'?DOG_TIERS:undefined),"LOCKS_PER_CARD":(typeof LOCKS_PER_CARD!=='undefined'?LOCKS_PER_CARD:undefined),"LOCK_HIT":(typeof LOCK_HIT!=='undefined'?LOCK_HIT:undefined),"LOCK_MISS":(typeof LOCK_MISS!=='undefined'?LOCK_MISS:undefined),"LOCKS_START":(typeof LOCKS_START!=='undefined'?LOCKS_START:undefined)};
 }
 
-export const KERNEL_EXPORTS = ["nmKey","nmEq","nmBout","setNameAliases","splitNick","dogPtsFor","dogPtsForPick","userPts","locksOn","isLockPick","lockPtsFor","pickPts","scoreMethod","_findFightResult","_isMainCardPick","_eventFinished","_lbScoreUsers","boardStandings","standingsKeep","computeBeltLineage","isMainCardBout","isEarlyPrelimBout","boutSegmentKey","segmentRunOrder","boutDecided","intelKey","intelItemsFor","modelProb","modelImplied","modelDeVig","modelEdge","DOG_TIERS","LOCKS_PER_CARD","LOCK_HIT","LOCK_MISS","LOCKS_START"];
+export const KERNEL_EXPORTS = ["nmKey","nmEq","nmBout","setNameAliases","splitNick","dogPtsFor","dogPtsForPick","userPts","locksOn","isLockPick","lockPtsFor","pickPts","scoreMethod","_findFightResult","_isMainCardPick","_eventFinished","_lbScoreUsers","boardStandings","standingsKeep","computeBeltLineage","roomScopeOf","roomRules","scoringCuts","isMainCardBout","isEarlyPrelimBout","boutSegmentKey","segmentRunOrder","boutDecided","intelKey","intelItemsFor","modelProb","modelImplied","modelDeVig","modelEdge","DOG_TIERS","LOCKS_PER_CARD","LOCK_HIT","LOCK_MISS","LOCKS_START"];
 // loadKernel's own call of the factory, with the same constants.
 export function bundledKernel(env) {
   env = env || {};

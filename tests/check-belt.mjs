@@ -134,7 +134,7 @@ const uctx = vm.createContext({ console, String, Array, Object, Math, JSON,
   _curRoom: () => uctx.__room, __room: null,
   boutDecided: (f) => !!(f && (f.winner || f.state === "post")),
   _fnNameShort: (n) => String(n).replace(/^\S+\s+/, ""),
-  _eventFinished: (d) => ctx._eventFinished(d), beltOnTheLine: (r, s, d) => ctx.beltOnTheLine(r, s, d) });
+  _eventFinished: (d) => ctx._eventFinished(d), beltOnTheLine: (r, s, d) => ctx.beltOnTheLine(r, s, d), roomScopeOf: (r, s) => ctx.roomScopeOf(r, s) });
 vm.runInContext(rb, uctx);
 const banner = el("fnl-belt");
 uctx.fnRenderBelt();
