@@ -7644,11 +7644,14 @@ function deleteAccount(){
 }
 function selectEmoji(btn){document.querySelectorAll(".nm-emoji-btn").forEach(function(b){b.classList.remove("selected");b.setAttribute("aria-pressed","false");});btn.classList.add("selected");btn.setAttribute("aria-pressed","true");}
 function saveName(){
-  var v=document.getElementById("nmInput").value.trim().replace(/\s+/g,"_");if(!v)return;
+  // An older name can have a space in it: left as it was, it's still theirs.
+  var v=document.getElementById("nmInput").value.trim(),had=userName?splitNick(userName).name:"";
+  if(v!==had)v=v.replace(/\s+/g,"_");
+  if(!v)return;
   var selBtn=document.querySelector(".nm-emoji-btn.selected");
   var emoji=selBtn?selBtn.dataset.e:"🥊";
   // Only the emoji changed: the name is already theirs.
-  if(window._nmEditMode&&v===(userName?splitNick(userName).name:"")){_commitName(emoji,v);return;}
+  if(window._nmEditMode&&v===had){_commitName(emoji,v);return;}
   if(textObjectionable(v)){_nameNo({why:"words"});return;}
   var btn=document.getElementById("nmBtn"),label=btn.textContent;
   clearTimeout(_nameT);var n=++_nameN;

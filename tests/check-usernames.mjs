@@ -157,8 +157,8 @@ try {
   check("a check that fails says so, keeps what was typed and changes nothing", down[0] && down[1] === "Morgan" && /Couldn't check/.test(down[2]) && !down[3] && down[4] === "🥊 AB", JSON.stringify(down));
   await page.evaluate(() => { _down = false; }); await page.click("#nmBtn"); await page.waitForTimeout(100);
   check("tapped again, it's saved", await page.evaluate(() => userName === "🥊 Morgan" && !document.getElementById("nmBg").classList.contains("open") && JSON.stringify(_asked.at(-1)) === '[true,"Morgan"]'));
-  const emoji = await page.evaluate(async () => { userName = "🥊 T"; openEditName(); _asked = []; document.querySelector('.nm-emoji-btn[data-e="🦁"]').click(); saveName(); await new Promise((r) => setTimeout(r, 30)); return [userName, _asked.length]; });
-  check("a new emoji on an old-style name asks nothing and keeps the name", emoji.join() === "🦁 T,0", emoji.join());
+  const emoji = await page.evaluate(async () => { const out = []; for (const n of ["T", "Big Mike"]) { userName = "🥊 " + n; openEditName(); _asked = []; document.querySelector('.nm-emoji-btn[data-e="🦁"]').click(); saveName(); await new Promise((r) => setTimeout(r, 30)); out.push(userName, _asked.length); } return out; });
+  check("a new emoji on an old-style name asks nothing and keeps the name", emoji.join() === "🦁 T,0,🦁 Big Mike,0", emoji.join());
   const settle = await page.evaluate(async () => {
     const out = []; let said = ""; toast = (t) => { said = t; };
     for (const [row, nick] of [["AB", "🦁 Old"], [undefined, "🦁 Old"], [null, "🦁 Alex"], [null, "🦁 Free"]]) { window._row = row; userName = nick; said = ""; await _nameSettle(); out.push([userName, said]); }
