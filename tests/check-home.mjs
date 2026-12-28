@@ -213,7 +213,7 @@ try {
   const nr = await page.evaluate(async () => {
     const keep = [_sessEmail, _roomRpc, roomsLoad, _rooms, _roomsFor, shareRoom], r = { id: "r9", name: "Fight Pals", code: "QWERTY2345", owner_id: USER_ID, members: [{ user_id: USER_ID }] }; let shared = "";
     _sessEmail = () => "a@b.c"; _roomsFor = USER_ID; _rooms = []; roomsLoad = () => Promise.resolve(); _roomRpc = () => { _rooms = [r]; return Promise.resolve(r); }; shareRoom = (id) => { shared = id; };
-    openRoomSheet(); const alone = document.getElementById("roomList").textContent; document.getElementById("roomNewName").value = "Fight Pals"; roomCreateSubmit(); await new Promise((x) => setTimeout(x, 60));
+    _circleSig = ""; openRoomSheet(); const alone = document.getElementById("roomList").textContent; document.getElementById("roomNewName").value = "Fight Pals"; roomCreateSubmit(); await new Promise((x) => setTimeout(x, 60));
     const box = document.getElementById("roomList"), said = box.textContent, forms = document.getElementById("roomForms").style.display; box.querySelector(".nm-btn").click(); closeRoomSheet(); openRoomSheet(); const again = document.getElementById("roomList").textContent; closeRoomSheet(); selectRoom(null);
     [_sessEmail, _roomRpc, roomsLoad, _rooms, _roomsFor, shareRoom] = keep; return { alone, said, forms, shared, again };
   });

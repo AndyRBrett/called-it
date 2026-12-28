@@ -72,6 +72,7 @@
 #   check:reviewpath — Apple's reviewer can sign in and find everything the review notes name, by tapping what they say
 #   check:clock     — start times on the card, countdown and Picks sheet are in the player's own time zone, named
 #   check:home      — the next card starts open and later ones closed, a search still opens its card, and a tap sticks
+#   check:signal    — on a weak signal a screen gives up, says it didn't load and keeps the last board, which only its own account ever sees
 #   check:league    — League opens on the standings, what isn't urgent sits below, and a failed load can be tried again
 #   check:roomhome  — who in your room is in for the next card: counts only, members only, gone at the first bell
 #   check:matchups  — a room's matchups score by the board, never move once finished, pair everyone who plays, and only members can draw or read them
@@ -305,6 +306,9 @@ jobs:
       - name: League opens on the standings
         if: inputs.scope != 'data'
         run: npm run check:league
+      - name: Weak signal test
+        if: inputs.scope != 'data'
+        run: npm run check:signal
       - name: Your room on the home screen
         if: inputs.scope != 'data'
         run: npm run check:roomhome
