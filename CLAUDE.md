@@ -26,7 +26,9 @@ runs every gate listed in `verify:serial` in a pool (CPU count, at most 6;
 `VERIFY_JOBS` overrides), buffers each one's output and prints a gate in full
 only when it fails. ~95 s instead of ~320 s one at a time (measured
 2026-11-16). `npm run verify:serial` is the old chain, still the one list:
-`check:web` holds `validate-web.yml` to it. A new gate goes into
+`check:web` holds `validate-web.yml` to it: CI runs the few that read the data
+files in steps of their own and everything else through this same pool (a gate
+that fails there is run once more by itself, and named if that passes). A new gate goes into
 `verify:serial`; gates must not share state (each serves its own port-0 server
 and writes only to its own temp dir), since any of them may run beside any
 other.
@@ -76,6 +78,7 @@ other.
 | `npm run check:reviewpath` | anything on the App Review walk breaking or moving: avatar → Sign In / Link Email, the password box standing in for the code button (that address only), the Terms tick, a wrong then a right password, and every tab and row the review notes in `docs/APP-STORE-LISTING.md` name (stubbed server, made-up password) |
 | `npm run check:clock` | a card's start time printed in Eastern time to a player somewhere else, without its zone, on the wrong side of a clock change, or without the day when it falls on another date there |
 | `npm run check:home` | the home screen hiding the next card or a card a search matched, closing a card again on a redraw, fighters starting on different lines, or a button in the browser's own font |
+| `npm run check:signal` | a screen that waits for ever on a weak signal, says "none" when it couldn't look, or the kept copy of the board (`kept-copy` block) reaching another account, a signed-out phone, or holding a room's password |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
 | `npm run check:matchups` | a matchup that disagrees with the standings, a pair re-drawn after people saw it, the same two meeting every card, someone left out, a card drawn after it started, or anyone outside the room reading one |
@@ -94,6 +97,7 @@ other.
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
 | `npm run check:tally` | the challenge tally miscounting, a spin counting as the punishment being done, a player marking someone else's, or a money word in it |
 | `npm run check:scoring` | a room that never changed its scoring scoring differently from before, a card already fought being scored again, a change made by anyone but the host, or a pick screen offering something no room of yours counts |
+| `npm run check:spoiler` | a result showing anywhere while a card is hidden (a winner listed first, a new record, an alert, FightBot looking it up), the mode changing anything while it's off, or a card-starting push being held |
 | `npm run check:follow` | who a player follows being seen by anyone else, a booking told twice, to the wrong player or for a fighter just starred, or a day-of push in the night |
 | `npm run check:usernames` | two accounts sharing a player name, a pick refused (or saved under someone else's name) over a name, an old-style name lost before its owner changes it, or the app and the database disagreeing on a rule |
 | `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
@@ -169,8 +173,9 @@ Pushing to `main` deploys automatically, so the gates also run in CI and
   validate checked, moving to a newer tip only across data-only commits, so
   untested code never ships; past a code commit it **skips**, since that
   commit's own run publishes it and shipping the older one could roll back a
-  deploy that already finished (validation doesn't end in commit order). **A new gate in `validate-web.yml` gets `if:
-  inputs.scope != 'data'`** unless it reads a data file, and **a new file the
+  deploy that already finished (validation doesn't end in commit order). **A new gate that reads a data
+  file gets a step of its own in `validate-web.yml`** (and a place in its
+  `VERIFY_SKIP`); any other runs in the pooled step by itself, and **a new file the
   scraper commits goes into `DATA_FILES` too**; `tests/test_deploy_scope.py`
   fails until both are true.
 - **Pages publishes the site, not the repository.** `pages.yml` uploads
@@ -1818,6 +1823,26 @@ rows in `notif_log`, so starring someone already booked says nothing; the first 
 only takes note (`booked-seed`). A `follow-*` log row never names the fighter.
 `check:follow` holds it.
 
+**Spoiler-free mode** (`spoiler.js`, `// spoiler-ui:start`, 0053; off by default) is
+for watching a card later. One gate does nearly all of it: `spoiler.js` loads right
+after `data.js` and `fighter-stats.js` and takes a hidden card's results out of
+`EVENTS`, `RESULTS_ARCHIVE`, `FIGHTER_STATS` and `RANKINGS` (and out of
+`events-extra.json` and `intel.json` as they arrive) before anything reads them. The
+board, recaps, trophies, bingo, challenges and the Fight Lab are worked out from
+those, so they can't show what isn't there. It also undoes the quieter tells: the
+winner listed first, and new records, form and ranks. Every change of the switch
+reloads the page. A card stays hidden until it is in the `seen` list, or two weeks
+old (six days for another promotion, as long as its feed lists it).
+**Anything that gets a result some other way must ask `Spoiler.hidden(promo, date)`
+(or `spHeld()`, the hidden cards already under way) itself.** Today that is: the two
+live polls, `openFN` (the Live tab), the hero and the banner, `resolvedPicks`, challenge
+marks, the roast inbox, the season-end card, Wrapped, `nextBoutOf`, `_aiFetch`
+(`hideResults`: FightBot looks nothing up), and send-push (`heldForSpoilers`: result
+and roast pushes, never `start`). A new data file with results in it, a new result
+push kind or a new live read needs a line there. `check:spoiler` proves it by playing
+the same card twice with every result the other way round: with the mode on, every
+screen must read exactly the same both times.
+
 **Trophies** (`// trophies:start`). Eight, in three tiers, worked out from My Cards'
 finished cards on every open: nothing stored, no points. Changing a mark in
 `TROPHIES` changes who holds what, so only ever lower one. `check:mycards` holds
@@ -2273,6 +2298,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0053 spoiler-free',            exists(select 1 from pg_proc where proname='spoiler_held') and exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='spoiler_since')),
   ('0052 room scoring',            exists(select 1 from pg_proc where proname='set_room_scoring') and exists(select 1 from information_schema.columns where table_name='picks' and column_name='round')),
   ('0051 followed fighters',       exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='follows') and exists(select 1 from pg_proc where proname='set_follow')),
   ('0050 player names',            exists(select 1 from pg_proc where proname='claim_name') and exists(select 1 from pg_trigger where tgname='zz_player_name' and tgrelid='public.picks'::regclass)),

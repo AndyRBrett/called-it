@@ -89,6 +89,7 @@ function makeCtx(opts = {}) {
     _picksPastStale: () => { ctx.__stale++; }, __stale: 0, fetchCommunityPicks: () => {},
     openLeaderboard: () => { ctx.__lbOpen++; }, __lbOpen: 0,
     confirm: () => true, prompt: () => null,
+    _inTime: (p) => p, _wrRows: () => [], isBlocked: () => false, retryEl: (t) => ({ textContent: t, children: [] }),
     _anyOverlayOpen: () => false,
     _fzTodayET: () => "2026-12-28", _shortEvDate: (d) => d,
     fetch: (url, init = {}) => {
@@ -108,6 +109,7 @@ function makeCtx(opts = {}) {
   vm.runInContext(SCORING, ctx, { filename: "scoring.js" });
   // The rooms block reads a room's season length with the seasons helpers.
   vm.runInContext(block("seasons"), ctx, { filename: "index.html#seasons" });
+  vm.runInContext(block("kept-copy"), ctx, { filename: "index.html#kept-copy" });
   vm.runInContext(block("rooms"), ctx, { filename: "index.html#rooms" });
   return ctx;
 }
@@ -310,6 +312,14 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("0018: typing the password (any case, with a dash) joins the room", j.rows[0].id === room.id &&
     (await db.query("select 1 from room_members where room_id = $1 and user_id = $2", [room.id, B])).rows.length === 1);
   const legacy = await as(C, "select * from join_room($1)", [room.code]);
+  // Who's in (the host's Remove): RLS lets the owner delete a member, and a member nobody but themselves.
+  const inRoom = async (u) => (await db.query("select 1 from room_members where room_id = $1 and user_id = $2", [room.id, u])).rows.length;
+  await tryAs(B, "delete from room_members where room_id = $1 and user_id = $2", [room.id, C]);
+  await tryAs(B, "delete from room_members where room_id = $1 and user_id = $2", [room.id, A]);
+  check("0006: a member can't take anyone else out", (await inRoom(C)) === 1 && (await inRoom(A)) === 1);
+  await tryAs(A, "delete from room_members where room_id = $1 and user_id = $2", [room.id, C]);
+  check("0006: the room's owner can", (await inRoom(C)) === 0);
+  await as(C, "select * from join_room($1)", [room.code]);
   check("0018: the permanent code still joins", legacy.rows[0].id === room.id);
   check("0018: an anonymous session still can't join with a password", /link an email/.test((await tryAs(C, "select * from join_room($1)", [pass], true)).e || ""));
   await db.query("update rooms set pass_expires = now() - interval '1 minute' where id = $1", [room.id]);
@@ -548,6 +558,14 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   ctx.__calls.length = 0;
   await ctx.leaveRoom("r1");
   const del2 = ctx.__calls.find((x) => x.method === "DELETE");
+  // Who's in: the host takes one person out, and only the host can.
+  ctx.__calls.length = 0;
+  await ctx.removeFromRoom("r1", "u-jp", "JP");
+  const kick = ctx.__calls.find((x) => x.method === "DELETE");
+  check("the host's Remove deletes that one member's row in that room", kick && /room_members\?room_id=eq\.r1&user_id=eq\.u-jp$/.test(kick.url), kick && kick.url);
+  ctx.__calls.length = 0;
+  await ctx.removeFromRoom("r2", "u-jp", "JP"); await ctx.removeFromRoom("r1", "u-me", "Me");
+  check("...never from someone else's room, and never yourself", !ctx.__calls.some((x) => x.method === "DELETE"));
   check("the owner's Leave is a delete of the room", del2 && /\/rest\/v1\/rooms\?id=eq\.r1$/.test(del2.url));
 }
 
@@ -625,7 +643,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
 
 // --- wiring in the page -------------------------------------------------------------
 {
-  const lb = fn("loadLeaderboard");
+  const lb = fn("loadLeaderboard") + fn("_lbDraw");
   check("the board scores a room through boardStandings + roomScope (no second scorer)", /boardStandings\(_boardRows,roomScope\(/.test(lb) && !/_lbScoreUsers\(/.test(lb) &&
     // _boardRows is the board's rows, plus a show-picks room's early ones (0024): nothing else.
     /var _boardRows=_room&&_room\.show_picks&&typeof _mergePickRows==="function"\?_mergePickRows\(rows,_early\):rows;/.test(lb));

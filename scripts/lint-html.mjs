@@ -38,8 +38,8 @@ function exportedNames(src) {
 }
 
 const PAGES = [
-  { page: "index.html", externals: ["data.js", "fighter-stats.js", "scoring.js", "kernel.js", "lab/engine.js", "results.js"] },
-  { page: "lab.html", externals: ["data.js", "fighter-stats.js", "lab/engine.js", "lab/analytics.js"] },
+  { page: "index.html", externals: ["data.js", "fighter-stats.js", "spoiler.js", "scoring.js", "kernel.js", "lab/engine.js", "results.js"] },
+  { page: "lab.html", externals: ["data.js", "fighter-stats.js", "spoiler.js", "lab/engine.js", "lab/analytics.js"] },
 ];
 
 const eslint = new ESLint({ cwd: ROOT });

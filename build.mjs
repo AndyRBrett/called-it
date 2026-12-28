@@ -45,7 +45,7 @@ async function run() {
   // (the fight model and intel filters). fighter-stats.js is data.js's other
   // half (FIGHTER_STATS, split out by datafile.py): the page requires one of
   // them to define it, so it ships whenever it exists.
-  for (const f of ["data.js", "fighter-stats.js", "sw.js", "scoring.js", "kernel.js", "results.js"]) {
+  for (const f of ["data.js", "fighter-stats.js", "sw.js", "scoring.js", "kernel.js", "results.js", "spoiler.js"]) {
     if (f === "fighter-stats.js" && !existsSync(f)) continue;
     const code = await readFile(f, "utf8");
     const res = await minifyJs(code, { compress: true, mangle: false });

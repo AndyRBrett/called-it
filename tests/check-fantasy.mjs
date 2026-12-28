@@ -350,6 +350,7 @@ function makeCtx(opts = {}) {
   ctx.__calls = calls; ctx.__els = els; ctx.__inner = innerHTMLWrites;
   vm.runInContext(SCORING, ctx, { filename: "scoring.js" });
   vm.runInContext(block("seasons"), ctx, { filename: "index.html#seasons" });
+  Object.assign(ctx, { _keptRooms: () => [], _keepRooms() {}, _inTime: (p) => p });
   vm.runInContext(block("rooms"), ctx, { filename: "index.html#rooms" });
   // The fighter card's stats-date line comes from the page's rate helpers.
   const ra = html.indexOf("function noRates(s)"), rb = html.indexOf("// Stat value for display", ra);

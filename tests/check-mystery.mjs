@@ -36,7 +36,7 @@ let now = Date.parse("2026-12-28T18:00:00Z"), email = "a@b.c", asked = [], answe
 class Clock extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } }
 const phone = (stats, ranks) => {
   const store = {}, body = mk("div"), bg = mk("div");
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ Spoiler: { raw: null },
     console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date: Clock, Promise, isNaN, parseInt, parseFloat, isFinite, DAY_MS: 864e5,
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem(k, v) { store[k] = String(v); } }, navigator: {}, location: { origin: "https://x.test", pathname: "/a/" },
     document: { createElement: mk, createTextNode: (t) => ({ textContent: t, children: [] }), getElementById: (i) => (i === "mfBody" ? body : i === "mfBg" ? bg : null),

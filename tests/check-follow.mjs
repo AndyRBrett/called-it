@@ -117,6 +117,7 @@ const block = (n) => html.slice(html.indexOf(`// ${n}:start`), html.indexOf(`// 
 const fn = (src, name) => { const a = src.indexOf(`function ${name}(`); let i = src.indexOf("{", a), d = 0; for (; i < src.length; i++) { if (src[i] === "{") d++; else if (src[i] === "}" && --d === 0) return src.slice(a, i + 1); } };
 const store = {}, sent = [], toasts = [];
 const ctx = vm.createContext({
+  spHides: () => false,
   console, JSON, Array, Date, Promise, encodeURIComponent, DAY_MS: 864e5, USER_ID: A, SUPABASE_URL: SB,
   localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } },
   document: { getElementById: () => null }, toast: (t) => toasts.push(t), _pushOn: () => true, _sbHeaders: () => ({}), _authReady: Promise.resolve(), _accountToken: () => {}, curSport: () => "ufc",
@@ -140,7 +141,7 @@ check("the 31st is refused with a reason, before it's sent", /30 fighters/.test(
 sent.length = 0; store.ufc_follows = "[]"; ctx.flipFollow("Ann One"); ctx.USER_ID = B; await new Promise((x) => setTimeout(x, 20));
 check("a tap still waiting to go up when you sign in as someone else is never written to them", !sent.some(([u]) => /set_follow/.test(u))); ctx.USER_ID = A;
 store.ufc_follows = "{bad"; check("a broken saved copy is an empty list, not a crash", ctx._follows().length === 0);
-check("signing in as someone else starts from their list, not yours", /_followTouched=false;_followSeq\+\+;_followSet\(\[\]\);\}\s*_notifOffLoad\(\);_followsLoad\(\);/.test(html));
+check("signing in as someone else starts from their list, not yours", /_followTouched=false;_followSeq\+\+;_followSet\(\[\]\);_spoilTouched=false;\}\s*_notifOffLoad\(\);_followsLoad\(\);/.test(html));
 check("names reach the page as text", !/innerHTML/.test(block("follow")));
 check("privacy.html says it", /fighters you follow/.test(readFileSync(join(ROOT, "privacy.html"), "utf8")));
 

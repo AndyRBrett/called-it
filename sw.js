@@ -2,7 +2,7 @@
 // Bump SW_VERSION on every deploy: changing this file's bytes makes browsers
 // detect a SW update, which (via the controllerchange listener in index.html)
 // auto-reloads open clients onto the latest code.
-const SW_VERSION="2026-12-28-22";
+const SW_VERSION="2026-12-28-27";
 const CACHE = 'ufc-' + SW_VERSION;
 // Handoff caches that must survive SW upgrades: 'ufc-push-id' carries the push
 // identity used by pushsubscriptionchange while the app is closed, 'ufc-tap'
@@ -14,7 +14,7 @@ self.addEventListener('install', function(e) {
   // Precache the app shell so the PWA opens offline. Each URL is cached
   // independently — one miss must not block install.
   e.waitUntil(caches.open(CACHE).then(function(c) {
-    var core = ['./', './data.js', './fighter-stats.js', './scoring.js?v=2026-12-28-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v5.png'];
+    var core = ['./', './data.js', './fighter-stats.js', './spoiler.js?v=2026-12-28-1', './scoring.js?v=2026-12-28-1', './kernel.js?v=2026-11-16-1', './lab/engine.js', './results.js?v=2026-11-16-1', './manifest.json', './icon-192-v5.png'];
     // No sounds. Each mascot's recording (the USA eagle, the Noche grito, the
     // seasonal month's cue) is fetched by the page only once its theme is on,
     // and the fetch handler below runtime-caches same-origin responses, so a
@@ -67,7 +67,8 @@ self.addEventListener('fetch', function(e) {
   // scoring.js is part of the page, not an asset: it must always match the
   // index.html it was shipped with, so it's fetched fresh like the page is.
   // kernel.js (the fight model, the intel filters) is the same: part of the page.
-  var isScoring = !isNavigate && (path.slice(-11) === '/scoring.js' || path.slice(-10) === '/kernel.js');
+  // So is spoiler.js (spoiler-free mode).
+  var isScoring = !isNavigate && (path.slice(-11) === '/scoring.js' || path.slice(-10) === '/kernel.js' || path.slice(-11) === '/spoiler.js');
   // The Fight Lab (lab.html) reads the same way: odds-series.json and
   // events-extra.json are regenerated/curated, lab/*.js change with the app,
   // and index.html is fetched as TEXT for the app's theme colours (the scoring

@@ -372,7 +372,7 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   }
   check("the card is story-sized (1080×1920)", /WR_CARD_W=1080,WR_CARD_H=1920/.test(html));
   check("reachable from the More menu", /id="wrappedBtn"[^>]*openWrapped\(\)/.test(html));
-  check("reachable from the leaderboard", /wrappedYear\(rows,/.test(fn("loadLeaderboard")) && /openWrapped\(\)/.test(fn("loadLeaderboard")));
+  check("reachable from the leaderboard", /wrappedYear\(rows,/.test(fn("_lbDraw")) && /openWrapped\(\)/.test(fn("_lbDraw")));
 }
 
 // --- Room Playback: the whole board's year, from the same scorers ----------

@@ -74,6 +74,7 @@ try {
     const was = console.error; console.error = () => {};
     const ok = window.loadPickRows; let n = 0;
     window.loadPickRows = () => { n++; return n === 1 ? Promise.reject(new Error("down")) : ok(); };
+    _lbLast = null; _lbRows = null;   // nothing up yet: a board already on screen stays (check:signal)
     loadLeaderboard(); await new Promise((r) => setTimeout(r, 200));
     const b = document.querySelector("#lbBody .lb-retry button"), txt = b && b.textContent, h = b && b.getBoundingClientRect().height;
     if (b) b.click(); await new Promise((r) => setTimeout(r, 300)); console.error = was;
