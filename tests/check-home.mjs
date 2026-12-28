@@ -74,6 +74,19 @@ try {
     dqSync(); box.querySelector(".dq-mf").click(); r.mf = document.getElementById("mfBg").classList.contains("open") && document.querySelectorAll("#mfBody .dq-b").length === 8 && [...document.querySelectorAll("#mfBody button")].every((b) => b.getBoundingClientRect().height >= 44); mfTry(""); mfClose(); r.back = /Clue 2 of 5/.test(box.textContent); localStorage.removeItem("ufc_mystery");
     localStorage.removeItem("ufc_daily"); ev.fights.forEach((f) => { f.f1.s = f.f2.s = undefined; }); dqSync(); return r;
   });
+  // A fight without odds says so, once per card and on its own pick screen.
+  const odds = await page.evaluate(() => {
+    const o = { f1: -120, f2: 100 }, none = [null, undefined, { f1: null, f2: 100 }], ev = EVENTS.find((e) => !evConcluded(e) && e.fights.length > 1 && e.fights.every((f) => !f.winner && !fightLocked(e, f)));
+    const r = { all: oddsSay([o, o], true) + oddsSay([], true) + oddsSay([o], false), some: oddsSay([o, ...none], true), noUfc: oddsSay(none, true), noOther: oddsSay(none, false), someOther: oddsSay([o, null], false) };
+    const was = ev.fights.map((f) => f.odds), at = (x) => { ev.fights.forEach((f, i) => { f.odds = x(i); }); render(); return document.querySelector("#app .odds-note")?.textContent || ""; };
+    r.card = at((i) => (i ? null : o)); openFN(ev); const said = () => document.querySelector("#fn-info .fn-no-odds")?.textContent || "", bar = () => !!document.querySelector("#fn-info .fn-odds");
+    r.pick = [fnIdx = fnFights.indexOf(ev.fights[1]), updateFN(), said(), bar()].slice(2).join(); fnIdx = fnFights.indexOf(ev.fights[0]); updateFN(); r.priced = [said(), bar()].join(); closeFN();
+    renderParlayBuilder(ev); r.build = document.querySelector("#parlayBuilder .pl-empty").textContent; ev.fights.forEach((f) => { f.odds = o; }); renderParlayBuilder(ev); r.build2 = document.querySelectorAll("#parlayBuilder .pl-bout").length === ev.fights.length;
+    r.full = [...document.querySelectorAll("#app .odds-note")].length; at(() => o); r.gone = !document.getElementById("app").textContent.includes(" of " + ev.fights.length + " fights so far"); at((i) => was[i]); return r;
+  });
+  check("a card says how many of its fights have odds, and nothing once they all do", odds.all === "" && odds.some === "Odds are out for 1 of 4 fights so far." && /^Odds aren't out yet/.test(odds.noUfc) && /^Odds are out for 1 of \d+ fights so far\.$/.test(odds.card) && odds.gone, JSON.stringify(odds));
+  check("...and a card from another promotion says what that costs, without promising any", odds.noOther === "No odds for this card, so no underdog bonus." && /no underdog bonus/.test(odds.someOther) && !/yet|so far/.test(odds.noOther + odds.someOther), JSON.stringify(odds));
+  check("the pick screen says so where the odds would be, and Parlay Picks says it takes two", odds.pick === "Odds not out yet,false" && odds.priced === ",true" && /^Only one fight/.test(odds.build) && odds.build2, JSON.stringify(odds));
   const bot = await page.evaluate(() => {
     const box = document.getElementById("botStrip"), keep = [_sessEmail, _rooms, SPORT, _sportFeed], o = {}; _sessEmail = () => null; _rooms = [];
     SPORT = "ufc"; bbStripSync(); o.ufc = !box.hidden; SPORT = "rizin"; _sportFeed = null; bbStripSync(); dqSync(); o.loading = box.hidden && document.getElementById("dailyQ").hidden;
