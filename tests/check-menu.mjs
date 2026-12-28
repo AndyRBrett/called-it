@@ -22,7 +22,7 @@ const ORDER = {
   "Play with friends": ["Rooms", "Invite friends", "Challenges"],
   "Your game": ["My Cards", "Fight Lab", "Year Wrapped", "Room Playback"],
   "Help": ["How to play", "Ask FightBot"],
-  "Settings": ["Notifications", "Theme", "Privacy &amp; Safety", "Add to Home Screen", "Sign Out"],
+  "Settings": ["Notifications", "Spoiler-free", "Theme", "Privacy &amp; Safety", "Add to Home Screen", "Sign Out"],
 };
 const themes = menu.slice(menu.indexOf('id="themeList"'), menu.indexOf("</div>", menu.indexOf('id="themeList"')));
 const got = {}; let group = "";

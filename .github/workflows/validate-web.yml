@@ -60,6 +60,7 @@
 #   check:boot      — the loading screen: up before the app, gone when the cards are drawn, a way out when the line hangs
 #   check:tally     — challenges counted per player: called out, accepted, spun, done, still to do; each player marks only their own
 #   check:usernames — one player name per account: held in the database, old copies of the app still save picks, the app and the database agree on the rules
+#   check:spoiler   — spoiler-free mode: with a card hidden every screen reads the same whoever won, off changes nothing, and only result and roast pushes wait
 #   check:follow    — following a fighter: a private list, one push a player a card when one is booked and on the day, never twice, never to anyone else
 #   check:scoring   — a room choosing what counts: nobody's past points move, only the host can change it, and each switch pays only its own points
 #   check:keyboard  — typing on a phone: every sheet, its ✕ and its box stay on screen above the keyboard
@@ -357,6 +358,9 @@ jobs:
       - name: Following a fighter
         if: inputs.scope != 'data'
         run: npm run check:follow
+      - name: Spoiler-free mode
+        if: inputs.scope != 'data'
+        run: npm run check:spoiler
       - name: Room scoring
         if: inputs.scope != 'data'
         run: npm run check:scoring

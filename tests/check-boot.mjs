@@ -29,9 +29,9 @@ check("it is all in the page's first 56 KB, ahead of the app's CSS and scripts",
 check("nothing in it to download", !/url\((?!data:)|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
 check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.indexOf('<div id="boot">')).replace(/base64,[^"]+/g, "")));
 {
-  const want = [...html.matchAll(/<script src="((?:data|fighter-stats|scoring|kernel)\.js[^"]*)"/g)].map((m) => m[1]);
+  const want = [...html.matchAll(/<script src="((?:data|fighter-stats|spoiler|scoring|kernel)\.js[^"]*)"/g)].map((m) => m[1]);
   const got = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="script">/g)].map((m) => m[1]);
-  check("the app's scripts are asked for at once, at the same addresses they run from", want.length === 4 && want.join() === got.join(), JSON.stringify([want, got]));
+  check("the app's scripts are asked for at once, at the same addresses they run from", want.length === 5 && want.join() === got.join(), JSON.stringify([want, got]));
 }
 {
   // Its colours are the opening screen's, so one can become the other.

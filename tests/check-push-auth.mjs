@@ -105,6 +105,8 @@ HISTORY.push(...["2026-09-26", "2026-10-01"].map((d) => ({ user_id: ZED, event_d
 // Per-kind switches (0019_notif_categories.sql): user_id -> kinds switched off.
 // prefsState: "ok", or "missing" (0019 not applied: the column doesn't exist).
 let PREFS_OFF = {}, prefsState = "ok", prefsReads = [];
+// 0053: the accounts keeping a card's results hidden, or "down".
+let HELD = [], heldReads = 0;
 let INBOX = [], inboxState = "ok", PRUNES = [];   // roast_inbox rows written by send-push; retention deletes
 let sent = [], log = new Set(), dataReads = 0, picksReads = 0, picksDown = false, dataDown = false;
 const PRESENT = new Set();   // notif_log rows that already exist
@@ -142,6 +144,7 @@ globalThis.fetch = async (url, init = {}) => {
     if (inl) rows = rows.filter((r) => inl.includes(r.user_id));
     return json(rows);
   }
+  if (url.startsWith(SB + "/rest/v1/rpc/spoiler_held")) { heldReads++; return HELD === "down" ? json({ code: "PGRST202" }, 404) : json(HELD); }
   if (url.startsWith(SB + "/rest/v1/rpc/pick_lock_for")) {
     lockReads++;
     return lockDown ? json({ error: "down" }, 503) : json(LOCK_AT ?? new Date(Date.now() - 3600_000).toISOString());
@@ -498,6 +501,20 @@ for (const t of ["brief", "swap-old-bout"]) {
   const before = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers" }, { service: SERVICE });
   check("before 0019 is applied (no column) the push goes to everyone, as it always did", before.status === 200 && before.sent.length === SUBS.length);
   prefsState = "ok"; PREFS_OFF = {};
+  // Spoiler-free mode: what gives a result away waits, nothing else does.
+  HELD = [B]; heldReads = 0;
+  const hush = await send({ event_date: "2026-10-03", type: "trash-talk-51", body: "You went 1 for 5. — Joe Rogan", include_user_ids: [B, C] }, { auth: jwt("alice") });
+  check("spoiler-free: a roast waits for the one hiding a card, and still lands in their inbox", hush.status === 200 && hush.to.join() === C && hush.inbox.map((r) => r.recipient_id).sort().join() === [B, C].sort().join());
+  const your = await send({ event_date: "2026-10-03", type: "night-" + B, title: "🌙 Your night", body: "x", include_user_ids: [B] }, { service: SERVICE });
+  check("...so does their own “your night”", your.status === 200 && !your.to.length);
+  heldReads = 0;
+  const bell = await send({ event_date: "2026-10-03", type: "sport-rizin", title: "🥊 Picks close at 8", body: "x" }, { service: SERVICE });
+  const br = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers" }, { service: SERVICE });
+  check("...but a card starting and the Friday brief go to everyone, without even asking", bell.status === 200 && bell.sent.length === SUBS.length && br.sent.length === SUBS.length && heldReads === 0, JSON.stringify([bell.status, bell.sent.length]));
+  HELD = "down";
+  const open = await send({ event_date: "2026-10-03", type: "trash-talk-52", body: "Nice pick. — Joe Rogan", include_user_ids: [B, C] }, { auth: jwt("alice") });
+  check("...and before 0053 is applied nobody is held", open.status === 200 && open.to.join() === [B, C].sort().join());
+  HELD = [];
   check("the switches are read with the service key (the row is owner-only)", prefsReads.length > 0);
 }
 

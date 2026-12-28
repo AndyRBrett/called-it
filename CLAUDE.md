@@ -93,6 +93,7 @@ other.
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
 | `npm run check:tally` | the challenge tally miscounting, a spin counting as the punishment being done, a player marking someone else's, or a money word in it |
 | `npm run check:scoring` | a room that never changed its scoring scoring differently from before, a card already fought being scored again, a change made by anyone but the host, or a pick screen offering something no room of yours counts |
+| `npm run check:spoiler` | a result showing anywhere while a card is hidden (a winner listed first, a new record, an alert, FightBot looking it up), the mode changing anything while it's off, or a card-starting push being held |
 | `npm run check:follow` | who a player follows being seen by anyone else, a booking told twice, to the wrong player or for a fighter just starred, or a day-of push in the night |
 | `npm run check:usernames` | two accounts sharing a player name, a pick refused (or saved under someone else's name) over a name, an old-style name lost before its owner changes it, or the app and the database disagreeing on a rule |
 | `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
@@ -1804,6 +1805,26 @@ rows in `notif_log`, so starring someone already booked says nothing; the first 
 only takes note (`booked-seed`). A `follow-*` log row never names the fighter.
 `check:follow` holds it.
 
+**Spoiler-free mode** (`spoiler.js`, `// spoiler-ui:start`, 0053; off by default) is
+for watching a card later. One gate does nearly all of it: `spoiler.js` loads right
+after `data.js` and `fighter-stats.js` and takes a hidden card's results out of
+`EVENTS`, `RESULTS_ARCHIVE`, `FIGHTER_STATS` and `RANKINGS` (and out of
+`events-extra.json` and `intel.json` as they arrive) before anything reads them. The
+board, recaps, trophies, bingo, challenges and the Fight Lab are worked out from
+those, so they can't show what isn't there. It also undoes the quieter tells: the
+winner listed first, and new records, form and ranks. Every change of the switch
+reloads the page. A card stays hidden until it is in the `seen` list, or two weeks
+old (six days for another promotion, as long as its feed lists it).
+**Anything that gets a result some other way must ask `Spoiler.hidden(promo, date)`
+(or `spHeld()`, the hidden cards already under way) itself.** Today that is: the two
+live polls, `openFN` (the Live tab), the hero and the banner, `resolvedPicks`, challenge
+marks, the roast inbox, the season-end card, Wrapped, `nextBoutOf`, `_aiFetch`
+(`hideResults`: FightBot looks nothing up), and send-push (`heldForSpoilers`: result
+and roast pushes, never `start`). A new data file with results in it, a new result
+push kind or a new live read needs a line there. `check:spoiler` proves it by playing
+the same card twice with every result the other way round: with the mode on, every
+screen must read exactly the same both times.
+
 **Trophies** (`// trophies:start`). Eight, in three tiers, worked out from My Cards'
 finished cards on every open: nothing stored, no points. Changing a mark in
 `TROPHIES` changes who holds what, so only ever lower one. `check:mycards` holds
@@ -2259,6 +2280,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0053 spoiler-free',            exists(select 1 from pg_proc where proname='spoiler_held') and exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='spoiler_since')),
   ('0052 room scoring',            exists(select 1 from pg_proc where proname='set_room_scoring') and exists(select 1 from information_schema.columns where table_name='picks' and column_name='round')),
   ('0051 followed fighters',       exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='follows') and exists(select 1 from pg_proc where proname='set_follow')),
   ('0050 player names',            exists(select 1 from pg_proc where proname='claim_name') and exists(select 1 from pg_trigger where tgname='zz_player_name' and tgrelid='public.picks'::regclass)),

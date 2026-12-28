@@ -274,7 +274,7 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
 // The season-end check: which season, once, and only with a champion.
 {
   const shown = [];
-  const ectx = vm.createContext({ console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date, isNaN, parseInt, isFinite,
+  const ectx = vm.createContext({ spHeld: () => [], console: { log() {}, warn() {}, error: console.error }, Object, Array, String, Math, Number, JSON, Date, isNaN, parseInt, isFinite,
     localStorage: { _s: {}, getItem(k) { return k in this._s ? this._s[k] : null; }, setItem(k, v) { this._s[k] = String(v); } },
     USER_ID: "B", RV_SHOW_MS: 3000, setTimeout,
     document: { getElementById: () => ({ hidden: true }) },

@@ -34,7 +34,7 @@ SITE = {
     # pages
     "index.html", "lab.html", "privacy.html", "terms.html", "support.html",
     # the app's scripts and its service worker
-    "sw.js", "scoring.js", "kernel.js", "results.js",
+    "sw.js", "scoring.js", "kernel.js", "results.js", "spoiler.js",
     # data the app, the Lab or the service worker fetch from Pages
     "data.js", "fighter-stats.js", "intel.json", "odds-series.json",
     "events-extra.json", "overseer-status.json",
@@ -152,7 +152,7 @@ def write_next_card(out, root=ROOT, now=None):
 # to open the app, on every open after a deploy. The published copy leaves them
 # out. Nothing is renamed, joined or reordered, and every line keeps its number,
 # so an error report still points at the right line of the committed file.
-SLIM = ("index.html", "lab.html", "scoring.js", "kernel.js", "results.js", "sw.js")
+SLIM = ("index.html", "lab.html", "scoring.js", "kernel.js", "results.js", "spoiler.js", "sw.js")
 
 
 def _slim_js(js):
@@ -198,7 +198,7 @@ def copy_site(out):
         src = ROOT / name
         if not src.exists():
             # A data file can be absent on a fresh checkout; a page or script cannot.
-            if name.endswith((".json", ".js")) and name not in {"sw.js", "scoring.js", "kernel.js", "results.js"}:
+            if name.endswith((".json", ".js")) and name not in {"sw.js", "scoring.js", "kernel.js", "results.js", "spoiler.js"}:
                 print(f"site: {name} absent, skipped", file=sys.stderr)
                 continue
             raise SystemExit(f"site: required {name} is missing")
