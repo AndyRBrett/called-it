@@ -73,7 +73,7 @@ function globalRateLimited(): boolean {
 
 // Only notification types the app actually sends. Anything else is rejected so
 // the public anon key can't be used to mint arbitrary notification streams.
-const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
+const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
 // MAX_BODY must comfortably exceed the longest message any client can send.
 // The AI trash-talk roast is now capped at 120 tokens (~500 chars of English),
 // but 1600 is kept: it also covers roasts generated before the cap that a
@@ -167,7 +167,7 @@ type Caller = { kind: "service" } | { kind: "user"; uid: string } | { kind: "ano
 // Types only a service caller may send: their copy (the Friday brief's Lab
 // numbers, a swap's who-replaced-whom, a player's own night, another promotion's card)
 // can't be rebuilt here.
-const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
+const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
 // The app's backups for the cron senders: any caller may trigger them, but a
 // non-service caller's text and audience are ignored and rebuilt from data.
 const REBUILT = /^(main|prelim|result:.+)$/;
@@ -571,7 +571,7 @@ export async function blockedWith(sb: string, h: Record<string, string>, uid: st
 // Each push belongs to one kind, and each account can switch a kind off
 // (user_prefs.notif_off, 0019; the app's ⋯ More → Notifications). The app
 // sends the same names. A type outside these (none today) has no switch.
-export const NOTIF_KINDS = ["start", "result", "brief", "swap", "pick", "roast", "challenge", "nudge"] as const;
+export const NOTIF_KINDS = ["start", "result", "brief", "swap", "pick", "roast", "challenge", "nudge", "follow"] as const;
 export function notifKind(type: string): string | null {
   if (/^(main|prelim|sport-.+)$/.test(type)) return "start";
   if (/^(result:|night-)/.test(type)) return "result";
@@ -581,6 +581,7 @@ export function notifKind(type: string): string | null {
   if (/^trash-talk-/.test(type)) return "roast";
   if (/^chal(-resp)?-/.test(type)) return "challenge";
   if (/^nudge-/.test(type)) return "nudge";
+  if (/^follow-/.test(type)) return "follow";
   return null;
 }
 // The accounts that switched this kind off. Read with the service key: the

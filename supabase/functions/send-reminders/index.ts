@@ -177,6 +177,93 @@ export function nightNotes(k: any, date: string, rows: any[], rooms: { id: strin
   });
 }
 
+// ── Fighters you follow ─────────────────────────────────────────────────────
+// Two pushes for the players who starred a fighter (user_prefs.follows, 0051):
+// one when that fighter turns up on a card, one on the day they fight. Each
+// player gets one push for all their fighters on a card, never one apiece.
+//
+// "Turns up" is judged for every fighter on every listed card, followed or not:
+// notif_log holds `booked-<fighter>` under the card's date once it has been
+// seen. So starring someone already booked says nothing (you just read it on
+// their page), and the very first run only takes note (`booked-seed`).
+// A player's list is theirs alone: it is read with the service key, and the
+// names go only into their own push.
+export const FOLLOW_DAY_LEAD_MS = 5 * 60 * 60 * 1000;
+export const FOLLOW_DAY_FROM_ET = "10:00";
+type Follow = { user_id: string; follows: string[] };
+type FollowNote = { event_date: string; type: string; uid: string; title: string; body: string };
+const followSlug = (k: any, n: string) => String(k.nmKey(n)).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+// A push's log row outlives the list, so it carries a number, not who you follow.
+const followKey = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
+const followDay = (date: string) => {
+  const d = new Date(date + "T12:00:00Z");
+  return `${DAY_NAMES[d.getUTCDay()].slice(0, 3)}, ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ${d.getUTCDate()}`;
+};
+function followFirstBell(e: any): number | null {
+  const t = [e.earlyPrelimTime, e.prelimTime, e.time].map((x) => phaseUtc(e.date, String(x ?? ""))).filter((x): x is number => x !== null);
+  return t.length ? Math.min(...t) : null;
+}
+// The day of the card: from five hours before the first bell, but not before
+// 10 AM ET, until the bell. A morning card that starts sooner gets none; the
+// card-starting push covers it.
+export function followDayDue(e: any, now: number): boolean {
+  const bell = followFirstBell(e), open = phaseUtc(e.date, FOLLOW_DAY_FROM_ET);
+  return bell !== null && open !== null && now >= Math.max(bell - FOLLOW_DAY_LEAD_MS, open) && now < bell;
+}
+function followOn(k: any, e: any, who: Follow, only: ((n: string) => boolean) | null): { me: string; opp: string }[] {
+  const out: { me: string; opp: string }[] = [];
+  for (const f of e.fights || []) {
+    for (const [a, b] of [[f?.f1?.n, f?.f2?.n], [f?.f2?.n, f?.f1?.n]]) {
+      if (typeof a !== "string" || typeof b !== "string" || (only && !only(a))) continue;
+      // One line a bout, also when they follow both sides of it.
+      if (who.follows.some((n) => k.nmEq(n, a))) { out.push({ me: a, opp: b }); break; }
+    }
+  }
+  return out;
+}
+const followSay = (on: { me: string; opp: string }[]) =>
+  on.slice(0, 3).map((x) => `${nightTxt(x.me, 40)} vs. ${nightTxt(x.opp, 40)}`).join(", ") + (on.length > 3 ? ` and ${on.length - 3} more` : "");
+// `seen` is notif_log's booked and follow rows as "date|type". `mark` is what to log once
+// the notes are out; a first run (no seed row) marks everything and says nothing.
+export function followNotes(k: any, cards: any[], people: Follow[], seen: Set<string>, seeded: boolean, now: number):
+  { notes: FollowNote[]; mark: { event_date: string; type: string }[] } {
+  const notes: FollowNote[] = [], mark: { event_date: string; type: string }[] = [];
+  for (const e of cards) {
+    const bell = followFirstBell(e) ?? phaseUtc(e.date, "23:59");
+    if (bell === null || now >= bell || !Array.isArray(e.fights)) continue;
+    const fresh = new Set<string>();
+    for (const f of e.fights) {
+      for (const n of [f?.f1?.n, f?.f2?.n]) {
+        const s = typeof n === "string" ? followSlug(k, n) : "";
+        if (!s || s === "tbd" || s === "tba" || seen.has(`${e.date}|booked-${s}`) || fresh.has(s)) continue;
+        fresh.add(s); mark.push({ event_date: e.date, type: "booked-" + s });
+      }
+    }
+    const told = (type: string) => seen.has(`${e.date}|${type}`);
+    const card = nightTxt(String(e.name).split(":")[0], 40), day = followDayDue(e, now);
+    for (const p of people) {
+      if (seeded && fresh.size) {
+        const on = followOn(k, e, p, (n) => fresh.has(followSlug(k, n)));
+        if (on.length) {
+          notes.push({ event_date: e.date, uid: p.user_id, type: `follow-${p.user_id}-${followKey(on.map((x) => followSlug(k, x.me)).sort()[0])}`,
+            title: on.length === 1 ? `⭐ ${nightTxt(on[0].me, 60)} is booked` : `⭐ ${on.length} fights booked with fighters you follow`,
+            body: `${on.length === 1 ? "vs. " + nightTxt(on[0].opp, 40) : followSay(on)}. ${card}, ${followDay(e.date)}.` });
+        }
+      }
+      if (day && !told(`follow-day-${p.user_id}`)) {
+        const on = followOn(k, e, p, null);
+        if (on.length) {
+          const bellEt = [e.earlyPrelimTime, e.prelimTime, e.time].find((x) => phaseUtc(e.date, String(x ?? "")) === followFirstBell(e));
+          notes.push({ event_date: e.date, uid: p.user_id, type: `follow-day-${p.user_id}`,
+            title: on.length === 1 ? `⭐ ${nightTxt(on[0].me, 60)} fights today` : `⭐ ${on.length} fights today with fighters you follow`,
+            body: `${followSay(on)}. ${card} starts at ${to12(String(bellEt))} ET.` });
+        }
+      }
+    }
+  }
+  return { notes, mark };
+}
+
 function to12(t: string): string {
   const [h, m] = t.split(":").map(Number);
   if (isNaN(h)) return t;
@@ -905,8 +992,56 @@ Deno.serve(async (req) => {
     console.warn("[swap] skipped this run:", (e as Error).message);
   }
 
+  // Fighters you follow (see followNotes). Last, and on its own: nothing above
+  // waits for it or can fail with it.
+  let follow: unknown = null;
+  if (SB_SERVICE_ROLE_KEY) {
+    try {
+      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` };
+      const all = async (path: string): Promise<any[]> => {
+        const out: any[] = [];
+        for (let from = 0, PAGE = 1000; from < 50 * PAGE; from += PAGE) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { ...h, Range: `${from}-${from + PAGE - 1}` } });
+          if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
+          const page: any[] = await r.json();
+          out.push(...page);
+          if (page.length < PAGE) break;
+        }
+        return out;
+      };
+      const dj: Record<string, any> = parseDataJs(js);
+      const today = new Date(now - 864e5).toISOString().slice(0, 10);
+      const [people, log] = await Promise.all([
+        all("user_prefs?select=user_id,follows&follows=neq.%7B%7D&order=user_id"),
+        all(`notif_log?select=event_date,type&or=(type.eq.booked-seed,and(event_date.gte.${today},or(type.like.booked-*,type.like.follow-day-*)))&order=event_date,type`),
+      ]);
+      const seeded = log.some((x) => x.type === "booked-seed");
+      const k = bundledKernel({ FIGHTER_ALIASES: dj.FIGHTER_ALIASES || {} });
+      const { notes, mark } = followNotes(k, dj.EVENTS || [], people, new Set(log.map((x) => x.event_date + "|" + x.type)), seeded, now);
+      let ok = true, told = 0;
+      for (const n of notes) {
+        const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
+          body: JSON.stringify({ event_date: n.event_date, type: n.type, title: n.title, body: n.body, include_user_ids: [n.uid], url: "./" }) }).catch(() => null);
+        const j = r && r.ok ? await r.json().catch(() => null) : null;
+        if (!j || typeof j.sent !== "number") { ok = false; continue; }   // the next run tries this one again
+        if (j.sent) { fired++; sent += j.sent; told++; }
+      }
+      // Only once everyone has been told: a push that failed is tried again.
+      if (ok && (mark.length || !seeded)) {
+        const rows = seeded ? mark : [...mark, { event_date: new Date(now).toISOString().slice(0, 10), type: "booked-seed" }];
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/notif_log`, { method: "POST",
+          headers: { ...h, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(rows) });
+        if (!r.ok) throw new Error(`notif_log HTTP ${r.status}`);
+      }
+      follow = { followers: people.length, seeded, booked: mark.length, told, done: ok };
+    } catch (e) {
+      console.warn("[follow] skipped this run:", (e as Error).message);
+      follow = { error: (e as Error).message };
+    }
+  }
+
   return new Response(
-    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, reports, swaps, locks, sportLocks }),
+    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, follow, reports, swaps, locks, sportLocks }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 });
