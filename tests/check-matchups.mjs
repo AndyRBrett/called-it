@@ -86,6 +86,7 @@ const names = ctx.mmNames(rows), next = ctx.EVENTS[2], el = ctx.mmBoardEl(ctx.ro
 check("the panel: yours first, the others, last card and the records", /You 1-0-1 vs 🐺 Riley 0-1-1/.test(txt) && /You lead 1-0-1\./.test(txt) && /Casey <b>x<\/b> vs Quinn/.test(txt) && /Season 1 records/.test(txt) && /Last card: you drew with Riley, 1 to 1\./.test(txt), txt);
 check("a finished season shows its records, not the next card", /Season 1 records/.test(ctx.mmBoardEl(ctx.room, rows, names, next, S1, true).textContent) && !/Matchups · /.test(ctx.mmBoardEl(ctx.room, rows, names, next, S1, true).textContent));
 check("another room's matchups never show", ctx.mmBoardEl({ ...ctx.room, id: "other" }, rows, names, next, S1, false) === null);
+check("...and waits for their name: no \"You vs. New here\"", ctx.mmBrief(ctx.room, next, rows, {}) === null);
 check("the home line names who you face", ctx.mmBrief(ctx.room, next, rows, names).name === "Riley" && ctx.mmBrief({ ...ctx.room, id: "x" }, next, rows, names) === null);
 ctx.fnEv = ctx.EVENTS[1]; ctx._lbRows = rows; ctx.mmRenderLive();
 check("the live line keeps score", !live.hidden && live.textContent.trim() === "🆚 You 1 · Quinn – Quinn has no picks on this card.", live.textContent);
