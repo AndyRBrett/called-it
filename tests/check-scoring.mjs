@@ -199,6 +199,10 @@ try {
   check("your own mix: two quick taps both count", mix.last.r && mix.last.l && !mix.last.m && mix.open && !mix.on && mix.sum === "Your own mix", JSON.stringify(mix));
   const bad = await page.evaluate(async () => { fail = true; const was = JSON.stringify(_rooms[0].scoring); document.querySelector('#roomList [aria-label="Methods"]').click(); await new Promise((q) => setTimeout(q, 40)); fail = false; return { back: JSON.stringify(_rooms[0].scoring) === was, toast: toasts.at(-1) }; });
   check("a change that didn't save is put back, and says so", bad.back && /Couldn't change that/.test(bad.toast), JSON.stringify(bad));
+  const amt = await page.evaluate(() => { const r = mkRoom([C("m", "2027-01-02", [2, 1, 3]), C("m", "2027-02-01", [4, 1, 3])], true), t = wcState(r); return { next: t.next && t.next.bingo.line, say: wcSay(r) }; });
+  check("a change of only what bingo pays is still a change, and says the new amounts", amt.next === 4 && /: bingo is 4 a bingo/.test(amt.say), JSON.stringify(amt));
+  const cleared = await page.evaluate(() => { const k = "zz", was = _sportMeta[k]; _sportMeta[k] = { m: "KO/TKO", l: 0, r: 0 }; const a = _sportMetaWith(k, { m: "KO/TKO", l: 1 }, 0); delete _sportMeta[k]; const b = _sportMetaWith(k, { m: "Sub", l: 0 }, 0); if (was) _sportMeta[k] = was; return [a.r, b.r]; });
+  check("a round cleared on another promotion's card stays cleared after a lock; one never called adds nothing", cleared[0] === 0 && cleared[1] == null);
   s = await open([["m"]], false);
   check("a member sees what counts and can't change it", !s.change && !s.opts.length && /Picks and methods\. The host sets this/.test(s.txt), s.txt);
   const bar = await page.evaluate(() => { const t = (x) => { const e = wcBoardEl(x); return e ? e.textContent : ""; }; const a = mkRoom([C("m")], true), b = mkRoom([C("m"), C("", "2027-02-01")], true); EVENTS[0].state = ""; _rooms = [a]; const o = { usual: t(mkRoom([], true)), back: t(mkRoom([C("mdlb")], true)), a: t(a), b: t(b), all: t(null) }; _rooms = [mkRoom([], true)]; o.none = t(null); return o; });

@@ -178,7 +178,7 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
   const timers = [], toasts = [], sent = [], locksAsked = [];
   let lastCtx = null; const c0Locks = () => lastCtx && lastCtx._serverLocksAt;
   let answer = () => ({ ok: true, status: 201 });
-  let stored = () => [], reads = 0;
+  let stored = () => [], reads = 0, roundsSaved = 0;
   const run = (onLine, preview = true, unsent = { "2026-12-12|A|B": { at: T0, base: null } }, store = {}) => {
     store.ufc_pick_unsent = JSON.stringify(unsent);
     const c = vm.createContext({
@@ -188,7 +188,7 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
       setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; },
       toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: { ...mine }, preds_method: {}, preds_conf: {}, preds_round: {},
       fightLocked: (e, f) => f.f1.n === "C",
-      _serverLocksAt: 5, render() {}, save() {}, saveMethod() {}, saveConf() {},
+      _serverLocksAt: 5, render() {}, save() {}, saveMethod() {}, saveConf() {}, saveRound() { roundsSaved++; },
       _loadServerLocks: () => { locksAsked.push(c0Locks()); return Promise.resolve(); },
       fetchMyPickRows: (dates) => { reads++; return Promise.resolve(stored(dates)); },
       syncPick: (e, f, notify, opts) => { sent.push(f.f1.n + (notify ? "!" : "") + (opts && opts.resend === true ? "~" : "")); return Promise.resolve(answer()); },
@@ -241,8 +241,8 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
   const b = run(true, true, { "2026-12-12|A|B": { at: T0, base: TOLD } });
   b._wifiWasOffline = true;
   await b.wifiResync(1e12);
-  check("changed offline here, but another device saved the bout since: theirs is kept, copied here, and said so",
-    sent.length === 0 && b.preds["2026-12-12|A|B"] === "B" && !("2026-12-12|A|B" in b._unsentMap()) && /Kept a newer pick from your other device/.test(toasts.at(-1)));
+  check("changed offline here, but another device saved the bout since: theirs is kept, copied here (its round stored too), and said so",
+    sent.length === 0 && roundsSaved > 0 && b.preds["2026-12-12|A|B"] === "B" && !("2026-12-12|A|B" in b._unsentMap()) && /Kept a newer pick from your other device/.test(toasts.at(-1)));
 
   sent.length = 0; toasts.length = 0;
   stored = () => [{ event_date: "2026-12-12", f1: "A", f2: "B", pick: "A", updated_at: T0 }];

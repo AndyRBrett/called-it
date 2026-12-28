@@ -5634,7 +5634,7 @@ function syncAllPicks(){
     var plan=startupSyncPlan(items,rows,_unsentMap(),preds,_baseMap()),kept=0;
     plan.done.forEach(function(x){var k=pk(x.ev,x.f);pickStored(k,pickUnsent(k),null);pickSentNote(k,true,preds[k]);});
     plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
-    if(kept){save();saveMethod();saveConf();if(typeof render==="function")render();if(typeof updatePicksWidget==="function")updatePicksWidget();toast(kept===1?"Kept a newer pick from your other device ✓":"Kept "+kept+" newer picks from your other device ✓");}
+    if(kept){save();saveMethod();saveConf();saveRound();if(typeof render==="function")render();if(typeof updatePicksWidget==="function")updatePicksWidget();toast(kept===1?"Kept a newer pick from your other device ✓":"Kept "+kept+" newer picks from your other device ✓");}
     var jobs=plan.send.map(function(x){return syncPick(x.ev,x.f,false,pickUnsent(pk(x.ev,x.f))?{resend:true}:null);});
     // A pick re-keyed across a rename upserts under the NEW spelling, but the
     // conflict key is (user_id,event_date,f1,f2) — so the OLD-name row SURVIVES
@@ -15891,17 +15891,22 @@ function _wcCard(from){
   var d="";EVENTS.forEach(function(e){if(e.date>=from&&(!d||e.date<d))d=e.date;});
   return d?"the "+_seasonDayTxt(d)+" card":"the next card";
 }
+// Everything a setting says, bingo's three amounts too, so one that changes only
+// an amount is still a change.
+function _wcKey(a){return JSON.stringify([a.m,a.d,a.l,a.b,a.r].map(Boolean).concat(a.bingo?[a.bingo.line,a.bingo.extra,a.bingo.blackout]:[]));}
 // {now, next, from}: what counts today, and what will once a change starts.
 function wcState(r){
   var today=_fzTodayET(),cuts=scoringCuts(r),last=cuts[cuts.length-1],now=scoringAt(r,today);
-  var wait=last&&last.from>today&&wcText(last)!==wcText(now);
+  var wait=last&&last.from>today&&_wcKey(last)!==_wcKey(now);
   // Nothing fought between now and then: what is coming is simply what counts.
   if(wait&&!EVENTS.some(function(e){return e.date>=today&&e.date<last.from;})&&!EVENTS.some(function(e){return e.date<today&&!_eventFinished(e.date);}))return {now:last,next:null,from:last.from};
   return {now:now,next:wait?last:null,from:wait?last.from:""};
 }
+// What is coming, in words: only the amounts when that is all that changes.
+function _wcNext(s){return wcText(s.next)===wcText(s.now)&&s.next.bingo?"bingo is "+bingoRuleText(s.next.bingo):wcText(s.next);}
 function wcSay(r){
   var s=wcState(r),cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1);};
-  return cap(wcText(s.now))+(s.next?". From "+_wcCard(s.from)+": "+wcText(s.next):s.from?", from "+_wcCard(s.from):"");
+  return cap(wcText(s.now))+(s.next?". From "+_wcCard(s.from)+": "+_wcNext(s):s.from?", from "+_wcCard(s.from):"");
 }
 // Saves what counts (owner only, and the database says so too). The change shows
 // at once and goes up in order, so two quick taps can't undo each other.
@@ -15974,7 +15979,7 @@ function wcInfo(){
   var r=_curRoom(),own=r&&scoringCuts(r).length,s=own?wcState(r):null,a=s?s.now:SCORE_USUAL,g=r?(own?a.bingo:bingoRule(r)):null;
   document.querySelectorAll("#lbInfoModal [data-wc]").forEach(function(e){var k=e.getAttribute("data-wc");e.hidden=k==="bingo"?!g:!a[k];});
   document.getElementById("lbInfoBingo").textContent=g?bingoRuleText(g):"";
-  var n=document.getElementById("lbInfoWc");n.hidden=!own;n.textContent=own?r.name+" chose this"+(s.next?". From "+_wcCard(s.from)+": "+wcText(s.next)+".":s.from?", from "+_wcCard(s.from)+".":"."):"";
+  var n=document.getElementById("lbInfoWc");n.hidden=!own;n.textContent=own?r.name+" chose this"+(s.next?". From "+_wcCard(s.from)+": "+_wcNext(s)+".":s.from?", from "+_wcCard(s.from)+".":"."):"";
 }
 // The line on a board that doesn't score the usual way.
 function wcBoardEl(room){
@@ -22410,13 +22415,15 @@ function _sportNextOpen(promo,ev,b){
     if(curSport()===promo&&!_anyOverlayOpen())_sportGoTo(promo,ev,to);
   },FN_AUTO_MS);
 }
+// A round once called stays in the entry, 0 when cleared, so the clearing goes up too.
+function _sportMetaWith(k,o,r){if(_sportMeta[k]&&_sportMeta[k].r!==undefined)o.r=r;return o;}
 function sportMethod(promo,ev,b,m){
   if(sportLocked(ev,b)){toast("Picks are closed for this fight");return;}
   var k=sportKey(promo,ev.date,b.a,b.b);
   if(_pickNeedsAccount(null))return;
   if(!_sportPicks[k])return;
   var cur=_sportMetaOf(k),next=cur.m===m?"":m;
-  _sportMeta[k]={m:next,l:cur.l};if(cur.r)_sportMeta[k].r=_wcFinish(next)?cur.r:0;_sportMetaSave();renderSportView();
+  _sportMeta[k]=_sportMetaWith(k,{m:next,l:cur.l},_wcFinish(next)?cur.r:0);_sportMetaSave();renderSportView();
   _sportToast(next?"Method: "+m:"Method cleared");
   if(next&&!cur.m&&!(_wcSport(promo,ev).round&&_wcFinish(next)))_sportNextOpen(promo,ev,b);
   _sportSync(promo,ev,b,_sportPicks[k]);
@@ -22440,7 +22447,7 @@ function sportLock(promo,ev,b){
   if(!_sportPicks[k]||!locksOn(ev.date))return;
   var cur=_sportMetaOf(k);
   if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
-  _sportMeta[k]={m:cur.m,l:cur.l?0:1};if(cur.r)_sportMeta[k].r=cur.r;_sportMetaSave();renderSportView();
+  _sportMeta[k]=_sportMetaWith(k,{m:cur.m,l:cur.l?0:1},cur.r);_sportMetaSave();renderSportView();
   _sportToast(cur.l?"Lock removed":"🔒 Locked: "+shortNm(_sportPicks[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")");
   _sportSync(promo,ev,b,_sportPicks[k]);
 }
@@ -26220,7 +26227,7 @@ function wifiResync(now){
   var plan=wifiResyncPlan(list,rows,_unsentMap()),kept=0;
   plan.done.forEach(function(x){var k=pk(x.ev,x.f),u=pickUnsent(k);pickStored(k,u,null);pickSentNote(k,true,preds[k]);});
   plan.keep.forEach(function(y){if(wifiKeepNewer(y.x.ev,y.x.f,y.row))kept++;else plan.send.push(y.x);});
-  if(kept){save();saveMethod();saveConf();render();if(typeof updatePicksWidget==="function")updatePicksWidget();}
+  if(kept){save();saveMethod();saveConf();saveRound();render();if(typeof updatePicksWidget==="function")updatePicksWidget();}
   _wifiKept+=kept;
   return Promise.all(plan.send.map(function(x){return syncPick(x.ev,x.f,false,{resend:true}).catch(function(){return {ok:false,status:0};});}))
     .then(function(res){return res.concat(again.map(function(){return {ok:false,status:0};}));});
