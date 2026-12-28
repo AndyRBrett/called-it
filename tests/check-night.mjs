@@ -56,7 +56,7 @@ const at = async (iso) => {
 check("due from 11 AM to 8 PM ET the next day, summer time too", !mod.nightDue(D, Date.parse("2026-11-15T15:59:00Z")) && mod.nightDue(D, Date.parse("2026-11-15T16:01:00Z")) && !mod.nightDue(D, Date.parse("2026-11-16T01:01:00Z")) && mod.nightDue("2026-07-11", Date.parse("2026-07-12T15:01:00Z")));
 await at("2026-11-15T05:00:00Z"); check("nothing the same night", !pushes.length);
 js = data([bout("Ann One", "Bea Two", "", "", {}, "Main Event"), ...FIGHTS.slice(1)]);
-await at("2026-11-15T16:02:00Z"); check("nothing while a result is still to come, and it isn't marked done", !pushes.length && !log.length);
+await at("2026-11-15T16:02:00Z"); check("nothing while a result is still to come, and it isn't marked done", !pushes.length && !log.some((t) => /^night/.test(t)));
 
 // What it says.
 js = data(FIGHTS); failFor = "cy";

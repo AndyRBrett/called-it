@@ -131,7 +131,8 @@ try {
       try { p.go(); } catch (e) { bad.push(p.t + ": " + e.message); continue; }
       await wait(120);
       const now = [...document.querySelectorAll(".open")].map((e) => e.id).join();
-      if (!calls.length && now === before) bad.push(p.t);
+      if (!calls.length && now === before && !document.body.classList.contains("search-on")) bad.push(p.t);
+      closeSearch();
       _escClosers.forEach((x) => { const el = document.getElementById(x[0]); if (el && el.classList.contains("open")) x[1](); });
     }
     return bad;

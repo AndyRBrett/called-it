@@ -93,6 +93,7 @@ other.
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
 | `npm run check:tally` | the challenge tally miscounting, a spin counting as the punishment being done, a player marking someone else's, or a money word in it |
+| `npm run check:follow` | who a player follows being seen by anyone else, a booking told twice, to the wrong player or for a fighter just starred, or a day-of push in the night |
 | `npm run check:usernames` | two accounts sharing a player name, a pick refused (or saved under someone else's name) over a name, an old-style name lost before its owner changes it, or the app and the database disagreeing on a rule |
 | `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
 | `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone; and the home screen's button on top of a fight's name, against the card's edge, or saying "Called it!" before the card is full |
@@ -1806,6 +1807,22 @@ stops a write: a trigger puts the held name on every row that stores one, so a n
 table with a `nickname` needs `zz_player_name` too. A guest holds no name. Re-apply
 0014 with 0050. `check:usernames` holds it.
 
+**Following a fighter** (`// follow:start`, 0051). `user_prefs.follows` holds up to
+30 names on the owner-only row, changed one at a time by `set_follow`. The star is
+on the fighter page; the home strip (`followStripSync`) shows the ones with a fight
+booked or a result in the last week. `send-reminders`' last step (`followNotes`)
+pushes "booked" and "fights today", one a player a card, under the `follow` switch.
+It judges "booked" for every fighter, followed or not, through `booked-<fighter>`
+rows in `notif_log`, so starring someone already booked says nothing; the first run
+only takes note (`booked-seed`). A `follow-*` log row never names the fighter.
+`check:follow` holds it.
+
+**Trophies** (`// trophies:start`). Eight, in three tiers, worked out from My Cards'
+finished cards on every open: nothing stored, no points. Changing a mark in
+`TROPHIES` changes who holds what, so only ever lower one. `check:mycards` holds
+them. The lead line under the live standings (`fnRenderRoomLead`) is on the phone as
+well as the TV.
+
 **A phone's keyboard** (`// keyboard:start`, `html.kb` in the CSS). An iPhone
 doesn't shrink the page for its keyboard: it covers the bottom and slides the page
 up under the status bar. While a text box has the focus, every sheet is laid out
@@ -2232,6 +2249,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0051 followed fighters',       exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='follows') and exists(select 1 from pg_proc where proname='set_follow')),
   ('0050 player names',            exists(select 1 from pg_proc where proname='claim_name') and exists(select 1 from pg_trigger where tgname='zz_player_name' and tgrelid='public.picks'::regclass)),
   ('0049 challenge tally',         exists(select 1 from pg_proc where proname='mark_challenge') and to_regclass('public.challenge_marks') is not null),
   ('0048 ai budget',               to_regclass('public.ai_budget') is not null and exists(select 1 from pg_proc where proname='ai_spend_settle')),
