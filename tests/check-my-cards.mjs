@@ -230,7 +230,7 @@ check("Tab stays inside the sheet (a trap on the panel, both directions)",
   /e\.shiftKey\)\{if\(a===first[\s\S]*last\.focus\(\)[\s\S]*a===last[\s\S]*first\.focus\(\)/.test(fn("_mcTrapFocus")));
 check("focus returns to where it was on close", /_mcPrevFocus\.focus\(\)/.test(fn("closeMyCards")));
 check("a finished card opens its recap", /closeMyCards\(\);openCardRecap\(c\.date\)/.test(ui) && /canOpen=c\.final&&!!_recapEvent\(c\.date\)/.test(ui));
-check("reachable from the leaderboard", /openMyCards\(\)/.test(fn("loadLeaderboard")));
+check("reachable from the leaderboard", /openMyCards\(\)/.test(fn("_lbDraw")));
 check("reachable from the More menu", /id="myCardsBtn"[^>]*openMyCards\(\)/.test(html));
 
 if (failures) { console.error(`\ncheck:mycards — ${failures} failure(s)`); process.exit(1); }
