@@ -92,6 +92,7 @@ other.
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
 | `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
 | `npm run check:tally` | the challenge tally miscounting, a spin counting as the punishment being done, a player marking someone else's, or a money word in it |
+| `npm run check:scoring` | a room that never changed its scoring scoring differently from before, a card already fought being scored again, a change made by anyone but the host, or a pick screen offering something no room of yours counts |
 | `npm run check:follow` | who a player follows being seen by anyone else, a booking told twice, to the wrong player or for a fighter just starred, or a day-of push in the night |
 | `npm run check:usernames` | two accounts sharing a player name, a pick refused (or saved under someone else's name) over a name, an old-style name lost before its owner changes it, or the app and the database disagreeing on a rule |
 | `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
@@ -2047,22 +2048,45 @@ ties share. Square difficulty was tuned on the Nov 7 to Dec 5 cards so the
 first bingo usually lands on the main card and not everyone gets one: don't
 add easy squares without re-running that. Names render with `textContent`.
 
-**Bingo can pay on a room's board** (`0035_room_bingo_points.sql`, owner only,
-off by default). The room's host sets 0 to 5 points each for a card's first
-bingo (`bingo_line`), each line after it (`bingo_extra`) and a blackout
-(`bingo_blackout`) through `set_room_bingo_points()`; `bingo_since` is the
-first card that counts (the day before it was switched on, ET), kept when the
-amounts change and cleared when it is switched off. Still nothing is stored
-per player: `roomBingoTally` replays each card since `bingo_since` from the
-board's own rows (never this phone's `preds`), for members who picked on that
-card, and `roomBingoApply` sets `u.bingoPts` on **that room's board only**,
-after `boardStandings`, then re-sorts by `userPts`. Picks score exactly as
-before; the main board, the belt, the Lab and every other room never see it.
-Cards older than `EVENTS` replay from the archive's `bingo` copy of the whole
-card (`scrape.py _bingo_snapshot`, from 2026-12-12 on); a card with no copy pays
-nothing rather than guessing. In the live view a member's new bingo shows as a
-points card on the reveal (`bgPayoutShow`). Under the switch the host reads which cards it scores (`bingoToggleNote`, e.g. last night's card), so nobody is surprised when standings move. `roomBingoApply` resets every row's bonus before it adds any, so off, on and off again is picks only and nothing counts twice. `check:bingo` holds the tally,
-`check:rooms` runs the migration in PGlite. Applied by hand.
+**Bingo can pay on a room's board** (0035, and since 0052 one of the switches in
+the room's "What counts", below). 0 to 5 points each for a card's first bingo, each
+line after it and a blackout. Nothing is stored per player: `roomBingoTally` replays
+each card that counts from the board's own rows (never this phone's `preds`), for
+members who picked on that card, and `roomBingoApply` sets `u.bingoPts` on **that
+room's board only**, after `boardStandings`, then re-sorts by `userPts`. A room with
+no 0052 change reads `bingo_line`/`bingo_since`; one with changes asks
+`bingoRule(room).at(date)` card by card. Cards older than `EVENTS` replay from the
+archive's `bingo` copy of the whole card (`scrape.py _bingo_snapshot`, from
+2026-12-12 on); a card with no copy pays nothing rather than guessing. In the live
+view a member's new bingo shows as a points card on the reveal (`bgPayoutShow`).
+`check:bingo` holds the tally, `check:rooms` runs the migration in PGlite.
+
+## What counts in a room (scoring by setting)
+
+(`// what-counts:start` in `index.html`, `0052_room_scoring.sql`.) A right winner
+is always 1 point. The rest is the room's choice: methods, locks, underdogs, the
+Bonus Pick, rounds (+0.5 for the round a KO or submission is called for, off unless a
+room turns it on) and bingo. Four setups (`WC_SETUPS`) and a switch for each extra.
+
+- **The default is the usual scoring, by the same code path.** `rooms.scoring` is
+  `[]` until the host changes something, and then `roomRules()` is null and nothing
+  below runs. Don't "simplify" that into always passing rules.
+- **`rooms.scoring` is a list of changes**, `{from,m,d,l,b,r,bingo}`; `scoringAt(room,
+  date)` picks the last one on or before a card's date. The database writes `from`
+  (tomorrow ET or later, never before 2027-01-01), so a card already fought, or
+  tonight's, is never scored again. Owner only, by `set_room_scoring()`; the column is
+  in no UPDATE grant.
+- **Whose rules**: the board picked on League decides (`roomScopeOf`, `scoreNow`): a
+  room's own for its board, belt, seasons, matchups, recap and the server's pushes and
+  AI recap. All friends, challenges, trophies, My Cards, Year Wrapped and the Lab
+  always use the usual scoring.
+- **What the pick screens show** is what any of your rooms counts (`scoreShows`);
+  everything with no room. Something already used on a card stays until it's undone.
+  The names "finish calls" and "hedges" don't change with any of this.
+- `picks.round` hides until the bout locks and freezes after it, like the method.
+
+New points of any kind get a switch here and an entry in `WC_EXTRAS`, never a
+change to the usual scoring. `check:scoring` holds it.
 
 ## Leaderboard seasons (2027 on)
 
@@ -2235,6 +2259,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0052 room scoring',            exists(select 1 from pg_proc where proname='set_room_scoring') and exists(select 1 from information_schema.columns where table_name='picks' and column_name='round')),
   ('0051 followed fighters',       exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='follows') and exists(select 1 from pg_proc where proname='set_follow')),
   ('0050 player names',            exists(select 1 from pg_proc where proname='claim_name') and exists(select 1 from pg_trigger where tgname='zz_player_name' and tgrelid='public.picks'::regclass)),
   ('0049 challenge tally',         exists(select 1 from pg_proc where proname='mark_challenge') and to_regclass('public.challenge_marks') is not null),

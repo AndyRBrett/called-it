@@ -243,7 +243,7 @@ window.addEventListener("load",function(){setTimeout(function(){var a=document.g
      the parser they come one after another. The same addresses, versions too. -->
 <link rel="preload" href="data.js" as="script">
 <link rel="preload" href="fighter-stats.js" as="script">
-<link rel="preload" href="scoring.js?v=2026-12-23-1" as="script">
+<link rel="preload" href="scoring.js?v=2026-12-28-1" as="script">
 <link rel="preload" href="kernel.js?v=2026-11-16-1" as="script">
 <!-- The rest of the CSS is down here so the loading screen paints before it arrives. -->
 <style id="fonts">
@@ -1389,6 +1389,22 @@ body.sport-other .ps-all{display:none}
 .rm-set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border)}
 .rm-set:first-child{border-top:none}
 .rm-set-t{min-width:0;flex:1 1 auto}
+.wc-set{display:grid;gap:8px;padding:0 0 12px}
+.wc-opt{display:grid;gap:2px;text-align:left;min-height:52px;padding:9px 12px 9px 40px;border-radius:10px;border:1px solid var(--border2);background:var(--card2);color:var(--text);cursor:pointer;position:relative}
+.wc-opt b{font:600 14px var(--font-body)}.wc-opt span{font:500 12px/1.35 var(--font-body);color:var(--muted)}
+.wc-opt::before{content:"";position:absolute;left:13px;top:50%;width:14px;height:14px;margin-top:-8px;border-radius:50%;border:2px solid var(--muted);box-sizing:content-box;width:12px;height:12px}
+.wc-opt.on{border-color:var(--gold)}.wc-opt.on::before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 45%,transparent 50%)}
+.wc-mix{border-top:1px solid var(--border)}
+.wc-mix summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font:600 14px var(--font-body);color:var(--text);list-style:none}.wc-mix summary::-webkit-details-marker{display:none}
+.wc-mix summary::after{content:"";width:7px;height:7px;margin-right:6px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.wc-mix[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.wc-mix .rm-set{border-top:1px solid var(--border)}.wc-mix .room-bingo{padding-bottom:11px;margin-top:0}
+.wc-when{font:500 12px/1.45 var(--font-body);color:var(--muted);margin:0;padding:11px 0;border-top:1px solid var(--border)}
+.wc-new{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;margin-top:12px;min-height:52px;padding:9px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--card2);color:var(--text);cursor:pointer}
+.wc-new b{font:600 14px var(--font-body)}.wc-new span{grid-column:1;font:500 12px/1.35 var(--font-body);color:var(--muted)}.wc-new em{grid-column:2;grid-row:1/3;align-self:center;font:600 13px var(--font-body);color:var(--gold)}
+.lb-wc{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;min-height:44px;padding:9px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:500 12px/1.4 var(--font-body);cursor:pointer}
+.lb-wc-go{color:var(--muted);font-size:16px}
+.lb-info-row[hidden]{display:none}.lb-info-wc{font-size:12px;line-height:1.4;color:var(--muted);margin:0 0 6px}
+.wc-rd{flex-wrap:nowrap}.wc-rd button{flex:1 1 0;min-width:0;max-width:56px;padding-left:0;padding-right:0}
 .rm-set-l{font:600 14px var(--font-body);color:var(--text)}
 .rm-set-h{font:500 12px/1.4 var(--font-body);color:var(--muted);margin-top:2px}
 .rm-set>select{flex:0 0 auto;max-width:48%;background:var(--card2);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:6px 8px;font:600 13px var(--font-body)}
@@ -3918,8 +3934,8 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <div class="cd-picks" id="cd-picks" hidden>
       <div class="cd-picks-row"><span id="cd-picks-l">Your picks</span><span id="cd-picks-n"></span></div>
       <div class="cd-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-bar-fill"></div></div>
-      <div class="cd-picks-row"><span id="cd-methods-l">Methods</span><span id="cd-methods-n"></span></div>
-      <div class="cd-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-methods-fill"></div></div>
+      <div class="cd-picks-row" id="cd-methods-row"><span id="cd-methods-l">Methods</span><span id="cd-methods-n"></span></div>
+      <div class="cd-bar" id="cd-methods-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-methods-fill"></div></div>
       <div class="cd-picks-row" id="cd-locks-row"><span id="cd-locks-l">Locks 🔒</span><span id="cd-locks-n"></span></div>
       <div class="cd-bar" id="cd-locks-bar" aria-hidden="true"><div class="cd-bar-fill" id="cd-locks-fill"></div></div>
       <button class="cd-cta" id="cd-cta" onclick="heroCta()" hidden></button>
@@ -3987,7 +4003,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <script src="fighter-stats.js"></script>
 <!-- The app's scoring (scoring.js, engine migration stage 3). Required, like
      data.js: the self-heal below covers it failing to load too. -->
-<script src="scoring.js?v=2026-12-23-1"></script>
+<script src="scoring.js?v=2026-12-28-1"></script>
 <!-- The fight model and the intel filters (kernel.js), the rest of the Pick
      Engine's kernel. Required and version-pinned like scoring.js. -->
 <script src="kernel.js?v=2026-11-16-1"></script>
@@ -4012,7 +4028,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 // scoring.js (an old cached copy, a network drop mid-upgrade) is treated as
 // missing rather than silently scoring with old rules.
 // kernel.js (the fight model, the intel filters) is held to the same rule.
-var SCORING_EXPECT="2026-12-23-1",KERNEL_EXPECT="2026-11-16-1";
+var SCORING_EXPECT="2026-12-28-1",KERNEL_EXPECT="2026-11-16-1";
 function _scoringOk(){return typeof pickPts==="function"&&typeof _lbScoreUsers==="function"&&typeof SCORING_VERSION!=="undefined"&&SCORING_VERSION===SCORING_EXPECT&&
   typeof modelEdge==="function"&&typeof intelItemsFor==="function"&&typeof KERNEL_VERSION!=="undefined"&&KERNEL_VERSION===KERNEL_EXPECT;}
 // FIGHTER_STATS (fighter-stats.js, or data.js before the split) is data.js's
@@ -4219,8 +4235,8 @@ try{userName=localStorage.getItem("ufc_name")||"";preds=JSON.parse(localStorage.
 // otherwise the literal "undefined"/"null" becomes the user's name and is
 // written onto every pick + shown on the leaderboard.
 if(userName==="undefined"||userName==="null"){userName="";try{localStorage.removeItem("ufc_name");}catch(e){}}
-var preds_method={},preds_conf={},preds_fotn={};
-try{preds_method=JSON.parse(localStorage.getItem("ufc_method")||"{}");preds_conf=JSON.parse(localStorage.getItem("ufc_conf")||"{}");preds_fotn=JSON.parse(localStorage.getItem("ufc_fotn")||"{}");}catch(e){}
+var preds_method={},preds_conf={},preds_fotn={},preds_round={};
+try{preds_method=JSON.parse(localStorage.getItem("ufc_method")||"{}");preds_conf=JSON.parse(localStorage.getItem("ufc_conf")||"{}");preds_fotn=JSON.parse(localStorage.getItem("ufc_fotn")||"{}");preds_round=JSON.parse(localStorage.getItem("ufc_round")||"{}")||{};}catch(e){}
 // Opening-line baseline for the ▲/▼ odds-movement arrows. This is the line as
 // FIRST seen for each bout, and it is never rewritten while the bout is still on
 // the card — so an arrow shows total movement since the line opened and survives
@@ -4631,8 +4647,9 @@ function _botLeague(rows){
       else if(x.pts===cur.pts)cur.cards.push(nm+" ("+fmtDate(d)+")");
     });
   });
-  var out=["LEAGUE (the app's UFC leaderboard, scored by the app)",
-    "ALL-TIME: "+all.map(function(u,i){return (i+1)+". "+u.nickname+" "+_botPts(userPts(u))+" pts ("+u.correct+" correct of "+u.total+" picks)";}).join("; ")];
+  var own=typeof _rooms!=="undefined"&&Array.isArray(_rooms)?_rooms.filter(function(r){return scoringCuts(r).length;}).map(function(r){return wcSay(r);}):[];
+  var out=["LEAGUE (the app's UFC leaderboard, scored by the app)"].concat(own.length?["These are All friends numbers, by the usual scoring. The player's room counts its own way on its own board: "+own.slice(0,3).join(" / ")]:[],[
+    "ALL-TIME: "+all.map(function(u,i){return (i+1)+". "+u.nickname+" "+_botPts(userPts(u))+" pts ("+u.correct+" correct of "+u.total+" picks)";}).join("; ")]);
   var bestLines=all.map(function(u){var b=best[_lbBaseName(u.nickname)];
     return b?u.nickname+" "+_botPts(b.pts)+" pts, "+b.cards.slice(0,2).join(" and ")+(b.cards.length>2?" (and "+(b.cards.length-2)+" more)":""):null;}).filter(Boolean);
   if(bestLines.length)out.push("BEST NIGHT (most points on one finished card): "+bestLines.join("; "));
@@ -5381,6 +5398,7 @@ function _saveJSON(key,obj){try{localStorage.setItem(key,JSON.stringify(obj));}c
 function save(){_saveJSON("ufc_preds",preds);}
 function saveMethod(){_saveJSON("ufc_method",preds_method);}
 function saveConf(){_saveJSON("ufc_conf",preds_conf);}
+function saveRound(){_saveJSON("ufc_round",preds_round);}
 
 // The scrape can flip a bout's f1/f2 between runs (commonly when winners get filled in).
 // Local picks live in preds/method/conf keyed by pk() = date|f1|f2 in the order at pick
@@ -5420,6 +5438,7 @@ function _reconcilePickOrder(){
       if(!(ap[1]===f.f2.n&&ap[2]===f.f1.n))_pickSpellingChanged=true;
       if(preds[k]===undefined&&preds[alt]!==undefined){preds[k]=preds[alt];delete preds[alt];moved=true;}
       if(preds_method[k]===undefined&&preds_method[alt]!==undefined){preds_method[k]=preds_method[alt];delete preds_method[alt];movedM=true;}
+      if(preds_round[k]===undefined&&preds_round[alt]!==undefined){preds_round[k]=preds_round[alt];delete preds_round[alt];saveRound();}
       if(preds_conf[k]===undefined&&preds_conf[alt]!==undefined){preds_conf[k]=preds_conf[alt];delete preds_conf[alt];movedC=true;}
       // resolvedPicks is iterated by KEY for the streak/record tallies, so a stale
       // entry left under the old spelling is counted a SECOND time alongside the
@@ -5487,6 +5506,8 @@ function syncPick(ev,fight,notifyFriends,opts){
   // can tell this edit from a newer one another device saved meanwhile.
   var stamp=(opts&&opts.resend===true&&pickUnsent(key))||pickEdited(key);
   var data={user_id:USER_ID,promotion:"ufc",nickname:userName,event_date:ev.date,event_name:ev.name,f1:fight.f1.n,f2:fight.f2.n,pick:myPick,method:preds_method[key]||"",confidence:preds_conf[key]||0,updated_at:stamp||new Date().toISOString(),bonus_pick:preds_fotn["fotn_"+ev.date]||null};
+  // Only a pick that has had a round called sends one (0 clears it).
+  if(preds_round[key]!==undefined)data.round=preds_round[key]||null;
   // A lock asks for the stored row back: the picks_cap_locks trigger clamps a
   // lock past LOCKS_PER_CARD to 0 (another device on this account may already
   // hold two), and this device must show what the standings will score.
@@ -5537,7 +5558,7 @@ function syncPick(ev,fight,notifyFriends,opts){
 function fetchMyPickRows(dates){
   if(!USER_ID||!dates||!dates.length)return Promise.resolve([]);
   return _authReady.then(_accountToken).then(function(){
-    var q="?user_id=eq."+encodeURIComponent(USER_ID)+"&event_date=in.("+dates.map(encodeURIComponent).join(",")+")"+PICKS_UFC+"&select=event_date,f1,f2,pick,method,confidence,updated_at";
+    var q="?user_id=eq."+encodeURIComponent(USER_ID)+"&event_date=in.("+dates.map(encodeURIComponent).join(",")+")"+PICKS_UFC+"&select=event_date,f1,f2,pick,method,confidence,round,updated_at";
     return fetch(SUPABASE_URL+"/rest/v1/picks"+q,{headers:_sbHeaders()}).then(function(r){return r.ok?r.json():null;});
   }).then(function(rows){return Array.isArray(rows)?rows:null;},function(){return null;});
 }
@@ -5766,7 +5787,7 @@ function _restoreMyPicks(){
     // ignore the real one. The order ends in a unique column combo, which
     // _sbFetchAll requires or rows shift between pages.
     return _sbFetchAll("/rest/v1/picks?user_id=eq."+encodeURIComponent(USER_ID)+PICKS_UFC+
-      "&select=event_date,f1,f2,pick,method,confidence,bonus_pick,updated_at"+
+      "&select=event_date,f1,f2,pick,method,confidence,round,bonus_pick,updated_at"+
       "&order=updated_at.desc,event_date.desc,f1.asc,f2.asc")
       .then(function(rows){
         if(!Array.isArray(rows)||!rows.length)return;
@@ -5812,6 +5833,7 @@ function _restoreMyPicks(){
             if(typeof pickBaseSeen==="function")pickBaseSeen(ak,p.updated_at,true);
             if(preds[ak]===undefined){preds[ak]=aside;added++;}
             if(p.method&&preds_method[ak]===undefined){preds_method[ak]=p.method;mAdd=true;}
+            if(p.round&&preds_round[ak]===undefined){preds_round[ak]=p.round;saveRound();}
             if(p.confidence&&preds_conf[ak]===undefined){preds_conf[ak]=p.confidence;cAdd=true;}
             // resolvedPicks is local-only and went with the rest of the storage,
             // and an aged-out card has no EVENTS row to score against -- so
@@ -5827,6 +5849,7 @@ function _restoreMyPicks(){
           if(typeof pickBaseSeen==="function")pickBaseSeen(k,p.updated_at,true);
           if(preds[k]===undefined){preds[k]=side;added++;}
           if(p.method&&preds_method[k]===undefined){preds_method[k]=p.method;mAdd=true;}
+          if(p.round&&preds_round[k]===undefined){preds_round[k]=p.round;saveRound();}
           if(p.confidence&&preds_conf[k]===undefined){preds_conf[k]=p.confidence;cAdd=true;}
           var fk="fotn_"+p.event_date;
           if(p.bonus_pick&&preds_fotn[fk]===undefined){preds_fotn[fk]=p.bonus_pick;fAdd=true;}
@@ -5889,7 +5912,7 @@ function _sbFetchAll(query){
 // are all on one side of the cut, so merging two server-ordered lists on those
 // keys reproduces it. Three days, not the policy's two, so the cut (UTC) is
 // never later than the policy's own (Eastern).
-var PICKS_COLS="user_id,event_name,event_date,f1,f2,pick,method,confidence,nickname,updated_at,bonus_pick";
+var PICKS_COLS="user_id,event_name,event_date,f1,f2,pick,method,confidence,round,nickname,updated_at,bonus_pick";
 // 30 minutes: a rename or a deleted account normally reaches open apps at once
 // (_rtBroadcast); this timer only backstops a missed broadcast.
 var PICKS_CUT_DAYS=3,PICKS_PAST_TTL_MS=30*60*1000;
@@ -6214,8 +6237,8 @@ function heroNight(ev){
     if(!boutDecided(f)){o.left++;return;}
     if(!f.winner)return;
     o.done++;if(nmEq(f.winner,preds[k]))o.right++;
-    o.pts+=pickPts({pick:preds[k],method:preds_method[k]||"",confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date},
-      {winner:f.winner,method:f.method||"",odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
+    o.pts+=pickPts({pick:preds[k],method:preds_method[k]||"",round:preds_round[k],confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date},
+      {winner:f.winner,method:f.method||"",round:f.round,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n},scoreNow(ev.date));
   });
   o.pts=Math.round(o.pts*10)/10;
   return o.done?o:null;
@@ -6224,14 +6247,14 @@ function _heroPicks(ev,live){
   var box=document.getElementById("cd-picks");if(!box)return;
   if(!ev||!ev.fights||!ev.fights.length){box.hidden=true;return;}
   var total=ev.fights.length,picked=0,open=0,methods=0,mOpen=0;
-  var lockOn=locksOn(ev.date),locks=lockOn?Math.min(cardLocksUsed(ev),LOCKS_PER_CARD):0;
+  var lockOn=showLocks(ev),locks=lockOn?Math.min(cardLocksUsed(ev),LOCKS_PER_CARD):0,howOn=showHow(ev),howDue=needHow(ev);
   var drafts=0;
   ev.fights.forEach(function(f){
     var st=preds[pk(ev,f)]?pickSendState(pk(ev,f)):"";
     if(st==="draft"||st==="sending")drafts++;
     var mine=!!preds[pk(ev,f)];if(mine&&!st)picked++;
     if(mine&&preds_method[pk(ev,f)])methods++;
-    else if(mine&&!f.winner&&!fightLocked(ev,f))mOpen++;
+    else if(howDue&&mine&&!f.winner&&!fightLocked(ev,f))mOpen++;
     if(!mine&&!f.winner&&!fightLocked(ev,f))open++;
   });
   var cta="",act="";
@@ -6242,7 +6265,7 @@ function _heroPicks(ev,live){
   else if(live)cta="Follow it live",act="live";
   else if(picked&&!evConcluded(ev))cta="Share your picks",act="share";
   var night=heroNight(ev);
-  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
+  var sig=total+"|"+picked+"|"+methods+"|"+locks+"|"+lockOn+"|"+howOn+"|"+act+"|"+drafts+"|"+(night?[night.right,night.done,night.left,night.pts].join():"");
   if(box._sig===sig&&box._ev===ev)return;
   box._sig=sig;box._ev=ev;box.hidden=false;
   startCardSync();roomStripSync();dqSync();rpStripSync();
@@ -6252,13 +6275,14 @@ function _heroPicks(ev,live){
   document.getElementById("cd-methods-n").textContent=methods+" of "+total;
   document.getElementById("cd-methods-fill").style.width=Math.round(methods/total*100)+"%";
   document.getElementById("cd-locks-row").hidden=document.getElementById("cd-locks-bar").hidden=!lockOn;
+  document.getElementById("cd-methods-row").hidden=document.getElementById("cd-methods-bar").hidden=!howOn;
   document.getElementById("cd-locks-n").textContent=locks+" of "+LOCKS_PER_CARD;
   document.getElementById("cd-locks-fill").style.width=Math.round(locks/LOCKS_PER_CARD*100)+"%";
   // Under way, how it's going matters and how full the card is doesn't.
   var put=function(id,l,n,w){document.getElementById("cd-"+id+"-l").textContent=l;if(n==null)return;
     document.getElementById("cd-"+id+"-n").textContent=n;document.getElementById(id==="picks"?"cd-bar-fill":"cd-"+id+"-fill").style.width=Math.max(0,Math.min(100,Math.round(w*100)))+"%";};
   if(night){
-    document.getElementById("cd-locks-row").hidden=document.getElementById("cd-locks-bar").hidden=false;
+    ["locks","methods"].forEach(function(x){document.getElementById("cd-"+x+"-row").hidden=document.getElementById("cd-"+x+"-bar").hidden=false;});
     put("picks","Right",night.right+" of "+night.done,night.right/night.done);
     put("methods","Points",String(night.pts).replace("-","\u2212"),night.pts/(night.done*1.5));
     put("locks","To come",night.left+" of "+picked,picked?night.left/picked:0);
@@ -6336,7 +6360,7 @@ function closePicksSheet(){
 }
 // What a finished fight paid, by the board's own rule, and whether it was right.
 function _psResult(st,p,res){
-  var ok=nmEq(res.winner,p.pick),pts=pickPts(p,res);
+  var ok=nmEq(res.winner,p.pick),pts=pickPts(p,res,scoreNow(p.event_date));
   st.textContent=(ok?"✓ ":"✗ ")+(pts>0?"+":pts<0?"−":"")+Math.abs(pts);st.classList.add(ok?"win":"loss");
   st.setAttribute("aria-label",(ok?"Right, ":"Wrong, ")+pts+(Math.abs(pts)===1?" point":" points"));
   return ok;
@@ -6366,24 +6390,24 @@ function renderPicksSheet(){
     var pickEl=document.createElement("span");pickEl.className="ps-pick";
     if(mine){
       var nm=shortNm(mine),m=ak?preds_method[ak]:"",lk=ak&&(preds_conf[ak]||0)>0&&locksOn(ev.date);
-      pickEl.textContent=(lk?"🔒 ":"")+nm+(m?" · "+m:"");
+      pickEl.textContent=(lk?"🔒 ":"")+nm+(m?" · "+m+(ak&&preds_round[ak]&&showRounds(ev)?" R"+preds_round[ak]:""):"");
     }else if(decided||locked){pickEl.textContent="No pick";pickEl.classList.add("none");}
     else{pickEl.textContent="Pick ›";pickEl.classList.add("todo");}
     var st=document.createElement("span");st.className="ps-st";
     if(decided){
       if(!f.winner){st.textContent=_noWinnerLbl(f);}
       else if(mine&&pickSendState(ak)==="missed"){st.textContent="Didn't count";}
-      else if(mine){done++;if(_psResult(st,{pick:mine,method:preds_method[ak]||"",confidence:preds_conf[ak]||0,event_date:ev.date},{winner:f.winner,method:f.method,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n}))right++;}
+      else if(mine){done++;if(_psResult(st,{pick:mine,method:preds_method[ak]||"",round:preds_round[ak],confidence:preds_conf[ak]||0,event_date:ev.date},{winner:f.winner,method:f.method,round:f.round,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
-    else if(mine&&ak&&!preds_method[ak]){st.textContent="+ How ›";st.classList.add("todo");firstHow=f;}
+    else if(mine&&ak&&!preds_method[ak]&&needHow(ev)){st.textContent="+ How ›";st.classList.add("todo");firstHow=f;}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
     if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();_fnJumpTo(ev,f);};}
     list.appendChild(row);
   });
   var used=locksOn(ev.date)?cardLocksUsed(ev):0;
   var parts=[picked+" of "+ev.fights.length+" picked"];
-  if(locksOn(ev.date))parts.push(used+" of "+LOCKS_PER_CARD+" locks");
+  if(showLocks(ev))parts.push(used+" of "+LOCKS_PER_CARD+" locks");
   if(done)parts.push(right+" of "+done+" right");
   var streak=computeStreak();if(streak>=2)parts.push("🔥 "+streak+" in a row");
   sum.textContent=parts.join(" · ");
@@ -7396,6 +7420,7 @@ var APP_PLACES=[
   {t:"Room Playback",d:"The room's year, as a story",w:"room playback story year",go:function(){openPlayback();}},
   {t:"Watch your night back",d:"Your last card, call by call",w:"replay watch back night recap results last card how did i do button called it",go:function(){var e=rpLast();if(!e||!openReplay(e.date)){goTab("league");toast("It's here after your next card.");}}},
   {t:"How to play",d:"Points, locks and the words you'll see",w:"how to play help rules points scoring underdog lock method ko tko submission decision odds meaning when",go:function(){openHowTo(false);}},
+  {t:"What counts in your room",d:"Choose what scores points",w:"room scoring settings points rules what counts methods locks bingo rounds switch custom setup",go:function(){var r=roomStripRoom();openRoomSheet();if(r){_wcOpen=r.owner_id===USER_ID?r.id:"";openRoomDetail(r.id);}}},
   {t:"Opening screen",d:"Watch it again",w:"opening screen intro landing welcome animation big red button replay",go:function(){openLanding();}},
   {t:"Ask FightBot",d:"Ask anything",w:"fightbot ask question chat bot ai help",go:function(){openBot("Home");}},
   {t:"Notifications",d:"Choose what reaches you",w:"notifications alerts push reminders mute",go:function(){openNotifSheet();}},
@@ -8733,9 +8758,33 @@ function setPickMethod(ev,fight,mv){
   var k=pk(ev,fight);
   if(!preds[k]||_pickNeedsAccount(null))return;
   preds_method[k]=preds_method[k]===mv?"":mv;
+  // A round goes with a finish: no finish, no round.
+  if(preds_round[k]&&!_wcFinish(preds_method[k])){preds_round[k]=0;saveRound();}
   saveMethod();render();updatePicksWidget();
   _pickToast(preds_method[k]?"Method: "+mv:"Method cleared");
   syncPick(ev,fight);
+}
+// The round a finish is called for, in a room that counts them (0052). Tapping
+// the chosen one again clears it.
+function _wcFinish(m){return m==="KO/TKO"||m==="Sub";}
+function setPickRound(ev,fight,n){
+  if(fightLocked(ev,fight)){toast(lockReason(fight,ev));return;}
+  var k=pk(ev,fight);
+  if(!preds[k]||!_wcFinish(preds_method[k])||_pickNeedsAccount(null))return;
+  preds_round[k]=preds_round[k]===n?0:n;
+  saveRound();render();updatePicksWidget();
+  _pickToast(preds_round[k]?"Round "+n:"Round cleared");
+  syncPick(ev,fight);
+}
+// The round buttons, for the card row and Quick Pick alike.
+function _wcRoundRow(cls,lblCls,btnCls,on,rounds,now,go){
+  var row=document.createElement("div");row.className=cls+" wc-rd";row.setAttribute("role","group");row.setAttribute("aria-label","Round it ends in");
+  var l=document.createElement("span");l.className=lblCls;l.textContent="Round:";row.appendChild(l);
+  for(var i=1;i<=rounds;i++)(function(n){
+    var b=document.createElement("button");b.type="button";b.className=btnCls+(now===n?" "+on:"");b.textContent=String(n);
+    b.setAttribute("aria-label","Round "+n);b.setAttribute("aria-pressed",now===n?"true":"false");b.onclick=function(){go(n);};row.appendChild(b);
+  })(i);
+  return row;
 }
 // Locks in play on this card: picked bouts carrying a lock (see LOCKS_PER_CARD).
 function cardLocksUsed(ev){
@@ -8776,6 +8825,7 @@ function undoPick(ev,fight){
   var old=preds[pk(ev,fight)]||null;
   deleteSbPick(ev,fight);delete preds[pk(ev,fight)];pickSentNote(pk(ev,fight),"clear");
   if(preds_conf[pk(ev,fight)]){delete preds_conf[pk(ev,fight)];saveConf();}
+  if(preds_round[pk(ev,fight)]!==undefined){delete preds_round[pk(ev,fight)];saveRound();}
   _cpDelta(ev,fight,old,null);
   save();render();updatePicksWidget();updateFN();toast("Pick removed");
 }
@@ -8802,7 +8852,7 @@ function resetPicks(){
   // UFC picks only: this clears the UFC card's local picks, so it must not
   // wipe the same account's picks on another promotion.
   _authReady.then(function(){fetch(SUPABASE_URL+"/rest/v1/picks?user_id=eq."+encodeURIComponent(USER_ID)+PICKS_UFC,{method:"DELETE",headers:_sbHeaders()}).catch(function(){});});
-  preds={};preds_method={};preds_conf={};save();saveMethod();saveConf();render();updatePicksWidget();toast("All picks cleared");
+  preds={};preds_method={};preds_conf={};preds_round={};save();saveMethod();saveConf();saveRound();render();updatePicksWidget();toast("All picks cleared");
 }
 
 function fnIsLive(ev){return ev&&picksLocked(ev)&&ev.fights.some(function(f){return !boutDecided(f);});}
@@ -9140,7 +9190,7 @@ function _fnInfo(f){
       sub.appendChild(document.createTextNode((v===other?"Even":v<other?"Favourite":"Underdog")+(mkt?" · ":"")));
       if(mkt)sub.appendChild(mk("b",null,Math.round(mkt["p"+n]*100)+"%"));
       s.appendChild(sub);
-      var db=dogPtsFor(v);
+      var db=!fnEv||scoreShows(fnEv.date).d?dogPtsFor(v):0;
       if(db)s.appendChild(mk("span","fn-odds-dog","+"+db+" if "+shortNm(ftr.n)+" wins"));
       return s;
     };
@@ -9355,7 +9405,7 @@ function clashInto(box,f){
 // from the same pickPts the board scores with; null once a bout is decided,
 // when "if they all hit" has stopped being true.
 function fnCardSum(ev){
-  var o={total:0,picked:0,methods:0,open:0,noMethod:0,locks:0,lockNames:[],dog:null,best:0,drafts:0,missed:0},decided=false;
+  var o={total:0,picked:0,methods:0,open:0,noMethod:0,locks:0,lockNames:[],dog:null,best:0,drafts:0,missed:0},decided=false,ru=ev?scoreNow(ev.date):null;
   if(!ev||!ev.fights)return o;
   ev.fights.forEach(function(f){
     var k=pk(ev,f),p=preds[k],shut=!!f.winner||fightLocked(ev,f);
@@ -9368,14 +9418,14 @@ function fnCardSum(ev){
     if(st==="missed"){o.missed++;return;}
     if(st)o.drafts++;else o.picked++;
     var m=preds_method[k]||"",lk=locksOn(ev.date)&&(preds_conf[k]||0)>0;
-    if(m)o.methods++;else if(!shut)o.noMethod++;
+    if(m)o.methods++;else if(!shut&&needHow(ev))o.noMethod++;
     if(lk){o.locks++;o.lockNames.push(shortNm(p));}
     var odds=f.odds?(nmEq(p,f.f1.n)?f.odds.f1:f.odds.f2):null;
     if(dogPtsFor(odds)&&(!o.dog||odds>o.dog.odds))o.dog={n:shortNm(p),odds:odds,pts:dogPtsFor(odds)};
-    o.best+=pickPts({pick:p,method:m,confidence:lk?1:0,event_date:ev.date},{winner:p,method:m,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n});
+    o.best+=pickPts({pick:p,method:m,round:preds_round[k],confidence:lk?1:0,event_date:ev.date},{winner:p,method:m,round:preds_round[k],odds:f.odds,f1n:f.f1.n,f2n:f.f2.n},ru);
   });
   // The Bonus Pick rides on the card's pick rows, so it needs one of them.
-  if(o.picked&&preds_fotn["fotn_"+ev.date])o.best+=userPts({correct:0,methods:0,fotn:1});
+  if(o.picked&&(!ru||ru.b)&&preds_fotn["fotn_"+ev.date])o.best+=userPts({correct:0,methods:0,fotn:1});
   if(decided||o.drafts)o.best=null;
   return o;
 }
@@ -9491,13 +9541,13 @@ function _fnGo(want){
 function _fnDoneDraw(focus){
   var box=document.getElementById("fnDoneBody");if(!box)return;
   var s=fnCardSum(fnEv),mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  var all=s.picked>=s.total,n=s.picked+s.drafts,lockOn=locksOn(fnEv.date);
+  var all=s.picked>=s.total,n=s.picked+s.drafts,lockOn=showLocks(fnEv);
   box.textContent="";
   if(all){var bb=bbEl();box.appendChild(bb);if(focus)setTimeout(function(){bbGo(bb);},180);}
   var h=mk("h2","fnd-stamp"+(all?"":" part"),all?"Card called":s.picked+" of "+s.total+" called");h.tabIndex=-1;box.appendChild(h);
   box.appendChild(mk("p","fnd-ev",fnEv.name));
   var t=mk("div","fnd-tiles");
-  [[s.picked+"/"+s.total,"Picks"],[s.methods+"/"+s.total,"Methods"]].concat(lockOn?[[s.locks+"/"+LOCKS_PER_CARD,"Locks"]]:[]).forEach(function(x){
+  [[s.picked+"/"+s.total,"Picks"]].concat(showHow(fnEv)?[[s.methods+"/"+s.total,"Methods"]]:[]).concat(lockOn?[[s.locks+"/"+LOCKS_PER_CARD,"Locks"]]:[]).forEach(function(x){
     var d=mk("div","fnd-tile");d.appendChild(mk("b",null,x[0]));d.appendChild(mk("span",null,x[1]));t.appendChild(d);
   });
   box.appendChild(t);
@@ -9514,7 +9564,7 @@ function _fnDoneDraw(focus){
   if(s.noMethod)row("🥋",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
   if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
     row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
-  if(!picksLocked(fnEv)){
+  if(!picksLocked(fnEv)&&showBonus(fnEv)){
     var br=mk("div","fnd-row fnd-bonus");var bi=mk("i",null,"🎁");bi.style.fontStyle="normal";bi.setAttribute("aria-hidden","true");br.appendChild(bi);
     br.appendChild(mk("span",null,"Bonus Pick"));br.appendChild(bonusSelect(fnEv));br.appendChild(mk("em",null,"+1"));rows.appendChild(br);
   }
@@ -9582,16 +9632,21 @@ function _fnExtras(f,myPick,closed){
   box.textContent="";
   if(!myPick||closed||!fnEv)return;
   var k=pk(fnEv,f),myM=preds_method[k]||"";
+  if(showHow(fnEv)){
   var mr=document.createElement("div");mr.className="fn-ex-row";mr.setAttribute("role","group");mr.setAttribute("aria-label","Method of victory");
   var ml=document.createElement("span");ml.className="fn-ex-lbl";ml.textContent="How:";mr.appendChild(ml);
   PICK_METHODS.forEach(function(m){
     var b=document.createElement("button");b.className="fn-ex-btn"+(myM===m?" on":"");b.textContent=m;
     b.setAttribute("aria-pressed",myM===m?"true":"false");
-    b.onclick=function(){var first=!preds_method[k];setPickMethod(fnEv,f,m);updateFN();if(first&&preds_method[k])_fnAuto(true);};
+    b.onclick=function(){var first=!preds_method[k];setPickMethod(fnEv,f,m);updateFN();if(first&&preds_method[k]&&!(showRounds(fnEv)&&_wcFinish(m)))_fnAuto(true);};
     mr.appendChild(b);
   });
   box.appendChild(mr);
-  if(locksOn(fnEv.date)){
+  if(_wcFinish(myM)&&showRounds(fnEv))box.appendChild(_wcRoundRow("fn-ex-row","fn-ex-lbl","fn-ex-btn","on",roundCount(f),preds_round[k]||0,function(n){
+    var first=!preds_round[k];setPickRound(fnEv,f,n);updateFN();if(first&&preds_round[k])_fnAuto(true);
+  }));
+  }
+  if(showLocks(fnEv)){
     var isLk=(preds_conf[k]||0)>0,used=cardLocksUsed(fnEv);
     var lr=document.createElement("div");lr.className="fn-ex-row";
     var lb=document.createElement("button");lb.className="fn-ex-btn fn-ex-lock"+(isLk?" on":"");
@@ -9692,7 +9747,7 @@ function fnRenderStakes(f){
   (b.f1||[]).forEach(function(u){picked.f1[_fnUid(u)]=1;if(u.locked)lockd[_fnUid(u)]=1;if(u.method)meth[_fnUid(u)]=u.method;});
   (b.f2||[]).forEach(function(u){picked.f2[_fnUid(u)]=1;if(u.locked)lockd[_fnUid(u)]=1;if(u.method)meth[_fnUid(u)]=u.method;});
   var curRank=_fnRankIn(list,base,meId),mySide=myPick===f.f1.n?"f1":"f2";
-  var myMethod=preds_method[pk(fnEv,f)]||"";
+  var ru=scoreNow(fnEv.date)||SCORE_USUAL,myMethod=ru.m?preds_method[pk(fnEv,f)]||"":"",hitPt=ru.l?LOCK_HIT:0,missPt=ru.l?LOCK_MISS:0;
   el.style.display="";
   var hdr=document.createElement("div");hdr.className="fnl-stakes-hdr";hdr.textContent="On the line · you're "+_fnOrd(curRank)+" now";el.appendChild(hdr);
   // With a method picked, your fighter's win splits in two: by your method (the
@@ -9704,15 +9759,15 @@ function fnRenderStakes(f){
   });
   specs.forEach(function(spec){
     var side=spec[0],how=spec[2],proj={};
-    var win=1+dogPtsForPick(f.odds,f.f1.n,f.f2.n,spec[1]);   // 1 pt + the dog bonus for that corner
+    var win=1+(ru.d?dogPtsForPick(f.odds,f.f1.n,f.f2.n,spec[1]):0);   // 1 pt + the dog bonus for that corner
     var mBonus=function(id){return how&&how!=="other"&&meth[id]===how?0.5:0;};
     // A lock swings both ways: +LOCK_HIT on the side you backed, LOCK_MISS on the other.
-    list.forEach(function(u){var id=_fnUid(u);proj[id]=base[id]+(picked[side][id]?win+mBonus(id)+(lockd[id]?LOCK_HIT:0):(lockd[id]?LOCK_MISS:0));});
+    list.forEach(function(u){var id=_fnUid(u);proj[id]=base[id]+(picked[side][id]?win+mBonus(id)+(lockd[id]?hitPt:0):(lockd[id]?missPt:0));});
     var pr=_fnRankIn(list,proj,meId),d=curRank-pr;  // +ve = you climb
     var row=document.createElement("div");row.className="fnl-stake-row"+(side===mySide?" mine":"");
     var out=document.createElement("span");out.className="fnl-stake-out";
     out.textContent=_fnNameShort(spec[1])+(how==="other"?", other way":how?" by "+how:" wins");
-    var gain=document.createElement("span");gain.className="fnl-stake-gain"+(side===mySide?" up":"");gain.textContent=side===mySide?("+"+(win+mBonus(meId)+(lockd[meId]?LOCK_HIT:0))):(lockd[meId]?String(LOCK_MISS):"—");
+    var gain=document.createElement("span");gain.className="fnl-stake-gain"+(side===mySide?" up":"");gain.textContent=side===mySide?("+"+(win+mBonus(meId)+(lockd[meId]?hitPt:0))):(lockd[meId]&&missPt?String(missPt):"—");
     var rank=document.createElement("span");rank.className="fnl-stake-rank";
     var rk=document.createElement("span");rk.textContent=_fnOrd(pr);rank.appendChild(rk);
     if(d!==0){var dd=document.createElement("span");dd.className="fnl-stake-d "+(d>0?"up":"down");dd.textContent=(d>0?"▲":"▼")+Math.abs(d);rank.appendChild(dd);}
@@ -9919,16 +9974,18 @@ function fnRevealResult(f){
   // and dogPtsForPick for the underdog bonus, so the float matches the standings.
   var myPick=fnEv?preds[pk(fnEv,f)]:"";
   if(!myPick)return;
+  var ru=scoreNow(fnEv.date)||SCORE_USUAL;   // the points of the board on screen
   if(myPick===f.winner){
-    var bonus=scoreMethod(preds_method[pk(fnEv,f)]||"",f.method||"");
-    var myLock=locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0;
-    var dog=dogPtsForPick(f.odds,f.f1.n,f.f2.n,myPick);
-    var won=1+(bonus?0.5:0)+dog+(myLock?LOCK_HIT:0);
+    var bonus=ru.m&&scoreMethod(preds_method[pk(fnEv,f)]||"",f.method||"");
+    var myLock=ru.l&&locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0;
+    var dog=ru.d?dogPtsForPick(f.odds,f.f1.n,f.f2.n,myPick):0;
+    var rnd=ru.r&&roundHit({pick:myPick,method:preds_method[pk(fnEv,f)]||"",round:preds_round[pk(fnEv,f)]},{winner:f.winner,method:f.method,round:f.round})?ROUND_PTS:0;
+    var won=1+(bonus?0.5:0)+rnd+dog+(myLock?LOCK_HIT:0);
     // The reveal card itemizes the same sum; the float stays as the fallback.
-    if(typeof rvShow==="function")try{if(rvShow(f,myPick,{hit:true,method:bonus?0.5:0,dog:dog,lock:myLock?LOCK_HIT:0,total:won}))return;}catch(e){console.warn("[reveal]",e);}
+    if(typeof rvShow==="function")try{if(rvShow(f,myPick,{hit:true,method:bonus?0.5:0,round:rnd,dog:dog,lock:myLock?LOCK_HIT:0,total:won}))return;}catch(e){console.warn("[reveal]",e);}
     fnPtBadge((myLock?"🔒 ":"")+"+"+won,false);
   }else{
-    var missLock=locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0;
+    var missLock=ru.l&&locksOn(fnEv.date)&&(preds_conf[pk(fnEv,f)]||0)>0;
     if(typeof rvShow==="function")try{if(rvShow(f,myPick,{hit:false,method:0,dog:0,lock:missLock?LOCK_MISS:0,total:missLock?LOCK_MISS:0}))return;}catch(e){console.warn("[reveal]",e);}
     fnPtBadge(missLock?"🔒 "+LOCK_MISS:"MISS",true);
   }
@@ -10083,6 +10140,7 @@ function rvLines(p){
   if(p.hit){
     out.push(["Winner",1]);
     if(p.method)out.push(["Method",p.method]);
+    if(p.round)out.push(["Round",p.round]);
     if(p.dog)out.push(["Underdog",p.dog]);
   }
   if(p.lock)out.push(["🔒 Lock",p.lock]);
@@ -11392,7 +11450,7 @@ function _oddsNote(lines,ufc){var t=oddsSay(lines,ufc);return t?_spEl("p","odds-
 // The moneyline row (odds, ▲/▼ movement against `po`, the opening line, and what
 // a correct call on each dog is worth). Shared by the UFC rows and the other
 // promotions' rows so the two can't drift apart.
-function makeOddsRow(fight,po){
+function makeOddsRow(fight,po,date){
     var or=document.createElement("div");or.className="odds-row";
     var pickem=fight.odds.f1===fight.odds.f2;var fav1=fight.odds.f1<fight.odds.f2;
     var s1=document.createElement("div");s1.className="odds-side";
@@ -11413,7 +11471,7 @@ function makeOddsRow(fight,po){
     if(po&&po.f2!==fight.odds.f2){var mv2=document.createElement("span");mv2.className="odds-mv "+(fight.odds.f2<po.f2?"odds-mv-up":"odds-mv-dn");mv2.title="Opened "+fmtOdds(po.f2)+" → now "+fmtOdds(fight.odds.f2);mv2.textContent=fight.odds.f2<po.f2?"▲":"▼";ov2.appendChild(mv2);}
     // Show what a correct call on this dog is worth, so the bonus is visible while
     // you're picking rather than a surprise on the leaderboard afterwards.
-    var db1=dogPtsFor(fight.odds.f1),db2=dogPtsFor(fight.odds.f2);
+    var _dg=!date||scoreShows(date).d,db1=_dg?dogPtsFor(fight.odds.f1):0,db2=_dg?dogPtsFor(fight.odds.f2):0;
     if(db1){var dg1=document.createElement("span");dg1.className="odds-dog";dg1.title="Underdog bonus if "+shortNm(fight.f1.n)+" wins";dg1.textContent="+"+db1;ov1.appendChild(dg1);}
     if(db2){var dg2=document.createElement("span");dg2.className="odds-dog";dg2.title="Underdog bonus if "+shortNm(fight.f2.n)+" wins";dg2.textContent="+"+db2;ov2.appendChild(dg2);}
   return or;
@@ -11467,7 +11525,7 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
   if(showPick&&!fight.winner){mu.dataset.ri=regIdx;}
   if(fight.odds){
     var ok=EVENTS[ei]?EVENTS[ei].date+"|"+fight.f1.n+"|"+fight.f2.n:"";var po=ok?prevOdds[ok]:null;
-    row.appendChild(makeOddsRow(fight,po));
+    row.appendChild(makeOddsRow(fight,po,EVENTS[ei]&&EVENTS[ei].date));
   }
   // The model's own read, next to the market's (#74). Shown for an unpriced bout
   // too — that is exactly when a second opinion has nothing to compete with.
@@ -11524,6 +11582,7 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
     }
     if(myPick&&!fw&&!locked){
       var myM=preds_method[key]||"";
+      if(showHow(EVENTS[ei])){
       var mpr=document.createElement("div");mpr.className="method-pick-row";
       var mpl=document.createElement("span");mpl.className="pick-lbl";mpl.textContent="How:";mpr.appendChild(mpl);
       PICK_METHODS.forEach(function(m){
@@ -11532,7 +11591,9 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
         mpr.appendChild(mb);
       });
       row.appendChild(mpr);
-      if(locksOn(EVENTS[ei].date)){
+      if(_wcFinish(myM)&&showRounds(EVENTS[ei]))row.appendChild(_wcRoundRow("method-pick-row","pick-lbl","pick-btn","psel",roundCount(fight),preds_round[key]||0,function(n){setPickRound(EVENTS[ei],fight,n);}));
+      }
+      if(showLocks(EVENTS[ei])){
         var isLk=(preds_conf[key]||0)>0,used=cardLocksUsed(EVENTS[ei]);
         var cr=document.createElement("div");cr.className="conf-row";
         var lb=document.createElement("button");lb.className="lock-btn"+(isLk?" on":"");
@@ -11992,6 +12053,8 @@ var WHATS_NEW=[
     desc:"Bronze, silver and gold, for right calls, underdogs, locks, streaks and more. Every card you've played already counts, so look in My Cards: you may have won some."}
   ,{id:"2026-12-31-your-fighters",emoji:"⭐",title:"Follow your fighters",
     desc:"Tap a fighter, then Follow. Their next fight waits on the home screen, and with notifications on you hear when they're booked and on the day they fight. Only you can see who you follow."}
+  ,{id:"2026-12-31-your-rules",emoji:"🎯",title:"Your room, your scoring",
+    desc:"A room's host now picks what counts: just picks, picks and methods, or add locks, bingo, underdogs, the Bonus Pick and the round. Tap 👥 on League, then Manage, then What counts. It starts with the next card, and past cards keep their points."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -12634,7 +12697,7 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   var pickedN=ev.fights.filter(function(f){return preds[pk(ev,f)];}).length;
   var bpk=document.createElement("span");bpk.className="badge b-picks";bpk.textContent=pickedN+"/"+ev.fights.length+" picked";badges.appendChild(bpk);
   // The next card shows its locks from the start; a later one once it has any.
-  if(locksOn(ev.date)&&(isFeat||cardLocksUsed(ev))){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD;blk.title="Locks used";blk.setAttribute("aria-label",cardLocksUsed(ev)+" of "+LOCKS_PER_CARD+" locks used");blk.setAttribute("role","img");badges.appendChild(blk);}
+  if(showLocks(ev)&&(isFeat||cardLocksUsed(ev))){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD;blk.title="Locks used";blk.setAttribute("aria-label",cardLocksUsed(ev)+" of "+LOCKS_PER_CARD+" locks used");blk.setAttribute("role","img");badges.appendChild(blk);}
   var qpBtn=document.createElement("button");qpBtn.className="ev-qp";qpBtn.textContent="Quick Pick";
   (function(evRef){qpBtn.onclick=function(e){e.stopPropagation();openFN(evRef);};})(ev);
   // The next card's own button is the big one in the countdown, right above.
@@ -12730,7 +12793,7 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
     fotRow.appendChild(bonusSelect(ev));
     var fotPt=document.createElement("span");fotPt.className="fotn-pt";fotPt.textContent="+1 point";fotRow.appendChild(fotPt);
   }
-  fw.appendChild(fotRow);
+  if(fotSaid?preds_fotn["fotn_"+ev.date]||scoreShows(ev.date).b:showBonus(ev))fw.appendChild(fotRow);
   var shut=_evShut(_collapsed[ei],isFeat,du,curFilter!=="all"||!!curSearch);
   if(shut){fw.style.display="none";band.classList.add("ev-collapsed");}
   band.setAttribute("aria-expanded",shut?"false":"true");
@@ -14030,11 +14093,13 @@ function _recapBoardOrder(rows){
     return x<y?1:x>y?-1:0;
   });
 }
-function computeCardRecap(rows,date,myBase){
+// `sc` narrows each standings scope to a room that scores its own way (_wcScope).
+function computeCardRecap(rows,date,myBase,sc){
+  sc=sc||function(x){return x;};
   var ev=_recapEvent(date);
   if(!ev)return null;
   var ordered=_recapBoardOrder(rows);
-  var card=boardStandings(ordered,{date:date});
+  var card=boardStandings(ordered,sc({date:date}));
   if(!card.length)return null;
   var cardRank=_recapRanks(card);
   var standings=card.map(function(u){
@@ -14061,8 +14126,8 @@ function computeCardRecap(rows,date,myBase){
   });
   var me=null,mine=myBase?standings.filter(function(u){return u.base===myBase;})[0]:null;
   if(mine){
-    var after=_recapRanks(boardStandings(ordered,{through:date}));
-    var before=_recapRanks(boardStandings(ordered,{before:date}));
+    var after=_recapRanks(boardStandings(ordered,sc({through:date})));
+    var before=_recapRanks(boardStandings(ordered,sc({before:date})));
     me={pts:mine.pts,correct:mine.correct,total:mine.total,perfect:mine.perfect,upset:mine.upset,
         cardRank:mine.rank,of:standings.length,
         rankBefore:before[myBase]||null,rankAfter:after[myBase]||null};
@@ -14075,16 +14140,17 @@ function computeCardRecap(rows,date,myBase){
     var r=_findFightResult(p.event_date,p.f1,p.f2);
     return !!r&&nmEq(r.winner,p.pick);
   });
-  var title=contest?recapTitle(rows,date,evName):{kind:"none"};
+  var title=contest?recapTitle(rows,date,evName,sc):{kind:"none"};
   return {date:date,evName:evName,standings:standings,me:me,title:title};
 }
 // Kept apart from computeCardRecap's object, whose every field check:parity
 // pins to its golden: the stories are an addition, not a scoring change.
-function cardStories(rows,date,standings){
+function cardStories(rows,date,standings,sc){
+  sc=sc||function(x){return x;};
   var ev=_recapEvent(date);
   if(!ev)return [];
   var ordered=_recapBoardOrder(rows);
-  return recapStories(boardStandings(ordered,{date:date}),ev,ordered,date,standings);
+  return recapStories(boardStandings(ordered,sc({date:date})),ev,ordered,date,standings);
 }
 // The Fight Night Report: the night's headlines for the whole group, read off
 // the same board rows as everything above (u.picks: result, locked,
@@ -14175,8 +14241,8 @@ function recapStories(card,ev,ordered,date,standings){
 }
 // What happened to the belt on this card, replayed with only the picks up to
 // and including it — so an old card's recap still says who won THAT night.
-function recapTitle(rows,date,evName){
-  var belt=computeBeltLineage(rows||[],{through:date});
+function recapTitle(rows,date,evName,sc){
+  var belt=computeBeltLineage(rows||[],sc?sc({through:date}):{through:date});
   if(!belt||!belt.reigns.length)return {kind:"none"};
   var rs=belt.reigns,last=rs[rs.length-1];
   if(last.date===date){
@@ -14347,10 +14413,11 @@ function _recapTrophies(rows,rc){
 function openCardRecap(date){
   var rows=_recapRows||_lbRows||_commRows;
   if(!rows)return;
-  var rc=computeCardRecap(rows,date||latestRecapDate(rows),userName?_lbBaseName(userName):"");
+  date=date||latestRecapDate(rows);
+  var sc=function(x){return _wcScope(date,x);},rc=computeCardRecap(rows,date,userName?_lbBaseName(userName):"",sc);
   if(!rc)return;
-  rc.bonus=preds_fotn["fotn_"+rc.date]?bonusSaid(rc.date,preds_fotn["fotn_"+rc.date]):null;
-  try{rc.stories=cardStories(rows,rc.date,rc.standings);}catch(e){console.warn("[recap stories]",e);rc.stories=[];}
+  rc.bonus=preds_fotn["fotn_"+rc.date]&&_wcRules(rc.date).b?bonusSaid(rc.date,preds_fotn["fotn_"+rc.date]):null;
+  try{rc.stories=cardStories(rows,rc.date,rc.standings,sc);}catch(e){console.warn("[recap stories]",e);rc.stories=[];}
   try{rc.trophies=_recapTrophies(rows,rc);}catch(e){console.warn("[trophies]",e);}
   renderCardRecap(rc);
 }
@@ -14432,14 +14499,14 @@ var RP_SEEN_KEY="ufc_replay_seen",RP_MIN=3,RP_BEAT_MS=1150,RP_LAST_MS=2000,RP_ST
 var _rp=null;
 // Your calls on a card, first fight first, each with what it was worth.
 function rpCalls(ev){
-  var out=[];
+  var out=[],ru=ev?_wcRules(ev.date):SCORE_USUAL;
   (ev&&ev.fights||[]).slice().reverse().forEach(function(f){
     var k=_myPickKey(ev,f);if(!k||!boutDecided(f)||pickSendState(k)==="missed")return;
-    var p={pick:preds[k],method:preds_method[k]||"",confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date};
+    var p={pick:preds[k],method:ru.m||ru.r?preds_method[k]||"":"",round:preds_round[k],confidence:locksOn(ev.date)&&(preds_conf[k]||0)>0?1:0,event_date:ev.date};
     var hit=!!f.winner&&nmEq(f.winner,p.pick);
     out.push({f:f,pick:p.pick,how:p.method,void:!f.winner,hit:hit,
-      m:hit&&scoreMethod(p.method,f.method||"")?0.5:0,dog:hit?dogPtsForPick(f.odds,f.f1.n,f.f2.n,p.pick):0,lock:f.winner?lockPtsFor(isLockPick(p),f.winner,p.pick):0,
-      pts:pickPts(p,{winner:f.winner,method:f.method||"",odds:f.odds,f1n:f.f1.n,f2n:f.f2.n})});
+      m:hit&&ru.m&&scoreMethod(p.method,f.method||"")?0.5:0,rd:ru.r&&roundHit(p,{winner:f.winner,method:f.method,round:f.round})?ROUND_PTS:0,dog:hit&&ru.d?dogPtsForPick(f.odds,f.f1.n,f.f2.n,p.pick):0,lock:f.winner&&ru.l?lockPtsFor(isLockPick(p),f.winner,p.pick):0,
+      pts:pickPts(p,{winner:f.winner,method:f.method||"",round:f.round,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n},ru)});
   });
   return out;
 }
@@ -14475,9 +14542,9 @@ function openReplay(date){
   var ev=_recapEvent(date),el=document.getElementById("rp");if(!ev||!el)return false;
   var calls=rpCalls(ev);if(calls.filter(function(c){return !c.void;}).length<RP_MIN)return false;
   var rows=_recapRows||_lbRows||_commRows,rc=null,card=[];
-  try{if(rows){rc=computeCardRecap(rows,date,userName?_lbBaseName(userName):"");card=boardStandings(_recapBoardOrder(rows),{date:date});}}catch(e){console.warn("[replay]",e);}
+  try{if(rows){rc=computeCardRecap(rows,date,userName?_lbBaseName(userName):"",function(x){return _wcScope(date,x);});card=boardStandings(_recapBoardOrder(rows),_wcScope(date,{date:date}));}}catch(e){console.warn("[replay]",e);}
   _rp={ev:ev,calls:calls,me:rc&&rc.me,card:card,i:-1,pts:0,hits:0,t:null,back:_isOpen("recap-overlay")};
-  var bonus=preds_fotn["fotn_"+date]?bonusSaid(date,preds_fotn["fotn_"+date]):null;
+  var bonus=preds_fotn["fotn_"+date]&&_wcRules(date).b?bonusSaid(date,preds_fotn["fotn_"+date]):null;
   if(bonus&&bonus.hit)calls.splice(calls.length-1,0,{bonus:true,pick:preds_fotn["fotn_"+date],hit:true,pts:1});
   if(_rp.back)closeCardRecap();
   document.getElementById("rp-ev").textContent=ev.name;
@@ -15734,7 +15801,7 @@ function roomHas(r){var m=Object.create(null);r.members.forEach(function(u){m[u]
 // room shows picks early (an owner flipping it on another phone must re-render
 // a member's board, or switched-off picks stay up until the next refresh).
 // Since 0035 the room's bingo points rule too: a host changing it re-scores the board.
-function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(",")+"|"+(r.season_months||"")+"|"+JSON.stringify(r.season_cuts||[]):"";}
+function _roomSig(r){return r?r.members.slice().sort().join(",")+"|"+(r.show_picks?1:0)+"|"+[r.bingo_line,r.bingo_extra,r.bingo_blackout,r.bingo_since].join(",")+"|"+(r.season_months||"")+"|"+JSON.stringify(r.season_cuts||[])+"|"+JSON.stringify(r.scoring||[]):"";}
 // Each fight's picks, by side, from scored board users: who had whom, for the
 // live view's fans and the watch-party ticker.
 function _fnIndexPicks(users){
@@ -15758,12 +15825,172 @@ function _curRoom(){return lbRoom?_roomById(lbRoom):null;}
 // Add the selected room's members to a standings scope (a copy: the caller's
 // object is never mutated). All friends = the scope unchanged.
 function roomScope(scope){
-  var r=_curRoom(),s={};
-  scope=scope||{};
-  for(var k in scope)if(Object.prototype.hasOwnProperty.call(scope,k))s[k]=scope[k];
-  if(r)s.users=r.members.slice();
-  return s;
+  return roomScopeOf(_curRoom(),scope);
 }
+// what-counts:start
+// What counts for points, room by room (0052; the rules are scoring.js's
+// scoringAt). Points on screen follow the board picked on League: a room's by
+// its own rules, All friends by the usual ones. null: the usual scoring.
+function scoreNow(date){var f=roomRules(_curRoom());return f?f(date):null;}
+// What a pick can earn you in any room you're in. Something none of them counts
+// is left off the pick screens; with no room, everything the app scores shows.
+function scoreShows(date){
+  if(typeof _roomsFor==="undefined"||_roomsFor!==USER_ID||!_rooms.length)return SCORE_USUAL;
+  var o={m:false,d:false,l:false,b:false,r:false};
+  _rooms.forEach(function(r){var a=scoringAt(r,date);["m","d","l","b","r"].forEach(function(k){if(a[k])o[k]=true;});});
+  return o;
+}
+// A card's controls. One you've already used on this card stays, so you can
+// still see it and take it back.
+function _wcUsed(ev,map){return !!ev&&(ev.fights||[]).some(function(f){return !!map[pk(ev,f)];});}
+function showHow(ev){var a=scoreShows(ev.date);return a.m||a.r||_wcUsed(ev,preds_method);}
+function needHow(ev){return scoreShows(ev.date).m;}
+function showLocks(ev){return locksOn(ev.date)&&(scoreShows(ev.date).l||cardLocksUsed(ev)>0);}
+function showBonus(ev){return scoreShows(ev.date).b||!!preds_fotn["fotn_"+ev.date];}
+function showRounds(ev){return scoreShows(ev.date).r||_wcUsed(ev,preds_round);}
+// The same for another promotion's card, whose picks live in _sportMeta.
+function _wcSport(promo,ev){
+  var a=scoreShows(ev.date),has=function(x){return ev.bouts.some(function(b){var k=sportKey(promo,ev.date,b.a,b.b);return _sportPicks[k]&&_sportMetaOf(k)[x];});};
+  return {how:a.m||a.r||has("m"),need:a.m,lock:locksOn(ev.date)&&(a.l||has("l")),dog:a.d,round:a.r||has("r")};
+}
+// Your picks scored the way the board you're on scores them, for the recap and
+// the night played back. Only a room that has changed its scoring narrows them.
+function _wcRules(date){return scoreNow(date)||SCORE_USUAL;}
+function _wcScope(date,scope){var r=_curRoom(),c=scoringCuts(r);return c.length&&c[0].from<=date?roomScopeOf(r,scope):scope||{};}
+
+// ---- the setting ----
+var WC_BINGO=[2,1,3];
+var WC_SETUPS=[
+  {t:"Usual scoring",d:"Picks, methods, locks, underdogs and the Bonus Pick",on:"mdlb"},
+  {t:"Just picks",d:"1 point for each winner, nothing else",on:""},
+  {t:"Picks + methods",d:"Half a point more for how it ends",on:"m"},
+  {t:"Picks + methods + locks + bingo",d:"Locks swing a point either way",on:"ml",bingo:true}
+];
+var WC_EXTRAS=[
+  ["m","Methods","+0.5 for how it ends"],
+  ["l","Locks","+1 if it hits, −1 if it misses"],
+  ["d","Underdogs","+0.5 or +1 for a long shot"],
+  ["b","Bonus Pick","+1 for a bonus winner"],
+  ["r","Rounds","+0.5 for the round a finish comes in"]
+];
+function _wcSame(a,on,bingo){return ["m","d","l","b","r"].every(function(k){return !!a[k]===(on.indexOf(k)>=0);})&&!!a.bingo===!!bingo;}
+function _wcSetup(a){return WC_SETUPS.filter(function(x){return _wcSame(a,x.on,x.bingo);})[0]||null;}
+function _wcList(a){return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0]||"";}
+// "picks, methods and locks", in words.
+function wcText(a){
+  var t=["picks"];
+  [["m","methods"],["l","locks"],["d","underdogs"],["b","the Bonus Pick"],["r","rounds"]].forEach(function(x){if(a[x[0]])t.push(x[1]);});
+  if(a.bingo)t.push("bingo");
+  return t.length===1?"just picks":_wcList(t);
+}
+// The first card date a change made now counts for, as the server works it out:
+// tomorrow (ET) or later, never before 2027. A card today keeps its scoring.
+function wcFrom(){var d=_seasonShift(_fzTodayET(),1);return d>SEASONS_FROM?d:SEASONS_FROM;}
+// The card a date leads to: the first one we know of on or after it.
+function _wcCard(from){
+  var d="";EVENTS.forEach(function(e){if(e.date>=from&&(!d||e.date<d))d=e.date;});
+  return d?"the "+_seasonDayTxt(d)+" card":"the next card";
+}
+// {now, next, from}: what counts today, and what will once a change starts.
+function wcState(r){
+  var today=_fzTodayET(),cuts=scoringCuts(r),last=cuts[cuts.length-1],now=scoringAt(r,today);
+  var wait=last&&last.from>today&&wcText(last)!==wcText(now);
+  // Nothing fought between now and then: what is coming is simply what counts.
+  if(wait&&!EVENTS.some(function(e){return e.date>=today&&e.date<last.from;})&&!EVENTS.some(function(e){return e.date<today&&!_eventFinished(e.date);}))return {now:last,next:null,from:last.from};
+  return {now:now,next:wait?last:null,from:wait?last.from:""};
+}
+function wcSay(r){
+  var s=wcState(r),cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1);};
+  return cap(wcText(s.now))+(s.next?". From "+_wcCard(s.from)+": "+wcText(s.next):s.from?", from "+_wcCard(s.from):"");
+}
+// Saves what counts (owner only, and the database says so too). The change shows
+// at once and goes up in order, so two quick taps can't undo each other.
+var _wcChain=Promise.resolve(),_wcPending=0;
+function setRoomScoring(id,a){
+  var r=_roomById(id);if(!r)return Promise.resolve(false);
+  var from=wcFrom(),b=a.bingo?[a.bingo.line,a.bingo.extra,a.bingo.blackout]:[0,0,0];
+  var rules={m:!!a.m,d:!!a.d,l:!!a.l,b:!!a.b,r:!!a.r,bingo:b},was=r.scoring;
+  r.scoring=(was||[]).filter(function(c){return c&&c.from<from;}).concat([Object.assign({from:from},rules)]);
+  renderRoomSheet();
+  _wcPending++;
+  _wcChain=_wcChain.then(function(){return _roomRpc("set_room_scoring",{p_room:id,p_rules:rules});}).then(function(row){
+    _wcPending--;
+    row=Array.isArray(row)?row[0]:row;
+    // roomsLoad may have replaced the room meanwhile, and a later tap is newer.
+    var now=_roomById(id)||r;
+    if(!_wcPending&&row&&Array.isArray(row.scoring))now.scoring=row.scoring;
+    if(!_wcPending)_wcAfter(now);
+    return true;
+  }).catch(function(e){
+    _wcPending--;
+    var now=_roomById(id)||r;now.scoring=was;
+    toast(/does not exist|schema cache/i.test((e&&e.message)||"")?"Room scoring isn't switched on yet":"Couldn't change that. Try again.");
+    renderRoomSheet();roomsLoad();return false;
+  });
+  return _wcChain;
+}
+function _wcAfter(r){
+  var s=wcState(r),a=s.next||s.now;
+  toast("🎯 "+r.name+": "+wcText(a)+", from "+_wcCard(wcFrom()));
+  renderRoomSheet();render();
+  if(typeof updateFN==="function"&&typeof fnModeOpen==="function"&&fnModeOpen())updateFN();
+  if(_curRoom()===r&&_lbPanelOpen())loadLeaderboard();
+}
+// The section in a room's screen: one line that says what counts, and for the
+// host the four setups and a switch for each extra under it.
+var _wcOpen="";   // the room whose choices are unfolded, kept across a redraw
+function _wcSection(r,own){
+  var sec=_rmSec("What counts"),card=_rmCard(sec);
+  if(!own){card.appendChild(_rmSetRow("🎯 Points here",wcSay(r)+". The host sets this.",null));return sec;}
+  var open=_wcOpen===r.id,ch=_rmEl("button","room-act",open?"Done":"Change");ch.type="button";
+  ch.setAttribute("aria-expanded",open?"true":"false");ch.setAttribute("aria-label",open?"Close what counts":"Change what counts in "+r.name);
+  ch.onclick=function(){_wcOpen=open?"":r.id;renderRoomSheet();};
+  card.appendChild(_rmSetRow("🎯 Points here",wcSay(r)+".",ch));
+  if(!open)return sec;
+  var st=wcState(r),a=st.next||st.now,cur=_wcSetup(a);
+  var keep=a.bingo||{line:WC_BINGO[0],extra:WC_BINGO[1],blackout:WC_BINGO[2]};
+  var g=_rmEl("div","wc-set");g.setAttribute("role","radiogroup");g.setAttribute("aria-label","What counts");
+  WC_SETUPS.forEach(function(x){
+    var b=_rmEl("button","wc-opt"+(cur===x?" on":""));b.type="button";b.setAttribute("role","radio");b.setAttribute("aria-checked",cur===x?"true":"false");
+    b.appendChild(_rmEl("b",null,x.t));b.appendChild(_rmEl("span",null,x.d));
+    b.onclick=function(){if(cur===x)return;var n={bingo:x.bingo?keep:null};["m","d","l","b","r"].forEach(function(k){n[k]=x.on.indexOf(k)>=0;});setRoomScoring(r.id,n);};
+    g.appendChild(b);
+  });
+  card.appendChild(g);
+  var mix=_rmEl("details","wc-mix");mix.open=_wcMix||!cur;mix.ontoggle=function(){_wcMix=mix.open;};
+  mix.appendChild(_rmEl("summary",null,cur?"Mix your own":"Your own mix"));
+  var flip=function(k,v){var n={m:a.m,d:a.d,l:a.l,b:a.b,r:a.r,bingo:a.bingo};n[k]=v;_wcMix=true;setRoomScoring(r.id,n);};
+  mix.appendChild(_rmSetRow("Picks","1 point for each winner, always",null));
+  WC_EXTRAS.forEach(function(x){mix.appendChild(_rmSetRow(x[1],x[2],_rmSwitch(a[x[0]],x[1],function(){flip(x[0],!a[x[0]]);})));});
+  mix.appendChild(_rmSetRow("🎱 Bingo points",a.bingo?bingoRuleText(a.bingo):"Fight Night Bingo adds its own points",_rmSwitch(!!a.bingo,"Bingo points",function(){flip("bingo",a.bingo?null:keep);})));
+  if(a.bingo)mix.appendChild(_rmBingoEditor(a.bingo,function(v){flip("bingo",v.line||v.extra||v.blackout?v:null);}));
+  card.appendChild(mix);
+  card.appendChild(_rmEl("p","wc-when","A change starts with "+_wcCard(wcFrom())+". Cards before it keep their points. All friends, challenges and trophies always use the usual scoring."));
+  return sec;
+}
+var _wcMix=false;
+// League's "How points work" lists what the board on screen counts.
+function wcInfo(){
+  var r=_curRoom(),own=r&&scoringCuts(r).length,s=own?wcState(r):null,a=s?s.now:SCORE_USUAL,g=r?(own?a.bingo:bingoRule(r)):null;
+  document.querySelectorAll("#lbInfoModal [data-wc]").forEach(function(e){var k=e.getAttribute("data-wc");e.hidden=k==="bingo"?!g:!a[k];});
+  document.getElementById("lbInfoBingo").textContent=g?bingoRuleText(g):"";
+  var n=document.getElementById("lbInfoWc");n.hidden=!own;n.textContent=own?r.name+" chose this"+(s.next?". From "+_wcCard(s.from)+": "+wcText(s.next)+".":s.from?", from "+_wcCard(s.from)+".":"."):"";
+}
+// The line on a board that doesn't score the usual way.
+function wcBoardEl(room){
+  var say="",go=null;
+  if(room){
+    if(!scoringCuts(room).length)return null;
+    var s=wcState(room);if(!s.next&&_wcSame(s.now,"mdlb",false))return null;
+    say="Counts here: "+wcSay(room).replace(/^[A-Z]/,function(c){return c.toLowerCase();})+(s.now.bingo&&!s.next?" ("+bingoRuleText(s.now.bingo)+")":"");
+    go=function(){_wcOpen=room.owner_id===USER_ID?room.id:"";openRoomSheet();openRoomDetail(room.id);};
+  }else{
+    if(_roomsFor!==USER_ID||!_rooms.some(function(r){return scoringCuts(r).length&&!_wcSame(wcState(r).now,"mdlb",false);}))return null;
+    say="All friends uses the usual scoring. Pick a room for its own.";go=openRoomSheet;
+  }
+  var b=_rmEl("button","lb-wc");b.type="button";b.appendChild(_rmEl("span",null,"🎯 "+say));var ch=_rmEl("span","lb-wc-go","›");ch.setAttribute("aria-hidden","true");b.appendChild(ch);b.onclick=go;return b;
+}
+// what-counts:end
 // Letters people type for look-alike digits (O, I, L) are read as 0 / 1: no
 // code or password contains them. The database reads them the same way.
 function normRoomCode(c){return String(c==null?"":c).trim().toUpperCase().replace(/[^0-9A-Z]/g,"").replace(/O/g,"0").replace(/[IL]/g,"1");}
@@ -15807,6 +16034,9 @@ function _roomRpc(fn,args){
 }
 // Everyone you share a room with, as one string to compare; null until rooms load.
 var _circleSig=null;
+// Every room's scoring as one string: the pick screens are drawn from it.
+var _wcWas="";
+function _wcSig(){return _rooms.map(function(r){return scoringCuts(r).length?JSON.stringify(r.scoring):"";}).join("");}
 function _circleSigOf(rooms){
   var ids=Object.create(null);
   rooms.forEach(function(r){r.members.forEach(function(u){ids[u]=true;});});
@@ -15829,7 +16059,11 @@ function roomsLoad(){
     // ones: fall back a step at a time so rooms still load without them.
     // Before 0035 there are no bingo points columns either, nor before 0036
     // a season length.
-    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,season_months,season_cuts,room_members(user_id)"+q).catch(function(e){
+    // Nor, before 0052, a room's own scoring.
+    return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,season_months,season_cuts,scoring,room_members(user_id)"+q).catch(function(e){
+      if(!/scoring/i.test((e&&e.message)||""))throw e;
+      return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,season_months,season_cuts,room_members(user_id)"+q);
+    }).catch(function(e){
       if(!/season/i.test((e&&e.message)||""))throw e;
       return _roomApi("/rest/v1/rooms?select=id,name,code,owner_id,pass,pass_expires,show_picks,bingo_line,bingo_extra,bingo_blackout,bingo_since,room_members(user_id)"+q);
     }).catch(function(e){
@@ -15847,13 +16081,14 @@ function roomsLoad(){
     _rooms=(Array.isArray(rows)?rows:[]).map(function(r){
       return {id:r.id,name:r.name,code:r.code,owner_id:r.owner_id,pass:r.pass||null,pass_expires:r.pass_expires||null,show_picks:!!r.show_picks,
               bingo_line:r.bingo_line||0,bingo_extra:r.bingo_extra||0,bingo_blackout:r.bingo_blackout||0,bingo_since:r.bingo_since||null,
-              season_months:seasonMonths(r),season_cuts:Array.isArray(r.season_cuts)?r.season_cuts:[],
+              season_months:seasonMonths(r),season_cuts:Array.isArray(r.season_cuts)?r.season_cuts:[],scoring:Array.isArray(r.scoring)?r.scoring:[],
               members:(r.room_members||[]).map(function(m){return m.user_id;})};
     });
     _syncRoomBtn();
     // Who you share a room with is whose picks the server shows you (0040):
     // someone joining or leaving means the picks already read are out of date.
     startCardSync();roomStripSync();
+    if(_wcWas!==_wcSig()){_wcWas=_wcSig();if(typeof render==="function")render();}   // the pick screens show what your rooms count
     var circle=_circleSigOf(_rooms),moved=_circleSig!==null&&_circleSig!==circle;
     _circleSig=circle;
     if(moved){
@@ -16018,12 +16253,12 @@ function _mmPts(n){return n%1===0?String(n):n.toFixed(1);}
 // One entry per drawn card, oldest first: {date, state, games:[{a,b,pa,pb,res}]}.
 // b is null for "the room"; pa/pb are null for someone with no picks on it; res
 // is "a", "b", "d" (a draw) or null (not over, or nobody picked).
-function mmCards(mrows,picks,members){
+function mmCards(mrows,picks,members,rules){
   var by=Object.create(null);
   (mrows||[]).forEach(function(m){if(m&&m.event_date&&m.user_a)(by[m.event_date]=by[m.event_date]||[]).push(m);});
   return Object.keys(by).sort().map(function(d){
     var st=mmCardState(d),pts=Object.create(null),ids=[];
-    if(st!=="pre")boardStandings(picks||[],{date:d,users:members}).forEach(function(u){if(u.user_id)pts[u.user_id]=userPts(u);});
+    if(st!=="pre")boardStandings(picks||[],{date:d,users:members,rules:rules}).forEach(function(u){if(u.user_id)pts[u.user_id]=userPts(u);});
     by[d].forEach(function(m){ids.push(m.user_a);if(m.user_b)ids.push(m.user_b);});
     var of=function(id){return id in pts?pts[id]:null;};
     return {date:d,state:st,games:by[d].map(function(m){
@@ -16109,7 +16344,7 @@ function _mmWho(names,id){
 // when you aren't in its draw.
 function mmBrief(room,ev,picks,names){
   var rows=mmRowsFor(room);if(!rows||!rows.length||!ev)return null;
-  var cards=mmCards(rows,picks,room.members),card=cards.filter(function(c){return c.date===ev.date;})[0],m=mmMine(card,USER_ID);
+  var cards=mmCards(rows,picks,room.members,roomRules(room)),card=cards.filter(function(c){return c.date===ev.date;})[0],m=mmMine(card,USER_ID);
   if(!m)return null;
   var nm=_mmWho(names,m.foe).name;
   return {m:m,state:card.state,name:nm,say:mmSay(m,mmSeries(cards,USER_ID,m.foe),nm,card.state)};
@@ -16126,7 +16361,7 @@ function _mmScore(a,b,state){return state==="pre"?"vs":(a===null?"–":_mmPts(a)
 // shows its records only. null when there's nothing to show.
 function mmBoardEl(room,picks,names,ev,season,past){
   var rows=mmRowsFor(room);if(!rows||!rows.length)return null;
-  var cards=mmCards(rows,picks,room.members),card=past||!ev?null:cards.filter(function(c){return c.date===ev.date;})[0]||null;
+  var cards=mmCards(rows,picks,room.members,roomRules(room)),card=past||!ev?null:cards.filter(function(c){return c.date===ev.date;})[0]||null;
   if(!past&&ev){var sn=seasonOf(ev.date,seasonPlan(room));if(sn)season=sn;}
   var recs=mmRecords(cards,season),ids=Object.keys(recs);
   if(!card&&!ids.length)return null;
@@ -16619,7 +16854,7 @@ function howtoSteps(){
     {em:"🎯",t:"Call how it ends",d:"Knockout, submission or decision. Get that right too for "+_htPts(HOWTO_METHOD)+"."},
     {em:"🔒",later:true,t:"Lock your surest calls",d:"You get "+LOCKS_PER_CARD+" locks a card. "+_htPts(LOCK_HIT)+" if a lock hits, "+_htPts(LOCK_MISS)+" if it misses."},
     {em:"🐺",later:true,t:"Trust an underdog",d:"When a long shot you picked wins, you earn extra: "+_htPts(lo.pts)+" at +"+lo.min+" odds, "+_htPts(hi.pts)+" at +"+hi.min+" or longer."},
-    {em:"🏆",t:"Beat your friends",d:"Start a room and send the link. The top score on each card takes your room's belt. On your own? Take on FightBot."}
+    {em:"🏆",t:"Beat your friends",d:"Start a room and send the link. The top score on each card takes your room's belt, and your room can choose what counts. On your own? Take on FightBot."}
   ];
 }
 // A worked example, scored by the app's own scorer.
@@ -16861,25 +17096,6 @@ function setRoomSeasonMonths(id,months){
   }).catch(function(e){toast(/does not exist|schema cache/i.test((e&&e.message)||"")?"Season lengths aren't switched on yet":"Couldn't change that, try again");renderRoomSheet();return false;});
 }
 function seasonLengthText(m){return m===12?"year-long":m===1?"1-month":m+"-month";}
-// Bingo points (0035), owner only (the database says so too): what a bingo, each
-// extra line and a blackout add on this room's board, 0 to 5 each, all 0 = off.
-// The server sets the first card that counts, so the reply's row is kept.
-var BINGO_PTS_DEFAULT=[2,1,3];
-function setRoomBingoPoints(id,line,extra,blackout){
-  var r=_roomById(id);if(!r)return Promise.resolve(false);
-  var was=bingoRule(r);
-  return _roomRpc("set_room_bingo_points",{p_room:id,p_line:line|0,p_extra:extra|0,p_blackout:blackout|0}).then(function(row){
-    row=Array.isArray(row)?row[0]:row;
-    r.bingo_line=line|0;r.bingo_extra=extra|0;r.bingo_blackout=blackout|0;
-    r.bingo_since=row&&typeof row.bingo_since==="string"?row.bingo_since:(line|extra|blackout)?r.bingo_since:null;
-    var now=bingoRule(r);
-    toast(now?(was?"🎱 Bingo now pays "+bingoRuleText(now)+" in "+r.name:"🎱 Bingo now pays on "+r.name+"'s board"):"🎱 Bingo is back to bragging rights in "+r.name);
-    renderRoomSheet();
-    if(_curRoom()===r&&_lbPanelOpen())loadLeaderboard();
-    if(typeof fnLive!=="undefined"&&fnLive&&typeof fnModeOpen==="function"&&fnModeOpen()&&typeof updateFNLive==="function")updateFNLive();
-    return true;
-  }).catch(function(e){toast(/does not exist|schema cache/i.test((e&&e.message)||"")?"Bingo points aren't switched on yet":"Couldn't change that, try again");return false;});
-}
 // "2 a bingo · +1 each extra line · +3 blackout", leaving out what pays 0.
 function bingoRuleText(rule){
   if(!rule)return "";
@@ -16905,8 +17121,8 @@ function _mergePickRows(rows,extra){
   return rows.concat(extra.filter(function(p){return !have[key(p)];}));
 }
 function _rmEl(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
-// The owner's bingo points controls: three 0-5 pickers and a switch off.
-function _rmBingoEditor(r,rule){
+// The owner's bingo points controls: three 0-5 pickers.
+function _rmBingoEditor(rule,save){
   var box=_rmEl("div","room-bingo");
   var vals={line:rule.line,extra:rule.extra,blackout:rule.blackout};
   [["line","A bingo"],["extra","Each extra line"],["blackout","Blackout"]].forEach(function(k){
@@ -16914,7 +17130,7 @@ function _rmBingoEditor(r,rule){
     lab.appendChild(_rmEl("span","",k[1]));
     var sel=document.createElement("select");sel.setAttribute("aria-label",k[1]+" points");
     for(var v=0;v<=BINGO_PTS_MAX;v++){var o=document.createElement("option");o.value=String(v);o.textContent=v===0?"0":"+"+v;if(v===vals[k[0]])o.selected=true;sel.appendChild(o);}
-    sel.onchange=function(){vals[k[0]]=Number(sel.value)||0;setRoomBingoPoints(r.id,vals.line,vals.extra,vals.blackout);};
+    sel.onchange=function(){vals[k[0]]=Number(sel.value)||0;save(vals);};
     lab.appendChild(sel);box.appendChild(lab);
   });
   return box;
@@ -16925,7 +17141,7 @@ function _rmBingoEditor(r,rule){
 var _rmDetail=null;
 var _rmSetOpen="";   // the room whose settings are unfolded, kept across a redraw
 function openRoomDetail(id){
-  _rmSetOpen="";
+  _rmSetOpen="";if(_wcOpen!==id)_wcOpen="";_wcMix=false;
   _rmDetail=id||null;renderRoomSheet();
   var bg=document.getElementById("roomBg"),b=bg&&bg.querySelector&&bg.querySelector(".nm-box");if(b)b.scrollTop=0;
 }
@@ -16989,6 +17205,8 @@ function _rmNewView(box,r){
   h.appendChild(_rmEl("div","room-sub","Now get your friends in. Whoever scores most on each card takes the room's 🏆 belt."));
   var b=_rmEl("button","nm-btn","Invite friends");b.type="button";b.onclick=function(){shareRoom(r.id);};h.appendChild(b);
   h.appendChild(_rmEl("div","room-sub","Or tell them the code: "+r.code));
+  var wc=_rmEl("button","wc-new");wc.type="button";wc.appendChild(_rmEl("b",null,"🎯 What counts"));wc.appendChild(_rmEl("span",null,wcSay(r)));
+  var wg=_rmEl("em",null,"Change ›");wc.appendChild(wg);wc.onclick=function(){_rmNew=null;_wcOpen=r.id;openRoomDetail(r.id);};h.appendChild(wc);
   box.appendChild(h);
   var d=_rmEl("button","nm-del-link","Done");d.type="button";d.style.minHeight="44px";d.onclick=closeRoomSheet;box.appendChild(d);
 }
@@ -17022,6 +17240,9 @@ function _rmDetailView(box,r){
   }
   box.appendChild(inv);
 
+  // What counts for points (0052).
+  box.appendChild(_wcSection(r,own));
+
   // Settings: the owner changes them, every member sees how they're set.
   // Folded: set once, and the sheet's first screen is the board and the invite.
   var set=_rmEl("details","rm-sec rm-fold"),sum=_rmEl("summary","rm-sec-h","Room settings"),sc;
@@ -17038,19 +17259,6 @@ function _rmDetailView(box,r){
     sms.onchange=function(){setRoomSeasonMonths(r.id,Number(sms.value));};
     sc.appendChild(_rmSetRow("🏁 Season length","From 2027. A change starts with this season or the next. Finished ones stay as they were.",sms));
   }else sc.appendChild(_rmSetRow("🏁 Season length","From 2027.",_rmEl("span","rm-val",smTxt(_sm))));
-  // Bingo points (0035).
-  var _br=bingoRule(r);
-  if(own){
-    sc.appendChild(_rmSetRow("🎱 Bingo points","Fight Night Bingo adds points on this room's board. Picks score the same either way.",
-      _rmSwitch(!!_br,"Bingo points",function(){
-        if(bingoRule(r))setRoomBingoPoints(r.id,0,0,0);
-        else setRoomBingoPoints(r.id,BINGO_PTS_DEFAULT[0],BINGO_PTS_DEFAULT[1],BINGO_PTS_DEFAULT[2]);
-      })));
-    var bsub=_rmEl("div","rm-sub"),bn=0;
-    try{bsub.appendChild(_rmEl("div","rm-set-h",bingoToggleNote(_br,_fzTodayET())));bn++;}catch(e){}
-    if(_br){bsub.appendChild(_rmBingoEditor(r,_br));bn++;}
-    if(bn)sc.appendChild(bsub);
-  }else sc.appendChild(_rmSetRow("🎱 Bingo points",_br?bingoRuleText(_br)+(_br.since?" · cards from "+_shortEvDate(_br.since)+" on":""):"Off: bingo doesn't change this board.",null));
   // The pro announcer voice is a setting on this phone, offered to hosts.
   if(r.owner_id===USER_ID&&typeof anSetPro==="function"){
     var anOn=anProOn()&&_aiConsented();
@@ -17161,9 +17369,9 @@ function _tapeStats(u){
 }
 // phase: "pre" (default), "live" or "post", from the card the board is on,
 // so the copy never says "before" a card that has started or finished.
-function taleOfTheTape(rows,members,belt,phase){
+function taleOfTheTape(rows,members,belt,phase,rules){
   phase=phase==="live"||phase==="post"?phase:"pre";
-  var board=boardStandings(rows,{users:members}).filter(function(u){return u.picks.some(function(p){return p.result!==null;});});
+  var board=boardStandings(rows,{users:members,rules:rules}).filter(function(u){return u.picks.some(function(p){return p.result!==null;});});
   if(board.length<2)return null;
   var a=board[0],b=board[1],sa=_tapeStats(a),sb=_tapeStats(b);
   // Head to head: every card both scored on, each card's board points.
@@ -17172,7 +17380,7 @@ function taleOfTheTape(rows,members,belt,phase){
   b.picks.forEach(function(p){if(p.result!==null)db[p.evDate]=true;});
   var h2h={a:0,b:0,draw:0};
   Object.keys(da).filter(function(d){return db[d];}).forEach(function(d){
-    var c=boardStandings(rows,{date:d,users:[a.user_id,b.user_id]}),pa=null,pb=null;
+    var c=boardStandings(rows,{date:d,users:[a.user_id,b.user_id],rules:rules}),pa=null,pb=null;
     c.forEach(function(u){if(u.user_id===a.user_id)pa=userPts(u);else if(u.user_id===b.user_id)pb=userPts(u);});
     if(pa===null||pb===null)return;
     if(pa>pb)h2h.a++;else if(pb>pa)h2h.b++;else h2h.draw++;
@@ -17410,7 +17618,7 @@ function tapeFold(el){
 function roomTapeEl(rows,room,belt,ev){
   if(!room||!ev||!ev.fights||!ev.fights.length)return null;
   var phase=ev.fights.every(function(f){return f.state==="pre";})?"pre":ev.fights.every(function(f){return f.state==="post";})?"post":"live";
-  try{var t=taleOfTheTape(rows,room.members,belt,phase);return t?taleEl(t,ev.name):null;}
+  try{var t=taleOfTheTape(rows,room.members,belt,phase,roomRules(room));return t?taleEl(t,ev.name):null;}
   catch(e){console.warn("[tape]",e);return null;}
 }
 // rooms:end
@@ -20671,7 +20879,8 @@ function roomBingoTally(rows,room,rule,onlyDate){
   var out=Object.create(null);
   if(!rule||!rule.since||!room||!room.members||!Array.isArray(rows))return out;
   var inRoom=roomHas(room),dates=Object.create(null);
-  rows.forEach(function(p){if(p&&p.event_date&&p.event_date>=rule.since&&_bgInDates(p.event_date,onlyDate)&&inRoom(p.user_id))dates[p.event_date]=true;});
+  var pays=function(d){return rule.at?rule.at(d):rule;};   // a room's own scoring says card by card
+  rows.forEach(function(p){if(p&&p.event_date&&p.event_date>=rule.since&&pays(p.event_date)&&_bgInDates(p.event_date,onlyDate)&&inRoom(p.user_id))dates[p.event_date]=true;});
   Object.keys(dates).sort().forEach(function(d){
     var ev=_bgEventFor(d);if(!ev)return;
     var fights=ev.fights.slice().reverse();
@@ -20680,7 +20889,7 @@ function roomBingoTally(rows,room,rule,onlyDate){
     Object.keys(idx).forEach(function(k){idx[k].f1.concat(idx[k].f2).forEach(function(p){picked[p.user_id]=true;});});
     bingoPlayers(ev,fights,idx,room,null,null,function(){return "";}).forEach(function(pl){
       if(!picked[pl.uid])return;
-      var st=bingoState(bingoCard(pl.uid,ev),fights,pl.x),pts=bingoBonusPts(st,rule);
+      var st=bingoState(bingoCard(pl.uid,ev),fights,pl.x),pts=bingoBonusPts(st,pays(d));
       if(!pts)return;
       var t=out[pl.uid]||(out[pl.uid]={pts:0,cards:[]});
       t.pts+=pts;t.cards.push({date:d,name:ev.name,pts:pts,callout:bingoCallout(st)});
@@ -20698,35 +20907,11 @@ function roomBingoApply(users,rows,room,rule,onlyDate){
   return users.map(function(u,i){return {u:u,i:i,p:userPts(u)};})
     .sort(function(a,b){return b.p-a.p||a.i-b.i;}).map(function(x){return x.u;});
 }
-// The decided cards a room's bingo points would count from `since` on, oldest
-// first: what switching them on (or changing the amounts) rescores.
-function bingoRescoreCards(since){
-  if(!since)return [];
-  var dates=Object.create(null);
-  (typeof EVENTS!=="undefined"&&EVENTS||[]).forEach(function(e){if(e&&e.date)dates[e.date]=true;});
-  if(typeof RESULTS_ARCHIVE!=="undefined"&&RESULTS_ARCHIVE)Object.keys(RESULTS_ARCHIVE).forEach(function(d){dates[d]=true;});
-  return Object.keys(dates).filter(function(d){return d>=since;}).sort().map(_bgEventFor).filter(function(ev){
-    return ev&&ev.fights.some(boutDecided);
-  }).map(function(ev){return {date:ev.date,name:String(ev.name||"").split(":")[0].trim()||ev.date};});
-}
-// The day before an ET date (YYYY-MM-DD): where 0035 starts counting.
-function _bgDayBefore(d){
-  var t=Date.parse(d+"T12:00:00Z");if(isNaN(t))return "";
-  return new Date(t-864e5).toISOString().slice(0,10);
-}
-// The host's line under the switch: which cards it scores, so nobody is
-// surprised when the room's standings move. today is ET, YYYY-MM-DD.
-function bingoToggleNote(rule,today){
-  var cards=bingoRescoreCards(rule?rule.since:_bgDayBefore(today)),names=cards.map(function(c){return c.name;});
-  var list=names.length>2?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names.join(" and ");
-  if(!rule)return names.length?"Turning it on also scores "+list+", so this room's standings will change.":"Turning it on scores bingo from the next card on. Past cards stay as they are.";
-  return names.length?"Counting "+list+(names.length>1?" and later cards":" and later")+". Changing the amounts rescores "+(names.length>1?"them":"it")+".":"Counting from the next card on.";
-}
 // What this card's bingo pays a player tonight in the selected room, or null
 // when the room pays nothing for this card.
 function _bgRuleFor(room,ev){
   var rule=room&&typeof bingoRule==="function"?bingoRule(room):null;
-  return rule&&rule.since&&ev&&ev.date>=rule.since?rule:null;
+  return rule&&rule.since&&ev&&ev.date>=rule.since?rule.at?rule.at(ev.date):rule:null;
 }
 // The bingo payout card: the pick reveal's card, with the bingo's lines.
 function bgPayoutLines(st,rule){
@@ -21129,8 +21314,8 @@ function fnBeltState(){
   // Keyed on the rows array itself: loadLeaderboard assigns a new one with
   // every fetch, and a refetch can hold the same number of rows with
   // different contents (a nickname change rewrites old picks).
-  var key=[r?r.id:"",r?(r.members||[]).join(","):"",fnEv.date,done,_eventFinished(fnEv.date)].join("|");
-  if(key!==_fnBelt.key||_fnBelt.rows!==_lbRows){_fnBelt.key=key;_fnBelt.rows=_lbRows;_fnBelt.val=beltOnTheLine(_lbRows,r?{users:r.members}:null,fnEv.date);}
+  var key=[r?r.id:"",r?(r.members||[]).join(","):"",r?JSON.stringify(r.scoring||[]):"",fnEv.date,done,_eventFinished(fnEv.date)].join("|");
+  if(key!==_fnBelt.key||_fnBelt.rows!==_lbRows){_fnBelt.key=key;_fnBelt.rows=_lbRows;_fnBelt.val=beltOnTheLine(_lbRows,r?roomScopeOf(r):null,fnEv.date);}
   return _fnBelt.val?{room:r,b:_fnBelt.val}:null;
 }
 function fnBeltWords(st){
@@ -21329,25 +21514,27 @@ function cmRender(f){
 // Who leads the room tonight if each side wins, on the phone and the TV. An
 // unresolved bout, the room on the board, and only once the shared pick reveal
 // gate has opened. Match the standings' score (not Belt tiebreaks).
-function fnRoomLeadCases(users,ev,f){
+function fnRoomLeadCases(users,ev,f,ru){
   var picks=users.map(function(u){
     return u.picks.find(function(p){return p.evDate===ev.date&&nmBout(f,p.f1,p.f2);});
   });
   var sides=[f.f1.n,f.f2.n];
   if(!sides.every(function(side){return picks.some(function(p){return p&&nmEq(p.pick,side);});}))return [];
-  var methods=["KO/TKO","Submission","Decision",""];
+  var ways=[["KO/TKO"],["Submission"],["Decision"],[""]];
+  // A room that counts rounds: each round a finish could come in is its own way.
+  if(ru&&ru.r)for(var n=1;n<=roundCount(f);n++)ways.push(["KO/TKO",n],["Submission",n]);
   return sides.map(function(side){
-    var groups=methods.map(function(method){
-      var res={winner:side,method:method,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n};
+    var groups=ways.map(function(way){
+      var res={winner:side,method:way[0],round:way[1]||null,odds:f.odds,f1n:f.f1.n,f2n:f.f2.n};
       var pts=users.map(function(u,i){
         var p=picks[i];
-        return userPts(u)+(p?pickPts({pick:p.pick,method:p.method,event_date:ev.date,confidence:p.locked?1:0},res):0);
+        return userPts(u)+(p?pickPts({pick:p.pick,method:p.method,round:p.round,event_date:ev.date,confidence:p.locked?1:0},res,ru):0);
       });
       var best=Math.max.apply(null,pts);
       return pts.map(function(n,i){return n===best?i:-1;}).filter(function(i){return i>=0;});
     });
     var first=groups[0];
-    if(groups.some(function(g){return g.join(",")!==first.join(",");}))return {side:side,lead:"Method could change the lead"};
+    if(groups.some(function(g){return g.join(",")!==first.join(",");}))return {side:side,lead:(ru&&ru.r?"How it ends":"Method")+" could change the lead"};
     if(first.length===1)return {side:side,sure:true,lead:(_fnNameShort(users[first[0]].nickname||"")||"A room player")+" leads"};
     if(first.length===2){
       var tied=first.map(function(i){return _fnNameShort(users[i].nickname||"")||"Room player";});
@@ -21363,7 +21550,7 @@ function fnRenderRoomLead(f){
   var r=_curRoom();
   if(!r||!fnEv||!f||boutDecided(f)||!_picksRevealed(fnEv,f)||!Array.isArray(_lbRows))return;
   if(typeof curSport==="function"&&curSport()!=="ufc")return;
-  var cases=fnRoomLeadCases(boardStandings(_lbRows,{date:fnEv.date,users:r.members}),fnEv,f);
+  var cases=fnRoomLeadCases(boardStandings(_lbRows,roomScopeOf(r,{date:fnEv.date})),fnEv,f,scoreNow(fnEv.date));
   if(!cases.length)return;
   function put(parent,cls,txt){
     var n=document.createElement("div");n.className=cls;n.textContent=txt;parent.appendChild(n);return n;
@@ -21651,7 +21838,7 @@ function _sportSave(){try{localStorage.setItem("ufc_sport_picks",JSON.stringify(
 var SPORT_METHODS=["KO/TKO","Sub","Dec"];
 var _sportMeta=(function(){try{return JSON.parse(localStorage.getItem("ufc_sport_meta")||"{}")||{};}catch(e){return {};}})();
 function _sportMetaSave(){try{localStorage.setItem("ufc_sport_meta",JSON.stringify(_sportMeta));}catch(e){}}
-function _sportMetaOf(k){var m=Object.prototype.hasOwnProperty.call(_sportMeta,k)?_sportMeta[k]:null;return {m:m&&SPORT_METHODS.indexOf(m.m)>=0?m.m:"",l:m&&m.l?1:0};}
+function _sportMetaOf(k){var m=Object.prototype.hasOwnProperty.call(_sportMeta,k)?_sportMeta[k]:null;return {m:m&&SPORT_METHODS.indexOf(m.m)>=0?m.m:"",l:m&&m.l?1:0,r:m&&m.r>=1&&m.r<=5?m.r:0};}
 // Locks used on a card: a lock only counts on a bout that still has a pick.
 function _sportCardLocks(promo,ev){
   return ev.bouts.filter(function(b){var k=sportKey(promo,ev.date,b.a,b.b);return _sportPicks[k]&&_sportMetaOf(k).l;}).length;
@@ -21768,7 +21955,7 @@ function _sportMine(promo,ev){
     var m=_sportMetaOf(k);r.picked++;
     if(!b.winner)return;
     r.done++;if(nmEq(p,b.winner))r.right++;
-    r.pts+=pickPts({pick:p,method:m.m,confidence:m.l,event_date:ev.date},{winner:b.winner,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b});
+    r.pts+=pickPts({pick:p,method:m.m,round:m.r,confidence:m.l,event_date:ev.date},{winner:b.winner,method:b.method||"",round:b.round,odds:sportOdds(b),f1n:b.a,f2n:b.b},scoreNow(ev.date));
   });
   return r;
 }
@@ -21812,7 +21999,7 @@ function sportFightRow(promo,ev,b,bi){
   mu.appendChild(makeFighter(f2,true,sz,0,1,!!(fw&&nmEq(fw,b.b))));
   row.appendChild(mu);
   var od=sportOdds(b);
-  if(od)row.appendChild(makeOddsRow({f1:f1,f2:f2,odds:od},null));
+  if(od)row.appendChild(makeOddsRow({f1:f1,f2:f2,odds:od},null,ev.date));
   if(fw){
     var rr=_spEl("div","result-row"),rw=_spEl("div","result-winner");
     rw.appendChild(_spEl("span",null,shortNm(fw)+" wins"));rr.appendChild(rw);
@@ -21837,8 +22024,9 @@ function sportFightRow(promo,ev,b,bi){
   });
   row.appendChild(pr);
   if(pick){
-    var meta=_sportMetaOf(k),lockable=locksOn(ev.date);
+    var meta=_sportMetaOf(k),on=_wcSport(promo,ev),lockable=on.lock;
     if(!lk&&!fw){
+      if(on.how){
       var mr=_spEl("div","method-pick-row");
       mr.appendChild(_spEl("span","pick-lbl","How:"));
       SPORT_METHODS.forEach(function(m){
@@ -21848,6 +22036,8 @@ function sportFightRow(promo,ev,b,bi){
         mr.appendChild(mb);
       });
       row.appendChild(mr);
+      if(on.round&&_wcFinish(meta.m))row.appendChild(_wcRoundRow("method-pick-row","pick-lbl","pick-btn","psel",_wcRounds(b),meta.r,function(n){sportRound(promo,ev,b,n);}));
+      }
       if(lockable){
         var used=_sportCardLocks(promo,ev),cr=_spEl("div","conf-row");
         var lb=_spEl("button","lock-btn"+(meta.l?" on":""),meta.l?"\u{1F512} Locked":"\u{1F513} Lock it");
@@ -21859,7 +22049,7 @@ function sportFightRow(promo,ev,b,bi){
       }
     }else if(meta.m||meta.l){
       var tg=_spEl("div","conf-row");
-      if(meta.m)tg.appendChild(_spEl("span","pick-method-sub","via "+meta.m));
+      if(meta.m)tg.appendChild(_spEl("span","pick-method-sub","via "+meta.m+(meta.r&&on.round?" in R"+meta.r:"")));
       if(meta.l&&lockable){
         var hit=fw&&nmEq(fw,pick);
         tg.appendChild(_spEl("span","lock-tag"+(fw?(hit?" hit":" miss"):""),fw?(hit?"\u{1F512} Lock hit · +"+LOCK_HIT:"\u{1F512} Lock missed · "+LOCK_MISS):"\u{1F512} Locked"));
@@ -21888,7 +22078,7 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   if(titleN)badges.appendChild(_spEl("span","badge b-title",titleN>1?titleN+" Title Fights":"Title Fight"));
   var mine=ev.bouts.filter(function(b){return _sportPicks[sportKey(promo,ev.date,b.a,b.b)];}).length;
   badges.appendChild(_spEl("span","badge b-picks",mine+"/"+ev.bouts.length+" picked"));
-  if(locksOn(ev.date)){var slk=_spEl("span","badge b-locks","\u{1F512} "+_sportCardLocks(promo,ev)+"/"+LOCKS_PER_CARD);slk.setAttribute("role","img");slk.setAttribute("aria-label",_sportCardLocks(promo,ev)+" of "+LOCKS_PER_CARD+" locks used");badges.appendChild(slk);}
+  if(_wcSport(promo,ev).lock){var slk=_spEl("span","badge b-locks","\u{1F512} "+_sportCardLocks(promo,ev)+"/"+LOCKS_PER_CARD);slk.setAttribute("role","img");slk.setAttribute("aria-label",_sportCardLocks(promo,ev)+" of "+LOCKS_PER_CARD+" locks used");badges.appendChild(slk);}
   band.appendChild(badges);
   var colBtn=_spEl("div","ev-collapse-btn"),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2.5");svg.style.cssText="width:18px;height:18px";
@@ -21963,8 +22153,8 @@ function _sportHeroPicks(promo,ev){
   fill.style.width=(total?Math.round(picked/total*100):0)+"%";bar.appendChild(fill);box.appendChild(bar);
   // Method and 🔒 beside the picks, as on the UFC hero.
   var methods=ev.bouts.filter(function(b){var k=sportKey(promo,ev.date,b.a,b.b);return _sportPicks[k]&&_sportMetaOf(k).m;}).length;
-  var meters=[["Methods",methods,total]];
-  if(locksOn(ev.date))meters.push(["Locks 🔒",Math.min(_sportCardLocks(promo,ev),LOCKS_PER_CARD),LOCKS_PER_CARD]);
+  var on=_wcSport(promo,ev),meters=on.how?[["Methods",methods,total]]:[];
+  if(on.lock)meters.push(["Locks 🔒",Math.min(_sportCardLocks(promo,ev),LOCKS_PER_CARD),LOCKS_PER_CARD]);
   meters.forEach(function(m){
     var r=_spEl("div","cd-picks-row");r.appendChild(_spEl("span",null,m[0]));r.appendChild(_spEl("span",null,m[1]+" of "+m[2]));box.appendChild(r);
     var b2=_spEl("div","cd-bar"),f2=_spEl("div","cd-bar-fill");b2.setAttribute("aria-hidden","true");
@@ -22061,7 +22251,7 @@ function spDraw(focus){
   var ev=_spEv(),bs=_spBouts(),b=bs[_sp.i=Math.min(_sp.i,bs.length-1)],g=function(id){return document.getElementById(id);};
   if(!b){closeSportPick();return;}
   if(_sp.done){_spDoneDraw(ev,bs,focus);return;}
-  var k=_spKey(b),mine=_sportPicks[k]||"",shut=sportLocked(ev,b),meta=_sportMetaOf(k),lockOn=locksOn(ev.date),fresh=_sp.shown!==k;
+  var k=_spKey(b),mine=_sportPicks[k]||"",shut=sportLocked(ev,b),meta=_sportMetaOf(k),lockOn=_wcSport(_sp.promo,ev).lock,fresh=_sp.shown!==k;
   _sp.shown=k;if(fresh)g("spMode").scrollTop=0;
   g("sp-ev").textContent=ev.name;
   var wc=g("sp-wc");wc.textContent=[_sp.i===bs.length-1?"Main Event":_sp.i===bs.length-2?"Co-Main":"",b.division].filter(Boolean).join(" · ");
@@ -22098,13 +22288,17 @@ function spDraw(focus){
 function _spExtras(ev,b,mine,meta,shut,lockOn){
   var box=document.getElementById("sp-extras"),promo=_sp.promo;box.textContent="";
   if(shut)return;
-  if(!mine){if(!sportOdds(b))box.appendChild(_spEl("p","fn-no-odds","No odds for this fight, so no underdog bonus"));return;}
+  var on=_wcSport(promo,ev);
+  if(!mine){if(on.dog&&!sportOdds(b))box.appendChild(_spEl("p","fn-no-odds","No odds for this fight, so no underdog bonus"));return;}
+  if(on.how){
   var mr=_spEl("div","fn-ex-row");mr.setAttribute("role","group");mr.setAttribute("aria-label","Method of victory");mr.appendChild(_spEl("span","fn-ex-lbl","How:"));
   SPORT_METHODS.forEach(function(m){
     var x=_spEl("button","fn-ex-btn"+(meta.m===m?" on":""),m);x.type="button";x.setAttribute("aria-pressed",meta.m===m?"true":"false");
-    x.onclick=function(){var first=!meta.m;sportMethod(promo,ev,b,m);if(first&&_sp&&_sportMetaOf(_spKey(b)).m)_spAuto(true);};mr.appendChild(x);
+    x.onclick=function(){var first=!meta.m;sportMethod(promo,ev,b,m);if(first&&_sp&&_sportMetaOf(_spKey(b)).m&&!(on.round&&_wcFinish(m)))_spAuto(true);};mr.appendChild(x);
   });
   box.appendChild(mr);
+  if(on.round&&_wcFinish(meta.m))box.appendChild(_wcRoundRow("fn-ex-row","fn-ex-lbl","fn-ex-btn","on",_wcRounds(b),meta.r,function(n){sportRound(promo,ev,b,n);if(!meta.r&&_sp)_spAuto(true);}));
+  }
   if(!lockOn)return;
   var used=_sportCardLocks(promo,ev),lr=_spEl("div","fn-ex-row"),lb=_spEl("button","fn-ex-btn fn-ex-lock"+(meta.l?" on":""),meta.l?"🔒 Locked":"🔓 Lock it");
   lb.type="button";lb.setAttribute("aria-pressed",meta.l?"true":"false");lb.onclick=function(){sportLock(promo,ev,b);};
@@ -22112,20 +22306,20 @@ function _spExtras(ev,b,mine,meta,shut,lockOn){
   box.appendChild(lr);
 }
 function _spDoneDraw(ev,bs,focus){
-  var box=document.getElementById("spDone"),lockOn=locksOn(ev.date),s={picked:0,methods:0,noMethod:0,open:0,best:0,names:[]};
+  var box=document.getElementById("spDone"),on=_wcSport(_sp.promo,ev),lockOn=on.lock,ru=scoreNow(ev.date),s={picked:0,methods:0,noMethod:0,open:0,best:0,names:[]};
   bs.forEach(function(b){
     var k=_spKey(b),p=_sportPicks[k],m=_sportMetaOf(k),shut=sportLocked(ev,b);
     if(!p){if(!shut)s.open++;return;}
-    s.picked++;if(m.m)s.methods++;else if(!shut)s.noMethod++;
+    s.picked++;if(m.m)s.methods++;else if(!shut&&on.need)s.noMethod++;
     if(m.l&&lockOn)s.names.push(shortNm(p));
-    s.best+=pickPts({pick:p,method:m.m,confidence:m.l?1:0,event_date:ev.date},{winner:p,method:m.m,odds:sportOdds(b),f1n:b.a,f2n:b.b});
+    s.best+=pickPts({pick:p,method:m.m,round:m.r,confidence:m.l?1:0,event_date:ev.date},{winner:p,method:m.m,round:m.r,odds:sportOdds(b),f1n:b.a,f2n:b.b},ru);
   });
   var all=s.picked>=bs.length,began=bs.some(_sportDecided);box.textContent="";
   if(all){var bb=bbEl();box.appendChild(bb);if(focus)setTimeout(function(){bbGo(bb);},180);}
   var h=_spEl("h2","fnd-stamp"+(all?"":" part"),all?"Card called":s.picked+" of "+bs.length+" called");h.tabIndex=-1;box.appendChild(h);
   box.appendChild(_spEl("p","fnd-ev",ev.name));
   var t=_spEl("div","fnd-tiles");
-  [[s.picked+"/"+bs.length,"Picks"],[s.methods+"/"+bs.length,"Methods"]].concat(lockOn?[[s.names.length+"/"+LOCKS_PER_CARD,"Locks"]]:[]).forEach(function(x){
+  [[s.picked+"/"+bs.length,"Picks"]].concat(on.how?[[s.methods+"/"+bs.length,"Methods"]]:[]).concat(lockOn?[[s.names.length+"/"+LOCKS_PER_CARD,"Locks"]]:[]).forEach(function(x){
     var d=_spEl("div","fnd-tile");d.appendChild(_spEl("b",null,x[0]));d.appendChild(_spEl("span",null,x[1]));t.appendChild(d);
   });
   box.appendChild(t);
@@ -22167,7 +22361,7 @@ function renderSportPicksSheet(){
   if(!ev){title.textContent="Your "+_sportName(promo)+" Picks";when.textContent="";sum.textContent="No card to pick yet.";return;}
   title.textContent=ev.name;
   when.textContent=fmtDate(ev.date)+" · "+(Date.now()<sportLockMs(ev)?"Picks close "+new Date(sportLockMs(ev)).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"Picks closed");
-  var picked=0,right=0,done=0,firstOpen=null,lockable=locksOn(ev.date);
+  var picked=0,right=0,done=0,firstOpen=null,on=_wcSport(promo,ev),lockable=on.lock;
   ev.bouts.forEach(function(b){
     var k=sportKey(promo,ev.date,b.a,b.b),mine=_sportPicks[k]||"",decided=_sportDecided(b),locked=!decided&&sportLocked(ev,b);
     if(mine)picked++;
@@ -22176,16 +22370,16 @@ function renderSportPicksSheet(){
     var left=_spEl("span","ps-left"),bout=_spEl("span","ps-bout",shortNm(b.a)+" vs "+shortNm(b.b));
     left.appendChild(_spEl("span","ps-lbl",b.label||b.division||""));left.appendChild(bout);
     var pickEl=_spEl("span","ps-pick");
-    if(mine){var meta=_sportMetaOf(k);pickEl.textContent=(meta.l&&lockable?"🔒 ":"")+shortNm(mine)+(meta.m?" · "+meta.m:"");}
+    if(mine){var meta=_sportMetaOf(k);pickEl.textContent=(meta.l&&lockable?"🔒 ":"")+shortNm(mine)+(meta.m?" · "+meta.m+(meta.r&&on.round?" R"+meta.r:""):"");}
     else if(decided||locked){pickEl.textContent="No pick";pickEl.classList.add("none");}
     else{pickEl.textContent="Pick ›";pickEl.classList.add("todo");}
     var st=_spEl("span","ps-st");
     if(decided){
       if(!b.winner)st.textContent=/draw/i.test(b.method||"")?"Draw":"No contest";
-      else if(mine){var sm=_sportMetaOf(k);done++;if(_psResult(st,{pick:mine,method:sm.m||"",confidence:sm.l?1:0,event_date:ev.date},{winner:b.winner,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b}))right++;}
+      else if(mine){var sm=_sportMetaOf(k);done++;if(_psResult(st,{pick:mine,method:sm.m||"",round:sm.r,confidence:sm.l?1:0,event_date:ev.date},{winner:b.winner,method:b.method||"",round:b.round,odds:sportOdds(b),f1n:b.a,f2n:b.b}))right++;}
       else st.textContent="Done";
     }else if(locked)st.textContent="Locked";
-    else if(mine&&!_sportMetaOf(k).m){st.textContent="+ How ›";st.classList.add("todo");}
+    else if(mine&&on.need&&!_sportMetaOf(k).m){st.textContent="+ How ›";st.classList.add("todo");}
     row.appendChild(left);row.appendChild(pickEl);row.appendChild(st);
     if(row.tagName==="BUTTON"){row.setAttribute("aria-label",(mine?"Change pick: ":"Pick: ")+bout.textContent+(st.textContent?", add how it ends":""));row.onclick=function(){closePicksSheet();openSportPick(promo,ev,b);};}
     list.appendChild(row);
@@ -22222,9 +22416,21 @@ function sportMethod(promo,ev,b,m){
   if(_pickNeedsAccount(null))return;
   if(!_sportPicks[k])return;
   var cur=_sportMetaOf(k),next=cur.m===m?"":m;
-  _sportMeta[k]={m:next,l:cur.l};_sportMetaSave();renderSportView();
+  _sportMeta[k]={m:next,l:cur.l};if(cur.r)_sportMeta[k].r=_wcFinish(next)?cur.r:0;_sportMetaSave();renderSportView();
   _sportToast(next?"Method: "+m:"Method cleared");
-  if(next&&!cur.m)_sportNextOpen(promo,ev,b);
+  if(next&&!cur.m&&!(_wcSport(promo,ev).round&&_wcFinish(next)))_sportNextOpen(promo,ev,b);
+  _sportSync(promo,ev,b,_sportPicks[k]);
+}
+// The round a finish is called for, as on a UFC card.
+function _wcRounds(b){return b.title||/main event/i.test(b.label||"")?5:3;}
+function sportRound(promo,ev,b,n){
+  if(sportLocked(ev,b)){toast("Picks are closed for this fight");return;}
+  var k=sportKey(promo,ev.date,b.a,b.b);
+  if(_pickNeedsAccount(null))return;
+  var cur=_sportMetaOf(k);if(!_sportPicks[k]||!_wcFinish(cur.m))return;
+  _sportMeta[k]={m:cur.m,l:cur.l,r:cur.r===n?0:n};_sportMetaSave();renderSportView();
+  _sportToast(cur.r===n?"Round cleared":"Round "+n);
+  if(!cur.r)_sportNextOpen(promo,ev,b);
   _sportSync(promo,ev,b,_sportPicks[k]);
 }
 function sportLock(promo,ev,b){
@@ -22234,7 +22440,7 @@ function sportLock(promo,ev,b){
   if(!_sportPicks[k]||!locksOn(ev.date))return;
   var cur=_sportMetaOf(k);
   if(!cur.l&&_sportCardLocks(promo,ev)>=LOCKS_PER_CARD){toast("Only "+LOCKS_PER_CARD+" locks per card. Unlock one first");return;}
-  _sportMeta[k]={m:cur.m,l:cur.l?0:1};_sportMetaSave();renderSportView();
+  _sportMeta[k]={m:cur.m,l:cur.l?0:1};if(cur.r)_sportMeta[k].r=cur.r;_sportMetaSave();renderSportView();
   _sportToast(cur.l?"Lock removed":"🔒 Locked: "+shortNm(_sportPicks[k])+" (+"+LOCK_HIT+" / "+LOCK_MISS+")");
   _sportSync(promo,ev,b,_sportPicks[k]);
 }
@@ -22275,6 +22481,7 @@ function _sportSync(promo,ev,b,name){
     }
     var k=sportKey(promo,ev.date,b.a,b.b),meta=_sportMetaOf(k);
     var row={user_id:USER_ID,promotion:promo,nickname:userName,event_date:ev.date,event_name:ev.name,f1:b.a,f2:b.b,pick:name,method:meta.m,confidence:meta.l?1:0,updated_at:new Date().toISOString()};
+    if(_sportMeta[k]&&_sportMeta[k].r!==undefined)row.round=meta.r||null;   // only once a round could have been called
     // A lock asks for the stored row back: the picks_cap_locks trigger clamps a
     // lock past LOCKS_PER_CARD to 0 (another device on this account may hold
     // two already), and this device must show what the board will score.
@@ -22286,7 +22493,7 @@ function _sportSync(promo,ev,b,name){
         if(wantLock)r.clone().json().then(function(rows){
           var got=Array.isArray(rows)?rows[0]:null;
           if(got&&!(got.confidence>0)&&_sportMetaOf(k).l){
-            _sportMeta[k]={m:_sportMetaOf(k).m,l:0};_sportMetaSave();renderSportView();
+            _sportMeta[k].l=0;_sportMetaSave();renderSportView();
             toast("🔒 Lock not saved: you already have "+LOCKS_PER_CARD+" locks on this card");
           }
         }).catch(function(){});
@@ -22302,7 +22509,7 @@ function _sportRestore(){
   if(!USER_ID)return Promise.resolve();
   return Promise.all(sportPromos().map(function(p){
     return _sbFetchAll("/rest/v1/picks?user_id=eq."+encodeURIComponent(USER_ID)+_picksFor(p.id)+
-      "&select=event_date,f1,f2,pick,method,confidence&order=updated_at.desc,event_date.desc,f1.asc,f2.asc").then(function(rows){
+      "&select=event_date,f1,f2,pick,method,confidence,round&order=updated_at.desc,event_date.desc,f1.asc,f2.asc").then(function(rows){
       var added=0;
       (rows||[]).forEach(function(r){
         var hit=sportBout(_sportFeed.events,p.id,r.event_date,r.f1,r.f2);if(!hit)return;
@@ -22310,7 +22517,7 @@ function _sportRestore(){
         if(_sportPicks[k]===undefined&&(nmEq(r.pick,hit.bout.a)||nmEq(r.pick,hit.bout.b))){
           _sportPicks[k]=nmEq(r.pick,hit.bout.a)?hit.bout.a:hit.bout.b;added++;
           // Its method and 🔒 come back with it, unless this device already has its own.
-          if(!Object.prototype.hasOwnProperty.call(_sportMeta,k))_sportMeta[k]={m:SPORT_METHODS.indexOf(r.method)>=0?r.method:"",l:r.confidence>0&&locksOn(hit.ev.date)?1:0};
+          if(!Object.prototype.hasOwnProperty.call(_sportMeta,k))_sportMeta[k]={m:SPORT_METHODS.indexOf(r.method)>=0?r.method:"",l:r.confidence>0&&locksOn(hit.ev.date)?1:0};if(r.round&&_sportMeta[k].r===undefined)_sportMeta[k].r=r.round;
         }
       });
       if(added){_sportSave();_sportMetaSave();renderSportView();}
@@ -22373,7 +22580,7 @@ function _sportBoardHistory(list){
       pr.appendChild(pk);
       if(p.method)pr.appendChild(_spEl("span","sport-hist-method","via "+p.method));
       if(isLockPick(p)){var lk=_spEl("span","sport-hist-lock","🔒");lk.title="Locked pick";pr.appendChild(lk);}
-      var pts=b.winner?pickPts(p,{winner:b.winner,method:b.method||"",odds:sportOdds(b),f1n:b.a,f2n:b.b}):null;
+      var pts=b.winner?pickPts(p,{winner:b.winner,method:b.method||"",round:b.round,odds:sportOdds(b),f1n:b.a,f2n:b.b},scoreNow(ev.date)):null;
       var bdg=_spEl("div","sport-hist-pts"+(pts>0?" win":pts<0?" loss":""),
         pts===null?(_sportDecided(b)?"0 pts":"⏳"):(pts>0?"+":"")+pts+" pt"+(Math.abs(pts)===1?"":"s"));
       pr.appendChild(bdg);
@@ -22395,15 +22602,17 @@ function renderSportBoard(gen){
   _sportBoardCache=null;   // until this load lands, Trash Talk has no board to roast
   gen=gen||++_lbGen;
   body.innerHTML='<div class="lb-loading">Loading picks...</div>';
-  return _sbFetchAll("/rest/v1/picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,promotion,updated_at&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc"+_picksFor(promo)).then(function(rows){
+  return _sbFetchAll("/rest/v1/picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,promotion,updated_at&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc"+_picksFor(promo)).then(function(rows){
     if(gen!==_lbGen)return null;
     var room=typeof _curRoom==="function"?_curRoom():null,inRoom=room?roomHas(room):null;
     if(inRoom)rows=(rows||[]).filter(function(r){return inRoom(r.user_id||r.nickname);});
-    var users=sportStandings(rows,_sportFeed.events,promo);
+    var rules=roomRules(room),users=sportStandings(rows,_sportFeed.events,promo,rules);
     body.innerHTML="";
     var hdr=_spEl("div","sport-board-hdr",_sportName(promo)+" standings");
-    hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"winner 1 point, right method +0.5, underdog bonus, lock ±1"));
+    if(!rules)hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"winner 1 point, right method +0.5, underdog bonus, lock ±1"));
+    else hdr.appendChild(_spEl("small",null,room.name));
     body.appendChild(hdr);
+    if(rules){var wcN=wcBoardEl(room);if(wcN)body.appendChild(wcN);}
     _sportBoardCache={promo:promo,users:[],picksOf:Object.create(null)};
     if(!users.length){
       var em=_spEl("div","lb-empty","No "+_sportName(promo)+" picks "+(room?"in this room ":"")+"yet. Make yours and you're first on the board.");
@@ -22445,7 +22654,7 @@ function renderSportBoard(gen){
       main.appendChild(nl);
       var ml=_spEl("div","lb-metaline");
       ml.appendChild(_spEl("div","lb-detail",anyResolved?u.correct+"/"+u.resolved+" correct"+
-        (u.methods?" · "+u.methods+" method"+(u.methods===1?"":"s"):"")+(u.dogPts?" · +"+u.dogPts+" underdog":"")+(u.lockPts?" · 🔒 "+(u.lockPts>0?"+":"")+u.lockPts:"")+
+        (u.methods?" · "+u.methods+" method"+(u.methods===1?"":"s"):"")+(u.rounds?" · "+u.rounds+" round"+(u.rounds===1?"":"s"):"")+(u.dogPts?" · +"+u.dogPts+" underdog":"")+(u.lockPts?" · 🔒 "+(u.lockPts>0?"+":"")+u.lockPts:"")+
         (openN?" · "+openN+" open":""):u.total+" pending"));
       main.appendChild(ml);
       r.appendChild(main);
@@ -22672,7 +22881,7 @@ function seasonFinal(s,today,events,rows){
 // One official championship per board. The Main Card filter is a standings
 // view, not a separate title. Keep this scorer shared by the Hall and reveal.
 function seasonBoardStandings(rows,room,rule,s,allRows){
-  var standings=boardStandings(rows,room?{users:room.members.slice()}:{});
+  var standings=boardStandings(rows,roomScopeOf(room));
   if(rule&&typeof roomBingoApply==="function")standings=roomBingoApply(standings,allRows,room,rule,{start:s.start,end:s.end});
   return standings;
 }
@@ -22966,7 +23175,7 @@ function seasonTvRows(rows,room,rule,evDate,me,n,today,events){
   if(!Array.isArray(rows)||!evDate||typeof boardStandings!=="function")return null;
   var s=seasonOf(evDate,seasonPlan(room));if(!s)return null;
   var sr=seasonRows(rows,s);if(!sr.length)return null;
-  var scope=function(){return room&&Array.isArray(room.members)?{users:room.members.slice()}:{};};
+  var scope=function(){return roomScopeOf(room&&Array.isArray(room.members)?room:null);};
   var score=function(rr,end){
     var st=boardStandings(rr,scope());
     if(rule&&typeof roomBingoApply==="function")st=roomBingoApply(st,rows,room,rule,{start:s.start,end:end});
@@ -23018,7 +23227,7 @@ function seasonKickoffText(season,plan,today,events){
 function lbPointParts(u){
   var f=function(n){return (n>0?"+":"\u2212")+String(Math.round(Math.abs(n)*10)/10);};
   var out=[u.correct+" of "+(u.decided||0)+" right"];
-  [[userPts({correct:0,methods:u.methods||0,fotn:0}),"method"],[u.dogPts,"underdog"],[u.lockPts,"lock"],[u.fotn,"bonus"],[u.bingoPts,"🎱"]].forEach(function(x){if(x[0])out.push(f(x[0])+" "+x[1]);});
+  [[userPts({correct:0,methods:u.methods||0,fotn:0}),"method"],[u.dogPts,"underdog"],[u.lockPts,"lock"],[(u.rounds||0)*ROUND_PTS,"round"],[u.fotn,"bonus"],[u.bingoPts,"🎱"]].forEach(function(x){if(x[0])out.push(f(x[0])+" "+x[1]);});
   return out;
 }
 // The bar over a Season board: which season, how it stands, and arrows to
@@ -23396,7 +23605,7 @@ function loadLeaderboard(isLive){
     // room's own belt: the same lineage, replayed over its members' picks.
     var _room=_curRoom();
     roomsRefreshForBoard();
-    var belt=computeBeltLineage(rows,_room?{users:_room.members}:null);
+    var belt=computeBeltLineage(rows,_room?roomScopeOf(_room):null);
     // Find the current/active event up front so "This Event" mode can scope scoring to it.
     // Keep an event's pick chips visible until ~a day after its (prelim) start, so they
     // persist through the live main event instead of vanishing the moment it begins.
@@ -23561,7 +23770,8 @@ function loadLeaderboard(isLive){
       note.textContent="Points land as fights finish. Tap any row to see their picks.";
       body.appendChild(note);
     }
-    if(_bgRuleLb){
+    var _wcN=wcBoardEl(_room);if(_wcN)body.appendChild(_wcN);
+    if(_bgRuleLb&&!_bgRuleLb.at){
       var _bgN=document.createElement("div");_bgN.className="lb-bingo-note";
       _bgN.textContent="🎱 Bingo pays on this board: "+bingoRuleText(_bgRuleLb)+(_bgRuleLb.since?" · cards from "+_shortEvDate(_bgRuleLb.since)+" on":"");
       body.appendChild(_bgN);
@@ -23707,7 +23917,7 @@ function loadLeaderboard(isLive){
         // (e.g. when winners are filled in), and stored picks keep the old order. Scoring
         // already matches both ways (see above), so the chips must too — otherwise an
         // order swap makes a real pick render as "?".
-        u.picks.forEach(function(p){if(p.evDate===nextEv.date){var entry={pick:p.pick,method:p.method};[p.f1+"|"+p.f2,p.f2+"|"+p.f1,nmKey(p.f1)+"|"+nmKey(p.f2),nmKey(p.f2)+"|"+nmKey(p.f1)].forEach(function(k){if(!nextMap[k])nextMap[k]=entry;});}});
+        u.picks.forEach(function(p){if(p.evDate===nextEv.date){var entry={pick:p.pick,method:p.method,round:p.round||0};[p.f1+"|"+p.f2,p.f2+"|"+p.f1,nmKey(p.f1)+"|"+nmKey(p.f2),nmKey(p.f2)+"|"+nmKey(p.f1)].forEach(function(k){if(!nextMap[k])nextMap[k]=entry;});}});
         nextMainFights.forEach(function(f){
           var fkey=pk(nextEv,f);
           var entry=nextMap[f.f1.n+"|"+f.f2.n]||nextMap[nmKey(f.f1.n)+"|"+nmKey(f.f2.n)];
@@ -23715,6 +23925,8 @@ function loadLeaderboard(isLive){
           // the (order-agnostic) server entry so a not-yet-reconciled order flip still renders.
           var picked=u.isMe?(preds[fkey]||(entry?entry.pick:null)):(entry?entry.pick:null);
           var chipMethod=u.isMe?(preds_method[fkey]||(entry?entry.method:"")):(entry?entry.method:"");
+          var _ru=_room?scoreNow(nextEv.date):null,chipRound=_ru&&_ru.r&&_wcFinish(chipMethod)?(u.isMe?preds_round[fkey]:0)||(entry?entry.round:0):0;
+          if(_ru&&!_ru.m&&!_ru.r)chipMethod="";   // this room doesn't count methods
           // Main-card bouts always get a chip (unpicked ones render as "?"), and a
           // prelim only earns one when it was actually picked — except under the
           // main-card scope, where a prelim chip contradicts the scores above it:
@@ -23738,7 +23950,7 @@ function loadLeaderboard(isLive){
           // only the fallback for a bout we couldn't resolve at all.
           var pickedShown=picked?(nmEq(picked,f.f1.n)?f.f1.n:nmEq(picked,f.f2.n)?f.f2.n:picked):null;
           var nameSpan=document.createElement("span");nameSpan.textContent=pickedShown?shortNm(pickedShown):"?";chip.appendChild(nameSpan);
-          if(picked&&chipMethod){var ms=document.createElement("span");ms.className="lb-pick-method";var mAbbr=chipMethod==="KO/TKO"?"KO":chipMethod;ms.textContent=mAbbr;chip.appendChild(ms);}
+          if(picked&&chipMethod){var ms=document.createElement("span");ms.className="lb-pick-method";var mAbbr=chipMethod==="KO/TKO"?"KO":chipMethod;ms.textContent=mAbbr+(chipRound?" R"+chipRound:"");chip.appendChild(ms);}
           if(!picked){chip.classList.add("lbc-none");}
           else if(f.winner){chip.classList.add(nmEq(picked,f.winner)?"lbc-win":"lbc-loss");}
           else if(voidOutcome(f)){
@@ -23808,13 +24020,13 @@ function loadLeaderboard(isLive){
           var pickDiv=document.createElement("div");pickDiv.style.cssText="font-size:13px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
           pickDiv.style.color=p.result===true?"var(--green)":p.result===false?"var(--loss)":p.outcome?"var(--muted)":"var(--text)";
           pickDiv.textContent=shortNm(p.pick);pr.appendChild(pickDiv);
-          if(p.method){var mspan=document.createElement("span");mspan.style.cssText="font-size:11px;flex-shrink:0";mspan.style.color=p.result===true&&p.methodCorrect?"var(--green)":"var(--muted)";mspan.textContent="via "+p.method;
+          if(p.method){var mspan=document.createElement("span");mspan.style.cssText="font-size:11px;flex-shrink:0";mspan.style.color=p.result===true&&p.methodCorrect?"var(--green)":"var(--muted)";mspan.textContent="via "+p.method+(p.round?" in R"+p.round:"");
             // A right winner with the wrong method: struck out, not red, which read as a loss.
             if(p.result===true&&!p.methodCorrect){mspan.style.textDecoration="line-through";mspan.title="Right winner, wrong method";}pr.appendChild(mspan);}
           var bdg=document.createElement("div");bdg.style.cssText="font-size:11px;font-weight:600;flex-shrink:0;min-width:36px;text-align:right";
           if(p.result===null&&p.outcome){bdg.textContent=p.outcome+" · 0";bdg.style.color="var(--muted)";bdg.title=p.outcome+": no winner, so the pick (and any lock) scores 0";}
           else if(p.result===null){bdg.textContent="⏳";bdg.style.color="var(--muted)";}
-          else if(p.result===true){var pPts=1+(p.methodCorrect?0.5:0)+(p.dogPts||0)+(p.lockPts||0);bdg.textContent="+"+pPts+" pt"+(pPts!==1?"s":"");bdg.style.color="var(--green)";bdg.title=[p.dogPts?"+"+p.dogPts+" underdog bonus":"",p.lockPts?"+"+p.lockPts+" lock bonus":""].filter(Boolean).join(", ");}
+          else if(p.result===true){var pPts=p.pts!==undefined?p.pts:1+(p.methodCorrect?0.5:0)+(p.dogPts||0)+(p.lockPts||0);bdg.textContent="+"+pPts+" pt"+(pPts!==1?"s":"");bdg.style.color="var(--green)";bdg.title=[p.dogPts?"+"+p.dogPts+" underdog bonus":"",p.lockPts?"+"+p.lockPts+" lock bonus":""].filter(Boolean).join(", ");}
           else if(p.lockPts){bdg.textContent=p.lockPts+" pt";bdg.style.color="var(--loss)";bdg.title="Missed lock";}
           else{bdg.textContent="0 pts";bdg.style.color="var(--muted);opacity:.5";}
           if(p.locked){var lk=document.createElement("span");lk.style.cssText="font-size:11px;flex-shrink:0";lk.textContent="🔒";lk.title="Locked pick";pr.appendChild(lk);}
@@ -25415,7 +25627,7 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="se-band" aria-hidden="true"></div>
     <div class="lb-title">Leaderboard <button class="lb-eagle" onclick="eagleCry(this)" title="Freedom" aria-label="Play eagle screech">🦅</button><button class="lb-season" onclick="seasonCry(this)" aria-label="Play the seasonal sound"></button><button class="lb-silver" onclick="silverCrack(this)" aria-label="Crack a cold one"><svg viewBox="0 0 40 64" aria-hidden="true"><defs><linearGradient id="svcanlb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d99a3"/><stop offset=".16" stop-color="#eef2f5"/><stop offset=".42" stop-color="#c3cdd6"/><stop offset=".62" stop-color="#f6f9fb"/><stop offset=".86" stop-color="#aab6c0"/><stop offset="1" stop-color="#7f8b95"/></linearGradient></defs><rect x="5" y="7" width="30" height="51" rx="5" fill="url(#svcanlb)"/><ellipse cx="20" cy="8" rx="15" ry="3.6" fill="#c9d3db"/><ellipse cx="20" cy="8" rx="11" ry="2.4" fill="#aeb9c3"/><rect x="5" y="25" width="30" height="15" fill="#0071ce"/><rect x="15" y="27.5" width="10" height="10" rx="2" fill="#fff" opacity=".92"/><rect x="5" y="43" width="30" height="4.2" fill="#c8102e"/><ellipse cx="20" cy="57.6" rx="15" ry="3.2" fill="#9aa6b0"/><rect x="9" y="9" width="3" height="47" fill="#fff" opacity=".45" rx="1.5"/></svg></button><button class="lb-noche" onclick="nocheGrito(this)" aria-label="Play the grito"><svg viewBox="0 0 200 240" aria-hidden="true"><use href="#noche-calavera"/></svg></button></div>
     <svg class="noche-papel" aria-hidden="true" preserveAspectRatio="none"><rect width="100%" height="100%" fill="url(#noche-papel-pattern)"/></svg>
-    <button class="lb-info-btn" onclick="document.getElementById('lbInfoModal').classList.toggle('open')" title="How scoring works">ℹ</button>
+    <button class="lb-info-btn" onclick="wcInfo();document.getElementById('lbInfoModal').classList.toggle('open')" title="How scoring works">ℹ</button>
     <button class="lb-info-btn" onclick="loadLeaderboard()" title="Refresh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
   </div>
   <div class="lb-actions">
@@ -25426,17 +25638,20 @@ document.addEventListener("DOMContentLoaded",function(){
   </div>
   <div class="lb-info-modal" id="lbInfoModal">
     <h3 class="lb-info-h">How points work</h3>
+    <p class="lb-info-wc" id="lbInfoWc" hidden></p>
     <div class="lb-info-row"><span>Pick the winner</span><span class="lb-info-pts">1 pt</span></div>
-    <div class="lb-info-row"><span>Right method: KO/TKO, submission or decision</span><span class="lb-info-pts">+0.5 pt</span></div>
-    <div class="lb-info-row"><span>Underdog +150 to +249</span><span class="lb-info-pts">+0.5 pt</span></div>
-    <div class="lb-info-row"><span>Underdog +250 or longer</span><span class="lb-info-pts">+1 pt</span></div>
-    <div class="lb-info-row"><span>Bonus Pick wins Fight or Performance of the Night</span><span class="lb-info-pts">+1 pt</span></div>
-    <div class="lb-info-row"><span>🔒 Lock hits</span><span class="lb-info-pts">+1 pt</span></div>
-    <div class="lb-info-row"><span>🔒 Lock misses</span><span class="lb-info-pts">−1 pt</span></div>
-    <details class="lb-info-more"><summary>Underdogs</summary><p>The bonus pays when your pick wins. The moneyline on the card sets it: the closing line once the fight is done. Under +150 scores as a normal pick, and so does a fight with no line on record.</p></details>
-    <details class="lb-info-more"><summary>Locks</summary><p>Set up to 2 per card. You can move one until that fight locks, when the fight before it ends.</p><p>A lock adds to everything else the pick earns. A cancelled fight or a no contest leaves it at 0.</p></details>
+    <div class="lb-info-row" data-wc="m"><span>Right method: KO/TKO, submission or decision</span><span class="lb-info-pts">+0.5 pt</span></div>
+    <div class="lb-info-row" data-wc="d"><span>Underdog +150 to +249</span><span class="lb-info-pts">+0.5 pt</span></div>
+    <div class="lb-info-row" data-wc="d"><span>Underdog +250 or longer</span><span class="lb-info-pts">+1 pt</span></div>
+    <div class="lb-info-row" data-wc="b"><span>Bonus Pick wins Fight or Performance of the Night</span><span class="lb-info-pts">+1 pt</span></div>
+    <div class="lb-info-row" data-wc="l"><span>🔒 Lock hits</span><span class="lb-info-pts">+1 pt</span></div>
+    <div class="lb-info-row" data-wc="l"><span>🔒 Lock misses</span><span class="lb-info-pts">−1 pt</span></div>
+    <div class="lb-info-row" data-wc="r" hidden><span>Right round for a KO or submission</span><span class="lb-info-pts">+0.5 pt</span></div>
+    <div class="lb-info-row" data-wc="bingo" hidden><span>🎱 Bingo</span><span class="lb-info-pts" id="lbInfoBingo"></span></div>
+    <details class="lb-info-more" data-wc="d"><summary>Underdogs</summary><p>The bonus pays when your pick wins. The moneyline on the card sets it: the closing line once the fight is done. Under +150 scores as a normal pick, and so does a fight with no line on record.</p></details>
+    <details class="lb-info-more" data-wc="l"><summary>Locks</summary><p>Set up to 2 per card. You can move one until that fight locks, when the fight before it ends.</p><p>A lock adds to everything else the pick earns. A cancelled fight or a no contest leaves it at 0.</p></details>
     <details class="lb-info-more"><summary>The belt</summary><p>Top scorer of each card takes it, and the champ defends it at every card. A challenger has to <b>beat</b> the champ's score: a tie keeps the belt where it is. If the champ skips a card, anyone who scores can take it.</p><p>If the champ is out of it and challengers finish level, it goes to the better <b>career accuracy</b> (the % on your row), then to whoever has made more picks. Level on both, the belt is vacated. Title History, at the bottom of the board, has every change.</p></details>
-    <details class="lb-info-more"><summary>Rooms</summary><p>Only people who share a room with you see your name, picks and record. Tap 👥 at the top of League to switch between all your friends and one room. Each room has its own belt.</p><p>Start one and share the link, or join with a code. Rooms need an email account, so you stay in them on any phone.</p></details>
+    <details class="lb-info-more"><summary>Rooms</summary><p>Only people who share a room with you see your name, picks and record. Tap 👥 at the top of League to switch between all your friends and one room. Each room has its own belt.</p><p>A room can choose what counts for points: 👥, Manage, then What counts. All friends always uses the usual scoring.</p><p>Start one and share the link, or join with a code. Rooms need an email account, so you stay in them on any phone.</p></details>
     <details class="lb-info-more"><summary>Challenges</summary><p>Tap ⚔️ on a friend's row to call them out on one fight or the whole card, for bragging rights, never money: a wheel spin, a walkout song or your own forfeit.</p><p>They settle on their own when the fights finish. No pick on that fight is a forfeit, and a tie is a push. Lose a wheel challenge and your spin waits under Challenges.</p></details>
     <details class="lb-info-more"><summary>Nudges</summary><p>Friends who haven't finished their main-card picks show under Next up. Tap a name to send them a push signed by you: 3 a day each at most.</p></details>
     <button class="ai-event-btn lb-info-bot" onclick="openBot('League')">🤖 Ask FightBot</button>
@@ -25964,10 +26179,11 @@ function pickReadAgain(all,fresh,mine,unsent){
 function wifiKeepNewer(ev,f,row){
   var k=pk(ev,f);
   pickUnsentDrop(k);
-  if(!row){_baseDel(k);delete preds[k];delete preds_method[k];delete preds_conf[k];pickSentNote(k,"clear");return true;}
+  if(!row){_baseDel(k);delete preds[k];delete preds_method[k];delete preds_conf[k];delete preds_round[k];pickSentNote(k,"clear");return true;}
   var side=nmEq(f.f1.n,row.pick)?f.f1.n:nmEq(f.f2.n,row.pick)?f.f2.n:null;
   if(!side)return false;
   preds[k]=side;preds_method[k]=row.method||"";preds_conf[k]=row.confidence||0;
+  if(row.round)preds_round[k]=row.round;else delete preds_round[k];
   if(row.updated_at)_baseSet(k,row.updated_at);
   pickSentNote(k,"clear");
   return true;

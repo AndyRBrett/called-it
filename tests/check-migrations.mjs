@@ -62,7 +62,7 @@ check("…and leaves every policy as the later migrations set it", (await snapsh
 // 3. The rebuilt core tables match production.
 const EXPECTED = {
   columns: {
-    picks: "id bigint!,created_at timestamp with time zone!,user_id text,nickname text,event_date text,event_name text,f1 text,f2 text,pick text,method text!,confidence integer!,updated_at timestamp with time zone,bonus_pick text,promotion text!",
+    picks: "id bigint!,created_at timestamp with time zone!,user_id text,nickname text,event_date text,event_name text,f1 text,f2 text,pick text,method text!,confidence integer!,updated_at timestamp with time zone,bonus_pick text,promotion text!,round smallint",
     push_subs: "user_id text!,nickname text,endpoint text,p256dh text,auth text,live_results boolean!",
     notif_log: "event_date text!,type text!,sent_at timestamp with time zone",
   },
@@ -71,6 +71,7 @@ const EXPECTED = {
     "picks.nickname_length CHECK ((char_length(nickname) <= 20))",
     "picks.picks_pkey PRIMARY KEY (id)",
     "picks.picks_promotion_format CHECK ((promotion ~ '^[a-z0-9-]{2,20}$'::text))",
+    "picks.picks_round_range CHECK (((round >= 1) AND (round <= 5)))",
     "picks.picks_text_length CHECK (((char_length(user_id) <= 128) AND (char_length(event_date) <= 10) AND (char_length(event_name) <= 200) AND (char_length(f1) <= 80) AND (char_length(f2) <= 80) AND (char_length(pick) <= 80) AND (char_length(method) <= 40) AND (char_length(bonus_pick) <= 80)))",
     "picks.picks_user_fight_unique UNIQUE (user_id, event_date, f1, f2)",
     "push_subs.push_subs_pkey PRIMARY KEY (user_id)",

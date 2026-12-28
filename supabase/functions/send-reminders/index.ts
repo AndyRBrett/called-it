@@ -149,18 +149,28 @@ const nightTxt = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\
 const nth = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
 // `k` is the bundled kernel over data.js; `rows` everyone's picks on the card.
 // null while the card still has a result to come.
-export function nightNotes(k: any, date: string, rows: any[], rooms: { id: string; name: string }[],
+export function nightNotes(k: any, date: string, rows: any[], rooms: { id: string; name: string; scoring?: unknown }[],
   members: { room_id: string; user_id: string }[], mus: { room_id: string; user_a: string; user_b: string | null }[]):
   { uid: string; title: string; body: string }[] | null {
   if (!k._eventFinished(date)) return null;
   const board: any[] = k.boardStandings(rows, { date }).filter((u: any) => u.user_id && u.decided > 0);
-  const by = new Map(board.map((u) => [u.user_id, u]));
-  return board.map((u) => {
-    const pts = k.userPts(u);
+  const all = new Map(board.map((u) => [u.user_id, u]));
+  // A room that scores its own way (0052) is told by its own numbers.
+  const inRoom = new Map<string, Map<string, any>>();
+  const boardOf = (r: any): Map<string, any> => {
+    if (!r || !k.roomRules(r)) return all;
+    if (!inRoom.has(r.id)) {
+      const users = members.filter((m) => m.room_id === r.id).map((m) => m.user_id);
+      inRoom.set(r.id, new Map(k.boardStandings(rows, k.roomScopeOf({ ...r, members: users }, { date })).filter((u: any) => u.user_id && u.decided > 0).map((u: any) => [u.user_id, u])));
+    }
+    return inRoom.get(r.id)!;
+  };
+  return board.map((usual) => {
     // The room they had most company in that night, if any.
-    const mine = members.filter((m) => m.user_id === u.user_id)
-      .map((m) => ({ room: rooms.find((r) => r.id === m.room_id), in: members.filter((x) => x.room_id === m.room_id && by.has(x.user_id)).map((x) => by.get(x.user_id)) }))
+    const mine = members.filter((m) => m.user_id === usual.user_id)
+      .map((m) => { const room = rooms.find((r) => r.id === m.room_id), by = boardOf(room); return { room, in: members.filter((x) => x.room_id === m.room_id && by.has(x.user_id)).map((x) => by.get(x.user_id)) }; })
       .filter((x) => x.room && x.in.length > 1).sort((a, b) => b.in.length - a.in.length || (a.room!.id < b.room!.id ? -1 : 1))[0];
+    const by = boardOf(mine?.room), u = by.get(usual.user_id) ?? usual, pts = k.userPts(u);
     const say: string[] = [];
     if (mine) {
       const place = 1 + mine.in.filter((x) => k.userPts(x) > pts).length, level = mine.in.filter((x) => k.userPts(x) === pts).length > 1;
@@ -877,8 +887,8 @@ Deno.serve(async (req) => {
         const k = bundledKernel({ EVENTS: dj.EVENTS || [], RESULTS_ARCHIVE: dj.RESULTS_ARCHIVE || {}, FIGHTER_ALIASES: dj.FIGHTER_ALIASES || {} });
         const [rows, rooms, members, mus] = await Promise.all([
           // picks-read: paged by `all` above.
-          all(`picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,bonus_pick,promotion&event_date=eq.${d}&promotion=eq.ufc&order=id`),
-          all("rooms?select=id,name&order=id"),
+          all(`picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,bonus_pick,promotion&event_date=eq.${d}&promotion=eq.ufc&order=id`),
+          all("rooms?select=id,name,scoring&order=id"),
           all("room_members?select=room_id,user_id&order=room_id,user_id"),
           all(`room_matchups?select=room_id,user_a,user_b&event_date=eq.${d}&order=room_id,user_a`).catch(() => []),
         ]);

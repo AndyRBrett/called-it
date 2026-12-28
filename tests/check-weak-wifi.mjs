@@ -186,7 +186,7 @@ check("the localStorage preview turns it on for one phone", ctx._wifiOn() === tr
       localStorage: { getItem: (k) => (preview && k === "ufc_wifi_preview" ? "1" : store[k] || null), setItem: (k, v) => { store[k] = v; } },
       navigator: { onLine }, window: { addEventListener() {} }, document: { visibilityState: "visible", addEventListener() {} },
       setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; },
-      toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: { ...mine }, preds_method: {}, preds_conf: {},
+      toast: (m) => toasts.push(m), userName: "🥊 Ann", EVENTS: [ev], preds: { ...mine }, preds_method: {}, preds_conf: {}, preds_round: {},
       fightLocked: (e, f) => f.f1.n === "C",
       _serverLocksAt: 5, render() {}, save() {}, saveMethod() {}, saveConf() {},
       _loadServerLocks: () => { locksAsked.push(c0Locks()); return Promise.resolve(); },
@@ -282,7 +282,7 @@ check("the app-start sync reads the account's stored picks first and sends only 
 check("the method repair doesn't put a pick back over a different stored one", /if\(row&&row\.pick&&!nmEq\(row\.pick,preds\[key\]\)&&!pickUnsent\(key\)\)return;/.test(fn("_reconcileMyMethods")));
 check("removing a pick here forgets its stored stamp", /function deleteSbPick\(ev,fight\)\{\n {2}if\(typeof pickForget==="function"\)pickForget\(pk\(ev,fight\)\);/.test(html));
 check("the stored-picks read is this account's own rows, with their stamps", /user_id=eq\."\+encodeURIComponent\(USER_ID\)/.test(fn("fetchMyPickRows")) && /updated_at/.test(fn("fetchMyPickRows")));
-check("the account restore records the stored stamps (newest first wins)", /select=event_date,f1,f2,pick,method,confidence,bonus_pick,updated_at/.test(fn("_restoreMyPicks")) && (fn("_restoreMyPicks").match(/pickBaseSeen\([a-z]+,p\.updated_at,true\)/g) || []).length === 2);
+check("the account restore records the stored stamps (newest first wins)", /select=event_date,f1,f2,pick,method,confidence,round,bonus_pick,updated_at/.test(fn("_restoreMyPicks")) && (fn("_restoreMyPicks").match(/pickBaseSeen\([a-z]+,p\.updated_at,true\)/g) || []).length === 2);
 check("the online and screen-return handlers keep the pending flag until a clean run",
   /addEventListener\('online',function\(\)\{if\(_wifiWasOffline\)wifiResync\(Date\.now\(\)\);\}\)/.test(block("weak-wifi")) &&
   (listeners.online || []).length === 1 && (listeners.offline || []).length === 1 && (listeners["doc:visibilitychange"] || []).length === 1);
@@ -359,7 +359,7 @@ check("the picks database connection is opened early (preconnect, in the CSP)",
     SUPABASE_URL:"https://test.invalid", PICKS_UFC:"", _authReady:Promise.resolve(),
     _accountToken:()=>Promise.resolve(), _sbHeaders:()=>({}), _rtBroadcast(){},
     _triggerPush(){pushes++;}, daysOut:()=>1, splitNick:()=>({name:"Tester"}),
-    preds:{}, preds_method:{}, preds_conf:{},preds_fotn:{},
+    preds:{}, preds_method:{}, preds_conf:{}, preds_round:{},preds_fotn:{},
     _cpDelta(){},checkName:f=>f(),fightLocked:()=>false,
     _myPickKey:(e,f)=>c.preds[c.pk(e,f)]?c.pk(e,f):"",
     fetch:(_,opt)=>{
