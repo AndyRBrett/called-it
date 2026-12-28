@@ -16599,9 +16599,11 @@ function _mmWho(names,id){
 // The home strip's line and the live view's: who you face on this card. null
 // when you aren't in its draw.
 function mmBrief(room,ev,picks,names){
-  var rows=mmRowsFor(room);if(!rows||!rows.length||!ev||!picks||!picks.length)return null;   // names come with the picks
+  var rows=mmRowsFor(room);if(!rows||!rows.length||!ev)return null;
   var cards=mmCards(rows,picks,room.members,roomRules(room)),card=cards.filter(function(c){return c.date===ev.date;})[0],m=mmMine(card,USER_ID);
-  if(!m)return null;
+  // Not until their name is in (it comes with the picks, or with who has picked
+  // this card): it read "You vs. New here" for a moment on every open.
+  if(!m||(m.foe&&!names[m.foe]))return null;
   var nm=_mmWho(names,m.foe).name;
   return {m:m,state:card.state,name:nm,say:mmSay(m,mmSeries(cards,USER_ID,m.foe),nm,card.state)};
 }
