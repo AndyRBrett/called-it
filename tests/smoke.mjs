@@ -301,15 +301,15 @@ async function main() {
         f.winner = "Ann One"; f.state = "post"; w.fnRenderRoomLead(f);
         const resolved = panel.hidden && !panel.textContent;
         f.winner = ""; f.state = "pre"; w.fnRenderRoomLead(f);
-        button.click();
-        const off = panel.hidden && !panel.textContent;
+        button.click();   // the phone's live view says it too: leaving TV mode keeps it
+        const off = !panel.hidden && !!panel.textContent;
         return { before, after, tied, method, resolved, off };
       } finally {
         w.tvToggle(false); mode.requestFullscreen = full; w._curRoom = keep.room; w._picksRevealed = keep.reveal;
         w._lbRows = keep.rows; w.fnEv = keep.ev; w.fnFights = keep.fights; w.fnIdx = keep.idx;
       }
     });
-    assert("TV Room Lead Watch honors reveal, room scope, ties, methods, and removal after results or exit (" + JSON.stringify(leadWatch) + ")",
+    assert("TV Room Lead Watch honors reveal, room scope, ties, methods, and removal after results; the phone shows it too (" + JSON.stringify(leadWatch) + ")",
       Object.values(leadWatch).every(Boolean));
     // The header title sits between the avatar and the search button: in every
     // theme, at a 375px phone, it must fit between them. Silver's script title

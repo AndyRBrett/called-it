@@ -130,11 +130,11 @@ try {
     const keep = [EVENTS, openFighter, myFighterLedger, stOf], went = [], soon = new Date(Date.now() + 9 * DAY_MS).toISOString().slice(0, 10), F = (n) => ({ n, r: "1-0" });
     EVENTS = [{ date: soon, name: "Next Card", fights: [{ f1: F("Ana Cruz"), f2: F("Eve Park"), state: "pre" }] }]; openFighter = (f) => went.push(f.n); stOf = (f) => (f.n === "No Page" ? null : {});
     myFighterLedger = () => ({ picks: 6, lucky: null, bane: null, top: [{ name: "Ana Cruz", picks: 3, wins: 3, losses: 0 }, { name: "No Page", picks: 2, wins: 0, losses: 2 }] });
-    const h = { cards: [], played: 2, correct: 21, total: 30, acc: 70, wins: 0, podiums: 1, avgFinish: 2, parts: {}, pts: 0, best: null }; renderMyCards(h);
+    const h = { cards: [{ date: "2026-01-01", evName: "Night", picks: 8, final: true, total: 10, correct: 8, dogs: 0, methods: 0, locksHit: 0, of: 1, rank: 1, resolved: [], pts: 8 }], played: 2, correct: 21, total: 30, acc: 70, wins: 0, podiums: 1, avgFinish: 2, parts: {}, pts: 0, best: null }; renderMyCards(h);
     const b = document.getElementById("mc-body"), rows = [...b.querySelectorAll(".mcf-row")], out = { next: b.querySelector(".mc-next").textContent, rows: rows.map((r) => r.tagName + ":" + r.textContent) };
-    rows[0].click(); renderMyCards({ ...h, correct: 6000 }); out.top = !!b.querySelector(".mc-next"); out.went = went.join(); b.textContent = ""; [EVENTS, openFighter, myFighterLedger, stOf] = keep; return out;
+    rows[0].click(); renderMyCards({ ...h, correct: 6000 }); out.shelf = b.querySelectorAll(".tr-b").length; b.querySelector('[data-k="perfect"]').click(); out.tap = b.querySelector(".mc-next").textContent; out.went = went.join(); b.textContent = ""; [EVENTS, openFighter, myFighterLedger, stOf] = keep; return out;
   });
-  check("My Cards shows the next round number, and a fighter you back says when they're next and opens their page", mine.next === "25 right picks4 to go" && /^BUTTON:Ana CruzNext: .+ vs\. Park3-0$/.test(mine.rows[0]) && /^DIV:No Page0-2$/.test(mine.rows[1]) && mine.went === "Ana Cruz" && !mine.top, JSON.stringify(mine));
+  check("My Cards opens on the trophy you are nearest to, and a fighter you back says when they're next and opens their page", mine.next === "🎯 Right calls8 right picks. 2 more for bronze" && mine.shelf === 8 && mine.tap === "💎 Perfect card0 perfect cards. 1 more for bronze" && /^BUTTON:Ana CruzNext: .+ vs\. Park3-0$/.test(mine.rows[0]) && /^DIV:No Page0-2$/.test(mine.rows[1]) && mine.went === "Ana Cruz", JSON.stringify(mine));
   // Sections come and go: a new or signed-out player has no room, no activity
   // and no My Picks, and the gaps have to hold without them.
   const bare = await page.evaluate(() => {
