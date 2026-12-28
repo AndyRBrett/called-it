@@ -1,5 +1,5 @@
 {
- "last_fetch": "2026-12-27T20:22:57Z",
+ "last_fetch": "2026-12-28T13:44:42Z",
  "publish": true,
  "events": 1,
  "report": [
@@ -7,30 +7,12 @@
    "promotion": "rizin",
    "event": "Super Rizin 6",
    "date": "2026-12-31",
-   "bouts": 19,
+   "bouts": 18,
    "source": "year page",
-   "main_event": "Luiz Gustavo vs Mikuru Asakura"
+   "main_event": "Razhabali Shaydullaev vs Kyoma Akimoto"
   }
  ],
  "fighters": {
-  "Mikuru Asakura": {
-   "rec": "20-6",
-   "form": [
-    {
-     "r": "W",
-     "m": "KO"
-    },
-    {
-     "r": "L",
-     "m": "TKO"
-    },
-    {
-     "r": "W",
-     "m": "Dec"
-    }
-   ],
-   "at": "2026-12-27T20:22:57Z"
-  },
   "Razhabali Shaydullaev": {
    "rec": "20-0",
    "form": [
