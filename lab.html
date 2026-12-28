@@ -69,7 +69,7 @@ main{max-width:880px;margin:0 auto;padding:16px 16px 64px}
 .dm-fin{font-weight:800;color:var(--red)}
 .dm-result{margin-top:14px;font:400 24px/1.2 'Bebas Neue',Impact,sans-serif;animation:dm-in .4s ease both}
 @keyframes dm-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.dm-line,.dm-result{animation:none}}
+@media (prefers-reduced-motion:reduce){.dm-line,.dm-result,.cup-f,.cup-s,.cup-win{animation:none}}
 /* Big screen covers the page by itself: an iPhone's browser has no full screen
    for a page, so there the button only made the words larger inside the card. */
 .dm-tv{overflow:hidden}
@@ -249,22 +249,39 @@ details[open]>summary{margin-bottom:10px}
 .mini .fc-trait .bar{grid-column:3;grid-row:1}.mini .fc-trait .rt{grid-column:4;grid-row:1;font-size:20px;min-width:0}
 .mini .fc-form{margin-top:10px}
 .fc-actions.three{grid-template-columns:1fr 1fr 1fr}.fc-actions.three button{padding:0 6px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--card2);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{min-height:40px;border:0;border-radius:9px;background:none;color:var(--muted2,var(--muted));font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .est{display:flex;justify-content:space-between;gap:12px;font-weight:700}.est span:last-child{text-align:right}
 .est b{display:block;font:400 30px/1 'Bebas Neue',Impact,sans-serif}
 .playrow{display:flex;gap:8px;margin-top:14px}.playrow .dm-btn{flex:1}.playrow select.mu-sel{flex:0 0 116px;width:116px;min-width:0}
+a.dm-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 .card>.dm-pick:first-of-type{margin-top:0}
 .tiles.three{grid-template-columns:repeat(3,1fr)}.tiles.three .tile{padding:12px 10px}.tiles.three .tile:last-child:nth-child(odd){grid-column:auto}
 .cmp.tight{table-layout:fixed}.cmp.tight td,.cmp.tight th{padding:6px 2px}.cmp.tight th:nth-child(2){width:50%}.cmp.tight .wlchips{flex-wrap:nowrap;gap:2px}.cmp.tight .wlchips i{width:15px;padding:0}
 .study{width:100%;background:none;border:0;border-top:1px solid var(--border);color:inherit;font:inherit;text-align:left;display:flex;gap:10px;align-items:center;padding:9px 0;min-height:52px;cursor:pointer}
 .study:first-of-type{border-top:0}.study .go{color:var(--muted);font-size:20px;line-height:1}
-.mv{display:grid;grid-template-columns:minmax(0,1fr) 60px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.mv{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 60px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
 .mv:first-child{padding-top:0;border-top:0}.mv:last-child{padding-bottom:0}
 .mv .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.mv .r strong{font-size:14px}
 .mv .spark{height:30px}.mv .tag{color:var(--gold)}
 .dm-btn.more{margin-top:12px}
+/* The tournament: seven fights, two big buttons each. */
+.cup-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cup-hd h2{margin:0}.cup-hd .muted{white-space:nowrap}
+.cup-r{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 6px}
+.cup-f{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px;animation:dm-in .3s ease both}
+.cup-f button,.cup-s{min-height:50px;min-width:0;border:1px solid var(--border2);border-radius:10px;background:var(--card2);color:var(--text);font:600 14px/1.2 Inter,system-ui,sans-serif;padding:6px 8px;cursor:pointer}
+.cup-f button small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:var(--muted2,var(--muted))}
+.cup-f button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:var(--on-accent,#fff)}
+.cup-f button[aria-pressed="true"] small{color:inherit}
+.cup-s{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:8px 12px;cursor:default;animation:dm-in .35s ease both}
+.cup-s i{font-style:normal;font-weight:800;flex:none;width:16px;color:var(--loss,#d65a68)}.cup-s.hit i{color:var(--green)}
+.cup-s div{min-width:0}.cup-s small{display:block;margin-top:2px;font-weight:500;font-size:12.5px;color:var(--muted2,var(--muted))}
+.cup-win{text-align:center;padding:18px 0 4px;animation:dm-in .5s ease both}
+.cup-win b{display:block;font:400 38px/1 'Bebas Neue',Impact,sans-serif}
+.cup-win p{margin:8px 0 0}
+.cup-go{width:100%;margin-top:12px}
 .mu-sel{width:100%;font-size:16px}
 .tk{padding:11px 0;border-top:1px solid var(--border)}.tk:first-child{padding-top:0;border-top:0}.tk:last-child{padding-bottom:0}.tk .small{margin-top:3px}
 .cmpb{flex:none;align-self:center;min-height:36px;background:var(--card2);border:1px solid var(--border2);border-radius:999px;color:var(--text);font:600 13px Inter,system-ui,sans-serif;padding:0 12px;cursor:pointer}
@@ -1118,7 +1135,7 @@ function viewMarket(root){
     var hist=L.odds.lookup(m.event.date,c[0].name,c[1].name);
     var o=side===0?m.open.a:m.open.b,n=side===0?m.current.a:m.current.b;
     var tag=m.steam?"Fast move":m.dogGaining?"Underdog rising":"";
-    return h("div",{class:"mv"},
+    return h("button",{class:"mv",type:"button",onclick:function(){toMatchup(m.bout);},"aria-label":c[side].name+" vs "+c[1-side].name+": "+chance(m.open,side)+" to "+chance(m.current,side)+". Compare them"},
       h("div",{style:"min-width:0"},h("strong",{text:c[side].name}),h("div",{class:"muted small",text:"vs "+c[1-side].name+", "+new Date(m.event.date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}).replace(" ","\u00a0")}),tag?h("div",{class:"small tag",text:tag}):null),
       (hist&&spark(hist.series,side,c[side].name))||h("span"),
       h("div",{class:"r"},h("strong",{text:chance(m.open,side)+" → "+chance(m.current,side)}),h("div",{class:"muted small",text:FL.fmtOdds(o)+" → "+FL.fmtOdds(n)})));
@@ -1171,6 +1188,28 @@ function viewMarket(root){
 }
 
 function toMatchup(b){L.mode="";L.pair=b.competitors[0].name+"\n"+b.competitors[1].name;setTab("matchup");}
+// From a fight you've just read about to its pick, in one tap. The app opens on it
+// (#pick in index.html) and does all the deciding: this page still writes nothing.
+function pickHref(a,b){return "./#pick="+encodeURIComponent(a)+"~"+encodeURIComponent(b);}
+// Who you have in it: this phone's own picks first, they're the newest.
+function pickOf(a,b,date){
+  var has=function(r){return r.event_date===date&&((r.f1===a&&r.f2===b)||(r.f1===b&&r.f2===a));};
+  var r=localRows().filter(has)[0]||L.rows.filter(function(x){return x.user_id===L.me&&has(x);}).pop();
+  return r?r.pick:"";
+}
+// The date of the card these two are still to fight on, or "": a rematch's first
+// meeting is somebody else's pick.
+function pickDate(a,b){
+  var at=L.engine.upcoming(new Date(),"ufc").filter(function(e){return e.bouts.some(function(x){var c=x.competitors;
+    return x.state==="pre"&&!x.result&&c&&((c[0].name===a&&c[1].name===b)||(c[0].name===b&&c[1].name===a));});})[0];
+  return at?at.date:"";
+}
+// In the app's Compare sheet this page is a frame: the app behind it does the picking.
+function pickGo(e){
+  if(!L.sheet)return;
+  e.preventDefault();var to=this.getAttribute("href").slice(2);
+  try{var app=parent;app.closeCmp();app._pickLink(to);}catch(x){try{top.location.href=this.href;}catch(_){}}
+}
 function studyRow(ico,b,lines){
   return h("button",{class:"study",type:"button",onclick:function(){toMatchup(b);},"aria-label":"Compare "+vsName(b.competitors)+". "+lines},h("span",{class:"ico",text:ico,"aria-hidden":"true"}),
     h("span",{style:"flex:1;min-width:0"},h("strong",{text:vsName(b.competitors)}),h("div",{class:"muted small",text:lines})),h("span",{class:"go",text:"›","aria-hidden":"true"}));
@@ -1186,7 +1225,7 @@ function viewWeek(root){
   var ul=h("ul",{class:"list"});
   b.items.forEach(function(i){if(L.picksLate&&i.icon==="🎯")return;ul.appendChild(h("li",null,h("span",{class:"ico",text:i.icon}),h("span",{text:i.text})));});
   root.appendChild(card(ev.name,h("div",{class:"sub",text:when+" · "+fmtDate(ev.date)+(ev.location?" · "+ev.location:"")}),ul,
-    !L.picksLate&&b.picked<ev.bouts.length?h("a",{class:"act",style:"margin-top:12px",href:"./",text:b.picked?"Finish your picks":"Make your picks"}):null));
+    !L.picksLate&&b.picked<ev.bouts.length?h("a",{class:"act",style:"margin-top:12px",href:"./#pick",text:b.picked?"Finish your picks":"Make your picks"}):null));
   // One short list: where the model and the odds disagree most, then what the
   // fighters' own numbers say. Each row opens the two in Matchup.
   var rows=[],had={};
@@ -1213,10 +1252,10 @@ function viewWeek(root){
 // Two ways in: a fight on an upcoming card, or any two fighters at all. They
 // were two tabs that each led to the other.
 function viewMatchup(root){
-  var any=L.mode==="any";
+  var mode=L.mode==="any"||L.mode==="cup"?L.mode:"";
   function b(on,txt,mode){return h("button",{type:"button","aria-pressed":String(on),text:txt,onclick:function(){if(on)return;L.mode=mode;render();}});}
-  root.appendChild(h("div",{class:"seg",role:"group","aria-label":"Which fighters"},b(!any,"Upcoming fights",""),b(any,"Dream match","any")));
-  (any?viewDream:viewBout)(root);
+  root.appendChild(h("div",{class:"seg",role:"group","aria-label":"Which fighters"},b(!mode,"Upcoming",""),b(mode==="any","Dream match","any"),b(mode==="cup","Tournament","cup")));
+  (mode==="cup"?viewCup:mode?viewDream:viewBout)(root);
 }
 function resolveName(v){v=String(v||"").trim();if(FIGHTER_STATS[v])return v;var hit=Object.keys(FIGHTER_STATS).filter(function(n){return L.kernel.nmEq(n,v);})[0];return hit||v;}
 // How the model has done on fights it could be tested on fairly: both
@@ -1228,12 +1267,13 @@ function track(){
   var hit=Math.round(x.n*x.pct/100),fav=x.vsMarket.n?Math.round(x.vsMarket.n*x.vsMarket.market/100):null;
   return "The model has called "+hit+" of the "+x.n+" fights it could be fairly tested on"+(fav!==null&&x.vsMarket.n===x.n?"; the betting favorite won "+fav+" of them.":".")+(x.n<30?" That's too few to judge it by.":"");
 }
-function matchupOf(a,b){return FL.matchup(resolveName(a),resolveName(b),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});}
+function matchupOf(a,b){return FL.matchup(resolveName(a),resolveName(b),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,events:EVENTS,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});}
 function tapeTable(m){
+  var said=function(v){return String(v).replace(/^(\d+-\d+)-0$/,"$1");};   // a record's draws only when there are some
   var t=h("table",{class:"cmp tight"},h("tr",null,h("th",{text:m.a}),h("th"),h("th",{text:m.b})));
-  m.rows.forEach(function(r){t.appendChild(h("tr",null,h("td",{class:r.edge===1?"edge good":"",text:String(r.a)}),h("td",{class:"lbl"},r.label,r.bar?tapeBar(r.a,r.b):null),h("td",{class:r.edge===2?"edge good":"",text:String(r.b)})));});
+  m.rows.forEach(function(r){t.appendChild(h("tr",null,h("td",{class:r.edge===1?"edge good":"",text:said(r.a)}),h("td",{class:"lbl"},r.label,r.bar?tapeBar(r.a,r.b):null),h("td",{class:r.edge===2?"edge good":"",text:said(r.b)})));});
   var chips=function(f){return f?h("span",{class:"wlchips"},f.split("").map(function(x){return h("i",{class:x,text:x});})):"—";};
-  t.appendChild(h("tr",null,h("td",{class:"frm"},chips(m.formA)),h("td",{class:"lbl",text:"Last fights, newest first"}),h("td",{class:"frm"},chips(m.formB))));
+  t.appendChild(h("tr",null,h("td",{class:"frm"},chips(m.formA)),h("td",{class:"lbl",text:"Last fights"}),h("td",{class:"frm"},chips(m.formB))));
   return t;
 }
 var TAPE_NOTE="Green marks the better number. Knockouts and submissions count UFC wins only.";
@@ -1269,14 +1309,16 @@ function viewBout(root){
     if(!pair[0]||!pair[1])return;
     var m=matchupOf(pair[0],pair[1]);
     if(m.missing){out.appendChild(card(null,h("div",{class:"empty",text:"No numbers yet for "+m.missing.join(" or ")+". They show up closer to the card."})));return;}
-    var play=h("button",{type:"button",class:"dm-btn ghost",text:"🥊 Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};L.mode="any";L.autoplay=true;render();window.scrollTo(0,0);}});
+    var play=h("button",{type:"button",class:"dm-btn ghost",text:"Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};L.mode="any";L.autoplay=true;render();window.scrollTo(0,0);}});
+    var can=pickDate(m.a,m.b),have=can?pickOf(m.a,m.b,can):"";
+    var pick=can?h("a",{class:"dm-btn"+(have?" ghost":""),href:pickHref(m.a,m.b),onclick:pickGo,text:have?"Change your pick":"Pick this fight"}):null;
     if(m.model){
       var p1=Math.round(m.model.p1*100);
       out.appendChild(card(null,
         h("div",{class:"est"},h("span",null,h("b",{text:p1+"%"}),m.a),h("span",null,h("b",{text:(100-p1)+"%"}),m.b)),
         h("div",{class:"bar",style:"margin:8px 0 0","aria-hidden":"true"},h("i",{style:"width:"+p1+"%;background:var(--red)"}),h("i",{style:"flex:1;background:var(--muted)"})),
-        h("p",{class:"muted small",text:"The app's own estimate, not a tip."}),h("div",{class:"playrow"},play)));
-    }else out.appendChild(h("div",{class:"playrow",style:"margin:0 0 14px"},play));
+        h("p",{class:"muted small",text:"The app's own estimate, not a tip."+(have?" You have "+have+".":"")}),h("div",{class:"playrow"},play,pick)));
+    }else out.appendChild(h("div",{class:"playrow",style:"margin:0 0 14px"},play,pick));
     out.appendChild(card("Tale of the tape",tapeTable(m)));
     if(m.notes.length){var nu=h("ul",{class:"list"});m.notes.forEach(function(n){nu.appendChild(h("li",null,h("span",{class:"ico",text:"•"}),h("span",{text:n})));});out.appendChild(acc("What stands out",m.notes[0],nu));}
     // Their earlier UFC odds; the fight on screen has its own line on the card.
@@ -1371,6 +1413,111 @@ function viewDream(root){
   if(L.autoplay){L.autoplay=false;play(false);}
 }
 
+// cup:start
+// The tournament: eight fighters, one bracket, seven calls. The day's bracket and
+// its results are the same for everyone (FL.tournament, seeded by the date), so
+// friends can compare; a new weight class comes up at midnight on this phone's
+// clock. It is kept on this phone only: nothing is sent, and it touches no points.
+// The bracket and its results are saved as they were played, so a rankings or
+// stats update halfway through the day changes nothing.
+var CUP_KEY="ufc_tourney",CUP_ROUNDS=[["Quarterfinals",0,4],["Semifinals",4,6],["The final",6,7]];
+function cupDay(at){var d=new Date(at==null?Date.now():at);return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);}
+function cupCtx(){return {stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,events:EVENTS,kernel:L.kernel};}
+function cupLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(CUP_KEY)||"null");}catch(e){}return d&&typeof d==="object"&&Array.isArray(d.bracket)&&d.bracket.length===8&&Array.isArray(d.calls)?d:null;}
+function cupKeep(c){if(c.free)return;try{localStorage.setItem(CUP_KEY,JSON.stringify(c));}catch(e){}}
+function cupToday(){
+  var day=cupDay(),was=cupLoad();if(was&&was.day===day)return was;
+  var t=FL.tournament(day,cupCtx());if(!t)return null;
+  // A day missed ends the run of days; the best score stays.
+  return {day:day,name:t.name,bracket:t.bracket,calls:[],res:null,seed:_artHash("cup"+day),run:was&&was.res&&was.day===day-1?was.run||0:0,best:(was&&was.best)||0};
+}
+// The two in fight i: the bracket for the first round, your own calls after that.
+function cupPair(c,i){return i<4?[c.bracket[2*i],c.bracket[2*i+1]]:i<6?[c.calls[2*(i-4)],c.calls[2*(i-4)+1]]:[c.calls[4],c.calls[5]];}
+function cupCall(c,i,n){
+  c.calls[i]=n;
+  // A changed call takes the fighter it dropped out of the rounds after it.
+  for(var k=4;k<7;k++)if(c.calls[k]&&cupPair(c,k).indexOf(c.calls[k])<0)c.calls[k]=null;
+  cupKeep(c);
+}
+function cupReady(c){for(var i=0;i<7;i++)if(!c.calls[i])return false;return true;}
+function cupPlay(c){
+  c.res=FL.runTournament(c.bracket,c.seed,cupCtx()).map(function(m){
+    var end=m.log[m.log.length-1].lines;
+    return {w:m.winner,l:m.loser,how:m.time?m.method+", round "+m.round:/Split/.test(m.method)?"split decision":"decision",line:m.time?end[end.length-1]:""};});
+  c.score=c.res.filter(function(r,i){return r.w===c.calls[i];}).length;
+  if(!c.free){c.run=(c.run||0)+1;c.best=Math.max(c.best||0,c.score);}
+  cupKeep(c);
+}
+function cupShareText(c){
+  var sq=c.res.map(function(r,i){return r.w===c.calls[i]?"🟩":"🟥";});
+  return "Called It! tournament: "+c.name+"\n"+sq.slice(0,4).join("")+" "+sq.slice(4,6).join("")+" "+sq[6]+"\n"+c.score+" of 7 called"+(c.score===7?" 🏆":"");
+}
+function cupShare(c,btn){
+  var text=cupShareText(c),url=location.origin+location.pathname+"#tournament";
+  if(navigator.share){navigator.share({text:text,url:url}).catch(function(){});return;}
+  if(navigator.clipboard)navigator.clipboard.writeText(text+"\n"+url).then(function(){btn.textContent="Copied";}).catch(function(){btn.textContent="Couldn't copy";});
+}
+function viewCup(root){
+  var c=L.cup&&(L.cup.free||L.cup.day===cupDay())?L.cup:cupToday();L.cup=c;
+  if(!c){root.appendChild(card(null,h("div",{class:"empty",text:"No bracket today. It needs the rankings, and they aren't in yet."})));return;}
+  var box=h("section",{class:"card cup"}),timer=null;root.appendChild(box);
+  function head(right){box.appendChild(h("div",{class:"cup-hd"},h("h2",{text:c.name}),right?h("span",{class:"muted small",text:right}):null));}
+  function bracket(){
+    box.textContent="";
+    var n=c.calls.filter(Boolean).length;
+    head(n?n+" of 7 called":c.run>0&&!c.free?"🔥 "+c.run+(c.run===1?" day":" days")+" in a row":"");
+    if(!n)box.appendChild(h("p",{class:"muted small",style:"margin:4px 0 0",text:c.free?"A fresh bracket, just for fun.":"Eight fighters, seven calls. Everyone gets the same bracket today."}));
+    CUP_ROUNDS.forEach(function(r){
+      var rows=[];
+      for(var i=r[1];i<r[2];i++)(function(i){
+        var p=cupPair(c,i);if(!p[0]||!p[1])return;
+        var m=L.kernel.modelProb(p[0],p[1],FIGHTER_STATS,RANKINGS,RESULTS_ARCHIVE),p1=m?Math.round(m.p1*100):null;
+        rows.push(h("div",{class:"cup-f",role:"group","aria-label":p[0]+" or "+p[1]},p.map(function(name,k){
+          var on=c.calls[i]===name;
+          return h("button",{type:"button","aria-pressed":String(on),"data-k":i+"-"+k,onclick:function(){cupCall(c,i,name);bracket();var b=box.querySelector('[data-k="'+i+"-"+k+'"]');if(b)b.focus({preventScroll:true});}},
+            name,p1==null?null:h("small",{text:(k?100-p1:p1)+"%"}));
+        })));
+      })(i);
+      if(rows.length){box.appendChild(h("div",{class:"cup-r",text:r[0]}));rows.forEach(function(x){box.appendChild(x);});}
+    });
+    if(cupReady(c))box.appendChild(h("button",{type:"button",class:"dm-btn cup-go",text:"Run the tournament",onclick:function(){cupPlay(c);results(true);scrollTo(0,0);}}));
+  }
+  function results(live){
+    box.textContent="";head(live?"":c.score+" of 7 called");
+    var steps=[],i=0;
+    CUP_ROUNDS.forEach(function(r){
+      steps.push([200,function(){box.appendChild(h("div",{class:"cup-r",text:r[0]}));}]);
+      for(var k=r[1];k<r[2];k++)(function(k){
+        var x=c.res[k],hit=x.w===c.calls[k];
+        steps.push([k===6?2200:1100,function(){box.appendChild(h("div",{class:"cup-s"+(hit?" hit":"")},h("i",{text:hit?"✓":"✗","aria-hidden":"true"}),
+          h("div",null,x.w+" beat "+x.l,h("small",{text:x.how.charAt(0).toUpperCase()+x.how.slice(1)+(hit?"":". You said "+c.calls[k]+".")}))));}]);
+      })(k);
+    });
+    steps.push([700,function(){
+      var f=c.res[6];if(skip.parentNode)skip.parentNode.removeChild(skip);
+      box.appendChild(h("div",{class:"cup-win",role:"status"},h("span",{text:"🏆","aria-hidden":"true",style:"font-size:34px"}),h("b",{text:f.w}),f.line?h("p",{class:"muted small",text:f.line}):null,
+        h("p",{text:"You called "+c.score+" of 7"+(c.score===7?". Perfect bracket!":"")+(c.free?"":c.run>1?" · 🔥 "+c.run+" days in a row":"")+(!c.free&&c.best>c.score?" · Best "+c.best:"")})));
+      var sb=h("button",{type:"button",class:"dm-btn",text:"Share",onclick:function(){cupShare(c,sb);}});
+      box.appendChild(h("div",{class:"playrow"},sb,h("button",{type:"button",class:"dm-btn ghost",text:"Another bracket",onclick:another})));
+      var next=FL.tournament(cupDay()+1,cupCtx());
+      box.appendChild(h("p",{class:"muted small",style:"margin:12px 0 0;text-align:center",text:(next?"Tomorrow: "+next.name+". ":"")+"Make-believe, on the app's fight model."}));
+    }]);
+    var skip=h("button",{type:"button",class:"dm-btn ghost cup-go",text:"Skip to the end",onclick:function(){clearTimeout(timer);while(i<steps.length)steps[i++][1]();}});
+    if(!live||matchMedia("(prefers-reduced-motion:reduce)").matches){while(i<steps.length)steps[i++][1]();return;}
+    (function next(){
+      if(!box.isConnected)return;
+      timer=setTimeout(function(){if(!box.isConnected)return;steps[i++][1]();if(i<steps.length){box.appendChild(skip);next();}},steps[i][0]);
+    })();
+  }
+  // Any class, any luck: played as often as you like, and it leaves the day's alone.
+  function another(){
+    var seed=Math.floor(Math.random()*1e9),t=FL.tournament(seed,cupCtx());
+    if(t&&t.name===c.name)t=FL.tournament(seed+1,cupCtx());if(!t)return;
+    c=L.cup={free:true,name:t.name,bracket:t.bracket,calls:[],res:null,seed:seed};bracket();scrollTo(0,0);
+  }
+  if(c.res)results(false);else bracket();
+}
+// cup:end
 function viewParty(root){
   var now=new Date(),evs=L.engine.events("ufc").filter(function(e){return e.date<=PE.isoDate(now)&&e.bouts.some(function(b){return b.result;});});
   var ev=evs[evs.length-1];
@@ -1436,12 +1583,12 @@ function schedule(root){
 
 var VIEWS={iq:viewIQ,week:viewWeek,matchup:viewMatchup,market:viewMarket,party:viewParty};
 // Links and saved tabs from when these were tabs of their own.
-var MOVED={dream:"matchup",hub:"week"};
+var MOVED={dream:"matchup",tournament:"matchup",hub:"week"};
 function tabFor(t){
   // #matchup=A|B opens that fight.
   var two=/^matchup=([^|]+)\|(.+)$/.exec(t);
   if(two){try{L.pair=[two[1],two[2]].map(decodeURIComponent).join("\n");}catch(e){}return "matchup";}
-  if(!MOVED[t])return t;if(t==="dream")L.mode="any";else L.open="hub";return MOVED[t];}
+  if(!MOVED[t])return t;if(t==="dream")L.mode="any";else if(t==="tournament")L.mode="cup";else L.open="hub";return MOVED[t];}
 function render(){
   var main=document.getElementById("main");main.textContent="";
   if(L.tab!=="matchup")document.body.classList.remove("dm-tv");
@@ -1464,10 +1611,12 @@ document.getElementById("tabs").addEventListener("keydown",function(e){
 (function boot(){
   if(L.sheet)document.addEventListener("keydown",function(e){if(e.key==="Escape")try{parent.closeCmp();}catch(_){}});
   var t=tabFor((location.hash||"").slice(1).replace(/%7C/i,"|"));
-  if(!VIEWS[t]){try{t=tabFor(localStorage.getItem("ufc_lab_tab")||"iq");}catch(e){t="iq";}}
+  var fresh=false;
+  if(!VIEWS[t]){try{t=localStorage.getItem("ufc_lab_tab")||"";fresh=!t;t=tabFor(t||"iq");}catch(e){t="iq";}}
   L.tab=VIEWS[t]?t:"iq";
   if(typeof EVENTS==="undefined"||typeof FIGHTER_STATS==="undefined"||!PE||!FL){document.getElementById("main").innerHTML='<div class="err">The lab could not load its data. Head back to the cards and try again.</div>';return;}
-  load().then(render).catch(function(e){
+  // Nothing to read about someone who hasn't picked yet: they start with a game.
+  load().then(function(){if(fresh&&!L.rows.some(function(r){return r.user_id===L.me;}))L.tab=tabFor("tournament");render();}).catch(function(e){
     console.error(e);
     var m=document.getElementById("main");m.textContent="";
     m.appendChild(h("div",{class:"err row"},h("span",{text:"The lab couldn't start. Check your connection. Your cards and picks are fine."}),h("button",{type:"button",text:"Try again",onclick:function(){location.reload();}})));

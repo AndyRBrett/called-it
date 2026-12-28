@@ -58,6 +58,9 @@
 #   check:sheets    — every sheet holds the page behind it, takes and gives back focus; pick buttons are thumb-sized
 #   check:newcomer  — FightBot scored by the same rules as you, a plain read the numbers back up, a search hit that opens its place
 #   check:boot      — the loading screen: up before the app, gone when the cards are drawn, a way out when the line hangs
+#   check:tally     — challenges counted per player: called out, accepted, spun, done, still to do; each player marks only their own
+#   check:usernames — one player name per account: held in the database, old copies of the app still save picks, the app and the database agree on the rules
+#   check:keyboard  — typing on a phone: every sheet, its ✕ and its box stay on screen above the keyboard
 #   check:replay    — your night played back: the same points as the board, nothing given away before the press
 #   check:landing   — the opening screen: new phones only, every button works with or without its art, still when motion is off
 #   check:wifi      — the weak-signal resync re-sends only open picks, through syncPick, once a minute at most, and ships switched off
@@ -344,6 +347,15 @@ jobs:
       - name: Your night, call by call
         if: inputs.scope != 'data'
         run: npm run check:replay
+      - name: Room for the phone's keyboard
+        if: inputs.scope != 'data'
+        run: npm run check:keyboard
+      - name: The challenge tally
+        if: inputs.scope != 'data'
+        run: npm run check:tally
+      - name: One name per account
+        if: inputs.scope != 'data'
+        run: npm run check:usernames
       - name: Replaced-bout alert test
         if: inputs.scope != 'data'
         run: npm run check:swap

@@ -43,7 +43,7 @@ function makeCtx(room) {
   const ctx = vm.createContext({
     console: { log() {}, warn() {}, error: console.error }, Object, Array, String, JSON, Math, Date, Number,
     document: { getElementById: (id) => els[id] || (els[id] = node("div")), createElement: node },
-    _fnPicksAllBouts: {}, _curRoom: () => room || null,
+    _fnPicksAllBouts: {}, _curRoom: () => room || null, _gameRoom: () => room || null,
   });
   vm.runInContext(SCORING, ctx);
   vm.runInContext(fn("pk") + "\n" + fn("_fnNameShort") + "\n" + fn("_noWinnerLbl"), ctx);
@@ -105,7 +105,7 @@ const ev = { date: "2026-12-05", name: "UFC 999" };
   // Reactions that came in under Everyone, then a room is picked mid-card.
   let room = null;
   const ctx = makeCtx();
-  ctx._curRoom = () => room;
+  ctx._curRoom = ctx._gameRoom = () => room;
   ctx.tkSync(ev, [bout("Ana Lima", "Bea Kowal")]);
   ctx.tkOnReaction({ e: "🔥", by: "🦂 JP", uid: "u2" }, 1000);
   ctx.tkOnReaction({ e: "👏", by: "🥊 Andy", uid: "u1" }, 2000);

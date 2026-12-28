@@ -54,7 +54,7 @@ const ctx = vm.createContext({
   picksLocked: () => true, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => null, toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
   _espnLive: { okAt: 0, comps: [] }, ESPN_LIVE_STALE_MS: 90000, _espnLiveSurname: n => String(n || "").trim().split(/\s+/).pop().toLowerCase(),
-  _curRoom: () => null, fnLive: false, fnModeOpen: () => false,
+  _gameRoom: () => null, fnLive: false, fnModeOpen: () => false,
   FIGHTER_STATS: STATS, stOf: f => f.s || STATS[f.n] || null,
   noRates: s => !!s && s.slpm == null && s.acc == null && s.td == null && s.tdd == null,
   noFightData: s => !!s && !(s.form && s.form.length) && !(s.slpm || s.acc || s.td || s.tdd),
@@ -168,7 +168,7 @@ ctx.picksLocked = () => true;
 // Room sync.
 {
   check("one poll timer at TQ_POLL_MS", timers.some(t => t.ms === ctx.TQ_POLL_MS));
-  ctx._sessEmail = () => "a@b.c"; ctx._curRoom = () => ({ id: "room1" });
+  ctx._sessEmail = () => "a@b.c"; ctx._gameRoom = () => ({ id: "room1" });
   const fresh = bout({ f1: { n: "Ana Ruiz" }, f2: { n: "Dee Fox" } });
   ctx.fnFights = [fresh]; ctx.fnIdx = 0; rpcCalls = [];
   rpcNext = fn => fn === "answer_trivia" ? Promise.reject(new Error("bout started")) : Promise.resolve([]);
@@ -182,7 +182,7 @@ ctx.picksLocked = () => true;
   ctx._tq.room = { key: "", rows: null, state: "", at: 0 };
   await ctx.tqLoadRoom(true);
   check("no migration yet: the room race is off", ctx._tq.room.state === "off");
-  ctx._sessEmail = () => null; ctx._curRoom = () => null;
+  ctx._sessEmail = () => null; ctx._gameRoom = () => null;
 }
 
 // The migration.

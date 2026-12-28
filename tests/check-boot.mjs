@@ -3,9 +3,10 @@
 // It covers the whole app before the app has run, so the one thing it must
 // never do is stay. Held here:
 //   1. it is up from the page's first few KB, in the player's theme, with
-//      nothing to download; it stays one full pulse of the button, then fades
-//      over a page that has stopped moving. A link, the same visit loading again
-//      and motion turned off get a short fade and no wait
+//      nothing to download; the app's icon and name, then the button for one
+//      full pulse, then it fades over a page that has stopped moving. A tap
+//      skips it. A link, the same visit loading again and motion turned off get
+//      a short fade, no name and no wait
 //   2. on a line that hangs it says so and offers Try again, still lifts by
 //      itself if the rest turns up, and a phone that has the app saved opens it
 //      from there (sw.js)
@@ -24,7 +25,7 @@ let failures = 0;
 const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : (failures++, console.error("  ✗ " + name + (extra ? "\n      " + extra : "")));
 
 const end = html.indexOf("<!-- boot:end -->"), top = html.slice(0, end);
-check("it is all in the page's first 40 KB, ahead of the app's CSS and scripts", end > 0 && end < 40e3 && !/<script[^>]+src=|<link[^>]+stylesheet/.test(top) && top.indexOf('<style id="fonts">') < 0, String(end));
+check("it is all in the page's first 56 KB, ahead of the app's CSS and scripts", end > 0 && end < 56e3 && !/<script[^>]+src=|<link[^>]+stylesheet/.test(top) && top.indexOf('<style id="fonts">') < 0, String(end));
 check("nothing in it to download", !/url\((?!data:)|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
 check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.indexOf('<div id="boot">')).replace(/base64,[^"]+/g, "")));
 {
@@ -83,28 +84,52 @@ const down = (page, ms = 4000) => page.waitForFunction(() => !document.getElemen
 try {
   // How long it stood, and what the page did under it once it began to go.
   const watch = (page) => page.addInitScript(() => {
-    const w = window.__w = { shown: 0, bye: 0, gone: 0, sight: [], fade: [] };
+    const w = window.__w = { shown: 0, bye: 0, gone: 0, sight: [], fade: [], see: [] };
+    // How much of each part can be seen: its opacity, less if it is turned edge-on or not there.
+    const seen = (id) => { let e = document.getElementById(id), o = 1; if (!e || !e.getClientRects().length) return 0; const r = e.getBoundingClientRect(); if (r.width < e.offsetWidth * .1) return 0; for (; e && e.id !== "boot"; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
     const look = () => {
       const b = document.getElementById("boot"), t = performance.now();
       if (b && !w.shown) w.shown = t;
+      if (b && !w.bye) w.see.push({ t: Math.round(t - w.shown), icon: seen("boot-k"), name: seen("boot-l"), btn: seen("boot-p") });
       if (b && b.classList.contains("bye")) { if (!w.bye) w.bye = t; w.sight.push(document.documentElement.scrollHeight + "/" + document.getElementById("app").getBoundingClientRect().top); w.fade.push(+getComputedStyle(b).opacity); }
       if (!b && w.shown && !w.gone) w.gone = t;
       requestAnimationFrame(look);
     }; requestAnimationFrame(look);
   });
-  const timed = async (seed, o = {}) => { const s = await start(seed, o); await watch(s.page); await s.page.goto(base + "/" + (o.q || ""), { waitUntil: "load" }); await down(s.page, 6000); await s.page.waitForTimeout(60); return { ...s, w: await s.page.evaluate(() => { const w = window.__w; return { held: Math.round(w.bye - w.shown), fade: Math.round(w.gone - w.bye), steps: w.fade, sights: [...new Set(w.sight)] }; }) }; };
+  const timed = async (seed, o = {}) => { const s = await start(seed, o); await watch(s.page); await s.page.goto(base + "/" + (o.q || ""), { waitUntil: "load" }); await down(s.page, 6000); await s.page.waitForTimeout(60); return { ...s, w: await s.page.evaluate(() => { const w = window.__w; return { held: Math.round(w.bye - w.shown), fade: Math.round(w.gone - w.bye), steps: w.fade, see: w.see, sights: [...new Set(w.sight)] }; }) }; };
   {
     const { ctx, page, w } = await timed(HOME);
-    check(`a fast open: it stands one full pulse (${w.held} ms), then fades (${w.fade} ms)`, w.held >= 1000 && w.held < 2400 && w.fade > 350, JSON.stringify(w));
+    check(`a fast open: the name and one full pulse of the button (${w.held} ms), then it fades (${w.fade} ms)`, w.held >= 4000 && w.held < 6000 && w.fade > 350, JSON.stringify(w));
+    const at = (from, to) => w.see.filter((x) => x.t >= from && x.t < to);
+    check("…the icon and name have the screen for two seconds, the button none of it yet", at(1200, 2300).length > 3 && at(1200, 2300).every((x) => x.icon > .99 && x.name > .99 && x.btn < .01), JSON.stringify(at(1200, 2300).slice(0, 3)));
+    check("…then the button has it, with nothing left of them", at(3900, 4200).length > 1 && at(3900, 4200).every((x) => x.btn > .99 && x.name < .01 && x.icon < .02), JSON.stringify(at(3900, 4200).slice(0, 3)));
     check("…smoothly, never back up, over cards that have stopped moving", w.sights.length === 1 && w.steps.some((x) => x > .2 && x < .8) && w.steps.every((x, i) => !i || x <= w.steps[i - 1] + .01), JSON.stringify(w));
     await page.reload({ waitUntil: "load" }); await down(page); await page.waitForTimeout(60);
     const again = await page.evaluate(() => Math.round(window.__w.bye - window.__w.shown));
-    check(`the same visit loading again doesn't wait for it (${again} ms)`, again < 1600 && await page.evaluate(() => _bootQuick), String(again));
+    check(`the same visit loading again doesn't wait for it (${again} ms)`, again < 1600 && await page.evaluate(() => _bootQuick && !document.documentElement.classList.contains("nm")), String(again));
     await ctx.close();
   }
   for (const [what, o] of [["a link", { q: "?event=2027-01-16" }], ["an invite", { q: "?join=ABCD2345" }], ["a tapped notification", { q: "?inbox=1" }], ["motion turned off", { still: true }]]) {
     const { ctx, page, w } = await timed(HOME, o);
-    check(`${what}: a short fade, no wait (${w.held} ms)`, w.held < 1600 && w.fade < 500 && (await page.evaluate(() => _bootQuick)), JSON.stringify(w));
+    check(`${what}: a short fade, no wait (${w.held} ms)`, w.held < 1600 && w.fade < 500 && !w.see.some((x) => x.name > 0) && (await page.evaluate(() => _bootQuick)), JSON.stringify(w));
+    await ctx.close();
+  }
+  for (const ready of [true, false]) {
+    const { ctx, page } = await start(HOME); if (!ready) hang = (p) => p === "/data.js";
+    page.goto(base + "/").catch(() => {}); await page.waitForSelector("#boot-m", { state: "attached" });
+    if (ready) await page.waitForFunction(() => typeof _bootGoing !== "undefined" && _bootGoing, null, { timeout: 9000 });
+    const t = Date.now(); await page.mouse.click(195, 300);
+    if (ready) check(`a tap goes straight to the cards, and only that (${Date.now() - t} ms)`, await down(page, 1500) && await page.evaluate(() => !document.querySelector(".open:not(#app *)") && scrollY === 0));
+    else { await page.waitForTimeout(120); check("a tap before the cards are in: the button, waiting", await up(page) && await page.evaluate(() => getComputedStyle(document.getElementById("boot-n")).display === "none" && getComputedStyle(document.getElementById("boot-b")).opacity === "1" && !document.getElementById("boot").hasAttribute("role"))); letGo(); check("…and no wait once they are", await down(page, 4000)); }
+    await ctx.close();
+  }
+  {
+    // What's New is due: it waits for the opening to finish, and so does a message.
+    const { ctx, page } = await start({ ...HOME, ufc_whatsnew_seen: "2026-12-28-year-in-pictures" });
+    await page.addInitScript(() => { window.__over = 0; const look = () => { const b = document.getElementById("boot"); if (b && !b.classList.contains("bye") && document.querySelector(".toast.show,#wn-overlay.open")) window.__over++; requestAnimationFrame(look); }; requestAnimationFrame(look); });
+    await page.goto(base + "/", { waitUntil: "load" }); await page.evaluate(() => toast("Hello"));
+    const gone = await down(page, 9000), said = await page.waitForFunction(() => document.querySelector(".toast.show")?.textContent === "Hello", null, { timeout: 2000 }).then(() => true, () => false);
+    check("nothing opens or speaks over it; a message waits its turn", gone && said && await page.waitForFunction(() => document.querySelector("#wn-overlay.open"), null, { timeout: 3000 }).then(() => true, () => false) && await page.evaluate(() => window.__over === 0));
     await ctx.close();
   }
   {
@@ -167,8 +192,8 @@ try {
     await page.waitForFunction(async () => { const k = (await caches.keys()).filter((x) => x.startsWith("ufc-2")); if (!k.length) return false; const c = await caches.open(k[0]); return !!(await c.match("./")) && !!(await c.match("./data.js")) && !!(await c.match("./fighter-stats.js")) && (await c.keys()).some((r) => /scoring\.js/.test(r.url)) && (await c.keys()).some((r) => /kernel\.js/.test(r.url)); }, null, { timeout: 20000 }).catch(() => {});
     await page.close(); hang = () => true;
     const again = await ctx.newPage(), t = Date.now(); await again.goto(base + "/", { waitUntil: "domcontentloaded", timeout: 20000 }).catch(() => {});
-    const ok = await down(again, 9000), took = Date.now() - t;
-    check(`a line that never answers: the saved cards are up in ${(took / 1000).toFixed(1)} s`, ok && took < 7000 && await again.evaluate(() => document.getElementById("app").childElementCount > 0));
+    const ok = await down(again, 11000), took = Date.now() - t;
+    check(`a line that never answers: the saved cards are up in ${(took / 1000).toFixed(1)} s`, ok && took < 9500 && await again.evaluate(() => document.getElementById("app").childElementCount > 0));
     letGo(); await ctx.close();
   }
   {

@@ -30,6 +30,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -450,6 +451,30 @@ def apply_odds(bouts, date, lines, previous_bouts, now):
     return bouts
 
 
+# Fights called off that Wikipedia still lists. Its RIZIN page can run days
+# behind the promotion, and a dead fight at the top of a card takes picks that
+# can never score. Add one only from the promotion's own word (source in `why`).
+# It is that pair on that date and nothing else: a new opponent, or the same two
+# on another night, shows as usual, and so does the bout if a result turns up.
+PULLED = [
+    {"promotion": "rizin", "date": "2026-12-31", "a": "Luiz Gustavo", "b": "Mikuru Asakura",
+     "why": "Gustavo's knee; RIZIN's own notice of 2026-12-27 (jp.rizinff.com/_ct/17884866)"},
+]
+
+
+def without_pulled(promotion, date, bouts):
+    """The card without its called-off fights, the next one down the main event."""
+    def off(b):
+        return not b.get("winner") and any(
+            x["promotion"] == promotion and x["date"] == date and
+            ((scrape.names_match(b["a"], x["a"]) and scrape.names_match(b["b"], x["b"])) or
+             (scrape.names_match(b["a"], x["b"]) and scrape.names_match(b["b"], x["a"]))) for x in PULLED)
+    kept = [b for b in bouts if not off(b)]
+    if len(kept) == len(bouts):
+        return bouts
+    return [dict(b, label="Main Event") if not i else b for i, b in enumerate(kept)]
+
+
 # ------------------------------------------------------------------- build --
 def build(fetch, now, previous=None, lines=None):
     """Build the feed. `fetch(slug) -> wikitext or ""` (scrape.fetch_wikitext
@@ -537,6 +562,8 @@ def build(fetch, now, previous=None, lines=None):
                      "bouts": bouts}
             apply_odds(bouts, ev["date"], lines, (prev_events.get((p["id"], ev["date"], ev["name"])) or {}).get("bouts"), now)
             _publishable(p, ev, bouts, entry, source, prev_events, events, report)
+    # Last, so a card kept through a failed fetch loses them too.
+    events = [dict(e, bouts=without_pulled(e.get("promotion"), e.get("date"), e.get("bouts") or [])) for e in events]
     events.sort(key=lambda e: (e["date"], e["promotion"]))
     feed = {"about": ABOUT, "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "promotions": promos, "events": events}
@@ -545,6 +572,7 @@ def build(fetch, now, previous=None, lines=None):
 
 def _publishable(p, ev, bouts, entry, source, prev_events, events, report):
     """Add the card, or, if it parsed to a stub, the previous version of it."""
+    entry["bouts"] = bouts = without_pulled(p["id"], ev["date"], bouts)
     if len(bouts) < MIN_BOUTS:
         old = prev_events.get((p["id"], ev["date"], ev["name"]))
         report.append({"promotion": p["id"], "event": ev["name"], "date": ev["date"],
@@ -566,6 +594,65 @@ def _in_window(d, now):
     except (TypeError, ValueError):
         return False
     return when >= now - timedelta(days=WINDOW_PAST_DAYS)
+
+
+# ----------------------------------------------------------------- fighters --
+# Each fighter's record and last fights, from the article the card itself links
+# them to: the event page's editors already chose the right namesake, and a name
+# without a link has no article, so nothing is ever guessed. Read once a day per
+# fighter, never while a card is live, inside a time budget: update.yml commits
+# only when a run finishes.
+FIGHTER_REFRESH = timedelta(hours=20)
+FIGHTER_BUDGET_S = float(os.environ.get("EXTRA_FIGHTER_BUDGET_S", "45"))
+FIGHTER_FORM = 3
+
+
+def fighter_facts(wikitext):
+    """{"rec": "19-6", "form": [{"r": "L", "m": "TKO"}, ...]} (newest first), or {}."""
+    if not scrape.is_wiki_fighter_page(wikitext):
+        return {}
+    rec = scrape.wiki_table_record(wikitext) or scrape._wiki_record(wikitext)
+    form = []
+    for cells in scrape._wiki_record_rows(wikitext):
+        letter = {"win": "W", "loss": "L", "draw": "D"}.get(scrape._wiki_result(cells[0]))
+        if letter:
+            form.append({"r": letter, "m": scrape._method_tags(scrape._wiki_text(cells[3]))[1]})
+        if len(form) == FIGHTER_FORM:
+            break
+    return {"rec": re.sub(r"-0$", "", rec), "form": form} if rec else {}
+
+
+def add_fighters(events, cache, fetch, now, clock=time.monotonic):
+    """Put aRecord/bRecord and aForm/bForm on every bout, reading the articles
+    that are due for the ones still to come. Returns the cache to store ({name: facts + "at"})."""
+    live, started, seen = live_card(events, now), clock(), {}
+    for ev in events:
+        # A US evening card runs past midnight UTC: it keeps what it has shown,
+        # and only a card still to come has anything read for it.
+        past = ev["date"] < now.strftime("%Y-%m-%d")
+        for b in ev["bouts"]:
+            for side in ("a", "b"):
+                name = b[side]
+                have = seen.get(name) or (cache or {}).get(name) or {}
+                title = scrape._CARD_WIKI_TITLES.get(name)
+                due = have.get("at", "") <= (now - FIGHTER_REFRESH).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if title and due and not past and not live and not b.get("winner") and clock() - started < FIGHTER_BUDGET_S:
+                    page = fetch(title.replace(" ", "_"), follow_redirects=True)
+                    got = fighter_facts(page)
+                    # A page that failed, or that is a fight behind the last one
+                    # read, never takes a record away.
+                    if got and scrape.record_bouts(got["rec"]) >= scrape.record_bouts(have.get("rec")):
+                        have = got
+                    if page:                 # nothing came back: ask again on the next pull
+                        have = dict(have, at=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                if not have:
+                    continue
+                seen[name] = have
+                if have.get("rec"):
+                    b[side + "Record"] = have["rec"]
+                if have.get("form"):
+                    b[side + "Form"] = have["form"]
+    return seen
 
 
 # ------------------------------------------------------------------ cadence --
@@ -630,8 +717,11 @@ def main(now=None):
     for r in report:
         if r.get("problem"):
             print("::warning::extra: %s" % json.dumps(r))
+    fighters = add_fighters(feed["events"], state.get("fighters"), scrape.fetch_wikitext, now)
+    print("extra: %d fighter(s) with a record" % sum(1 for f in fighters.values() if f.get("rec")))
     STATE_JSON.write_text(json.dumps({"last_fetch": feed["generated_at"], "publish": publish,
-                                      "events": len(feed["events"]), "report": report},
+                                      "events": len(feed["events"]), "report": report,
+                                      "fighters": fighters},
                                      indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     if not feed["events"] and not previous.get("events"):
         print("extra: nothing found; nothing written")

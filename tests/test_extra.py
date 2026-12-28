@@ -8,7 +8,7 @@ dropping a card on a failed fetch, the cadence gate, and shadow mode leaving
 the live file alone.
 """
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 
 import extra
@@ -82,7 +82,7 @@ YEAR = """
 
 def fetcher(pages):
     calls = []
-    def fetch(slug):
+    def fetch(slug, follow_redirects=False):
         calls.append(slug)
         return pages.get(slug, "")
     fetch.calls = calls
@@ -133,6 +133,27 @@ def test_a_failed_fetch_keeps_the_previous_card():
     chi = next(e for e in feed2["events"] if e["name"].startswith("PFL Chicago"))
     assert len(chi["bouts"]) == 2
     assert any(r.get("kept_previous") for r in report2)
+
+
+def test_a_called_off_fight_leaves_the_card_however_it_got_there(monkeypatch):
+    pages = {extra.PROMOTIONS[0]["list_page"]: LIST, "PFL_Chicago": CHICAGO.replace("|Timur Khizriev", "|Alan Third\n|vs.\n|Bob Fourth\n}}\n{{MMAevent bout\n|Featherweight\n|Timur Khizriev", 1)}
+    card = lambda feed: next(e for e in feed["events"] if e["name"].startswith("PFL Chicago"))["bouts"]
+    prev, _ = extra.build(fetcher(pages), NOW)
+    assert len(card(prev)) == 3
+    off = [{"promotion": "pfl", "date": "2026-10-16", "a": "Jena Bishop", "b": "Liz Carmouche"}]
+    monkeypatch.setattr(extra, "PULLED", off)
+    feed, report = extra.build(fetcher(pages), NOW)
+    assert [b["a"] for b in card(feed)] == ["Alan Third", "Timur Khizriev"]
+    assert [b["label"] for b in card(feed)] == ["Main Event", ""]                 # the next fight down leads the card
+    assert any(r.get("main_event") == "Alan Third vs Bob Fourth" for r in report)
+    kept, _ = extra.build(fetcher({}), NOW, prev)                                 # a failed fetch keeps the old card, not the dead fight
+    assert len(card(kept)) == 2 and card(kept)[0]["label"] == "Main Event"
+    for x in ({"date": "2026-10-17"}, {"promotion": "rizin"}, {"a": "Somebody Else"}):
+        monkeypatch.setattr(extra, "PULLED", [dict(off[0], **x)])                 # that pair, that night, that promotion
+        assert len(card(extra.build(fetcher(pages), NOW)[0])) == 3
+    b = {"a": "Liz Carmouche", "b": "Jena Bishop", "label": "Main Event", "winner": "Liz Carmouche"}
+    monkeypatch.setattr(extra, "PULLED", off)
+    assert extra.without_pulled("pfl", "2026-10-16", [b]) == [b]                  # it happened after all
 
 
 def test_results_are_attached_to_the_right_bout():
@@ -821,3 +842,76 @@ def test_odds_reach_the_feed_the_app_reads():
     ev = _dwcs(lines=[_line("George Staines", "Loai Abushaar", -150, 130)])
     b = next(x for x in ev["bouts"] if x["a"] == "George Staines")
     assert set(b["odds"]) == {"a", "b"} and all(isinstance(v, (int, float)) for v in b["odds"].values())
+
+
+# --- each fighter's record and last fights (add_fighters) ---------------------
+FIGHTER_PAGE = """{{Infobox martial artist
+| name = Aki Sato
+| mma_ko_win = 9
+| mma_dec_win = 9
+| mma_ko_loss = 6
+}}
+==Mixed martial arts record==
+{{MMA record start}}
+|-
+| Loss || 19\u20136 (1) || Sam Two || TKO (punches) || Rizin 51 || December 31, 2025 || 1 || 2:54 || Saitama, Japan ||
+|-
+| {{no2}}NC || 19\u20135 (1) || Lee Three || NC (overturned) || Rizin 50 || July 27, 2025 || 3 || 5:00 || Saitama, Japan ||
+|-
+| Win || 19\u20135 || Lee Three || Decision (split) || Rizin 49 || May 4, 2025 || 3 || 5:00 || Tokyo, Japan ||
+|-
+| Win || 18\u20135 || Kei Four || Submission (armbar) || Rizin 48 || May 4, 2024 || 1 || 1:00 || Tokyo, Japan ||
+|-
+| Win || 17\u20135 || Kei Five || KO (punch) || Rizin 47 || May 4, 2023 || 1 || 1:00 || Tokyo, Japan ||
+{{end}}
+"""
+
+
+def _with_links(monkeypatch, **titles):
+    monkeypatch.setattr(extra.scrape, "_CARD_WIKI_TITLES", {k.replace("_", " "): v for k, v in titles.items()})
+
+
+def _card(date="2026-09-30", **kw):
+    return [{"promotion": "rizin", "name": "R", "date": date, "bouts": [dict({"a": "Aki Sato", "b": "No Page", "winner": ""}, **kw)]}]
+
+
+def test_a_fighter_gets_a_record_and_last_fights_from_the_linked_article(monkeypatch):
+    _with_links(monkeypatch, Aki_Sato="Aki Sato (fighter)", No_Page="")
+    get, evs = fetcher({"Aki_Sato_(fighter)": FIGHTER_PAGE}), _card()
+    cache = extra.add_fighters(evs, {}, get, NOW)
+    b = evs[0]["bouts"][0]
+    assert b["aRecord"] == "19-6"
+    assert b["aForm"] == [{"r": "L", "m": "TKO"}, {"r": "W", "m": "Dec"}, {"r": "W", "m": "Sub"}]   # the no contest is not a result
+    # A name the card doesn't link has no article: never guessed, never fetched.
+    assert "bRecord" not in b and get.calls == ["Aki_Sato_(fighter)"]
+    # Read once a day: the next pull uses what it kept.
+    again = _card()
+    extra.add_fighters(again, cache, get, NOW + timedelta(hours=4))
+    assert again[0]["bouts"][0]["aRecord"] == "19-6" and len(get.calls) == 1
+    extra.add_fighters(_card(), cache, get, NOW + timedelta(hours=21))
+    assert len(get.calls) == 2
+
+
+def test_a_failed_or_older_page_never_takes_a_record_away(monkeypatch):
+    _with_links(monkeypatch, Aki_Sato="Aki Sato")
+    had = {"Aki Sato": {"rec": "20-6", "form": [{"r": "W", "m": "KO"}], "at": "2026-01-01T00:00:00Z"}}
+    for page in ("", FIGHTER_PAGE):
+        evs = _card()
+        extra.add_fighters(evs, had, fetcher({"Aki_Sato": page}), NOW)
+        assert evs[0]["bouts"][0]["aRecord"] == "20-6"
+
+
+def test_a_live_or_finished_card_reads_no_fighter_pages(monkeypatch):
+    _with_links(monkeypatch, Aki_Sato="Aki Sato")
+    get = fetcher({"Aki_Sato": FIGHTER_PAGE})
+    today = NOW.strftime("%Y-%m-%d")
+    extra.add_fighters(_card(today), {}, get, NOW)
+    extra.add_fighters(_card("2026-01-01"), {}, get, NOW)
+    # A US evening card past midnight UTC still shows what it had.
+    evs = _card((NOW - timedelta(days=1)).strftime("%Y-%m-%d"))
+    kept = extra.add_fighters(evs, {"Aki Sato": {"rec": "19-6", "form": [], "at": "2026-01-01T00:00:00Z"}}, get, NOW)
+    assert evs[0]["bouts"][0]["aRecord"] == "19-6" and "Aki Sato" in kept
+    # ...and a slow Wikipedia can't hold the run past its budget.
+    ticks = iter([0, 1000])
+    extra.add_fighters(_card(), {}, get, NOW, clock=lambda: next(ticks))
+    assert get.calls == []

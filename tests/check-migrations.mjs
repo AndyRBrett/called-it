@@ -87,7 +87,7 @@ const EXPECTED = {
   ],
   triggers: [
     "picks.picks_cap_locks", "picks.picks_enforce_lock", "picks.refuse_deleted_account",
-    "picks.text_filter", "push_subs.refuse_deleted_account", "push_subs.text_filter",
+    "picks.text_filter", "picks.zz_player_name", "push_subs.refuse_deleted_account", "push_subs.text_filter", "push_subs.zz_player_name",
   ],
 };
 const CORE = "('picks','push_subs','notif_log')";

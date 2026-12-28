@@ -91,7 +91,10 @@ other.
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
 | `npm run check:sheets` | a sheet that lets the page scroll behind it, loses its place, or leaves a screen reader outside; a pick button too small for a thumb; a tap before the picks load that asks for another |
 | `npm run check:newcomer` | FightBot winning a card by other rules than yours or counting a fight you skipped, its strip showing to someone with friends to play, a plain read the numbers don't back, or a search result that opens nothing |
-| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, or its button in a color that isn't the theme's |
+| `npm run check:boot` | the loading screen staying up over a page that is ready, needing a download, showing the wrong theme, leaving someone stuck on a slow or dead line, clearing what is saved while offline, flashing the home page before the opening screen, its button in a color that isn't the theme's, or the name before the button not showing, not skipping on a tap, or showing to someone here by a link |
+| `npm run check:tally` | the challenge tally miscounting, a spin counting as the punishment being done, a player marking someone else's, or a money word in it |
+| `npm run check:usernames` | two accounts sharing a player name, a pick refused (or saved under someone else's name) over a name, an old-style name lost before its owner changes it, or the app and the database disagreeing on a rule |
+| `npm run check:keyboard` | a drag on any sheet moving the page behind it; typing on a phone pushing a sheet, its ✕ or its text box off the screen, the tab bar riding on the keyboard, or the page not going back when it closes |
 | `npm run check:replay` | your night played back adding up to a different score than the board, giving a result away before the button is pressed, showing over a night with too few calls, coming back once watched, springing a recap on someone who closed it, moving with motion turned off, or running off a small phone; and the home screen's button on top of a fight's name, against the card's edge, or saying "Called it!" before the card is full |
 | `npm run check:landing` | the opening screen shown twice to someone who already plays, or over a live card, a link, an invite or a notification, a sticker over its button or its "Called it!", a slow phone left stuttering, a button on it that does nothing or is off the screen, one that needs its art to load, movement with motion turned off, or its art downloaded by people who never see it |
 | `npm run check:swap` | a pulled bout's pickers not told, told twice or after it locks, a rename announced as a replacement, or the alert reaching anyone else |
@@ -671,7 +674,7 @@ own rows; a roommate (0040) only once `pick_lock_for(...) + LOCK_GRACE` has pass
 (the grace, or someone could read the room and still write within it), or for a
 card more than 2 days old. Our functions read with the service key; that is
 why the fight change alert's picks read moved off the anon key. The nickname
-check reads through `nickname_taken()` instead of other players' picks. In the
+check asks the database (`check_name`, 0050) instead of other players' picks. In the
 app: Ranks shows 🙈 for someone's main-card pick that hasn't locked, and the
 group-split bar shows only once a bout locks. **Any new feature that shows
 other players' picks before a fight locks will come back empty**; that is the
@@ -1442,6 +1445,8 @@ promotion** (`publish` on its `PROMOTIONS` entry; add it as `False`):
 published promotions (their cards and their `promotions` entries), and the
 candidate file always carries every promotion so a shadowed one can be
 checked. Before that split, adding a promotion published it on its first run.
+**PFL ran its last card on 2026-12-19 and becomes MVP MMA in 2027**; its tab
+hides by itself, and MVP MMA needs its own `PROMOTIONS` entry once it has a card.
 RIZIN and DWCS were checked and published on 2026-09-28 (DWCS week 8: 5 of 5
 bouts matched UFC.com; RIZIN Landmark 16: 8 of 13 confirmed, none
 contradicted). Their pages are unlike PFL's: RIZIN's year page is both the
@@ -1466,7 +1471,11 @@ which is correct. A line is never replaced by nothing (the market vanishes when
 a fight ends, and a bonus that vanished with it would rewrite a settled score)
 and stops moving once the bout has started. Title fights are read from
 a champion's "(c)" or the bout's own text ("championship", "for the … title";
-not eliminators), since an inaugural belt has no champion. A card needs `MIN_BOUTS` real
+not eliminators), since an inaugural belt has no champion. **A fight called off
+that Wikipedia still lists goes in `PULLED`** (promotion, date, the two names and
+the promotion's own notice as the source): it comes off every pull and off a card
+kept through a failed one, and the next fight down is the main event. Picks on it
+match nothing, so they never score, and a lock spent on it is free again. A card needs `MIN_BOUTS` real
 bouts to be listed, and a failed fetch keeps the previous version, never an
 empty one.
 
@@ -1707,11 +1716,15 @@ app goes in `APP_PLACES` with the words people would type for it.
 player's theme. It sits at the very top of `<body>` with its own few KB of CSS
 and its two pictures inline, and the app's CSS comes **after** it, so it paints
 while the rest of the 1.6 MB page is still arriving. Keep it ahead of everything
-and free of downloads. It stands one full pulse of the button from its first
-frame (`BOOT_HOLD_MS`, Andy: any faster "flashes versus a smooth transition"),
-waits for the page under it to stop moving (`_bootSight`), then `bootDone()`
+and free of downloads. A plain open starts on the app's icon and name for about
+three seconds, then the icon flips over into the button (`html.nm`, Andy's ask;
+one CSS timeline on transform and opacity, so it holds while the page parses).
+It stands until one full pulse of the button is done (`BOOT_HOLD_MS`, Andy: any
+faster "flashes versus a smooth transition"), waits for the page under it to stop moving (`_bootSight`), then `bootDone()`
 fades it out. `_bootQuick` skips the hold: a link, a tapped notification, motion
-turned off, or the same visit loading again. `bootInto()` hands its button to the opening screen instead. After
+turned off, a tap on it, or the same visit loading again; none of those but the
+tap ever show the name. Nothing opens or speaks over it (`checkWhatsNew`,
+`toast` wait on `_bootUp()`). `bootInto()` hands its button to the opening screen instead. After
 7 seconds, or offline with nothing saved, it says so and offers **Try again**
 (`bootSlow`). `sw.js` serves the saved copy of any page or script the line leaves
 hanging for 3 seconds (`SLOW_MS`), and the `preload` links under it ask for
@@ -1767,6 +1780,43 @@ turned off the recap opens as before and the replay is only there to ask for.
 Nothing before the press may say how it went, the home strip (`rpStripSync`)
 included. Closed early, the strip stays and nothing else opens.
 `check:replay` holds it.
+
+**The challenge tally** (`// chal-tally:start`, 0049) counts, per player: called
+out, accepted, wheel spins, punishments done and still to do. It is worked out
+from `challenges` and each loser's own `challenge_marks` row, never stored as a
+number and never points. The loser marks it done (I did it); their friend doesn't
+have to confirm. What you still have to do heads the Challenges sheet, and the
+year's Wrapped, Room Playback and the season's end each say what is left.
+`check:tally` holds it.
+
+**The daily tournament** (`// cup:start` in lab.html, `weightClasses`/`tournament`/
+`runTournament` in lab/analytics.js): eight fighters of one class, seven calls, on
+the dream match model. The date picks the class and the results, so everyone gets
+the same day; it lives in `ufc_tourney` on the phone, sends nothing and scores no
+points. `check:lab` holds it. The menu's second lines (`_menuNews`) and the home
+page's Tournament box read that same key.
+
+**One player name per account** (`// names:start`, 0050). `player_names` holds
+each account's name; the unique `key` (no capitals, no spaces) is the lock, and
+`claim_name` / `check_name` are the only ways in. A new name is 3 to 20 letters,
+numbers, periods, underscores or hyphens, not reserved and not filtered; an older
+name that breaks that is kept until its owner changes it, and they can take it
+back. The rules are in `name_problem` and `nameProblem`: change both. A name never
+stops a write: a trigger puts the held name on every row that stores one, so a new
+table with a `nickname` needs `zz_player_name` too. A guest holds no name. Re-apply
+0014 with 0050. `check:usernames` holds it.
+
+**A phone's keyboard** (`// keyboard:start`, `html.kb` in the CSS). An iPhone
+doesn't shrink the page for its keyboard: it covers the bottom and slides the page
+up under the status bar. While a text box has the focus, every sheet is laid out
+in what `visualViewport` says is left (`--kt` slid, `--kb` covered) and the tab
+bar is hidden. A new sheet with a text box in it must be a `.modal-bg`, `.nm-bg`,
+`.cmp-bg` or `.share-modal-bg`, or sit inside Ranks, or get its own `html.kb`
+rule, and a row in `check:keyboard`. Never call `scrollIntoView` on a text box.
+Opening a sheet on a phone never brings the keyboard up by itself.
+A drag on a sheet never moves the page behind it (`// still:start`): with the
+keyboard up an iPhone would slide it, so a touch that nothing under it can scroll
+is stopped. A new sheet in `SHEETS` gets this by itself.
 
 ## Sim Showdown (0037, 0038)
 
@@ -2129,6 +2179,9 @@ follows the same circle, and a challenge can be sent only by an email account to
 a roommate. `send-push` keeps every social push inside `circleOf` (pick alerts
 used to go to every subscriber there is). Rules that follow:
 
+- **The room games don't wait for a room to be chosen.** Bold calls, survivor and
+  the races between rounds play in `_gameRoom()`: the room picked on League, else
+  the biggest. Only the board, the belt and the crowd meter follow `_curRoom()`.
 - **No room = just you.** The board with no room selected is **All friends**
   (it was Everyone): every roommate, whatever the room. `boardPrivateEl` explains
   an empty one and offers the room sheet or the sign-in.
@@ -2179,6 +2232,8 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0050 player names',            exists(select 1 from pg_proc where proname='claim_name') and exists(select 1 from pg_trigger where tgname='zz_player_name' and tgrelid='public.picks'::regclass)),
+  ('0049 challenge tally',         exists(select 1 from pg_proc where proname='mark_challenge') and to_regclass('public.challenge_marks') is not null),
   ('0048 ai budget',               to_regclass('public.ai_budget') is not null and exists(select 1 from pg_proc where proname='ai_spend_settle')),
   ('0047 ai usage cleanup',        exists(select 1 from cron.job where jobname='ufc_ai_usage_cleanup' and active)),
   ('0024 room show picks',         exists(select 1 from pg_proc where proname='room_early_picks')),

@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-22T16:51:35Z",
+ "generated_at": "2026-12-27T20:22:57Z",
  "promotions": [
   {
    "id": "pfl",
@@ -28,26 +28,30 @@
    "broadcast": "",
    "bouts": [
     {
-     "a": "Luiz Gustavo",
-     "b": "Mikuru Asakura",
-     "label": "Main Event",
-     "division": "Lightweight",
-     "title": true,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
      "a": "Razhabali Shaydullaev",
      "b": "Kyoma Akimoto",
-     "label": "",
+     "label": "Main Event",
      "division": "Featherweight",
      "title": true,
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "20-0",
+     "aForm": [
+      {
+       "r": "W",
+       "m": "Dec"
+      },
+      {
+       "r": "W",
+       "m": "TKO"
+      },
+      {
+       "r": "W",
+       "m": "TKO"
+      }
+     ]
     },
     {
      "a": "Danny Sabatello",
@@ -58,7 +62,22 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "19-4-1",
+     "aForm": [
+      {
+       "r": "W",
+       "m": "KO"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      }
+     ]
     },
     {
      "a": "Chihiro Suzuki",
@@ -69,7 +88,37 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "13-6",
+     "aForm": [
+      {
+       "r": "L",
+       "m": "TKO"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      }
+     ],
+     "bRecord": "3-3",
+     "bForm": [
+      {
+       "r": "L",
+       "m": "Dec"
+      },
+      {
+       "r": "W",
+       "m": "KO"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      }
+     ]
     },
     {
      "a": "Shinya Aoki",
@@ -80,7 +129,22 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "49-13",
+     "aForm": [
+      {
+       "r": "L",
+       "m": "KO"
+      },
+      {
+       "r": "L",
+       "m": "TKO"
+      },
+      {
+       "r": "W",
+       "m": "Sub"
+      }
+     ]
     },
     {
      "a": "Tsuyoshi Sudario",
@@ -91,7 +155,22 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "10-4",
+     "aForm": [
+      {
+       "r": "W",
+       "m": "TKO"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      },
+      {
+       "r": "W",
+       "m": "TKO"
+      }
+     ]
     },
     {
      "a": "Saori Oshima",
@@ -102,7 +181,37 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "17-7",
+     "aForm": [
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      }
+     ],
+     "bRecord": "11-1",
+     "bForm": [
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      }
+     ]
     },
     {
      "a": "Kleber Koike Erbst",
@@ -113,7 +222,22 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "35-10-1",
+     "aForm": [
+      {
+       "r": "L",
+       "m": "Dec"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      }
+     ]
     },
     {
      "a": "Vugar Karamov",
@@ -135,7 +259,22 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "14-6-1",
+     "aForm": [
+      {
+       "r": "W",
+       "m": "TKO"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      },
+      {
+       "r": "L",
+       "m": "Dec"
+      }
+     ]
     },
     {
      "a": "Hiroya Kondo",
@@ -179,7 +318,18 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "bRecord": "1-1",
+     "bForm": [
+      {
+       "r": "W",
+       "m": "KO"
+      },
+      {
+       "r": "L",
+       "m": "TKO"
+      }
+     ]
     },
     {
      "a": "Genji Umeno",
@@ -190,7 +340,22 @@
      "odds": null,
      "winner": "",
      "method": "",
-     "round": null
+     "round": null,
+     "aRecord": "2-2",
+     "aForm": [
+      {
+       "r": "L",
+       "m": "Dec"
+      },
+      {
+       "r": "L",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      }
+     ]
     },
     {
      "a": "Christian Akira Matsuo",
