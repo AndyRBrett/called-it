@@ -235,7 +235,9 @@ check("the board's founder badge comes from founders_among", /rpc\/founders_amon
         open: document.getElementById("inviteBg").classList.contains("open"),
         link: document.getElementById("inviteLink").value, btn: document.getElementById("inviteShareBtn").disabled,
         stats: document.getElementById("inviteStats").textContent, founder: document.getElementById("inviteFounder").textContent,
+        qr: !document.getElementById("inviteQrBox").hidden && document.getElementById("inviteQr").width > 200,
       }));
+      check("...and a code a friend can scan, holding the same link", sheet.qr);
       check("Invite friends shows the account's own ?ref= link and enables Share", sheet.open && /\?ref=ABCDEFGH23$/.test(sheet.link) && !sheet.btn);
       check("...with counts, never names, and the founder line", /3 joined/.test(sheet.stats) && /2 playing/.test(sheet.stats) && /founding member/.test(sheet.founder));
       await page.keyboard.press("Escape");

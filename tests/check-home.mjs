@@ -58,7 +58,7 @@ try {
   const dq = await page.evaluate(() => {
     const ev = EVENTS[0], box = document.getElementById("dailyQ"), r = {}, set = (d) => { localStorage.setItem("ufc_daily", JSON.stringify(d)); dqSync(); }, day = _dqDay(Date.now());
     const stat = (rch, ht, rec) => ({ rch, ht, rec, dob: "Jan 1, 1995", stn: "Orthodox", form: [{ r: "W", m: "Dec" }] });
-    r.bare = (localStorage.removeItem("ufc_daily"), [ev.fights[0].f1, ev.fights[0].f2, ev.fights[1].f1, ev.fights[1].f2].forEach((x) => { x.s = null; delete FIGHTER_STATS[x.n]; }), dqSync(), !box.querySelector(".dq-b") && !!box.querySelector(".dq-mf.solo"));
+    r.bare = (localStorage.removeItem("ufc_daily"), [ev.fights[0].f1, ev.fights[0].f2, ev.fights[1].f1, ev.fights[1].f2].forEach((x) => { x.s = null; delete FIGHTER_STATS[x.n]; }), dqSync(), !box.querySelector(".dq-b") && !!box.querySelector(".dq-two.solo"));
     const rk = RANKINGS; RANKINGS = {}; _mf.qDay = -1; dqSync(); r.none = box.hidden; RANKINGS = rk; _mf.qDay = -1;
     ev.fights[0].f1.s = stat('70"', "5' 8\"", "9-1-0"); ev.fights[0].f2.s = stat('74"', "5' 8\"", "8-2-0"); ev.fights[1].f1.s = stat('66"', "5' 5\"", "9-1-0"); ev.fights[1].f2.s = stat('64"', "5' 4\"", "8-2-0");
     dqSync(); r.shown = !box.hidden && box.querySelectorAll(".dq-b").length === 2; r.tall = Math.round(box.getBoundingClientRect().height);

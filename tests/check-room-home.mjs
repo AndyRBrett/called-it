@@ -116,6 +116,25 @@ try {
     return { out, went, sport };
   });
   check("a card that closes first leads the home page, says how long and how many, and opens its picks", !first.out[0][0] && first.out[0][2] === "cd-wrap" && /^SUPER CARD Closes in \d.* · 0 of 2 picked Pick now$/i.test(first.out[0][1]) && /1 of 2 picked Finish/.test(first.out[1][1]) && /all 2 picked See picks/.test(first.out[2][1]) && first.went.join() === "rizin,Super Card,pick" && first.sport === "rizin", JSON.stringify(first));
+  // The menu says what each row holds right now, from what's on the phone.
+  const news = await page.evaluate(() => {
+    const keep = [_sessEmail, _rooms, _chalIncoming, resolveChallenge, _challenges, _chalMine, _wrRows, myCardHistory, _pushOn], now = (id) => document.querySelector("#" + id + " > span").getAttribute("data-now"), hot = (id) => document.querySelector("#" + id + " > span").classList.contains("hot"), ids = ["roomsMenuBtn", "chalMenuBtn", "labBtn", "myCardsBtn", "notifBell"], out = [], say = () => { _menuNews(); out.push(ids.map((x) => (now(x) || "") + (hot(x) ? "!" : "")).join("|")); };
+    const day = _dqDay(Date.now()); localStorage.removeItem("ufc_tourney"); _sessEmail = () => null; _challenges = []; _chalMine = () => null; _wrRows = () => null; _pushOn = () => true; say();
+    _sessEmail = () => "a@b.c"; _rooms = [{ id: "a", name: "Crew", members: [] }]; _challenges = [{}, {}]; _chalIncoming = () => true; resolveChallenge = () => ({ kind: "pending" }); _wrRows = () => []; myCardHistory = () => ({ acc: 61 }); _pushOn = () => false;
+    localStorage.ufc_tourney = JSON.stringify({ day, res: [], score: 5 }); say();
+    _rooms.push({ id: "b", name: "Two", members: [] }); _challenges = []; _chalMine = () => ({ todo: [1] }); localStorage.ufc_tourney = JSON.stringify({ day: day - 1, res: [], score: 5 }); say();
+    [_sessEmail, _rooms, _chalIncoming, resolveChallenge, _challenges, _chalMine, _wrRows, myCardHistory, _pushOn] = keep; localStorage.removeItem("ufc_tourney"); return out;
+  });
+  check("the menu says what is waiting under each row, and nothing where there is nothing", news[0] === "||New tournament!||" && news[1] === "Crew|2 to answer!|5 of 7 today|61% right|Off" && news[2] === "2 rooms|1 to do!|New tournament!|61% right|Off", JSON.stringify(news));
+  const mine = await page.evaluate(() => {
+    const keep = [EVENTS, openFighter, myFighterLedger, stOf], went = [], soon = new Date(Date.now() + 9 * DAY_MS).toISOString().slice(0, 10), F = (n) => ({ n, r: "1-0" });
+    EVENTS = [{ date: soon, name: "Next Card", fights: [{ f1: F("Ana Cruz"), f2: F("Eve Park"), state: "pre" }] }]; openFighter = (f) => went.push(f.n); stOf = (f) => (f.n === "No Page" ? null : {});
+    myFighterLedger = () => ({ picks: 6, lucky: null, bane: null, top: [{ name: "Ana Cruz", picks: 3, wins: 3, losses: 0 }, { name: "No Page", picks: 2, wins: 0, losses: 2 }] });
+    const h = { cards: [], played: 2, correct: 21, total: 30, acc: 70, wins: 0, podiums: 1, avgFinish: 2, parts: {}, pts: 0, best: null }; renderMyCards(h);
+    const b = document.getElementById("mc-body"), rows = [...b.querySelectorAll(".mcf-row")], out = { next: b.querySelector(".mc-next").textContent, rows: rows.map((r) => r.tagName + ":" + r.textContent) };
+    rows[0].click(); renderMyCards({ ...h, correct: 6000 }); out.top = !!b.querySelector(".mc-next"); out.went = went.join(); b.textContent = ""; [EVENTS, openFighter, myFighterLedger, stOf] = keep; return out;
+  });
+  check("My Cards shows the next round number, and a fighter you back says when they're next and opens their page", mine.next === "25 right picks4 to go" && /^BUTTON:Ana CruzNext: .+ vs\. Park3-0$/.test(mine.rows[0]) && /^DIV:No Page0-2$/.test(mine.rows[1]) && mine.went === "Ana Cruz" && !mine.top, JSON.stringify(mine));
   // Sections come and go: a new or signed-out player has no room, no activity
   // and no My Picks, and the gaps have to hold without them.
   const bare = await page.evaluate(() => {
