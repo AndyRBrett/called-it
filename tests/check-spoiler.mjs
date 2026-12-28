@@ -85,6 +85,7 @@ const ON = { on: true, since: "2027-01-15", seen: [] }, A = night(false), B = ni
   check("watching one promotion's card says nothing about another's", run(A, { ...ON, seen: ["rizin|" + D] }).data === a.data);
   check("a card from before the switch went on isn't hidden", run(A, { ...ON, since: "2027-01-17" }).data === raw);
   check("two weeks on, a card opens up by itself", run(A, ON, "2027-01-30T18:00:00Z").S.hidden("ufc", D) && !run(A, ON, "2027-01-31T18:00:00Z").S.hidden("ufc", D));
+  check("...another promotion's after six days, while it is still listed", run(A, ON, "2027-01-21T18:00:00Z").S.hidden("rizin", RZ) && !run(A, ON, "2027-01-22T18:00:00Z").S.hidden("rizin", RZ));
   check("switching it on covers last night's card, by US Eastern dates", run(A, null, "2027-01-17T14:00:00Z").S.firstDay() === D && run(A, null, "2027-01-17T03:00:00Z").S.firstDay() === "2027-01-15");
   check("a card with no result yet is left alone (you can still pick it)", same(run({ ...A, EVENTS: [A.EVENTS[2]] }, { ...ON, since: NEXT, seen: [] }, "2027-01-30T12:00:00Z").c.EVENTS[0], A.EVENTS[2]));
 }
@@ -124,6 +125,8 @@ const ON = { on: true, since: "2027-01-15", seen: [] }, A = night(false), B = ni
   check("a second phone's list is joined to the first's, not written over it", both.seen.slice().sort().join() === ["rizin|" + y1, "ufc|" + y1].join() && !(await held()).length);
   check("...and a later start date from another phone doesn't move it", (await set(U[0], t0)).since === y1);
   check("nobody can hide further back than a month", (await set(U[2], "2001-01-01")).since === await day(-30));
+  { const d7 = await day(-7), d6 = await day(-6); await set(U[2], d7); await db.query("delete from card_bells"); await db.query("delete from sport_card_bells"); await bell(d7, "rizin", "168 hours");
+    const gone = (await held()).length; await bell(d6, "rizin", "144 hours"); check("...and another promotion's after six days, so nothing is held that can't be marked watched", !gone && same(await held(), [U[2]])); }
   await bell(y20, "ufc", "480 hours"); await db.query("delete from card_bells where event_date <> $1", [y20]); await db.query("delete from sport_card_bells");
   check("a card older than two weeks is let go", !(await held()).length);
   check("off clears both", same(await set(U[0], null, ["ufc|" + y1]), { since: null, seen: [] }));
@@ -147,7 +150,7 @@ const room = { id: "r1111111-1111-4111-8111-111111111111", name: "Garage", code:
 const HOW = ["KO/TKO", "Sub", "Dec"];
 const rows = [OLD, D, NEXT].flatMap((d) => P.flatMap(([u, n], w) => (d === NEXT && w ? [] : [0, 1, 2, 3, 4]).map((i) => ({ user_id: u, nickname: n, promotion: "ufc", event_date: d, event_name: "UFC", f1: NAMES[i * 2], f2: NAMES[i * 2 + 1], pick: NAMES[i * 2 + (i + w) % 2], method: HOW[(i + w) % 3], confidence: i < 2 ? 1 : 0, round: null, bonus_pick: null, updated_at: "2027-01-01T0" + w + ":00:00Z" }))))
   .concat(P.flatMap(([u, n], w) => [0, 1, 2, 3].map((i) => ({ user_id: u, nickname: n, promotion: "rizin", event_date: RZ, event_name: "RIZIN 60", f1: "Taro " + "ABCD"[i], f2: "Kenji " + "WXYZ"[i], pick: (i + w) % 2 ? "Taro " + "ABCD"[i] : "Kenji " + "WXYZ"[i], method: "KO/TKO", confidence: 0, round: null, updated_at: "2027-01-01T00:00:00Z" }))));
-async function app(n, flip, st, prefs) {
+async function app(n, flip, st, prefs, slow = 0) {
   const ch = (id, a, b, f, marks) => ({ id, event_date: D, challenger_id: P[a][0], challenger_name: P[a][1], target_id: P[b][0], target_name: P[b][1], f1: f ? NAMES[0] : null, f2: f ? NAMES[1] : null, stake: "Loser spins the wheel 🎡", status: "accepted", created_at: "2027-01-14T10:00:00Z", responded_at: "2027-01-14T11:00:00Z", marks });
   const db = { picks: rows, rooms: [room], user_prefs: prefs || [], roast_inbox: [{ id: "1", recipient_id: ME, title: "🐺 Riley", body: `You backed the loser, not ${n.won0}`, created_at: "2027-01-17T06:00:00Z", seen_at: null }],
     challenges: [ch("c1111111-1111-4111-8111-111111111111", 0, 1, true, [{ user_id: P[flip ? 1 : 0][0], spin: "10 Pushups", spun_at: "2027-01-17T08:00:00Z", done_at: "2027-01-17T09:00:00Z" }]), ch("c2111111-1111-4111-8111-111111111111", 2, 0, false, [])] };
@@ -159,6 +162,7 @@ async function app(n, flip, st, prefs) {
     if (!u.host.endsWith("supabase.co")) return rt.abort();
     if (rq.method() === "OPTIONS") return rt.fulfill({ status: 204, headers: cors });
     calls.push([u.pathname, rq.postData()]);
+    if (slow && /spoiler_since/.test(u.search)) await new Promise((r) => setTimeout(r, slow));
     const j = (b) => rt.fulfill({ status: 200, headers: { ...cors, "content-type": "application/json" }, body: JSON.stringify(b) });
     if (/^\/auth\/v1\/user/.test(u.pathname)) return j({ id: ME, email: "demo@x.test" });
     if (/^\/auth\/v1\//.test(u.pathname)) return j({ access_token: TOK, refresh_token: "r", expires_in: 86400, user: { id: ME, email: "demo@x.test", is_anonymous: false } });
@@ -182,6 +186,8 @@ async function app(n, flip, st, prefs) {
     if (st) s.ufc_spoiler = JSON.stringify(st);
     for (const k in s) localStorage.setItem(k, s[k]);
   }, [st, TOK, ME]);
+  // The first time the loading screen lets go: was a result there to be seen?
+  if (slow) await page.addInitScript(() => { const t = setInterval(() => { const b = document.getElementById("boot"); if (window._bootOff && (!b || b.classList.contains("bye"))) { clearInterval(t); if (!sessionStorage.first) sessionStorage.first = boutDecided(EVENTS[1].fights[0]) ? "seen" : "hidden"; } }, 5); });
   await page.goto(url + "/index.html", { waitUntil: "load" }); await page.waitForFunction(() => window._commRows && _challenges.length && _sportFeed, null, { timeout: 15000 }); await page.waitForTimeout(1500);
   return { cx, page, errors, calls, asked, db };
 }
@@ -231,8 +237,9 @@ try {
   check("“I've watched it”: the results are back, the night opens, the strip goes", back.won === A.won0 && back.up && back.strip && /UFC 400/.test(back.txt) && back.st.on && back.st.seen.includes("ufc|" + D) && none.db.user_prefs[0].spoiler_seen.includes("ufc|" + D), JSON.stringify({ ...back, txt: back.txt.slice(0, 80) }));
 
   // Another phone, and another player.
-  const other = await app(A, false, null, [{ user_id: ME, spoiler_since: ON.since, spoiler_seen: [] }]); await other.page.waitForTimeout(3000);
+  const other = await app(A, false, null, [{ user_id: ME, spoiler_since: ON.since, spoiler_seen: [] }], 700); await other.page.waitForTimeout(3000);
   check("a second phone takes the account's choice and hides the card too", await other.page.evaluate(() => Spoiler.state().on && !boutDecided(EVENTS[1].fights[0])));
+  check("...before its loading screen lets go, so no result is ever on screen", await other.page.evaluate(() => sessionStorage.first) === "hidden", await other.page.evaluate(() => sessionStorage.first));
   const lent = await app(A, false, { ...ON, uid: "99999999-9999-4999-8999-999999999999", dirty: true }, []); await lent.page.waitForTimeout(3000);
   check("a choice someone else left on this phone never goes to this account, and lets go", !lent.calls.some(([p]) => /set_spoiler_free/.test(p)) && await lent.page.evaluate(() => !Spoiler.state().on && boutDecided(EVENTS[1].fights[0])));
   const late = await app(A, false, { ...ON, uid: ME, dirty: true }, []); await late.page.waitForTimeout(1200);

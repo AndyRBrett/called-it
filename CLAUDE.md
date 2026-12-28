@@ -1813,7 +1813,8 @@ after `data.js` and `fighter-stats.js` and takes a hidden card's results out of
 board, recaps, trophies, bingo, challenges and the Fight Lab are worked out from
 those, so they can't show what isn't there. It also undoes the quieter tells: the
 winner listed first, and new records, form and ranks. Every change of the switch
-reloads the page. A card stays hidden until it is in the `seen` list, or two weeks old.
+reloads the page. A card stays hidden until it is in the `seen` list, or two weeks
+old (six days for another promotion, as long as its feed lists it).
 **Anything that gets a result some other way must ask `Spoiler.hidden(promo, date)`
 (or `spHeld()`, the hidden cards already under way) itself.** Today that is: the two
 live polls, `openFN` (the Live tab), the hero and the banner, `resolvedPicks`, challenge

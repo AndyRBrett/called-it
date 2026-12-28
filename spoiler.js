@@ -14,7 +14,7 @@
 // and then. Nothing here touches picks, locks or what is scored on the server.
 /* global EVENTS */
 var Spoiler = (function () {
-  var KEY = "ufc_spoiler", MAX_DAYS = 14, DAY = 86400000;
+  var KEY = "ufc_spoiler", DAY = 86400000;
   var CARD = /^[a-z0-9-]{2,24}\|\d{4}-\d{2}-\d{2}$/, YMD = /^\d{4}-\d{2}-\d{2}$/;
 
   // {on, since, seen[], uid, dirty}: since is the first card date it covers,
@@ -42,11 +42,13 @@ var Spoiler = (function () {
   // Turning it on covers last night's card too.
   function firstDay() { return shift(today(), -1); }
   // Is this card one whose results must not show? True from the moment the
-  // mode is on, results or not. It lets go by itself after MAX_DAYS, about as
-  // long as the app keeps a card's full listing.
+  // mode is on, results or not. It lets go by itself after keepDays(), while
+  // the app still lists the card: UFC cards two weeks, other promotions six
+  // days (extra.py's WINDOW_PAST_DAYS). spoiler_held (0053) goes by the same.
+  function keepDays(promo) { return (promo || "ufc") === "ufc" ? 14 : 6; }
   function hidden(promo, date) {
     var s = state();
-    return s.on && YMD.test(date || "") && date >= s.since && date >= shift(today(), -MAX_DAYS) && s.seen.indexOf((promo || "ufc") + "|" + date) < 0;
+    return s.on && YMD.test(date || "") && date >= s.since && date >= shift(today(), -keepDays(promo)) && s.seen.indexOf((promo || "ufc") + "|" + date) < 0;
   }
 
   // Fighter names, near enough for one card: accents, case and suffixes aside.
@@ -150,7 +152,7 @@ var Spoiler = (function () {
     return j;
   }
 
-  var api = { raw: null, KEY: KEY, MAX_DAYS: MAX_DAYS, state: state, save: save, today: today, firstDay: firstDay, hidden: hidden, apply: apply, feed: feed, intel: intel };
+  var api = { raw: null, KEY: KEY, keepDays: keepDays, state: state, save: save, today: today, firstDay: firstDay, hidden: hidden, apply: apply, feed: feed, intel: intel };
   return api;
 })();
 if (typeof window !== "undefined") Spoiler.apply(window);

@@ -209,7 +209,7 @@ function _bootWait(calm,go){
   (function look(){
     var now=performance.now(),is=calm?_bootSight():"";
     n=is&&is===was&&now-last<50?n+1:0;was=is;last=now;
-    if((_bootQuick||now-_bootAt>=BOOT_HOLD_MS)&&(!calm||n>3||now-from>700))return go();
+    if((_bootQuick||now-_bootAt>=BOOT_HOLD_MS)&&(!calm||n>3||now-from>700)&&(!window._spAsking||now-from>1500))return go();
     if(document.hidden)setTimeout(look,60);else requestAnimationFrame(look);
   })();
 }
@@ -8544,7 +8544,9 @@ function spHeld(now){
 }
 function spHides(ev){return !!ev&&Spoiler.hidden("ufc",ev.date)&&picksLocked(ev);}
 // Never waits long on the account: the phone's own copy is what hides things.
+var _spLeaving=false;
 function _spReload(go,saved){
+  _spLeaving=true;
   try{sessionStorage.setItem(SP_GO,JSON.stringify(go));sessionStorage.removeItem("ufc_ai_cache");}catch(e){}
   var done=false,off=function(){if(!done){done=true;location.reload();}};
   setTimeout(off,2500);Promise.resolve(saved).then(off,off);
@@ -8623,7 +8625,7 @@ function _spDraw(force){
   });
   box.appendChild(_notifRow("master","Hide results",on?"Until you say you've watched the card":"Off: results show as they come in",on,flipSpoiler));
   var n=document.createElement("p");n.className="sp-note";
-  n.textContent="Watching later? Results and their alerts wait until you tap “I've watched it”, then your night plays back in order. After two weeks a card opens up by itself.";
+  n.textContent="Watching later? Results and their alerts wait until you tap “I've watched it”, then your night plays back in order. A card you leave opens up by itself, after two weeks at most.";
   box.appendChild(n);
 }
 // What the reload was for: the night played back, or a word to say so. Runs
@@ -25522,7 +25524,11 @@ document.addEventListener("DOMContentLoaded",function(){
   // Preferences ride the account: pull them once auth has settled, so a fresh
   // install that signs in gets its toggles back instead of showing them off.
   _authReady.then(function(){_prefsLoad(true);});
-  _authReady.then(function(){_notifOffLoad();_followsLoad();_spoilLoad();});
+  _authReady.then(function(){_notifOffLoad();_followsLoad();});
+  // Spoiler-free may have been switched on from another phone: with results in,
+  // the loading screen stays up (a second and a half at most) until we know.
+  if(USER_ID&&!Spoiler.state().on&&EVENTS.some(function(e){return e.date>=_seasonShift(_fzTodayET(),-Spoiler.keepDays("ufc"))&&e.fights.some(boutDecided);}))window._spAsking=true;
+  _authReady.then(_spoilLoad).then(function(){if(!_spLeaving)window._spAsking=false;});
   _setLiveResActive(_liveResultsOn());
   setTimeout(startLivePolling,4000);
   _initSwipe();

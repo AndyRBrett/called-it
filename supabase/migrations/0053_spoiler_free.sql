@@ -61,8 +61,9 @@ revoke all on function public.set_spoiler_free(date, text[]) from public, anon;
 grant execute on function public.set_spoiler_free(date, text[]) to authenticated;
 
 -- Who has a card to catch up on: it has started, it is on or after their start
--- date, they haven't marked it watched, and it is two weeks old at most (the
--- app lets go of it then too). For the service key only.
+-- date, they haven't marked it watched, and it is two weeks old at most, or six
+-- days for another promotion (spoiler.js's keepDays: the app lets go of it then
+-- too, while the card is still listed to be marked watched). For the service key only.
 create or replace function public.spoiler_held()
 returns setof text language sql stable security invoker set search_path = public as $$
   with started as (
@@ -73,7 +74,7 @@ returns setof text language sql stable security invoker set search_path = public
    where p.spoiler_since is not null and exists (
      select 1 from started s
       where s.event_date >= to_char(p.spoiler_since, 'YYYY-MM-DD')
-        and s.event_date >= to_char((now() at time zone 'America/New_York')::date - 14, 'YYYY-MM-DD')
+        and s.event_date >= to_char((now() at time zone 'America/New_York')::date - case when s.promo = 'ufc' then 14 else 6 end, 'YYYY-MM-DD')
         and not (s.promo || '|' || s.event_date) = any(p.spoiler_seen))
 $$;
 revoke all on function public.spoiler_held() from public, anon, authenticated;
