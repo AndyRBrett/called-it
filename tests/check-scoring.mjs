@@ -175,10 +175,10 @@ try {
     _rooms = [mkRoom([C("mr")], true)]; const ev = EVENTS[0], f = ev.fights[0], key = pk(ev, f), out = {};
     openFN(ev); fnIdx = 1; updateFN(); const t = () => document.getElementById("fn-extras").innerText.replace(/\s+/g, " ");
     out.before = /Round/.test(t()); [...document.querySelectorAll("#fn-extras button")].find((b) => b.textContent === "Sub").click(); out.after = t();
-    [...document.querySelectorAll("#fn-extras button")].find((b) => b.textContent === "4").click(); out.set = preds_round[key]; out.on = document.querySelector('#fn-extras [aria-label="Round 4"]').getAttribute("aria-pressed"); out.h = document.querySelector('#fn-extras [aria-label="Round 4"]').getBoundingClientRect().height;
+    [...document.querySelectorAll("#fn-extras button")].find((b) => b.textContent === "4").click(); out.set = preds_round[key]; out.on = document.querySelector('#fn-extras [aria-label="Round 4"]').getAttribute("aria-pressed"); { const q = document.querySelector('#fn-extras [aria-label="Round 4"]').getBoundingClientRect(); out.h = q.height; out.w = q.width; }
     [...document.querySelectorAll("#fn-extras button")].find((b) => b.textContent === "Dec").click(); out.gone = preds_round[key]; out.dec = /Round/.test(t()); closeFN(); preds_method = {}; preds_round = {}; return out;
   });
-  check("a room that counts rounds: a finish asks for one, a decision clears it", !rd.before && /Round: 1 2 3 4 5/.test(rd.after) && rd.set === 4 && rd.on === "true" && rd.gone === 0 && !rd.dec && rd.h >= 40, JSON.stringify(rd));
+  check("a room that counts rounds: a finish asks for one, a decision clears it", !rd.before && /Round: 1 2 3 4 5/.test(rd.after) && rd.set === 4 && rd.on === "true" && rd.gone === 0 && !rd.dec && rd.h >= 44 && rd.w >= 40, JSON.stringify(rd));
   const kept = await page.evaluate(() => { _rooms = [mkRoom([C("")], true)]; const key = pk(EVENTS[0], EVENTS[0].fights[0]); preds_method[key] = "Sub"; preds_conf[key] = 1; const o = look(); preds_method = {}; preds_conf = {}; return o; });
   check("something already set on the card stays, so it can be taken back", kept.how && kept.lock, JSON.stringify(kept));
   const pts = await page.evaluate(() => { const ev = EVENTS[0], key = pk(ev, ev.fights[0]); preds_method[key] = "Sub"; preds_conf[key] = 1; _rooms = [mkRoom([C("m")], true)]; const all = fnCardSum(ev).best; lbRoom = _rooms[0].id; const own = fnCardSum(ev).best; lbRoom = null; preds_method = {}; preds_conf = {}; return [all, own]; });
