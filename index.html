@@ -672,6 +672,13 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 /* One side margin and one gap for every section on the home screen (--gut,
    --sec), the same margin League uses. check:roomhome measures them. */
 :root{--gut:12px;--sec:12px}
+/* A computer or a tablet on its side: one readable column down the middle, not
+   a fighter at each edge of the screen. Percentages are of the page, so the bars
+   still run full width and only what's in them comes in. */
+@media (min-width:900px){
+:root{--gut:max(12px,calc(50% - 410px))}
+.lb-panel .lb-body,.lb-panel .lb-actions,.lb-panel .lb-ctl,nav.tabbar{padding-inline:var(--gut)}
+}
 .start-card{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:6px 14px 8px;margin:0 var(--gut) var(--sec)}
 .start-card[hidden]{display:none}
 .room-strip{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:2px 14px 14px;margin:0 var(--gut) var(--sec)}
@@ -2659,7 +2666,7 @@ h2+.search-hit{border-top:0}
 .fotn-said.hit{color:var(--green);font-weight:600}
 .fotn-pt{font-size:12px;color:var(--muted2);white-space:nowrap}
 .streak-badge{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px}
-.arch-hdr{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;padding:0 16px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;cursor:pointer;user-select:none;font-weight:500}
+.arch-hdr{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px var(--gut) 0;padding:0 4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;cursor:pointer;user-select:none;font-weight:500}
 .arch-hdr::after{content:"";flex:1;height:1px;background:var(--border)}
 .past-ev-card{background:var(--card);border:1px solid var(--border);border-radius:12px;margin:0 12px 8px;overflow:hidden}
 .past-ev-hdr{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;user-select:none;transition:background .15s}
@@ -13386,7 +13393,8 @@ function render(){
     var archSuffix=archResolved>0?" · "+archTotal+"/"+archResolved+" correct":"";
     archHdr.appendChild(archArrow);archHdr.appendChild(document.createTextNode("Past Picks ("+pastPicksData.length+(pastPicksData.length===1?" event":" events")+archSuffix+")"));
     var archBody=document.createElement("div");archBody.style.cssText="padding-top:8px";archBody.style.display="none";
-    archHdr.onclick=function(){var open=archBody.style.display!=="none";archBody.style.display=open?"none":"block";archArrow.style.transform=open?"":"rotate(90deg)";};
+    archHdr.setAttribute("role","button");archHdr.tabIndex=0;archHdr.setAttribute("aria-expanded","false");archArrow.setAttribute("aria-hidden","true");
+    archHdr.onclick=function(){var open=archBody.style.display!=="none";archHdr.setAttribute("aria-expanded",String(!open));archBody.style.display=open?"none":"block";archArrow.style.transform=open?"":"rotate(90deg)";};
     app.appendChild(archHdr);app.appendChild(archBody);
     pastPicksData.forEach(function(item){archBody.appendChild(makePastEvCard(item));});
   }
@@ -25087,7 +25095,13 @@ function renderChallengeInbox(){
   else if(!mine.length){
     var e=document.createElement("div");e.style.cssText="text-align:center;padding:"+(rivals.length?"14px":"28px")+" 12px;color:var(--muted);font-size:13px";
     e.textContent=_chalGot!=="ok"&&_sessEmail()?"Loading your challenges…":rivals.length?"Pick one fight or the whole card, set the stakes, and they get a push.":"No challenges yet. Once a friend is on your board, call them out here.";
-    list.appendChild(e);return;
+    list.appendChild(e);
+    // Nobody to call out: the way to get somebody, not a dead end.
+    if(!rivals.length&&!(_chalGot!=="ok"&&_sessEmail())){
+      var iv=document.createElement("button");iv.type="button";iv.className="nm-btn";iv.textContent="Invite friends";
+      iv.onclick=function(){closeChalSheet();openInvite();};list.appendChild(iv);
+    }
+    return;
   }
   // Actionable first, then live, then history
   // — except anything this device hasn't shown yet (what checkChallengeInbox
