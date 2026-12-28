@@ -26,7 +26,9 @@ runs every gate listed in `verify:serial` in a pool (CPU count, at most 6;
 `VERIFY_JOBS` overrides), buffers each one's output and prints a gate in full
 only when it fails. ~95 s instead of ~320 s one at a time (measured
 2026-11-16). `npm run verify:serial` is the old chain, still the one list:
-`check:web` holds `validate-web.yml` to it. A new gate goes into
+`check:web` holds `validate-web.yml` to it: CI runs the few that read the data
+files in steps of their own and everything else through this same pool (a gate
+that fails there is run once more by itself, and named if that passes). A new gate goes into
 `verify:serial`; gates must not share state (each serves its own port-0 server
 and writes only to its own temp dir), since any of them may run beside any
 other.
@@ -169,8 +171,9 @@ Pushing to `main` deploys automatically, so the gates also run in CI and
   validate checked, moving to a newer tip only across data-only commits, so
   untested code never ships; past a code commit it **skips**, since that
   commit's own run publishes it and shipping the older one could roll back a
-  deploy that already finished (validation doesn't end in commit order). **A new gate in `validate-web.yml` gets `if:
-  inputs.scope != 'data'`** unless it reads a data file, and **a new file the
+  deploy that already finished (validation doesn't end in commit order). **A new gate that reads a data
+  file gets a step of its own in `validate-web.yml`** (and a place in its
+  `VERIFY_SKIP`); any other runs in the pooled step by itself, and **a new file the
   scraper commits goes into `DATA_FILES` too**; `tests/test_deploy_scope.py`
   fails until both are true.
 - **Pages publishes the site, not the repository.** `pages.yml` uploads
