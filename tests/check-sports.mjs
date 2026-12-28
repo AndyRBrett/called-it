@@ -285,6 +285,30 @@ else {
       check("a guest's tap there asks them to sign in, nothing sent or shown as picked", await g.page.evaluate(() => document.getElementById("acctTitle").textContent === "Sign In to Pick" && !document.querySelector("#spMode [aria-pressed=true].fn-ft")) && !g.writes.some((w) => w.method === "POST"));
       await g.page.close();
     }
+    // --- a card that's on, then over: RIZIN's night from the lock to the days after ---
+    {
+      const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+      const card = (date, done) => ({ promotions: [{ id: "rizin", name: "RIZIN" }], events: [{ promotion: "rizin", name: "Night", date, bouts: [
+        { a: "Ann One", b: "Ann Two", winner: done ? "Ann One" : "", method: done ? "KO/TKO" : "" }, { a: "Bea One", b: "Bea Two", winner: "Bea Two", method: "Submission" },
+        { a: "Cat One", b: "Cat Two", winner: "", method: "NC" }] }] });
+      const see = async (date, done) => {
+        const k = (x, y) => ["rizin", date, x, y].join("|");
+        const { page, errors } = await boot(card(date, done), { sportPicks: { [k("Ann One", "Ann Two")]: "Ann One", [k("Bea One", "Bea Two")]: "Bea One", [k("Cat One", "Cat Two")]: "Cat One" } });
+        // As the app opens with RIZIN saved as the sport.
+        await page.evaluate((v) => { const f = window.fetch; window.fetch = (u, o) => /events-extra/.test(String(u)) ? Promise.resolve(new Response(v)) : f(u, o);   // the service worker answers after the first load
+          SPORT = "rizin"; _sportRestored = false; _sportFeedText = ""; return _sportFeedLoad(); }, JSON.stringify(card(date, done)));
+        const start = await page.evaluate(() => curSport());
+        await page.evaluate(() => setSport("rizin")); await page.waitForTimeout(200);
+        const r = await page.evaluate(() => { const g = (q) => (document.querySelector(q) || {}).textContent || ""; return { lab: g("#sportApp .cd-label"), say: g("#sportCdTimer"), band: g("#sportApp .ev-num"), all: g("#sportApp"), open: document.querySelectorAll("#sportApp .pick-btn:not(.plocked)").length }; });
+        await page.close(); return { start, errors, ...r };
+      };
+      const on = await see(day(0), false), over = await see(day(-1), true), later = await see(day(-4), true);
+      check("while it's on, the hero says so with your calls so far", Date.now() < Date.parse(day(0) + "T02:00:00Z") || (/RIZIN is on/.test(on.lab) && /0 of 1 right so far · 0 pts/.test(on.say) && /On now/.test(on.band) && on.open === 0));
+      check("once it's over, results and your score lead", /RIZIN results/.test(over.lab) && over.say === "1 of 2 right · 1 pt" && /Completed/.test(over.band));
+      check("a no contest is over, says so, and scores nobody", /No contest/.test(over.all) && over.open === 0);
+      check("the results stay for days, but the app opens on UFC again", over.start === "rizin" && later.start === "ufc" && later.say === "1 of 2 right · 1 pt");
+      check("a finished card: no page errors", !on.errors.length && !over.errors.length && !later.errors.length);
+    }
     // --- UFC's pick options on the other sports: method, 🔒, the two-per-card cap ---
     {
       const F2 = { promotions: [{ id: "pfl", name: "PFL" }], events: [

@@ -706,12 +706,13 @@ def test_dwcs_finds_the_running_season_and_one_card_per_week():
     assert [s["slug"] for s in extra.current_seasons(DWCS_MAIN, NOW)] == ["Dana_White's_Contender_Series_season_10"]
     feed, report = extra.build(fetcher(DWCS_PAGES), NOW)
     got = [e for e in feed["events"] if e["promotion"] == "dwcs"]
-    # Week 7 (Sep 22) is past the two-day window; week 8 and week 10 are in.
+    # Week 7 (Sep 22) keeps its results until the day week 8 fights.
     assert [(e["date"], e["name"]) for e in got] == [
+        ("2026-09-22", "Dana White's Contender Series 93"),
         ("2026-09-29", "Dana White's Contender Series 94"),
         # No infobox yet: dated from the heading and the season's year.
         ("2026-10-13", "Dana White's Contender Series, Week 10")]
-    w8 = got[0]
+    w8 = got[1]
     # The infobox date, not the reference's "August 11, 2026" further down.
     assert w8["venue"] == "Meta Apex" and w8["location"] == "Las Vegas, Nevada, United States"
     # An opponent still "TBA" is not a bout.
@@ -915,3 +916,36 @@ def test_a_live_or_finished_card_reads_no_fighter_pages(monkeypatch):
     ticks = iter([0, 1000])
     extra.add_fighters(_card(), {}, get, NOW, clock=lambda: next(ticks))
     assert get.calls == []
+
+
+def test_a_draw_or_no_contest_ends_its_bout():
+    """Rizin 55, 2026-11-08: one result was overturned to a no contest. It was
+    dropped (no winner to match on), so the bout read as open, the card never
+    finished and the scraper ran every five minutes for two days."""
+    bout = "{{MMAevent bout\n| Featherweight\n| [[%s]]\n| %s\n| [[%s]]\n| %s\n| 1\n| 2:10\n}}\n"
+    wt = (bout % ("Ann One", "def.", "Bea Two", "KO (punch)") + bout % ("Cat Three", "vs.", "Dee Four", "No Contest (overturned)")
+          + bout % ("Eve Five", "vs.", "Fay Six", "Draw (majority)"))
+    got = extra.card_from_wikitext(wt)
+    assert [(b["winner"], b["method"]) for b in got] == [("Ann One", "KO/TKO"), ("", "NC"), ("", "Draw")]
+    now = datetime(2026, 12, 31, 14, tzinfo=timezone.utc)
+    ev = {"date": "2026-12-31", "name": "NYE", "bouts": got}
+    assert extra.live_card([ev], now) is None
+    assert extra.live_card([dict(ev, bouts=got + [{"a": "G", "b": "H", "winner": "", "method": ""}])], now)
+
+
+def test_the_app_and_the_feed_keep_a_finished_card_equally_long():
+    html = (extra.ROOT / "index.html").read_text(encoding="utf-8")
+    assert "var SPORT_KEEP_DAYS=%d;" % extra.WINDOW_PAST_DAYS in html
+    assert extra.WINDOW_PAST_DAYS < 7
+
+
+def test_the_week_before_a_card_pulls_every_hour():
+    """kick-scraper dispatches hourly then; a 4h gate would skip three runs of four."""
+    now = datetime(2026, 12, 29, 12, tzinfo=timezone.utc)
+
+    def go(minutes, date, winner=""):
+        st = {"last_fetch": (now - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        return extra.should_fetch(st, {"events": [{"date": date, "name": "X", "bouts": [{"a": "A", "b": "B", "winner": winner}]}]}, now)[0]
+    assert go(56, "2026-12-31") and not go(30, "2026-12-31")
+    assert not go(56, "2027-01-08")                 # not this week yet
+    assert not go(56, "2026-12-26", "A") and go(241, "2026-12-26", "A")   # over: every 4h is plenty

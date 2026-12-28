@@ -97,10 +97,15 @@ function cardStatus(js: string): { mode: Mode; event?: string; daysOut?: number 
 }
 
 // A live card in events-extra.json, by cardStatus's rule: dated today or
-// yesterday (UTC) with a bout still undecided (`winner` empty). extra.py's own
+// yesterday (UTC) with a bout still undecided (no winner, and not a draw or no
+// contest, which extra.py writes as a method with no winner). extra.py's own
 // cadence gate (live_card) applies the same rule, so the run this dispatches
 // actually pulls. Anything unreadable is simply not live: data.js's gate is the
 // one that fails open, and an unreadable feed must not make idle weeks hot.
+const boutOpen = (b: unknown): boolean => {
+  const x = b as { winner?: unknown; method?: unknown };
+  return !!b && typeof b === "object" && !x.winner && x.method !== "Draw" && x.method !== "NC";
+};
 function extraLive(body: unknown): { event: string } | null {
   const events = (body as { events?: unknown })?.events;
   if (!Array.isArray(events)) return null;
@@ -110,11 +115,31 @@ function extraLive(body: unknown): { event: string } | null {
     if (!e || typeof e !== "object") continue;
     const { name, date, bouts } = e as { name?: unknown; date?: unknown; bouts?: unknown };
     if (typeof date !== "string" || !days.includes(date) || !Array.isArray(bouts)) continue;
-    if (bouts.some((b) => b && typeof b === "object" && !(b as { winner?: unknown }).winner)) {
+    if (bouts.some(boutOpen)) {
       return { event: typeof name === "string" ? name : date };
     }
   }
   return null;
+}
+
+// The next feed card inside fight week. In a gap between UFC cards the app was
+// left to the daily schedule, so a RIZIN fight called off on a Tuesday could
+// still be there to pick when Wednesday's picks closed.
+function extraSoon(body: unknown): { event: string; daysOut: number } | null {
+  const events = (body as { events?: unknown })?.events;
+  if (!Array.isArray(events)) return null;
+  const today = ymd(new Date());
+  let soonest: { event: string; daysOut: number } | null = null;
+  for (const e of events) {
+    if (!e || typeof e !== "object") continue;
+    const { name, date, bouts } = e as { name?: unknown; date?: unknown; bouts?: unknown };
+    if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Array.isArray(bouts) || !bouts.some(boutOpen)) continue;
+    const out = daysBetween(today, date);
+    if (out > 0 && out <= FIGHT_WEEK_DAYS && (!soonest || out < soonest.daysOut)) {
+      soonest = { event: typeof name === "string" ? name : date, daysOut: out };
+    }
+  }
+  return soonest;
 }
 
 // Minutes since update.yml last started, via the Actions API. Used only to thin
@@ -212,8 +237,9 @@ Deno.serve(async (req) => {
   if (gate.mode !== "live") {
     try {
       const r = await fetch(`${EXTRA_URL}?t=${Date.now()}`, { headers: { "User-Agent": "UFC-Dashboard/1.0 (github.com/AndyRBrett/called-it)" } });
-      const live = r.ok ? extraLive(await r.json()) : null;
+      const feed = r.ok ? await r.json() : null, live = extraLive(feed), soon = extraSoon(feed);
       if (live) gate = { mode: "live", event: live.event, daysOut: 0 };
+      else if (gate.mode === "idle" && soon) gate = { mode: "fight-week", event: soon.event, daysOut: soon.daysOut };
     } catch (_e) { /* not live: see extraLive */ }
   }
 
