@@ -74,6 +74,12 @@ try {
     dqSync(); box.querySelector(".dq-mf").click(); r.mf = document.getElementById("mfBg").classList.contains("open") && document.querySelectorAll("#mfBody .dq-b").length === 8 && [...document.querySelectorAll("#mfBody button")].every((b) => b.getBoundingClientRect().height >= 44); mfTry(""); mfClose(); r.back = /Clue 2 of 5/.test(box.textContent); localStorage.removeItem("ufc_mystery");
     localStorage.removeItem("ufc_daily"); ev.fights.forEach((f) => { f.f1.s = f.f2.s = undefined; }); dqSync(); return r;
   });
+  const bot = await page.evaluate(() => {
+    const box = document.getElementById("botStrip"), keep = [_sessEmail, _rooms, SPORT, _sportFeed], o = {}; _sessEmail = () => null; _rooms = [];
+    SPORT = "ufc"; bbStripSync(); o.ufc = !box.hidden; SPORT = "rizin"; _sportFeed = null; bbStripSync(); o.loading = box.hidden;
+    [_sessEmail, _rooms, SPORT, _sportFeed] = keep; bbStripSync(); return o;
+  });
+  check("the FightBot box waits for another promotion's card instead of flashing up first", bot.ufc && bot.loading, JSON.stringify(bot));
   check("the question of the day shows in a small box, and not at all without the numbers for one", dq.bare && dq.none && dq.shown && dq.tall < 215, JSON.stringify(dq));
   check("the mystery fighter opens from the same box, and it says where you got to", dq.mf && dq.back, JSON.stringify(dq));
   check("...it's the same for everyone, true to the numbers, and doesn't repeat day to day", dq.same && dq.fresh && dq.true, JSON.stringify(dq));

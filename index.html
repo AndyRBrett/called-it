@@ -17531,7 +17531,7 @@ function _bbRows(){return _wrRows();}   // My Cards' rows, so the two always agr
 function bbAlone(){var r=roomStripRoom();return !r||r.members.length<2;}
 function bbStripSync(){
   var box=document.getElementById("botStrip");if(!box)return;
-  var ev=currentEvent(Date.now()),waiting=!!_sessEmail()&&_roomsFor!==USER_ID;   // rooms still loading: don't flash it
+  var ev=currentEvent(Date.now()),waiting=(!!_sessEmail()&&_roomsFor!==USER_ID)||(SPORT!=="ufc"&&!_sportFeed);   // rooms or the other card still loading: don't flash it
   if(!ev||!ev.fights||!ev.fights.length||curSport()!=="ufc"||waiting||!bbAlone()){box.hidden=true;box._sig="";return;}
   var rows=_bbRows(),now=bbCard(rows,ev.date,USER_ID),rec=bbRecord(rows,USER_ID),say=bbSay(rec),done=evConcluded(ev);
   var n=ev.fights.filter(function(f){return _myPickKey(ev,f);}).length,shut=picksLocked(ev);
@@ -21535,7 +21535,7 @@ function _syncSooner(){
   b.onclick=function(){sportGoPick(s);};
 }
 function renderSportBar(){
-  _syncSooner();rpStripSync();
+  _syncSooner();rpStripSync();if(typeof bbStripSync==="function")bbStripSync();   // FightBot plays UFC only: gone with the switch, not a tick later
   var bars=[document.getElementById("sportBar"),document.getElementById("lbSportBar")];
   var promos=sportPromos(),cur=curSport();
   bars.forEach(function(bar){
