@@ -90,6 +90,7 @@ function makeCtx(opts = {}) {
     openLeaderboard: () => { ctx.__lbOpen++; }, __lbOpen: 0,
     confirm: () => true, prompt: () => null,
     _anyOverlayOpen: () => false,
+    _fzTodayET: () => "2026-12-28", _shortEvDate: (d) => d,
     fetch: (url, init = {}) => {
       const method = init.method || "GET";
       const body = init.body ? JSON.parse(init.body) : null;
@@ -191,7 +192,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
       /This card decides it/.test(lvl("live")) && /next card decides it/.test(lvl("post")));
     const tsrc = fn("roomTapeEl"), psrc = fn("drawTapePoster");
     check("tape: the board passes the card's phase, and the poster never says 'Before' a started card",
-      /taleOfTheTape\(rows,room\.members,belt,phase\)/.test(tsrc) && /t\.phase==="live"/.test(psrc) && /t\.phase==="post"/.test(psrc));
+      /taleOfTheTape\(rows,room\.members,belt,phase,roomRules\(room\)\)/.test(tsrc) && /t\.phase==="live"/.test(psrc) && /t\.phase==="post"/.test(psrc));
     check("tape: a room with fewer than two scored members gets no tape",
       ctx.taleOfTheTape(rows.filter((r) => r.user_id !== "u-jp"), ctx._curRoom().members, belt) === null);
   }
@@ -628,7 +629,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("the board scores a room through boardStandings + roomScope (no second scorer)", /boardStandings\(_boardRows,roomScope\(/.test(lb) && !/_lbScoreUsers\(/.test(lb) &&
     // _boardRows is the board's rows, plus a show-picks room's early ones (0024): nothing else.
     /var _boardRows=_room&&_room\.show_picks&&typeof _mergePickRows==="function"\?_mergePickRows\(rows,_early\):rows;/.test(lb));
-  check("the board's belt is the room's belt when a room is selected", /computeBeltLineage\(rows,_room\?\{users:_room\.members\}:null\)/.test(lb));
+  check("the board's belt is the room's belt when a room is selected", /computeBeltLineage\(rows,_room\?roomScopeOf\(_room\):null\)/.test(lb));
   const te = fn("roomTapeEl");
   check("the Tale of the Tape shows only in a room, through the card, and can't break the board",
     /if\(!room\|\|!ev\|\|!ev\.fights\|\|!ev\.fights\.length\)return null;/.test(te) && !/if\(!room[^\n]*state===/.test(te) && /catch\(e\)\{console\.warn\("\[tape\]"/.test(te));
@@ -638,7 +639,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   check("the tape also shows when nobody in the room has picked the card yet (the early-return path)",
     /roomTapeEl\(rows,_room,belt,nextEv\)[\s\S]*?return;/.test(early) && (lb.match(/roomTapeEl\(rows,_room,belt,nextEv\)/g) || []).length === 2);
   check("the tape reaches the page as text (nicknames are other people's input)", !/innerHTML/.test(fn("taleEl")) && /_rmEl\(/.test(fn("taleEl")));
-  check("the tape scores nothing itself: boardStandings and the belt only", !/_lbScoreUsers\(|pickPts\(/.test(fn("taleOfTheTape")) && /boardStandings\(rows,\{users:members\}\)/.test(fn("taleOfTheTape")));
+  check("the tape scores nothing itself: boardStandings and the belt only", !/_lbScoreUsers\(|pickPts\(/.test(fn("taleOfTheTape")) && /boardStandings\(rows,\{users:members,rules:rules\}\)/.test(fn("taleOfTheTape")));
   const rs = fn("renderRoomSheet");
   check("room names reach the page as text, never HTML", !/innerHTML\s*=\s*[^"'\s]/.test(rs) && /textContent/.test(fn("_rmEl")) && !/innerHTML/.test(fn("_syncRoomBtn")));
   const empty = lb.slice(lb.indexOf("if(_room&&lbScope"), lb.indexOf("if(_room&&lbScope") + 400);

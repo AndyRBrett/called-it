@@ -125,9 +125,9 @@ check("the results archive resolves across the rename too",
 const rctx = vm.createContext({ console, String, Object, Array, JSON });
 vm.runInContext(`
   var EVENTS=${JSON.stringify([{ date: DATE, fights: [KING] }])};
-  var preds={},preds_method={},preds_conf={},resolvedPicks={};
+  var preds={},preds_method={},preds_conf={},preds_round={},resolvedPicks={};
   var saved=0,savedM=0,savedC=0;
-  function save(){saved++;} function saveMethod(){savedM++;} function saveConf(){savedC++;}
+  function save(){saved++;} function saveMethod(){savedM++;} function saveConf(){savedC++;} function saveRound(){}
   var localStorage={setItem:function(){},getItem:function(){return null;}};
 `, rctx);
 vm.runInContext(block("fighter-names"), rctx);
@@ -221,8 +221,8 @@ check("setNameAliases (the server's way in) replaces the map, and {} clears it",
   const c = vm.createContext({ console, String, Object, Array, JSON, FIGHTER_ALIASES: { "Nicole Caliari": "Nicolle Caliari" } });
   vm.runInContext(`
     var EVENTS=${JSON.stringify([{ date: CDATE, fights: [CAL] }])};
-    var preds={"${CDATE}|Iasmin Lucindo|Nicole Caliari":"Nicole Caliari"},preds_method={},preds_conf={},resolvedPicks={};
-    function save(){} function saveMethod(){} function saveConf(){}
+    var preds={"${CDATE}|Iasmin Lucindo|Nicole Caliari":"Nicole Caliari"},preds_method={},preds_conf={},preds_round={},resolvedPicks={};
+    function save(){} function saveMethod(){} function saveConf(){} function saveRound(){}
     var localStorage={setItem:function(){},getItem:function(){return null;}};
   `, c);
   vm.runInContext(block("fighter-names"), c);

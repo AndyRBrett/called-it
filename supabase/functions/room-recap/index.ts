@@ -119,11 +119,12 @@ const pts = (n: number) => String(Math.round(n * 10) / 10);
 // The facts the recap is written from, all computed here. `env` is data.js
 // parsed; `rows` the room members' picks on the card. Returns null when the
 // card isn't over yet or nobody in the room picked it.
-export function recapFacts(env: Record<string, any>, rows: any[], roomName: string, date: string): { text: string; players: number } | null {
+export function recapFacts(env: Record<string, any>, rows: any[], roomName: string, date: string, room: any = null): { text: string; players: number } | null {
   const k = bundledKernel({ EVENTS: env.EVENTS || [], RESULTS_ARCHIVE: env.RESULTS_ARCHIVE || {}, FIGHTER_ALIASES: env.FIGHTER_ALIASES || {} });
   const ev = (env.EVENTS || []).find((e: any) => e.date === date);
   if (!ev || !k._eventFinished(date)) return null;
-  const board = k.boardStandings(rows, { date });
+  // By the room's own scoring, when it has set one (0052).
+  const rules = k.roomRules(room), board = k.boardStandings(rows, rules ? { date, rules } : { date });
   if (!board.length) return null;
   const lines: string[] = [];
   lines.push(`Room: ${clean(roomName)}`);
@@ -278,7 +279,7 @@ Deno.serve(async (req) => {
     if (cached.length) return json({ text: cached[0].body, cached: true }, 200, CORS);
 
     const [rooms, dataRes] = await Promise.all([
-      rest(`rooms?select=name&id=eq.${room}`),
+      rest(`rooms?select=name,scoring&id=eq.${room}`),
       fetch(`${DATA_URL}?t=${Date.now()}`),
     ]);
     if (!dataRes.ok) throw new Error(`data.js HTTP ${dataRes.status}`);
@@ -286,14 +287,14 @@ Deno.serve(async (req) => {
     const rows: any[] = [];
     const inList = ids.map((i) => `"${i.replace(/"/g, "")}"`).join(",");
     for (let from = 0, PAGE = 1000; from < 20 * PAGE; from += PAGE) {
-      const r = await fetch(`${SB}/rest/v1/picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,bonus_pick,promotion&event_date=eq.${date}&promotion=eq.ufc&user_id=in.(${encodeURIComponent(inList)})&order=id`,
+      const r = await fetch(`${SB}/rest/v1/picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,bonus_pick,promotion&event_date=eq.${date}&promotion=eq.ufc&user_id=in.(${encodeURIComponent(inList)})&order=id`,
         { headers: { ...svcH, Range: `${from}-${from + PAGE - 1}` } });
       if (!r.ok) throw new Error(`picks HTTP ${r.status}`);
       const page: any[] = await r.json();
       rows.push(...page);
       if (page.length < PAGE) break;
     }
-    const facts = recapFacts(env, rows, rooms?.[0]?.name ?? "", date);
+    const facts = recapFacts(env, rows, rooms?.[0]?.name ?? "", date, rooms?.[0] ?? null);
     if (!facts) return json({ error: "no-recap-yet" }, 409, CORS);
 
     // Budgets, only now that there is something to write. Narrowest first:
