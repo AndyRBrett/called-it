@@ -155,6 +155,9 @@ vm.runInContext(block("trophies"), ctx);
     t.calls.n === h.correct && t.dogs.n === sum("dogs") && t.methods.n === sum("methods") && t.locks.n === sum("locksHit") && t.cards.n === h.played && t.perfect.n === h.perfect && t.wins.n === h.wins);
   // Card 2 goes wrong from the opener (C3) up: C3 lost, C2 lost, C1 won.
   check("a run follows the night, main event last", t.run.n === 5 && ctx._trophyOrder(byDate(C2)).map((p) => p.f1).join() === "C3,C2,C1");
+  const arch = { date: "2025-10-04", final: true, total: 3, correct: 2, dogs: 0, methods: 0, locksHit: 0, rank: 2, of: 3, resolved: [["M1", true], ["M3", false], ["M2", true]].map(([f1, result]) => ({ f1, f2: "Opp " + f1, result })) };
+  ctx.RESULTS_ARCHIVE["2025-10-04"] = { name: "Old", fights: ["M1", "M2", "M3"].map((f1) => ({ f1, f2: "Opp " + f1, winner: f1, method: "" })) };
+  check("...on an archived card too, whose names are plain", ctx._trophyOrder(arch).map((p) => p.f1).join() === "M3,M2,M1" && by([arch]).run.n === 2);
   check("tiers: none, then bronze at the first mark, and what's next", t.perfect.tier === 1 && t.perfect.next === 3 && t.calls.tier === 0 && t.calls.next === 10 && t.run.tier === 1);
   check("a card's own trophies are the ones it moved", ctx.trophiesFrom(h.cards, C1).map((x) => x.k).join() === "run,perfect" && ctx.trophiesFrom(h.cards, C2).length === 0);
   const lots = Array.from({ length: 41 }, (_, i) => ({ date: "2026-01-" + i, final: true, total: 12, correct: 12, dogs: 2, methods: 6, locksHit: 2, perfect: true, rank: 1, of: 3, resolved: [] }));

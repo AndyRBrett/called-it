@@ -137,6 +137,8 @@ check("where each stands: last week's result, the next fight, then the unbooked"
 check("a result older than a week drops off home", !ctx.followRows(Date.parse("2027-01-12T12:00:00Z")).find((x) => x.n === "Cat Three").on);
 store.ufc_follows = JSON.stringify(Array.from({ length: 30 }, (_, i) => "F " + i)); sent.length = 0; ctx.flipFollow("One More");
 check("the 31st is refused with a reason, before it's sent", /30 fighters/.test(toasts.at(-1)) && !sent.length);
+sent.length = 0; store.ufc_follows = "[]"; ctx.flipFollow("Ann One"); ctx.USER_ID = B; await new Promise((x) => setTimeout(x, 20));
+check("a tap still waiting to go up when you sign in as someone else is never written to them", !sent.some(([u]) => /set_follow/.test(u))); ctx.USER_ID = A;
 store.ufc_follows = "{bad"; check("a broken saved copy is an empty list, not a crash", ctx._follows().length === 0);
 check("signing in as someone else starts from their list, not yours", /_followTouched=false;_followSeq\+\+;_followSet\(\[\]\);\}\s*_notifOffLoad\(\);_followsLoad\(\);/.test(html));
 check("names reach the page as text", !/innerHTML/.test(block("follow")));
