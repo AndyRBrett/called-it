@@ -99,19 +99,24 @@ try {
 
 // 4. Every gate in `npm run verify` must also run in validate-web.yml, the job
 // pages.yml's deploy needs. Four of them (check:names, check:prefs, check:lock,
-// check:pushauth) once ran only locally, so a break in any could deploy.
+// check:pushauth) once ran only locally, so a break in any could deploy. The
+// workflow runs a few in steps of their own and hands the rest to `npm run
+// verify`, so what must hold is that a gate it tells verify to skip has its step.
 try {
   // The gate list is verify:serial; `verify` runs that same list in parallel
   // (scripts/verify.mjs), so there is still exactly one list to hold CI to.
   const scripts = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts;
   const verify = scripts["verify:serial"];
   if (scripts.verify !== "node scripts/verify.mjs") fail("`verify` must run scripts/verify.mjs (the parallel runner over verify:serial)");
-  const gates = [...verify.matchAll(/npm run ([\w:]+)/g)].map((m) => m[1]);
-  const wf = readFileSync(join(ROOT, ".github/workflows/validate-web.yml"), "utf8");
-  const inCi = new Set([...wf.matchAll(/npm run ([\w:]+)/g)].map((m) => m[1]));
-  const missing = gates.filter((g) => !inCi.has(g));
+  const gates = [...verify.matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1]);
+  const wf = readFileSync(join(ROOT, ".github/workflows/validate-web.yml"), "utf8").replace(/^\s*#.*$/gm, "");
+  const own = new Set([...wf.matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1]));
+  const skip = ((wf.match(/VERIFY_SKIP: (.+)/) || [])[1] || "").trim().split(/\s+/).filter(Boolean);
+  const missing = own.has("verify") ? skip.filter((g) => !own.has(g)) : gates.filter((g) => !own.has(g));
+  const unknown = skip.filter((g) => !gates.includes(g));
   if (!gates.length) fail("could not read the gate list from package.json's verify script");
   else if (missing.length) fail(`validate-web.yml doesn't run ${missing.join(", ")} (in verify, so a break would still deploy)`);
+  else if (unknown.length) fail(`validate-web.yml's VERIFY_SKIP names ${unknown.join(", ")}, not a gate`);
   else ok(`validate-web.yml runs all ${gates.length} verify gates`);
 } catch (e) { fail(`gate parity: ${e.message}`); }
 

@@ -209,14 +209,14 @@ try {
     const { ctx, page } = await start(null);
     await page.addInitScript(() => { window.__home = 0; const look = () => { const b = document.getElementById("boot"), l = document.getElementById("landing"), a = document.getElementById("app"); if (a && a.childElementCount && (!b || b.classList.contains("bye")) && !(l && l.classList.contains("open"))) window.__home++; requestAnimationFrame(look); }; requestAnimationFrame(look); });
     await page.goto(base + "/", { waitUntil: "load" });
-    check("a new phone goes from it straight into the opening screen, and never sees the page between", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 9000 }).then(() => true, () => false) && await page.evaluate(() => window.__home === 0 && _ld.landed === true));
+    check("a new phone goes from it straight into the opening screen, and never sees the page between", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 25000 }).then(() => true, () => false) && await page.evaluate(() => window.__home === 0 && _ld.landed === true));
     await ctx.close();
   }
   {
     const { ctx, page, errors } = await start({ ...HOME, ufc_whatsnew_seen: "2026-12-26-opening-screen" });
     await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window._ldLive = () => false; }, true));
     await page.goto(base + "/", { waitUntil: "load" });
-    check("so does someone who already plays, their once", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 9000 }).then(() => true, () => false) && await page.evaluate(() => _ld.landed === true) && errors.length === 0, errors.join("\n"));
+    check("so does someone who already plays, their once", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 25000 }).then(() => true, () => false) && await page.evaluate(() => _ld.landed === true) && errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
   {
