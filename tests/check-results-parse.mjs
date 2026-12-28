@@ -93,6 +93,7 @@ async function runPoll({ withParser = true, card: edit = (c) => c } = {}) {
   const EVENTS = edit(card());
   class FakeDate extends Date { constructor(...x) { if (x.length) super(...x); else super(NOW); } static now() { return NOW; } }
   const ctx = vm.createContext({
+    Spoiler: { hidden: () => false },
     console: { log() {}, warn() {} }, JSON, Object, String, Array, Promise, isNaN, Date: FakeDate,
     EVENTS, HOUR_MS: 3600e3, DAY_MS: 864e5, render: () => { renders.n++; }, loadLeaderboard() {}, fnLive: false,
     fnModeOpen: () => false, encodeURIComponent,
@@ -187,6 +188,7 @@ async function runPoll({ withParser = true, card: edit = (c) => c } = {}) {
     class FakeDate extends Date { constructor(...x) { if (x.length) super(...x); else super(NOW); } static now() { return NOW; } }
     const timers = [];
     const ctx = vm.createContext({
+    Spoiler: { hidden: () => false },
       console: { log() {}, warn() {} }, JSON, Object, String, Number, Array, RegExp, Promise, isNaN, parseInt, Date: FakeDate,
       EVENTS, HOUR_MS: 3600e3, DAY_MS: 864e5, render: () => { renders.n++; }, loadLeaderboard() {}, fnLive: false, fnModeOpen: () => false,
       document: { hidden, visibilityState: hidden ? "hidden" : "visible", getElementById: () => null, addEventListener() {} },

@@ -248,7 +248,7 @@ setEvents([card1, card2]);
 
 // --- one scorer, not two ---------------------------------------------------
 {
-  const lb = fn("loadLeaderboard");
+  const lb = fn("_lbDraw");
   check("the leaderboard scores through boardStandings() (no private copy to drift)",
     /boardStandings\((?:rows|_boardRows),/.test(lb) && !/var users=\{\};/.test(lb));
   const cr = fn("computeCardRecap");

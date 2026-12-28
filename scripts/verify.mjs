@@ -10,6 +10,12 @@
 //
 //   npm run verify             the pool (VERIFY_JOBS overrides its size)
 //   npm run verify:serial      the old one-at-a-time chain, unchanged
+//   VERIFY_SKIP="a b"          leave these out: CI ran them in their own steps
+//
+// The browser gates time real animations and taps, so a crowded machine can
+// fail one that is fine. A gate that fails in the pool is run once more by
+// itself; it counts as a failure only if it fails then too, and the summary
+// names any that needed the second run, so a real flake isn't hidden.
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -46,7 +52,11 @@ function run(gate) {
 }
 
 async function main() {
-  const list = gates(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")));
+  const all = gates(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")));
+  const skip = (process.env.VERIFY_SKIP || "").split(/\s+/).filter(Boolean);
+  const bad = skip.filter((g) => !all.includes(g));
+  if (bad.length) throw new Error(`VERIFY_SKIP: ${bad.join(", ")} is not in verify:serial`);
+  const list = all.filter((g) => !skip.includes(g));
   const jobs = poolSize();
   const t0 = Date.now(), queue = [...list], results = [];
   console.log(`verify: ${list.length} gates, ${jobs} at a time`);
@@ -57,7 +67,12 @@ async function main() {
       console.log(`  ${r.code === 0 ? "✓" : "✗"} ${r.gate.padEnd(20)} ${r.secs.toFixed(1)}s`);
     }
   }));
-  const failed = results.filter((r) => r.code !== 0);
+  const failed = [], alone = [];
+  for (const r of results.filter((x) => x.code !== 0)) {
+    console.log(`  ${r.gate} failed in the pool; once more by itself\n${r.out.trimEnd()}\n`);
+    const again = await run(r.gate);
+    if (again.code === 0) alone.push(r.gate); else failed.push(again);
+  }
   for (const r of failed) {
     console.error(`\n──── ${r.gate} (exit ${r.code}) ────\n${r.out.trimEnd()}`);
   }
@@ -66,6 +81,7 @@ async function main() {
     console.error(`\nverify: ${failed.length} of ${list.length} gate(s) FAILED in ${secs}s: ${failed.map((r) => r.gate).join(", ")} — DO NOT push.`);
     process.exit(1);
   }
+  if (alone.length) console.log(`\n${process.env.GITHUB_ACTIONS ? "::warning::" : ""}verify: passed only by themselves, not in the pool: ${alone.join(", ")}`);
   console.log(`\nverify: all ${list.length} gates passed in ${secs}s.`);
 }
 

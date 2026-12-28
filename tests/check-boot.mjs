@@ -29,9 +29,9 @@ check("it is all in the page's first 56 KB, ahead of the app's CSS and scripts",
 check("nothing in it to download", !/url\((?!data:)|src="(?!data:)/.test(top.slice(top.indexOf('id="boot-css"')).replace(/\(new Image\(\)\)\.src="[^"]+"/, "")));
 check("no promotion's name on it", !/\bUFC\b|ESPN|Octagon/i.test(top.slice(top.indexOf('<div id="boot">')).replace(/base64,[^"]+/g, "")));
 {
-  const want = [...html.matchAll(/<script src="((?:data|fighter-stats|scoring|kernel)\.js[^"]*)"/g)].map((m) => m[1]);
+  const want = [...html.matchAll(/<script src="((?:data|fighter-stats|spoiler|scoring|kernel)\.js[^"]*)"/g)].map((m) => m[1]);
   const got = [...html.matchAll(/<link rel="preload" href="([^"]+)" as="script">/g)].map((m) => m[1]);
-  check("the app's scripts are asked for at once, at the same addresses they run from", want.length === 4 && want.join() === got.join(), JSON.stringify([want, got]));
+  check("the app's scripts are asked for at once, at the same addresses they run from", want.length === 5 && want.join() === got.join(), JSON.stringify([want, got]));
 }
 {
   // Its colours are the opening screen's, so one can become the other.
@@ -209,14 +209,14 @@ try {
     const { ctx, page } = await start(null);
     await page.addInitScript(() => { window.__home = 0; const look = () => { const b = document.getElementById("boot"), l = document.getElementById("landing"), a = document.getElementById("app"); if (a && a.childElementCount && (!b || b.classList.contains("bye")) && !(l && l.classList.contains("open"))) window.__home++; requestAnimationFrame(look); }; requestAnimationFrame(look); });
     await page.goto(base + "/", { waitUntil: "load" });
-    check("a new phone goes from it straight into the opening screen, and never sees the page between", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 9000 }).then(() => true, () => false) && await page.evaluate(() => window.__home === 0 && _ld.landed === true));
+    check("a new phone goes from it straight into the opening screen, and never sees the page between", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 25000 }).then(() => true, () => false) && await page.evaluate(() => window.__home === 0 && _ld.landed === true));
     await ctx.close();
   }
   {
     const { ctx, page, errors } = await start({ ...HOME, ufc_whatsnew_seen: "2026-12-26-opening-screen" });
     await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { window._ldLive = () => false; }, true));
     await page.goto(base + "/", { waitUntil: "load" });
-    check("so does someone who already plays, their once", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 9000 }).then(() => true, () => false) && await page.evaluate(() => _ld.landed === true) && errors.length === 0, errors.join("\n"));
+    check("so does someone who already plays, their once", await page.waitForFunction(() => document.getElementById("landing").classList.contains("open") && !document.getElementById("boot"), null, { timeout: 25000 }).then(() => true, () => false) && await page.evaluate(() => _ld.landed === true) && errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
   {

@@ -35,7 +35,7 @@ execFileSync("python3", [join(ROOT, "scripts/site_files.py"), SITE], { stdio: "i
 // spans lines ships as it is. The styles are compared further down, as Chrome
 // reads them.
 const blocks = (f, s, tag) => f.endsWith(".js") ? (tag === "script" ? [s] : []) : [...s.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, "g"))].map((m) => m[1]);
-const SLIM = ["index.html", "lab.html", "scoring.js", "kernel.js", "results.js", "sw.js"];
+const SLIM = ["index.html", "lab.html", "scoring.js", "kernel.js", "results.js", "spoiler.js", "sw.js"];
 const pair = (f) => [readFileSync(join(ROOT, f), "utf8"), readFileSync(join(SITE, f), "utf8")];
 for (const f of SLIM) {
   const [a, b] = pair(f), x = blocks(f, a, "script"), y = blocks(f, b, "script");

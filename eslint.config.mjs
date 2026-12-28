@@ -34,7 +34,7 @@ const rules = {
 export default [
   { ignores: ["node_modules/**", "dist/**", "data.js", "supabase/functions/_shared/lab-bundle.js", "docs/archived-themes/**", "native/node_modules/**", "native/ios/**"] },
   {
-    files: ["scoring.js", "kernel.js", "lab/**/*.js"],
+    files: ["scoring.js", "kernel.js", "spoiler.js", "lab/**/*.js"],
     languageOptions: { ecmaVersion: 2024, sourceType: "script", globals: { ...globals.browser, ...globals.commonjs, ...shared } },
     rules,
   },
@@ -70,7 +70,7 @@ export default [
   {
     // Browser gates: bodies passed to page.evaluate() run inside the app and
     // name its globals, which no static scope here can know.
-    files: ["tests/check-ai-history.mjs", "tests/check-guide.mjs", "tests/check-home.mjs", "tests/check-sheets.mjs", "tests/check-newcomer.mjs", "tests/check-landing.mjs", "tests/check-boot.mjs", "tests/check-replay.mjs", "tests/check-keyboard.mjs", "tests/check-tally.mjs", "tests/check-usernames.mjs", "tests/check-league.mjs", "tests/check-scoring.mjs", "tests/check-room-home.mjs", "tests/check-invites.mjs", "tests/check-lab.mjs", "tests/check-safety.mjs",
+    files: ["tests/check-ai-history.mjs", "tests/check-guide.mjs", "tests/check-home.mjs", "tests/check-sheets.mjs", "tests/check-newcomer.mjs", "tests/check-landing.mjs", "tests/check-boot.mjs", "tests/check-replay.mjs", "tests/check-keyboard.mjs", "tests/check-tally.mjs", "tests/check-usernames.mjs", "tests/check-league.mjs", "tests/check-signal.mjs", "tests/check-scoring.mjs", "tests/check-spoiler.mjs", "tests/check-room-home.mjs", "tests/check-invites.mjs", "tests/check-lab.mjs", "tests/check-safety.mjs",
             "tests/check-pick-flow.mjs", "tests/check-sports.mjs", "tests/check-verdict.mjs", "tests/notification-tap.mjs"],
     rules: { "no-undef": "off" },
   },
