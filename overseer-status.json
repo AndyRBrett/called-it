@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-28T13:44:42Z",
+  "generated_at": "2026-12-28T16:15:55Z",
   "events_tracked": 8,
-  "stale_events": 2,
+  "stale_events": 3,
   "parse_failure_events": 0,
   "awaiting_card_events": 1,
   "odds_unavailable_events": 0,
@@ -79,11 +79,11 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "ok",
-      "last_changed_at": "2026-12-27T15:59:59Z",
+      "last_changed_at": "2026-12-28T16:15:55Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 12,
-      "line_movement": 13,
+      "line_movement": 9,
       "odds_market_priced": true
     },
     {
@@ -99,11 +99,11 @@
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2026-12-26T15:38:05Z",
+      "last_changed_at": "2026-12-28T16:15:55Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
-      "line_movement": -14,
+      "line_movement": -18,
       "odds_market_priced": true
     },
     {
@@ -119,7 +119,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-28T13:44:42Z",
+      "last_changed_at": "2026-12-28T16:15:55Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 8,
@@ -130,7 +130,7 @@
       "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
       "status": "ok",
       "last_changed_at": "2026-12-26T15:38:05Z",
-      "is_stale": false,
+      "is_stale": true,
       "has_data": true,
       "bout_count": 11,
       "line_movement": 14,
@@ -142,17 +142,17 @@
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "f1": "Joshua Van",
       "f2": "Manel Kape",
-      "f1_movement": -14,
-      "f2_movement": 215,
-      "magnitude": 215,
+      "f1_movement": -18,
+      "f2_movement": 218,
+      "magnitude": 218,
       "main_event": true,
       "tier": "main-event",
       "threshold": 20,
       "low_confidence": false,
       "wc": "Flyweight",
-      "f1_prob_shift": 2.6,
-      "f2_prob_shift": -3.6,
-      "priority": 537.5
+      "f1_prob_shift": 3.3,
+      "f2_prob_shift": -4.2,
+      "priority": 545.0
     },
     {
       "event_id": "2026-12-05:ufc-fight-night-adesanya-vs-kopylov",
