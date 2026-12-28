@@ -1775,6 +1775,13 @@ have to confirm. What you still have to do heads the Challenges sheet, and the
 year's Wrapped, Room Playback and the season's end each say what is left.
 `check:tally` holds it.
 
+**The daily tournament** (`// cup:start` in lab.html, `weightClasses`/`tournament`/
+`runTournament` in lab/analytics.js): eight fighters of one class, seven calls, on
+the dream match model. The date picks the class and the results, so everyone gets
+the same day; it lives in `ufc_tourney` on the phone, sends nothing and scores no
+points. `check:lab` holds it. The menu's second lines (`_menuNews`) and the home
+page's Tournament box read that same key.
+
 **One player name per account** (`// names:start`, 0050). `player_names` holds
 each account's name; the unique `key` (no capitals, no spaces) is the lock, and
 `claim_name` / `check_name` are the only ways in. A new name is 3 to 20 letters,
@@ -2158,6 +2165,9 @@ follows the same circle, and a challenge can be sent only by an email account to
 a roommate. `send-push` keeps every social push inside `circleOf` (pick alerts
 used to go to every subscriber there is). Rules that follow:
 
+- **The room games don't wait for a room to be chosen.** Bold calls, survivor and
+  the races between rounds play in `_gameRoom()`: the room picked on League, else
+  the biggest. Only the board, the belt and the crowd meter follow `_curRoom()`.
 - **No room = just you.** The board with no room selected is **All friends**
   (it was Everyone): every roommate, whatever the room. `boardPrivateEl` explains
   an empty one and offers the room sheet or the sign-in.

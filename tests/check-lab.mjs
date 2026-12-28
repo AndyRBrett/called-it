@@ -64,6 +64,31 @@ check("lab modules define PickEngine and FightLab", PE && FL);
     many.slice(0, 200).every(m => m.log.every(r => r.lines.every(t => /Striker|Grappler/.test(t) && !/\b(he|she|his|her|him)\b/i.test(t)))));
 }
 
+// ------------------------------------------------------------ tournament --
+// Eight from one weight class, the same bracket and results for everyone on a day.
+// The class is named by its fighters' own bouts, a champion left out of the class
+// list goes in where they fight, and the final is between whoever really got there.
+{
+  const S = {}, R = {}, wcs = ["Heavyweight", "Light Heavyweight", "Middleweight"], fights = [];
+  const add = (n, r, opp) => { S[n] = { rec: "10-2-0", ko: 3, sub: 2, slpm: 4, td: 1, tdd: 60, opp }; if (r) R[n] = r; };
+  wcs.forEach((w, c) => { for (let i = 1; i <= 12; i++) add(`${"ABC"[c]}${i} Fighter`, i, []); if (c !== 1) for (let i = 1; i <= 6; i++) fights.push({ wc: w, f1: { n: `${"ABC"[c]}${i} Fighter` }, f2: { n: `${"ABC"[c]}${i + 6} Fighter` } }); });
+  ["P1 Champ", "P2 Champ", "P3 Champ", "P4 Extra", "P5 Extra", "P6 Extra"].forEach((n, i) => add(n, i + 1, [`${"CABCAB"[i]}2 Fighter`]));
+  S["B1 Fighter"].slpm = 0;                                                             // no numbers: can't be simulated
+  const cx = { stats: S, rankings: R, events: [{ fights }], kernel: { modelProb: () => ({ p1: 0.6 }) } };
+  const cls = FL.weightClasses(cx), by = Object.fromEntries(cls.map((c) => [c.name, c.fighters]));
+  check("tournament: each class is named by its own fighters' bouts, and one with none by its place in the rankings", cls.map((c) => c.name).join() === wcs.join());
+  check("tournament: a champion the class list leaves out leads the class they fight in", by.Middleweight[0] === "P1 Champ" && by.Heavyweight[0] === "P2 Champ" && by["Light Heavyweight"][0] === "P3 Champ" && !cls.some((c) => c.fighters.includes("P4 Extra")));
+  check("tournament: eight a class, and nobody without numbers", cls.every((c) => c.fighters.length === 8 && new Set(c.fighters).size === 8) && !by["Light Heavyweight"].includes("B1 Fighter"));
+  const t = [0, 1, 2, 3].map((d) => FL.tournament(d, cx)), b = t[0].bracket;
+  check("tournament: a new class each day, round and round", t.slice(0, 3).map((x) => x.name).join() === wcs.join() && t[3].name === t[0].name && FL.tournament(-1, cx).name === "Middleweight");
+  check("tournament: the best two can only meet in the final", b[0] === by.Heavyweight[0] && b[1] === by.Heavyweight[7] && b.indexOf(by.Heavyweight[1]) >= 4);
+  const run = FL.runTournament(b, 77, cx);
+  check("tournament: the same day plays out the same way", JSON.stringify(run) === JSON.stringify(FL.runTournament(b, 77, cx)) && JSON.stringify(run) !== JSON.stringify(FL.runTournament(b, 78, cx)));
+  const pair = (m) => [m.winner, m.loser].sort().join();
+  check("tournament: four fights, then their winners, then the final over five rounds", run.length === 7 && pair(run[4]) === [run[0].winner, run[1].winner].sort().join() && pair(run[5]) === [run[2].winner, run[3].winner].sort().join() && pair(run[6]) === [run[4].winner, run[5].winner].sort().join() && run[6].rounds === 5);
+  check("tournament: no rankings, no bracket", FL.tournament(3, { stats: S, rankings: {}, events: [] }) === null);
+}
+
 // ---------------------------------------------------------------- fixture --
 const C1 = "2026-08-29", C2 = "2026-09-26";   // C2 is on/after LOCKS_START: locks count
 const bout = (a, b, winner, odds, extra) => Object.assign({
@@ -606,6 +631,25 @@ else {
       const next = L.engine.nextEvent; L.engine.nextEvent = () => null; setTab("hub");
       const s = [...document.querySelectorAll("#main details")].find((x) => /Schedule/.test(x.textContent)), ok = /No upcoming UFC card/.test(document.getElementById("main").textContent) && !!s && s.open && s.querySelectorAll(".sch").length > 0;
       L.engine.nextEvent = next; return ok; }));
+    const cup = await page.evaluate(async () => {
+      localStorage.removeItem("ufc_tourney"); L.cup = null; setTab("tournament"); const q = (x) => document.querySelector(x), all = (x) => [...document.querySelectorAll(x)], tap = (i, k) => q(`[data-k="${i}-${k}"]`).click();
+      const o = { on: L.tab === "matchup" && L.mode === "cup", first: all(".cup-f").length };
+      for (let i = 0; i < 6; i++) tap(i, 0); o.open = all(".cup-f").length; o.early = !!q(".cup-go"); tap(6, 0); o.ready = !!q(".cup-go");
+      tap(0, 1); o.dropped = [L.cup.calls[4], L.cup.calls[6]].join(); o.kept = L.cup.calls[5]; tap(4, 0); tap(6, 0);
+      const saved = JSON.parse(localStorage.ufc_tourney); q(".cup-go").click(); const c = L.cup;
+      o.score = c.score === c.res.filter((r, i) => r.w === c.calls[i]).length && c.run === 1 && c.best === c.score; o.day = saved.day === cupDay();
+      all("button").find((b) => /Skip to the end/.test(b.textContent))?.click(); await new Promise((r) => setTimeout(r, 400)); all("button").find((b) => /Skip to the end/.test(b.textContent))?.click();
+      o.rows = all(".cup-s").length; o.ticks = all(".cup-s.hit").length === c.score; o.said = q(".cup-win").textContent.includes("You called " + c.score + " of 7"); o.champ = q(".cup-win b").textContent === c.res[6].w;
+      o.share = cupShareText(c); L.cup = null; render(); o.back = all(".cup-s").length === 7 && !q(".cup-f");
+      const before = localStorage.ufc_tourney; all("button").find((b) => b.textContent === "Another bracket").click(); tap(0, 0); o.free = localStorage.ufc_tourney === before && L.cup.name !== c.name;
+      const y = JSON.parse(before); y.day--; localStorage.ufc_tourney = JSON.stringify(y); L.cup = null; o.next = [cupToday().run, cupToday().best === y.best, cupToday().calls.length].join(); y.day--; localStorage.ufc_tourney = JSON.stringify(y); o.missed = cupToday().run;
+      o.junk = ["{", '{"day":1}', "null", "[]"].every((x) => { localStorage.ufc_tourney = x; return cupToday().bracket.length === 8; }); localStorage.removeItem("ufc_tourney"); L.cup = null; L.mode = ""; return o;
+    });
+    check("the tournament opens each round from your own calls, and runs once all seven are in", cup.on && cup.first === 4 && cup.open === 7 && !cup.early && cup.ready, JSON.stringify(cup));
+    check("changing a call takes that fighter out of the rounds after it, and nothing else", cup.dropped === "," && !!cup.kept, JSON.stringify(cup));
+    check("it marks each call, names the winner and is still there when you come back", cup.score && cup.day && cup.rows === 7 && cup.ticks && cup.said && cup.champ && cup.back, JSON.stringify(cup));
+    check("shared, it says how you did and never who won", /^Called It! tournament: .+\n[🟩🟥]+ [🟩🟥]+ [🟩🟥]\n\d of 7 called/u.test(cup.share), cup.share);
+    check("a bracket for fun leaves the day's alone; a day in a row counts, a missed one starts over, a broken save starts clean", cup.free && cup.next === "1,true,0" && cup.missed === 0 && cup.junk, JSON.stringify(cup));
     check("a fight to study opens that fight in Matchup, even after a dream match", await page.evaluate(() => {
       setTab("dream"); setTab("week"); const row = document.querySelector("#main button.study"); if (!row) return false;
       const want = row.querySelector("strong").textContent; row.click();

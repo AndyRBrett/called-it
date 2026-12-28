@@ -95,7 +95,7 @@ else {
     const d = await page.evaluate(() => { const b = document.getElementById("fnDoneBody"), f = (w, m, o) => ({ winner: w, method: m, odds: o });
       const want = pickPts({ pick: "Rosa Vega", method: "KO/TKO", confidence: 1, event_date: fnEv.date }, { ...f("Rosa Vega", "KO/TKO", { f1: 260, f2: -320 }), f1n: "Rosa Vega", f2n: "Mia Stone" })
         + pickPts({ pick: "Ana Cruz", method: "Dec", confidence: 0, event_date: fnEv.date }, { ...f("Ana Cruz", "Decision", null), f1n: "Ana Cruz", f2n: "Eve Park" }) + pickPts({ pick: "Joy Reed", method: "", confidence: 0, event_date: fnEv.date }, { ...f("Joy Reed", "Decision", null), f1n: "Kim Lane", f2n: "Joy Reed" });
-      return { shown: getComputedStyle(b).display !== "none" && getComputedStyle(document.getElementById("fnPreBody")).display === "none", text: b.innerText, want, focus: document.activeElement.className, best: fnCardSum(fnEv).best, cta: b.querySelector(".cd-cta").textContent }; });
+      return { shown: getComputedStyle(b).display !== "none" && getComputedStyle(document.getElementById("fnPreBody")).display === "none", text: b.innerText, want, focus: document.activeElement.className, best: fnCardSum(fnEv).best, cta: document.querySelector("#fnDoneFoot .cd-cta").textContent }; });
     check("…with a summary, read out by its heading", d.shown && /card called/i.test(d.text) && /fnd-stamp/.test(d.focus), JSON.stringify(d));
     check("\"if they all hit\" is the scorer's own total", d.best === d.want && d.text.includes(d.want + " points"), `${d.best} vs ${d.want}`);
     check("it names the lock and the boldest underdog", /Riding on Vega/.test(d.text) && /Boldest call: Vega, \+260/.test(d.text), d.text);
@@ -116,9 +116,9 @@ else {
     await page.evaluate(() => { fnDone(true); });
     await page.click(".fnd-row >> nth=0"); s = await st();
     check("the method row goes to the fight that needs one", s.i === 0 && !/fn-mode-done/.test(s.cls), JSON.stringify(s));
-    const part = await page.evaluate(() => { delete preds[pk(fnEv, fnFights[1])]; fnDone(true); const b = document.getElementById("fnDoneBody"); return { t: b.innerText, cta: b.querySelector(".cd-cta").textContent }; });
+    const part = await page.evaluate(() => { delete preds[pk(fnEv, fnFights[1])]; fnDone(true); const b = document.getElementById("fnDoneBody"); return { t: b.innerText, cta: document.querySelector("#fnDoneFoot .cd-cta").textContent }; });
     check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish your picks", JSON.stringify(part));
-    await page.click("#fnDoneBody .cd-cta"); s = await st();
+    await page.click("#fnDoneFoot .cd-cta"); s = await st();
     check("…at the fight without a pick", s.i === 1 && s.pick === null);
     // The last thing to do is sharing: it must show with nothing else left.
     const lone = await page.evaluate(() => {
@@ -128,6 +128,24 @@ else {
       [_rooms, _pushOn, locksOn] = keep; delete preds_method[pk(fnEv, fnFights[0])]; fnDone(false); return t;
     });
     check("a part-picked card with nothing else left still offers to share", lone.length === 2 && /^🎁Bonus Pick/.test(lone[0]) && /Share what I have/.test(lone[1]), JSON.stringify(lone));
+    // A room's games show without choosing the room on League first, and the
+    // screen's main button stays in view however long the list gets.
+    const crew = await page.evaluate(async () => {
+      const keep = [_rooms, _roomsFor, lbRoom, sportSooner, _bc.room, _sessEmail], ev = fnEv, went = [];
+      _rooms = [{ id: "small", name: "Two", members: [USER_ID, "b"] }, { id: "big", name: "Crew", members: [USER_ID, "b", "c"] }]; _roomsFor = USER_ID; lbRoom = null; _sessEmail = () => "a@b.c";
+      sportSooner = () => ({ id: "rizin", name: "RIZIN", ev: { name: "Super Card" }, total: 18, picked: 4 }); sportGoPick = (x) => went.push(x.id);
+      const room = [_gameRoom().id, _curRoom()]; lbRoom = "small"; room.push(_gameRoom().id); lbRoom = null;
+      _bc.room = { key: "big|" + ev.date, rows: [], state: "ok", at: Date.now() }; fnDone(true); bcRenderPick(); await new Promise((r) => setTimeout(r, 60));
+      const m = document.getElementById("fnMode"), rows = [...m.querySelectorAll("#fnDoneBody .fnd-row")].map((b) => b.textContent), bold = document.getElementById("fnd-bold"), foot = document.querySelector("#fnDoneFoot .cd-cta");
+      m.scrollTop = 0; const r = foot.getBoundingClientRect(), box = m.getBoundingClientRect();
+      const out = { room, rows, bold: !bold.hidden && bold.innerText, named: document.querySelector("#fn-bold .bc-room")?.textContent, inView: r.top >= box.top && r.bottom <= box.bottom + 1, over: m.scrollHeight - m.clientHeight };
+      [...m.querySelectorAll("#fnDoneBody .fnd-row")][0].click(); out.went = went; out.shut = !fnModeOpen();
+      [_rooms, _roomsFor, lbRoom, sportSooner, _bc.room, _sessEmail] = keep; openFN(ev); fnDone(false); return out;
+    });
+    check("room games use the room picked on League, else your biggest", crew.room.join() === "big,,small", JSON.stringify(crew.room));
+    check("a card that closes sooner heads the list and opens its picks", /^🥊Super Card closes first4\/18$/.test(crew.rows[0]) && crew.went[0] === "rizin" && crew.shut, JSON.stringify(crew));
+    check("the bold call is offered here, naming the room, beside calling out a friend", /Make a bold call/.test(crew.bold) && crew.named === "Crew" && crew.rows.some((t) => /Challenge a friend/.test(t)), JSON.stringify(crew));
+    check("the main button is in view without scrolling", crew.inView, JSON.stringify(crew));
     // Picks the account hasn't got aren't called.
     const sent = await page.evaluate(() => {
       const keep = pickSendState, k = fnFights.map((f) => pk(fnEv, f)), s = {}; pickSendState = (x) => s[x] || "";
@@ -152,7 +170,7 @@ else {
       v.innerHTML = '<select class="sv-sel"><option>Pick a fighter to win</option></select>'; await tick(); const pool = e.querySelector("summary").textContent; b.hidden = v.hidden = true; await tick(); const gone = d.hidden && e.hidden; b.textContent = v.textContent = ""; closeFN();
       return { onFight, pre, said, seen, host, pool, gone };
     });
-    check("the bold call and survivor pick wait on the summary, not under every fight", !more.onFight && more.pre === 0 && more.seen && more.said === "🎯 Your bold call: “Two knockouts”" && more.host && more.pool === "🛡️ Survivor · pick one fighter to win" && more.gone, JSON.stringify(more));
+    check("the bold call and survivor pick wait on the summary, not under every fight", !more.onFight && more.pre === 0 && more.seen && more.said === "🎯Your bold call: “Two knockouts”" && more.host && more.pool === "🛡️Survivor · pick one fighter to win" && more.gone, JSON.stringify(more));
     const sim = await page.evaluate(() => {
       const keep = [modelEdge, openSim], went = []; openSim = (f, e) => went.push(f.f1.n + e.id); openFN(window.__ev);
       modelEdge = () => null; updateFN(); const none = !document.querySelector("#fn-tape .fn-sim"); modelEdge = () => ({ model: { p1: 0.5 } }); updateFN();

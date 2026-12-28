@@ -231,7 +231,7 @@ const ctx = {
   SUPABASE_URL: SB, document: { createElement: el }, JSON, Promise, String, encodeURIComponent,
   _authReady: Promise.resolve(), _ensureFreshToken: () => Promise.resolve(), _authBearer: () => "Bearer tok",
   _aiConsentGate: () => Promise.resolve(),
-  _sessEmail: () => "a@x.test", _curRoom: () => ctx._room, _room: { id: ROOM, name: "Fight <b>Club</b>" },
+  _sessEmail: () => "a@x.test", _gameRoom: () => ctx._room, _room: { id: ROOM, name: "Fight <b>Club</b>" },
   _roomApi: (path) => (restFail ? Promise.reject(new Error("relation does not exist")) : Promise.resolve(restRows)),
   fetch: (url, init) => { sent.push({ url, body: JSON.parse(init.body) }); return Promise.resolve({ ok: fnReply.status === 200, status: fnReply.status, json: () => Promise.resolve(fnReply.j) }); },
 };

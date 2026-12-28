@@ -95,16 +95,46 @@ try {
     await page.setViewportSize({ width, height: 900 });
     const g = await page.evaluate(() => {
       const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, r: innerWidth - r.right, t: r.top, b: r.bottom }; };
-      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#dailyQ", "#activityFeed", "#app .ev-band"].map(box);
+      const cards = ["#sportBar", "#cdOther", "#cd-wrap", "#startCard", "#roomStrip", "#dailyQ", "#activityFeed", "#app .ev-band"].map(box);
       const gap = (a, b) => Math.round(box(b).t - box(a).b), ring = box(".rst-av").l, who = document.querySelector(".rst-who");
       return { sides: cards.filter((c) => Math.abs(c.l - 12) > .6 || Math.abs(c.r - 12) > .6).map((c) => c.s + " " + c.l + "/" + c.r),
-        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#dailyQ"), gap("#dailyQ", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
+        gaps: [gap("#sportBar", "#cdOther"), gap("#cdOther", "#cd-wrap"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#dailyQ"), gap("#dailyQ", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
         ring: Math.abs(ring - box(".rst-nm").l), spill: who.scrollWidth - who.clientWidth, snap: getComputedStyle(who).scrollSnapType };
     });
     check(width + "px wide: every section has the same side margin", g.sides.length === 0, g.sides.join("\n      "));
     check("…and the same gap above it", g.gaps.every((x) => x === 12), g.gaps.join(" "));
     check("…the first ring starts where the room's name does" + (width >= 375 ? ", and five players plus Invite fit without scrolling" : ", and the row rests on a whole ring"), g.ring < .6 && (width >= 375 ? g.spill <= 0 : /mandatory/.test(g.snap)), JSON.stringify(g));
   }
+  // A card of another promotion that closes before the next UFC one leads the page.
+  const first = await page.evaluate(() => {
+    const keep = [_sportFeed, SPORT, currentEvent], day = new Date(Date.now() + 2 * DAY_MS + 6e6).toISOString().slice(0, 10), went = [], open = openSportPick;
+    SPORT = "ufc"; _sportFeed = { promotions: [{ id: "rizin", name: "RIZIN" }], events: [{ promotion: "rizin", date: day, name: "Super Card", bouts: [{ a: "Ana Cruz", b: "Eve Park" }, { a: "Rosa Vega", b: "Mia Stone" }] }] };
+    currentEvent = () => ({ date: "2099-01-01", fights: [{}] }); openSportPick = (id, ev, at) => went.push([id, ev.name, at].join());
+    const b = document.getElementById("cdOther"), say = () => { _syncSooner(); return [b.hidden, b.innerText.replace(/\s+/g, " "), b.nextElementSibling.id]; }, out = [say()];
+    const k = _sportFeed.events[0].bouts.map((x) => sportKey("rizin", day, x.a, x.b)); _sportPicks[k[0]] = "Ana Cruz"; out.push(say()); _sportPicks[k[1]] = "Mia Stone"; out.push(say());
+    b.click(); const sport = SPORT; _sportPicks = Object.fromEntries(Object.entries(_sportPicks).filter(([x]) => !k.includes(x))); [_sportFeed, SPORT, currentEvent] = keep; openSportPick = open; renderSportBar(); renderSportView();
+    return { out, went, sport };
+  });
+  check("a card that closes first leads the home page, says how long and how many, and opens its picks", !first.out[0][0] && first.out[0][2] === "cd-wrap" && /^SUPER CARD Closes in \d.* · 0 of 2 picked Pick now$/i.test(first.out[0][1]) && /1 of 2 picked Finish/.test(first.out[1][1]) && /all 2 picked See picks/.test(first.out[2][1]) && first.went.join() === "rizin,Super Card,pick" && first.sport === "rizin", JSON.stringify(first));
+  // The menu says what each row holds right now, from what's on the phone.
+  const news = await page.evaluate(() => {
+    const keep = [_sessEmail, _rooms, _chalIncoming, resolveChallenge, _challenges, _chalMine, _wrRows, myCardHistory, _pushOn], now = (id) => document.querySelector("#" + id + " > span").getAttribute("data-now"), hot = (id) => document.querySelector("#" + id + " > span").classList.contains("hot"), ids = ["roomsMenuBtn", "chalMenuBtn", "labBtn", "myCardsBtn", "notifBell"], out = [], say = () => { _menuNews(); out.push(ids.map((x) => (now(x) || "") + (hot(x) ? "!" : "")).join("|")); };
+    const day = _dqDay(Date.now()); localStorage.removeItem("ufc_tourney"); _sessEmail = () => null; _challenges = []; _chalMine = () => null; _wrRows = () => null; _pushOn = () => true; say();
+    _sessEmail = () => "a@b.c"; _rooms = [{ id: "a", name: "Crew", members: [] }]; _challenges = [{}, {}]; _chalIncoming = () => true; resolveChallenge = () => ({ kind: "pending" }); _wrRows = () => []; myCardHistory = () => ({ acc: 61 }); _pushOn = () => false;
+    localStorage.ufc_tourney = JSON.stringify({ day, res: [], score: 5 }); say();
+    _rooms.push({ id: "b", name: "Two", members: [] }); _challenges = []; _chalMine = () => ({ todo: [1] }); localStorage.ufc_tourney = JSON.stringify({ day: day - 1, res: [], score: 5 }); say();
+    [_sessEmail, _rooms, _chalIncoming, resolveChallenge, _challenges, _chalMine, _wrRows, myCardHistory, _pushOn] = keep; localStorage.removeItem("ufc_tourney"); return out;
+  });
+  check("the menu says what is waiting under each row, and nothing where there is nothing", news[0] === "||New tournament!||" && news[1] === "Crew|2 to answer!|5 of 7 today|61% right|Off" && news[2] === "2 rooms|1 to do!|New tournament!|61% right|Off", JSON.stringify(news));
+  const mine = await page.evaluate(() => {
+    const keep = [EVENTS, openFighter, myFighterLedger, stOf], went = [], soon = new Date(Date.now() + 9 * DAY_MS).toISOString().slice(0, 10), F = (n) => ({ n, r: "1-0" });
+    EVENTS = [{ date: soon, name: "Next Card", fights: [{ f1: F("Ana Cruz"), f2: F("Eve Park"), state: "pre" }] }]; openFighter = (f) => went.push(f.n); stOf = (f) => (f.n === "No Page" ? null : {});
+    myFighterLedger = () => ({ picks: 6, lucky: null, bane: null, top: [{ name: "Ana Cruz", picks: 3, wins: 3, losses: 0 }, { name: "No Page", picks: 2, wins: 0, losses: 2 }] });
+    const h = { cards: [], played: 2, correct: 21, total: 30, acc: 70, wins: 0, podiums: 1, avgFinish: 2, parts: {}, pts: 0, best: null }; renderMyCards(h);
+    const b = document.getElementById("mc-body"), rows = [...b.querySelectorAll(".mcf-row")], out = { next: b.querySelector(".mc-next").textContent, rows: rows.map((r) => r.tagName + ":" + r.textContent) };
+    rows[0].click(); renderMyCards({ ...h, correct: 6000 }); out.top = !!b.querySelector(".mc-next"); out.went = went.join(); b.textContent = ""; [EVENTS, openFighter, myFighterLedger, stOf] = keep; return out;
+  });
+  check("My Cards shows the next round number, and a fighter you back says when they're next and opens their page", mine.next === "25 right picks4 to go" && /^BUTTON:Ana CruzNext: .+ vs\. Park3-0$/.test(mine.rows[0]) && /^DIV:No Page0-2$/.test(mine.rows[1]) && mine.went === "Ana Cruz" && !mine.top, JSON.stringify(mine));
   // Sections come and go: a new or signed-out player has no room, no activity
   // and no My Picks, and the gaps have to hold without them.
   const bare = await page.evaluate(() => {
