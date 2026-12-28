@@ -249,6 +249,23 @@ try {
     return { rows: [...document.querySelectorAll("#sim-body .sim-duo")].map((r) => [...r.children].map((c) => c.textContent).join("|")), folded: !document.querySelector("#sim-body .sim-when").open };
   });
   check("Fight Sim sets each fighter's ways to win side by side, as a share of their own wins", sm.rows.join() === "50%|KO/TKO|25%,10%|Submission|0%,40%|Decision|75%" && sm.folded, JSON.stringify(sm));
+  // A computer gets the same page in one column down the middle; a phone is untouched.
+  const wide = async (w) => { await page.setViewportSize({ width: w, height: 900 }); return page.evaluate(() => {
+    const at = (e) => { const b = e.getBoundingClientRect(); return [b.left, innerWidth - b.right].map(Math.round); };
+    openLeaderboard(); const row = document.createElement("div"); row.id = "wideT"; row.textContent = "x"; document.getElementById("lbBody").appendChild(row);
+    const out = { band: at(document.querySelector("#app .ev-band")), hero: at(document.getElementById("cd-wrap")), board: at(row), tabs: at(document.getElementById("tabCards"))[0], bar: at(document.getElementById("tabBar")).join(), over: document.documentElement.scrollWidth > innerWidth };
+    row.remove(); closeLeaderboard(); return out; }); };
+  const w1440 = await wide(1440), w390 = await wide(390);
+  check("on a computer the page, the hero, the board and the tabs share one 820px column, and the bars still run full width",
+    [w1440.band, w1440.hero, w1440.board].every((b) => b.every((x) => Math.abs(x - 310) <= 10)) && Math.abs(w1440.tabs - 310) <= 10 && w1440.bar === "0,0" && !w1440.over, JSON.stringify(w1440));
+  check("…and a phone keeps its 12px edges", [w390.band, w390.hero, w390.board].every((b) => b.join() === "12,12") && w390.tabs === 6, JSON.stringify(w390));
+  const empty = await page.evaluate(() => {
+    const keep = [_lbSorted, _lbShown, _challenges, _chalGot, fetchChallenges, openInvite]; let asked = 0; fetchChallenges = () => {}; openInvite = () => asked++;
+    _lbSorted = []; _lbShown = []; _challenges = []; _chalGot = "ok"; openChallengeInbox();
+    const b = [...document.querySelectorAll("#chalList button")]; b[0]?.click(); const shut = !document.getElementById("chalSheet").classList.contains("open");
+    closeLeaderboard(); [_lbSorted, _lbShown, _challenges, _chalGot, fetchChallenges, openInvite] = keep; return { b: b.map((x) => x.textContent).join(), asked, shut };
+  });
+  check("with nobody to challenge yet, Challenges offers to invite somebody", empty.b === "Invite friends" && empty.asked === 1 && empty.shut, JSON.stringify(empty));
   check("no page errors", errors.length === 0, errors.join("\n"));
 } finally { await browser.close(); server.close(); }
 if (failures) { console.error(`\ncheck:home — ${failures} failure(s)`); process.exit(1); }
