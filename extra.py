@@ -18,7 +18,8 @@ promotion, the live file only the published ones.
 
 Budget, same premise as intel.py: no key, no quota, no model call, no new
 dependency. A cadence gate keeps it off most 5-minute fight-night runs:
-every 12h, every 4h inside a card's week, and every run (EXTRA_LIVE_MIN) while
+every 12h, every hour in the week before a card, every 4h while a finished
+one is still shown, and every run (EXTRA_LIVE_MIN) while
 one of these cards is live, i.e. its fight night with a bout still undecided.
 EXTRA_FORCE=1 bypasses it.
 
@@ -48,6 +49,10 @@ LINES_JSON = ROOT / "odds-lines.json"     # scrape.py's record of every priced b
 # undecided -- the rule kick-scraper's cardStatus applies to data.js. Before
 # this, results waited up to 4h: DWCS 94 had none two hours after its last bout.
 LIVE_INTERVAL = timedelta(minutes=int(os.environ.get("EXTRA_LIVE_MIN", "4")))
+# The week before a card, when fights fall off it: kick-scraper dispatches hourly
+# then (its extraSoon), so the gate has to open just as often. Under an hour, or
+# a run a few minutes early would skip and the next pull be two hours on.
+WEEK_INTERVAL = timedelta(minutes=50)
 WINDOW_PAST_DAYS = 6      # a finished card keeps its results and board for most of a week
                           # (under 7: a weekly show's last card is gone before the next one fights)
                           # index.html's SPORT_KEEP_DAYS is the same number
@@ -695,6 +700,10 @@ def should_fetch(state, previous, now, publish=False):
     soon = any(_in_window(e.get("date"), now) and e.get("date", "9999") <= (now + timedelta(days=7)).strftime("%Y-%m-%d")
                for e in (previous or {}).get("events", []))
     interval = timedelta(hours=4 if soon else 12)
+    today, week = now.strftime("%Y-%m-%d"), (now + timedelta(days=7)).strftime("%Y-%m-%d")
+    if any(today <= e.get("date", "") <= week and any(not decided(b) for b in e.get("bouts") or [])
+           for e in (previous or {}).get("events", [])):
+        interval = WEEK_INTERVAL
     live = live_card((previous or {}).get("events"), now)
     if live:
         interval = LIVE_INTERVAL

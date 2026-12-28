@@ -937,3 +937,15 @@ def test_the_app_and_the_feed_keep_a_finished_card_equally_long():
     html = (extra.ROOT / "index.html").read_text(encoding="utf-8")
     assert "var SPORT_KEEP_DAYS=%d;" % extra.WINDOW_PAST_DAYS in html
     assert extra.WINDOW_PAST_DAYS < 7
+
+
+def test_the_week_before_a_card_pulls_every_hour():
+    """kick-scraper dispatches hourly then; a 4h gate would skip three runs of four."""
+    now = datetime(2026, 12, 29, 12, tzinfo=timezone.utc)
+
+    def go(minutes, date, winner=""):
+        st = {"last_fetch": (now - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        return extra.should_fetch(st, {"events": [{"date": date, "name": "X", "bouts": [{"a": "A", "b": "B", "winner": winner}]}]}, now)[0]
+    assert go(56, "2026-12-31") and not go(30, "2026-12-31")
+    assert not go(56, "2027-01-08")                 # not this week yet
+    assert not go(56, "2026-12-26", "A") and go(241, "2026-12-26", "A")   # over: every 4h is plenty
