@@ -125,7 +125,7 @@ try {
     _rooms.push({ id: "b", name: "Two", members: [] }); _challenges = []; _chalMine = () => ({ todo: [1] }); localStorage.ufc_tourney = JSON.stringify({ day: day - 1, res: [], score: 5 }); say();
     [_sessEmail, _rooms, _chalIncoming, resolveChallenge, _challenges, _chalMine, _wrRows, myCardHistory, _pushOn] = keep; localStorage.removeItem("ufc_tourney"); return out;
   });
-  check("the menu says what is waiting under each row, and nothing where there is nothing", news[0] === "||New tournament!||" && news[1] === "Crew|2 to answer!|5 of 7 today|61% right|Off" && news[2] === "2 rooms|1 to do!|New tournament!|61% right|Off", JSON.stringify(news));
+  check("the menu says what is waiting under each row, and nothing where there is nothing", news[0] === "||New bracket!||" && news[1] === "Crew|2 to answer!|5 of 7 today|61% right|Off" && news[2] === "2 rooms|1 to do!|New bracket!|61% right|Off", JSON.stringify(news));
   const mine = await page.evaluate(() => {
     const keep = [EVENTS, openFighter, myFighterLedger, stOf], went = [], soon = new Date(Date.now() + 9 * DAY_MS).toISOString().slice(0, 10), F = (n) => ({ n, r: "1-0" });
     EVENTS = [{ date: soon, name: "Next Card", fights: [{ f1: F("Ana Cruz"), f2: F("Eve Park"), state: "pre" }] }]; openFighter = (f) => went.push(f.n); stOf = (f) => (f.n === "No Page" ? null : {});

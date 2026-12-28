@@ -310,6 +310,16 @@ else {
     });
     check("a fighter's page says who's next and takes the pick, or changes it", /^Next · /.test(own.first) && own.first.includes("vs. " + own.opp) && own.saved && /✓ Your pick/.test(own.mine) && own.still && /You picked .*Switch to /.test(own.other) && own.moved, JSON.stringify(own));
     check("...once the fight locks it offers the matchup, and with nothing booked it offers nothing", own.shut && own.cmp && own.none && own.rec === "10-2", JSON.stringify(own));
+    // From Fight Lab: #pick=One~Two lands on that fight, #pick on the first one left.
+    const lab = await page.evaluate(() => {
+      const ev = EVENTS.find((e) => !evConcluded(e) && e.fights.some((f) => !f.winner && !fightLocked(e, f))), b = ev.fights.find((f) => !f.winner && !fightLocked(ev, f)), out = {};
+      const go = (h) => { closeFN(); history.replaceState(null, "", location.pathname + h); _pickLink(); const f = _isOpen("fnMode") ? fnFights[fnIdx] : null; return f && [f.f1.n, f.f2.n].join("~"); };
+      const n = [b.f1.n, b.f2.n], q = (x) => "#pick=" + x.map(encodeURIComponent).join("~");
+      out.one = go(q(n)) === n.join("~") && location.hash === ""; out.swapped = go(q([n[1], n[0]])) === n.join("~");
+      out.bare = !!go("#pick"); out.unknown = !!go(q(["Nobody", "<img src=x>"])); out.broken = !!go("#pick=%E0%A4%A~x"); out.other = go("#picks") === null && go("") === null;
+      history.replaceState(null, "", location.pathname); closeFN(); return out;
+    });
+    check("a link from Fight Lab opens the pick for that fight, and a broken one the first fight left", Object.values(lab).every(Boolean), JSON.stringify(lab));
     check("no page errors", errors.length === 0, errors.join("\n"));
   } finally { await browser.close(); server.close(); }
 }

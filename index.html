@@ -686,6 +686,7 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .dq-two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}.dq-two.solo{margin-top:0}
 .dq-mf{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:52px;padding:7px 12px;background:none;border:1px solid var(--border2);border-radius:10px;color:var(--text);font:400 13px/1.3 var(--font-body);text-align:left;text-decoration:none;cursor:pointer}
 .dq-mf b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dq-mf span{color:var(--muted)}
+@media(max-width:350px){.dq-mf{padding:7px 9px}.dq-mf b{font-size:13px;letter-spacing:-.02em}}
 .mf-how{margin:0 0 10px;font-size:14px;color:var(--text)}
 .mf-clues{margin:0 0 14px;padding:0 0 0 20px;font-size:14px;line-height:1.45;color:var(--muted)}.mf-clues li{margin:0 0 6px}.mf-clues li.new{color:var(--text);font-weight:600}
 .mf-names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
@@ -6070,7 +6071,7 @@ function _menuNews(){
     if(_sessEmail())say.roomsMenuBtn=_rooms.length>1?_rooms.length+" rooms":_rooms.length?_rooms[0].name:"Start one";
     var ask=_challenges.filter(function(c){return _chalIncoming(c)&&resolveChallenge(c).kind==="pending";}).length,due=(_chalMine(_challenges)||{todo:[]}).todo.length;
     if(ask||due){say.chalMenuBtn=ask?ask+" to answer":due+" to do";hot.chalMenuBtn=true;}
-    var cup=_cupSaid();say.labBtn=cup===null?"New tournament":cup+" of 7 today";hot.labBtn=cup===null;
+    var cup=_cupSaid();say.labBtn=cup===null?"New bracket":cup+" of 7 today";hot.labBtn=cup===null;
     var rows=userName?_wrRows():null,h=rows&&myCardHistory(rows,_lbBaseName(userName));
     if(h&&h.acc!=null)say.myCardsBtn=h.acc+"% right";
     say.notifBell=_pushOn()?"":"Off";
@@ -6302,6 +6303,21 @@ function _fnJumpTo(ev,f,want){
   for(var i=0;i<fnFights.length;i++){if(fnFights[i]===f){fnIdx=i;break;}}
   _fnGap=_fnNeeds("pick",f)?"pick":want||null;
   updateFN();
+}
+// Fight Lab's way in: #pick=One~Two opens that fight, #pick alone the first one
+// still to call. Names from an address only ever find a fight on a card we hold.
+function _pickLink(){
+  var m=/^#pick(?:=(.*))?$/.exec(location.hash);if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  var two=[];try{two=(m[1]||"").split("~").map(decodeURIComponent);}catch(e){}
+  var ev=null,f=null,open=function(e,x){return !x.winner&&!fightLocked(e,x);};
+  if(two.length===2)EVENTS.forEach(function(e){(e.fights||[]).forEach(function(x){if(!f&&open(e,x)&&((x.f1.n===two[0]&&x.f2.n===two[1])||(x.f1.n===two[1]&&x.f2.n===two[0]))){ev=e;f=x;}});});
+  if(!f){
+    ev=currentEvent(Date.now());if(!ev)return;
+    var left=(ev.fights||[]).slice().reverse().filter(function(x){return open(ev,x);});
+    f=left.filter(function(x){return !_myPickKey(ev,x);})[0]||left[0];
+  }
+  if(f)_fnJumpTo(ev,f);
 }
 function openPicksSheet(){
   renderPicksSheet();
@@ -26125,6 +26141,7 @@ syncBlocks();
 _invitesBoot();   // before the tap router below rewrites the URL, like ?join=
 _tvBoot();        // ?tv=1: tonight's card in TV party mode
 _roomsBoot();
+_pickLink();      // #pick: Fight Lab sent them to a fight
 (function(){
   var params=new URLSearchParams(window.location.search);
   var pTrash=params.get('trash'),pFrom=params.get('from'),pInbox=params.get('inbox');

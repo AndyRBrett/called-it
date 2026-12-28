@@ -255,12 +255,13 @@ details[open]>summary{margin-bottom:10px}
 .est{display:flex;justify-content:space-between;gap:12px;font-weight:700}.est span:last-child{text-align:right}
 .est b{display:block;font:400 30px/1 'Bebas Neue',Impact,sans-serif}
 .playrow{display:flex;gap:8px;margin-top:14px}.playrow .dm-btn{flex:1}.playrow select.mu-sel{flex:0 0 116px;width:116px;min-width:0}
+a.dm-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 .card>.dm-pick:first-of-type{margin-top:0}
 .tiles.three{grid-template-columns:repeat(3,1fr)}.tiles.three .tile{padding:12px 10px}.tiles.three .tile:last-child:nth-child(odd){grid-column:auto}
 .cmp.tight{table-layout:fixed}.cmp.tight td,.cmp.tight th{padding:6px 2px}.cmp.tight th:nth-child(2){width:50%}.cmp.tight .wlchips{flex-wrap:nowrap;gap:2px}.cmp.tight .wlchips i{width:15px;padding:0}
 .study{width:100%;background:none;border:0;border-top:1px solid var(--border);color:inherit;font:inherit;text-align:left;display:flex;gap:10px;align-items:center;padding:9px 0;min-height:52px;cursor:pointer}
 .study:first-of-type{border-top:0}.study .go{color:var(--muted);font-size:20px;line-height:1}
-.mv{display:grid;grid-template-columns:minmax(0,1fr) 60px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.mv{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 60px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
 .mv:first-child{padding-top:0;border-top:0}.mv:last-child{padding-bottom:0}
 .mv .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.mv .r strong{font-size:14px}
 .mv .spark{height:30px}.mv .tag{color:var(--gold)}
@@ -1134,7 +1135,7 @@ function viewMarket(root){
     var hist=L.odds.lookup(m.event.date,c[0].name,c[1].name);
     var o=side===0?m.open.a:m.open.b,n=side===0?m.current.a:m.current.b;
     var tag=m.steam?"Fast move":m.dogGaining?"Underdog rising":"";
-    return h("div",{class:"mv"},
+    return h("button",{class:"mv",type:"button",onclick:function(){toMatchup(m.bout);},"aria-label":c[side].name+" vs "+c[1-side].name+": "+chance(m.open,side)+" to "+chance(m.current,side)+". Compare them"},
       h("div",{style:"min-width:0"},h("strong",{text:c[side].name}),h("div",{class:"muted small",text:"vs "+c[1-side].name+", "+new Date(m.event.date+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}).replace(" ","\u00a0")}),tag?h("div",{class:"small tag",text:tag}):null),
       (hist&&spark(hist.series,side,c[side].name))||h("span"),
       h("div",{class:"r"},h("strong",{text:chance(m.open,side)+" → "+chance(m.current,side)}),h("div",{class:"muted small",text:FL.fmtOdds(o)+" → "+FL.fmtOdds(n)})));
@@ -1187,6 +1188,19 @@ function viewMarket(root){
 }
 
 function toMatchup(b){L.mode="";L.pair=b.competitors[0].name+"\n"+b.competitors[1].name;setTab("matchup");}
+// From a fight you've just read about to its pick, in one tap. The app opens on it
+// (#pick in index.html) and does all the deciding: this page still writes nothing.
+function pickHref(a,b){return "./#pick="+encodeURIComponent(a)+"~"+encodeURIComponent(b);}
+// Who you have in it: this phone's own picks first, they're the newest.
+function pickOf(a,b){
+  var has=function(r){return (r.f1===a&&r.f2===b)||(r.f1===b&&r.f2===a);};
+  var r=localRows().filter(has)[0]||L.rows.filter(function(x){return x.user_id===L.me&&has(x);}).pop();
+  return r?r.pick:"";
+}
+function canPick(a,b){
+  return L.engine.upcoming(new Date(),"ufc").some(function(e){return e.bouts.some(function(x){var c=x.competitors;
+    return x.state==="pre"&&!x.result&&c&&((c[0].name===a&&c[1].name===b)||(c[0].name===b&&c[1].name===a));});});
+}
 function studyRow(ico,b,lines){
   return h("button",{class:"study",type:"button",onclick:function(){toMatchup(b);},"aria-label":"Compare "+vsName(b.competitors)+". "+lines},h("span",{class:"ico",text:ico,"aria-hidden":"true"}),
     h("span",{style:"flex:1;min-width:0"},h("strong",{text:vsName(b.competitors)}),h("div",{class:"muted small",text:lines})),h("span",{class:"go",text:"›","aria-hidden":"true"}));
@@ -1202,7 +1216,7 @@ function viewWeek(root){
   var ul=h("ul",{class:"list"});
   b.items.forEach(function(i){if(L.picksLate&&i.icon==="🎯")return;ul.appendChild(h("li",null,h("span",{class:"ico",text:i.icon}),h("span",{text:i.text})));});
   root.appendChild(card(ev.name,h("div",{class:"sub",text:when+" · "+fmtDate(ev.date)+(ev.location?" · "+ev.location:"")}),ul,
-    !L.picksLate&&b.picked<ev.bouts.length?h("a",{class:"act",style:"margin-top:12px",href:"./",text:b.picked?"Finish your picks":"Make your picks"}):null));
+    !L.picksLate&&b.picked<ev.bouts.length?h("a",{class:"act",style:"margin-top:12px",href:"./#pick",text:b.picked?"Finish your picks":"Make your picks"}):null));
   // One short list: where the model and the odds disagree most, then what the
   // fighters' own numbers say. Each row opens the two in Matchup.
   var rows=[],had={};
@@ -1244,7 +1258,7 @@ function track(){
   var hit=Math.round(x.n*x.pct/100),fav=x.vsMarket.n?Math.round(x.vsMarket.n*x.vsMarket.market/100):null;
   return "The model has called "+hit+" of the "+x.n+" fights it could be fairly tested on"+(fav!==null&&x.vsMarket.n===x.n?"; the betting favorite won "+fav+" of them.":".")+(x.n<30?" That's too few to judge it by.":"");
 }
-function matchupOf(a,b){return FL.matchup(resolveName(a),resolveName(b),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});}
+function matchupOf(a,b){return FL.matchup(resolveName(a),resolveName(b),{stats:FIGHTER_STATS,rankings:RANKINGS,archive:RESULTS_ARCHIVE,events:EVENTS,kernel:L.kernel,fighterOdds:L.oddsRaw&&L.oddsRaw.fighters});}
 function tapeTable(m){
   var said=function(v){return String(v).replace(/^(\d+-\d+)-0$/,"$1");};   // a record's draws only when there are some
   var t=h("table",{class:"cmp tight"},h("tr",null,h("th",{text:m.a}),h("th"),h("th",{text:m.b})));
@@ -1286,14 +1300,16 @@ function viewBout(root){
     if(!pair[0]||!pair[1])return;
     var m=matchupOf(pair[0],pair[1]);
     if(m.missing){out.appendChild(card(null,h("div",{class:"empty",text:"No numbers yet for "+m.missing.join(" or ")+". They show up closer to the card."})));return;}
-    var play=h("button",{type:"button",class:"dm-btn ghost",text:"🥊 Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};L.mode="any";L.autoplay=true;render();window.scrollTo(0,0);}});
+    var play=h("button",{type:"button",class:"dm-btn ghost",text:"Play this fight out",onclick:function(){L.dream={a:m.a,b:m.b};L.mode="any";L.autoplay=true;render();window.scrollTo(0,0);}});
+    var can=canPick(m.a,m.b),have=can?pickOf(m.a,m.b):"";
+    var pick=can?h("a",{class:"dm-btn"+(have?" ghost":""),href:pickHref(m.a,m.b),text:have?"Change your pick":"Pick this fight"}):null;
     if(m.model){
       var p1=Math.round(m.model.p1*100);
       out.appendChild(card(null,
         h("div",{class:"est"},h("span",null,h("b",{text:p1+"%"}),m.a),h("span",null,h("b",{text:(100-p1)+"%"}),m.b)),
         h("div",{class:"bar",style:"margin:8px 0 0","aria-hidden":"true"},h("i",{style:"width:"+p1+"%;background:var(--red)"}),h("i",{style:"flex:1;background:var(--muted)"})),
-        h("p",{class:"muted small",text:"The app's own estimate, not a tip."}),h("div",{class:"playrow"},play)));
-    }else out.appendChild(h("div",{class:"playrow",style:"margin:0 0 14px"},play));
+        h("p",{class:"muted small",text:"The app's own estimate, not a tip."+(have?" You have "+have+".":"")}),h("div",{class:"playrow"},play,pick)));
+    }else out.appendChild(h("div",{class:"playrow",style:"margin:0 0 14px"},play,pick));
     out.appendChild(card("Tale of the tape",tapeTable(m)));
     if(m.notes.length){var nu=h("ul",{class:"list"});m.notes.forEach(function(n){nu.appendChild(h("li",null,h("span",{class:"ico",text:"•"}),h("span",{text:n})));});out.appendChild(acc("What stands out",m.notes[0],nu));}
     // Their earlier UFC odds; the fight on screen has its own line on the card.
