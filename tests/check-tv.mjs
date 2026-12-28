@@ -56,7 +56,7 @@ const tctx = vm.createContext({
   history: { replaceState() {} }, URL, setTimeout, String, Math,
   qrDraw: (canvas, url) => { drawn = url; return true; },
   roomInviteUrl: r => "https://example.test/ufc/?join=" + r.code,
-  _curRoom: () => tctx.__room, __room: null, toast() {}, openFN() {}, fnLive: true, fnFights: [], fnIdx: 0, fnRenderRoomLead() {}
+  _gameRoom: () => tctx.__room, __room: null, toast() {}, openFN() {}, fnLive: true, fnFights: [], fnIdx: 0, fnRenderRoomLead() {}
 });
 vm.runInContext(tv, tctx);
 tctx.tvToggle(true);
@@ -79,7 +79,7 @@ check("off: the join panel hides", el("fnl-tvjoin").hidden === true);
     document: { getElementById: pget, addEventListener() {}, visibilityState: "visible", fullscreenElement: null, body: { classList: cl(body.classes) } },
     navigator: {}, location: { origin: "https://example.test", pathname: "/ufc/", href: "https://example.test/ufc/" },
     history: { replaceState() {} }, URL, setTimeout, String, Math, Date,
-    qrDraw() { return true; }, roomInviteUrl: r => r.code, _curRoom: () => null,
+    qrDraw() { return true; }, roomInviteUrl: r => r.code, _gameRoom: () => null,
     toast: m => toasts.push(m), openFN() {}, fnRenderRoomLead() {}, loadLeaderboard() {}, updateFN() {},
     fnLive: false, fnAutoFollow: false, fnFights: fights, fnIdx: 0, fnEv: { date: "2026-12-12" },
     __live: false, __locked: false,

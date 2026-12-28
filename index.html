@@ -1614,7 +1614,13 @@ body.sport-other .ps-all{display:none}
 .ft-click{cursor:pointer}
 .ft-click:hover .fn{opacity:.75}
 .cd-other{display:block;width:100%;min-height:44px;margin:var(--sec) 0 0;padding:10px 14px;border:1px solid var(--border2);border-radius:14px;background:var(--card);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
-.cd-other[hidden]{display:none}
+.cd-other[hidden],.cd-first[hidden]{display:none}
+/* Another promotion's card that closes before the next UFC one leads the page. */
+.cd-first{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;margin:0 0 var(--sec);padding:12px 12px 12px 14px;border:1px solid var(--red-border);border-radius:14px;background:linear-gradient(90deg,var(--red-dim),transparent 70%),var(--card);color:var(--text);text-align:left;cursor:pointer}
+.cd-first span{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font:500 13px/1.3 var(--font-body);color:var(--muted2)}
+.cd-first b{font:700 20px/1.1 var(--font-display);text-transform:uppercase;letter-spacing:.02em;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-first em{flex:none;font:700 15px var(--font-body);background:var(--red);color:var(--on-accent);border-radius:11px;padding:12px 16px}
+.cd-first.done em{background:var(--btn-bg);color:var(--text)}
 .odds-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 .odds-side{display:flex;flex-direction:column;gap:2px}
 .odds-side.osr{align-items:flex-end;justify-self:end}
@@ -1957,19 +1963,24 @@ button.ps-row:hover{background:var(--btn-bg)}
 /* The end of the pick flow: what you called, what's left, what to do next. */
 :is(#fnDoneBody,#spDone){display:none;margin:auto 0;width:100%;max-width:420px}
 .fn-mode-done :is(#fnDoneBody,#spDone){display:block;margin-bottom:0}
-#fnDoneMore{display:none;width:100%;max-width:420px;margin:6px 0 auto}
-.fn-mode-done #fnDoneMore{display:block}
+#fnDoneMore,#fnDoneFoot{display:none;width:100%;max-width:420px;margin:8px 0 0}
+.fn-mode-done :is(#fnDoneMore,#fnDoneFoot){display:block}
+/* What to do next stays in reach however long the list above it gets. */
+#fnDoneFoot{position:sticky;bottom:-24px;z-index:2;margin:0 0 auto;padding:18px 0 8px;background:linear-gradient(transparent,#000 18px)}
+#fnDoneFoot .cd-cta{width:100%;margin:0}
+html.kb #fnDoneFoot{position:static}
 .fnd-more[hidden]{display:none}
 .fnd-more>summary{display:flex;align-items:center;min-height:48px;padding:8px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font:600 14px var(--font-body);cursor:pointer;list-style:none;text-align:left}
+.fnd-more>summary i{font-style:normal;margin-right:10px}
 .fnd-more>summary::-webkit-details-marker{display:none}
 .fnd-more>summary::after{content:"▾";margin-left:auto;padding-left:10px;opacity:.7}
 .fnd-more[open]>summary::after{content:"▴"}
 .fnd-more+.fnd-more{margin-top:8px}
-.fnd-more{scroll-margin-bottom:24px}
+.fnd-more{scroll-margin-bottom:130px}
 .fnd-more .fn-bold{margin:6px 0 0;text-align:left}
 .fn-mode-done :is(#fnPreBody,#spBody),.fn-mode-done .fn-tvpre{display:none}
 .fnd-stamp{display:inline-block;font:700 32px/1 var(--font-display);text-transform:uppercase;letter-spacing:.04em;color:var(--red);border:3px solid var(--red);border-radius:10px;padding:10px 16px 8px;transform:rotate(-4deg);margin:0 0 18px;outline:none;animation:fndStamp .32s cubic-bezier(.2,1.3,.4,1)}
-:is(#fnDoneBody,#spDone)>.bb{--bw:112px;margin:58px auto 14px}
+:is(#fnDoneBody,#spDone)>.bb{--bw:88px;margin:46px auto 12px}
 .fnd-stamp.part{color:#fff;border-color:rgba(255,255,255,.4);transform:none;animation:none;font-size:26px}
 @keyframes fndStamp{from{opacity:0;transform:rotate(-12deg) scale(1.7)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.fnd-stamp{animation:none}}
@@ -3354,6 +3365,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <details class="fnd-more" id="fnd-bold" hidden><summary></summary><div class="fn-bold" id="fn-bold" hidden></div></details>
     <details class="fnd-more" id="fnd-survivor" hidden><summary></summary><div class="fn-bold fn-survivor" id="fn-survivor" hidden></div></details>
   </div>
+  <div id="fnDoneFoot"></div>
   <div id="fnLiveBody">
     <div class="fnl-hdr">
       <span class="fnl-live-dot">LIVE</span>
@@ -3866,6 +3878,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="sport-bar" id="sportBar" role="tablist" aria-label="Sport" hidden></div>
 <section class="hero">
   <h1 class="sr-only">Upcoming Fight Cards</h1>
+  <button class="cd-first" id="cdOther" type="button" hidden></button>
   <div class="cd-wrap" id="cd-wrap" style="display:none">
     <svg class="noche-agave" aria-hidden="true" viewBox="0 0 240 132"><use href="#noche-agave"/></svg>
     <button type="button" class="cd-bb" id="cd-bb" onclick="heroPress()" hidden></button>
@@ -3885,7 +3898,6 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
       <button class="cd-cta" id="cd-cta" onclick="heroCta()" hidden></button>
     </div>
   </div>
-  <button class="cd-other" id="cdOther" type="button" hidden></button>
   <button class="cd-other" id="rpStrip" type="button" hidden></button>
   <p class="hero-sub">Updated <span id="updateDate">Loading...</span></p>
 </section>
@@ -8804,7 +8816,7 @@ function _fnWaitTick(){
   // Another promotion's card can come first.
   var so=typeof sportSooner==="function"?sportSooner():null,ob=document.getElementById("fnw-other");
   ob.hidden=!so;
-  if(so){ob.textContent=so.name+" is up first: "+new Date(so.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" →";ob.onclick=function(){closeFN();setSport(so.id);goTab("cards");};}
+  if(so){ob.textContent=so.name+" is up first: "+new Date(so.date+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+so.picked+" of "+so.total+" picked →";ob.onclick=function(){closeFN();goTab("cards");sportGoPick(so);};}
   b.hidden=over;b.textContent=done>=n?"See your picks":done?"Finish your picks ("+done+" of "+n+")":"Make your picks";
 }
 // Picking a later fight from Live comes back to Live, not to the home screen.
@@ -9257,7 +9269,11 @@ function _fnMoreSync(){
     var t=x[0]==="bold"?(said?"🎯 Your bold call: "+said.textContent:"🎯 Make a bold call for your room")
       :el.querySelector(".sv-sel")?"🛡️ Survivor · "+(/^Your pick/.test(mine.textContent)?mine.textContent:"pick one fighter to win")
       :el.querySelector(".sv-sum")?"🛡️ Survivor pool":"🛡️ Start a survivor pool";
-    d.hidden=el.hidden||!live;d.querySelector("summary").textContent=t;
+    d.hidden=el.hidden||!live;
+    // The same shape as the rows above: the emoji in its own box, then the words.
+    var sm=d.querySelector("summary"),cut=t.indexOf(" ");if(sm._t===t)return;sm._t=t;sm.textContent="";
+    var i=document.createElement("i");i.textContent=t.slice(0,cut);i.setAttribute("aria-hidden","true");sm.appendChild(i);
+    var w=document.createElement("span");w.textContent=t.slice(cut+1);sm.appendChild(w);
   });
 }
 document.querySelectorAll(".fnd-more").forEach(function(d){d.addEventListener("toggle",function(){
@@ -9371,8 +9387,10 @@ function _fnDoneDraw(focus){
   if(s.dog)box.appendChild(mk("p","fnd-line","🐺 Boldest call: "+s.dog.n+", "+fmtOdds(s.dog.odds)+" underdog"));
   var rows=mk("div","fnd-rows");
   var row=function(em,txt,side,go){var b=mk("button","fnd-row");b.type="button";var i=mk("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(mk("span",null,txt));if(side)b.appendChild(mk("em",null,side));b.onclick=go;rows.appendChild(b);};
+  var soon=typeof sportSooner==="function"?sportSooner():null;
+  if(soon&&soon.picked<soon.total)row("🥊",(soon.ev.name||soon.name)+" closes first",soon.picked+"/"+soon.total,function(){closeFN();sportGoPick(soon);});
   if(restSay(fnEv))row("⚡",restSay(fnEv),"1 tap",function(){restFill(fnEv,function(){_fnDoneDraw();});});
-  if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
+  if(s.noMethod)row("🥋",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_fnGo("method");});
   if(lockOn&&s.locks<LOCKS_PER_CARD&&n&&fnFights.some(function(f){var k=pk(fnEv,f);return preds[k]&&!(preds_conf[k]>0)&&!f.winner&&!fightLocked(fnEv,f);}))
     row("🔒",LOCKS_PER_CARD-s.locks===1?"1 lock left to use":(LOCKS_PER_CARD-s.locks)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_fnGo("lock");});
   if(!picksLocked(fnEv)){
@@ -9380,14 +9398,16 @@ function _fnDoneDraw(focus){
     br.appendChild(mk("span",null,"Bonus Pick"));br.appendChild(bonusSelect(fnEv));br.appendChild(mk("em",null,"+1"));rows.appendChild(br);
   }
   if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
+  var crew=_gameRoom();
+  if(crew&&crew.members.length>1&&_chalNextEv())row("⚔️","Challenge a friend","Set the stakes",function(){closeFN();openChallengeInbox();});
   if(!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
   // One main button: the picks still to make while there are any, then sharing.
   var share=function(){openShare(fnEv);},cta=mk("button","cd-cta",s.open?"Finish your picks":"Share my card");cta.type="button";
   cta.onclick=s.open?function(){_fnGo("pick");}:share;
   if(s.open&&n)row("📤","Share what I have so far","",share);
   if(rows.children.length)box.appendChild(rows);
-  box.appendChild(cta);
-  var x=mk("button","fnd-close",_fnBack?"Back to Live":s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){fnClose();};box.appendChild(x);
+  var foot=document.getElementById("fnDoneFoot");foot.textContent="";foot.appendChild(cta);
+  var x=mk("button","fnd-close",_fnBack?"Back to Live":s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){fnClose();};foot.appendChild(x);
   var fm=document.getElementById("fnMode");if(focus&&fm){fm.scrollTop=0;try{h.focus({preventScroll:true});}catch(e){}}
 }
 // pick-flow:end
@@ -11141,7 +11161,7 @@ function sgCall(ev,f,end){
   });
 }
 function sgLoadRoom(ev,force){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!ev||!_sgOn()){_sg.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
   var key=r.id+"|"+ev.date,cur=_sg.room;
   if(cur.key===key&&(cur.state==="loading"||cur.state==="off"))return Promise.resolve(cur.rows);
@@ -11159,7 +11179,7 @@ function sgLoadRoom(ev,force){
   });
 }
 function _sgRoomEntries(ev,f){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||_sg.room.key!==r.id+"|"+ev.date||!_sg.room.rows)return null;
   return sgRoomIndex(_sg.room.rows)[_rsBoutKey(f.f1.n,f.f2.n)]||[];
 }
@@ -11194,7 +11214,7 @@ function sgPanel(f,ev){
       box.appendChild(li);
     });
   }
-  if(_sgOn()&&typeof _curRoom==="function"&&_curRoom()&&_sg.room.state==="off"){
+  if(_sgOn()&&typeof _gameRoom==="function"&&_gameRoom()&&_sg.room.state==="off"){
     var off=document.createElement("div");off.className="sg-note";off.textContent="The room game isn't on yet: your call stays on this phone.";box.appendChild(off);
   }
   return box;
@@ -15629,6 +15649,10 @@ function roomStripRoom(){
   if(_roomsFor!==USER_ID||!_rooms.length)return null;
   return _rooms.slice().sort(function(a,b){return b.members.length-a.members.length;})[0];
 }
+// The room the games play in (bold calls, survivor, and the races between rounds):
+// the one picked on League, else your biggest. Each names it on screen. The board
+// itself still shows All friends until you pick a room.
+function _gameRoom(){return roomStripRoom();}
 // One line per member: how many of the card's bouts they've picked. `rows` is
 // card_picked_bouts', `mine` your own count from this phone, `names` user_id →
 // nickname for members with nothing on this card yet. Most picked first, you
@@ -18440,7 +18464,7 @@ function _rsPush(date,f,round){
 }
 // The selected room's cards for this card date, read once per result.
 function rsLoadRoom(force){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!fnEv||!_rsOn()){_rs.room={key:"",rows:null,state:""};return Promise.resolve(null);}
   var key=r.id+"|"+fnEv.date;
   if(!force&&_rs.room.key===key&&(_rs.room.state==="ok"||_rs.room.state==="loading"))return Promise.resolve(_rs.room.rows);
@@ -18522,7 +18546,7 @@ function fnRenderScore(f){
   }
   if(!decided)return;
   el.appendChild(mk("div","rs-verdict",_rsVerdictText(f,rsVerdict(f,card))));
-  var room=typeof _curRoom==="function"?_curRoom():null;
+  var room=typeof _gameRoom==="function"?_gameRoom():null;
   if(!room)return;
   if(!_sessEmail()){el.appendChild(mk("div","rs-note",typeof _lostEmail==="function"&&_lostEmail()?"Sign back in to compare cards with your room.":"Rooms compare cards for email accounts."));return;}
   // The cards held are for one room and card; another room selected since (or
@@ -18662,14 +18686,14 @@ function _fcOn(){return !!_sessEmail()&&!_fc.off;}
 // With no room racing, the player rings their own bell on this phone.
 function _fcLocalBell(date,f){var b=(_fcLoad()[date]||{})._bells||{};return Number(b[_rsBoutKey(f.f1.n,f.f2.n)])||0;}
 function _fcRoomBell(f){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!fnEv||_fc.room.key!==r.id+"|"+fnEv.date||!_fc.room.rows)return 0;
   return fcRoomIndex(_fc.room.rows,USER_ID).bells[_rsBoutKey(f.f1.n,f.f2.n)]||0;
 }
 function _fcBellMax(f){return fnEv?Math.max(_fcRoomBell(f),_fcLocalBell(fnEv.date,f)):0;}
 // Who rings round starts when ESPN can't: the room's owner when a room races,
 // nobody else in that room, and the player alone when there's no room race.
-function _fcRacing(){var r=typeof _curRoom==="function"?_curRoom():null;return !!(r&&_fcOn()&&_fc.room.state!=="off");}
+function _fcRacing(){var r=typeof _gameRoom==="function"?_gameRoom():null;return !!(r&&_fcOn()&&_fc.room.state!=="off");}
 // A tap on a call: the same call again clears it.
 function fcTap(round,call){
   if(!fnEv||!fnFights.length||!picksLocked(fnEv))return;
@@ -18708,7 +18732,7 @@ function _fcPush(date,f,round){
 }
 // The bell for the open round, when ESPN can't lock it.
 function fcRing(round){
-  var r=typeof _curRoom==="function"?_curRoom():null,f=fnFights[fnIdx];
+  var r=typeof _gameRoom==="function"?_gameRoom():null,f=fnFights[fnIdx];
   if(!f||!fnEv)return;
   if(!_fcRacing()){
     var d=_fcLoad()[fnEv.date]||(_fcLoad()[fnEv.date]={}),b=d._bells||(d._bells={}),k=_rsBoutKey(f.f1.n,f.f2.n);
@@ -18725,7 +18749,7 @@ function fcRing(round){
 // The selected room's calls and bells for this card, read again every
 // FC_POLL_MS while a bout is on so a bell reaches everyone's phone.
 function fcLoadRoom(force){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!fnEv||!_fcOn()){_fc.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
   var key=r.id+"|"+fnEv.date;
   if(_fc.room.key===key&&_fc.room.state==="loading")return Promise.resolve(_fc.room.rows);
@@ -18752,7 +18776,7 @@ function fcLoadRoom(force){
 setInterval(function(){
   if(typeof document!=="undefined"&&document.hidden)return;
   if(!fnLive||!fnModeOpen()||!fnEv||!picksLocked(fnEv))return;
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(r&&_fcOn())fcLoadRoom(true);
 },FC_POLL_MS);
 var FC_LABEL={finish:"🔥 Finish this round",distance:"⏱ Goes the distance"};
@@ -18762,7 +18786,7 @@ function fcRender(f){
   if(!f||!fnEv||!picksLocked(fnEv)){el.hidden=true;return;}
   el.hidden=false;
   var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  var room=typeof _curRoom==="function"?_curRoom():null;
+  var room=typeof _gameRoom==="function"?_gameRoom():null;
   if(room&&_fcOn())fcLoadRoom(false);
   var idx=room&&_fc.room.key===room.id+"|"+fnEv.date&&_fc.room.rows?fcRoomIndex(_fc.room.rows,USER_ID):{by:{},bells:{}};
   var date=fnEv.date,mineFor=function(b){return fcCalls(date,b);};
@@ -18964,7 +18988,7 @@ function _hgHydrate(date,rows){
   });
 }
 function hgLoadRoom(force){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!fnEv||!_hgOn()){_hg.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
   var key=r.id+"|"+fnEv.date;
   if(_hg.room.key===key&&_hg.room.state==="loading")return Promise.resolve(_hg.room.rows);
@@ -18989,14 +19013,14 @@ function hgLoadRoom(force){
 setInterval(function(){
   if(typeof document!=="undefined"&&document.hidden)return;
   if(!fnLive||!fnModeOpen()||!fnEv||!picksLocked(fnEv))return;
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(r&&_hgOn())hgLoadRoom(true);
 },HG_POLL_MS);
 function _hgPts(n){return (n>0?"+":n<0?"−":"")+Math.abs(n);}
 // The hedge half of the Finish calls panel for the bout on screen: what is
 // open, yours, the room's, and the night's hedge points by player.
 function hgView(f){
-  var date=fnEv.date,room=typeof _curRoom==="function"?_curRoom():null;
+  var date=fnEv.date,room=typeof _gameRoom==="function"?_gameRoom():null;
   if(room&&_hgOn())hgLoadRoom(false);
   var by=room&&_hg.room.key===room.id+"|"+date&&_hg.room.rows?hgRoomIndex(_hg.room.rows,USER_ID):{};
   var mine=hgMine(date,f),open=hgOpenRound(f,fcLiveRound(date,f),_fcBellMax(f));
@@ -19188,7 +19212,7 @@ function tqMyRow(entries,me){
 }
 // The room's row of mine for a bout from the loaded rows, or null.
 function _tqServerMine(date,f){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!f||!f.f1||!f.f2||_tq.room.key!==r.id+"|"+date||!_tq.room.rows)return null;
   return tqMyRow(tqRoomIndex(_tq.room.rows)[_rsBoutKey(f.f1.n,f.f2.n)],USER_ID);
 }
@@ -19224,7 +19248,7 @@ function tqBoard(fights,date,idx,me,isClosed,solo){
   }).sort(function(a,b){return b.pts-a.pts||b.right-a.right||(a.isMe?-1:b.isMe?1:String(a.name).localeCompare(String(b.name)));});
 }
 function tqLoadRoom(force){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!fnEv||!_tqOn()){_tq.room={key:"",rows:null,state:"",at:0};return Promise.resolve(null);}
   var key=r.id+"|"+fnEv.date;
   if(_tq.room.key===key&&_tq.room.state==="loading")return Promise.resolve(_tq.room.rows);
@@ -19248,7 +19272,7 @@ function tqLoadRoom(force){
 setInterval(function(){
   if(typeof document!=="undefined"&&document.hidden)return;
   if(!fnLive||!fnModeOpen()||!fnEv||!picksLocked(fnEv))return;
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(r&&_tqOn())tqLoadRoom(true);
 },TQ_POLL_MS);
 function tqRender(f){
@@ -19261,7 +19285,7 @@ function tqRender(f){
   if(!q&&!mine&&!row){el.hidden=true;return;}
   el.hidden=false;
   var mk=function(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
-  var room=typeof _curRoom==="function"?_curRoom():null;
+  var room=typeof _gameRoom==="function"?_gameRoom():null;
   if(room&&_tqOn())tqLoadRoom(false);
   var idx=room&&_tq.room.key===room.id+"|"+date&&_tq.room.rows?tqRoomIndex(_tq.room.rows):{};
   var closed=function(b){return !_tqIsOpen(b);};
@@ -19589,7 +19613,7 @@ function mfFriendsEl(box,d){
 var BC_MAX=140,BC_POLL_MS=20000;
 var _bc={off:false,draft:null,busy:false,seen:{},room:{key:"",rows:null,state:"",at:0}};
 function _bcOn(){return !!_sessEmail()&&!_bc.off;}
-function _bcRoom(){return typeof _curRoom==="function"?_curRoom():null;}
+function _bcRoom(){return typeof _gameRoom==="function"?_gameRoom():null;}
 // Votes needed before a call is settled: two, or one in a room of two.
 function bcNeed(members){return Math.max(1,Math.min(2,(Number(members)||0)-1));}
 // "hit", "miss", or "open" (not enough votes yet, or a tie).
@@ -19787,7 +19811,7 @@ setInterval(function(){
 var SV_POLL_MS=30000;
 var _sv={off:false,busy:false,draft:"",room:{key:"",rows:null,state:"",at:0}};
 function _svOn(){return !!_sessEmail()&&!_sv.off;}
-function _svRoom(){return typeof _curRoom==="function"?_curRoom():null;}
+function _svRoom(){return typeof _gameRoom==="function"?_gameRoom():null;}
 function _svLow(n){return String(n||"").trim().toLowerCase();}
 // Every card from the season's start on: {date, started, name, fights:[{a,b,winner,decided}]}.
 // EVENTS has the live cards; RESULTS_ARCHIVE keeps the older ones.
@@ -20050,7 +20074,7 @@ function _rrShow(box,text){
   var p=document.createElement("div");p.className="rc-story rr-text";p.textContent=text;box.appendChild(p);
 }
 function roomRecapEl(date){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(!r||!date||typeof _sessEmail!=="function"||!_sessEmail())return null;
   var sec=document.createElement("div");sec.className="rr-sec";sec.hidden=true;
   var h=document.createElement("div");h.className="rc-sec";h.textContent="📝 "+(r.name||"Your room")+"'s recap";sec.appendChild(h);
@@ -20077,7 +20101,7 @@ function roomRecapEl(date){
   // The stored copy, if the room already has one. No table (0027 not applied)
   // or no access: the section stays hidden.
   _roomApi("/rest/v1/room_recaps?select=body&room_id=eq."+encodeURIComponent(r.id)+"&event_date=eq."+encodeURIComponent(date)).then(function(rows){
-    if(_curRoom()!==r)return;
+    if(_gameRoom()!==r)return;
     if(rows&&rows[0]&&rows[0].body)_rrShow(box,rows[0].body);
     else{box.appendChild(btn);box.appendChild(note);}
     sec.hidden=false;
@@ -20162,7 +20186,7 @@ function tkRender(){
   var keep=_tkRoomKeep();
   // A bold call belongs to the room it was made in: another room's call and
   // verdict never show, even for a member of both.
-  var cr=typeof _curRoom==="function"?_curRoom():null;
+  var cr=typeof _gameRoom==="function"?_gameRoom():null;
   var shown=_tk.items.filter(function(it){
     if(it.kind==="bold")return !!cr&&it.room===cr.id;
     return it.kind!=="react"||!keep||keep(it.uid);
@@ -21129,7 +21153,7 @@ function fnRenderRoomLead(f){
 // stored or fetched: the QR is drawn from the room's own invite link.
 var _tv={on:false,lock:null,url:"",fs:false};
 function tvJoinInfo(){
-  var r=typeof _curRoom==="function"?_curRoom():null;
+  var r=typeof _gameRoom==="function"?_gameRoom():null;
   if(r&&r.code)return {url:roomInviteUrl(r),hd:"Scan to join "+(r.name||"the room"),sub:"Room code "+r.code};
   return {url:location.origin+location.pathname,hd:"Scan to play along",sub:"Make your picks on your phone"};
 }
@@ -21429,16 +21453,25 @@ function sportSooner(){
   var ev=typeof currentEvent==="function"?currentEvent(Date.now()):null,best=null;
   sportPromos().forEach(function(p){sportEvents(p.id).forEach(function(e){
     if(sportLockMs(e)<=Date.now()||(ev&&!evConcluded(ev)&&e.date>=ev.date))return;
-    if(!best||e.date<best.date)best={id:p.id,name:p.name,date:e.date,lock:sportLockMs(e)};
+    if(!best||e.date<best.date){
+      var left=e.bouts.filter(function(b){return !b.winner&&!_sportPicks[sportKey(p.id,e.date,b.a,b.b)];}).length;
+      best={id:p.id,name:p.name,date:e.date,lock:sportLockMs(e),ev:e,total:e.bouts.length,picked:e.bouts.length-left};
+    }
   });});
   return best;
 }
+// Straight into its picks: the first fight still to call, or the finished card.
+function sportGoPick(s){setSport(s.id);window.scrollTo(0,0);openSportPick(s.id,s.ev,"pick");}
 function _syncSooner(){
   var b=document.getElementById("cdOther");if(!b)return;
   var s=curSport()==="ufc"?sportSooner():null;
   b.hidden=!s;if(!s)return;
-  b.textContent=s.name+" is up first: closes "+new Date(s.lock).toLocaleString(undefined,{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+" →";
-  b.onclick=function(){setSport(s.id);window.scrollTo(0,0);};
+  var parts=_sportCdHtml(s.lock)||[],left=parts.length?parts[0][0]>0?parts[0][0]+"d "+parts[1][0]+"h":parts[1][0]>0?parts[1][0]+"h "+parts[2][0]+"m":Math.max(1,parts[2][0])+"m":"";
+  var all=s.picked>=s.total;b.textContent="";b.classList.toggle("done",all);
+  var t=_spEl("span");t.appendChild(_spEl("b",null,s.ev.name||s.name));
+  t.appendChild(document.createTextNode("Closes in "+left+" · "+(all?"all "+s.total+" picked":s.picked+" of "+s.total+" picked")));
+  b.appendChild(t);b.appendChild(_spEl("em",null,all?"See picks":s.picked?"Finish":"Pick now"));
+  b.onclick=function(){sportGoPick(s);};
 }
 function renderSportBar(){
   _syncSooner();rpStripSync();
@@ -21827,7 +21860,7 @@ function _spDoneDraw(ev,bs,focus){
   if(s.best&&!began){var p=_spEl("p","fnd-line","If they all hit: ");p.appendChild(_spEl("b",null,s.best+(s.best===1?" point":" points")));box.appendChild(p);}
   if(s.names.length)box.appendChild(_spEl("p","fnd-line","🔒 Riding on "+s.names.join(" and ")));
   var rows=_spEl("div","fnd-rows"),row=function(em,txt,side,go){var b=_spEl("button","fnd-row");b.type="button";var i=_spEl("i",null,em);i.style.fontStyle="normal";i.setAttribute("aria-hidden","true");b.appendChild(i);b.appendChild(_spEl("span",null,txt));b.appendChild(_spEl("em",null,side));b.onclick=go;rows.appendChild(b);};
-  if(s.noMethod)row("🎯",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_spGo("method");});
+  if(s.noMethod)row("🥋",s.noMethod===1?"1 pick has no method":s.noMethod+" picks have no method","+"+userPts({correct:0,methods:1,fotn:0})+" each",function(){_spGo("method");});
   if(lockOn&&s.names.length<LOCKS_PER_CARD&&_spGap("lock",-1)>=0)row("🔒",LOCKS_PER_CARD-s.names.length===1?"1 lock left to use":(LOCKS_PER_CARD-s.names.length)+" locks left to use","+"+LOCK_HIT+" / "+LOCK_MISS,function(){_spGo("lock");});
   if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
   if(rows.children.length)box.appendChild(rows);
@@ -22198,7 +22231,7 @@ function sportsBoot(){
       if(!_sportRestored){_sportRestored=true;_authReady.then(_sportRestore);}
     });
   };
-  setInterval(_sportTick,30000);
+  setInterval(function(){_sportTick();_syncSooner();},30000);
   setInterval(function(){if(!document.hidden)_sportFeedLoad().catch(function(){});},SPORT_FEED_POLL_MS);
   document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")_sportFeedLoad().catch(function(){});});
   return _sportFeedLoad().catch(function(){});

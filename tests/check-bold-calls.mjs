@@ -49,7 +49,7 @@ const ctx = vm.createContext({
   navigator: {}, Date, Math, Number, String, Object, JSON, Promise, Array,
   picksLocked: () => locked, _fnNameShort: n => String(n || "").replace(/^\S+\s/, ""),
   _sessEmail: () => "a@b.c", toast: m => toasts.push(m), USER_ID: "me", userName: "🥊 Andy",
-  _curRoom: () => ({ id: "room1", name: "Fight Club", members: [{}, {}, {}, {}] }),
+  _gameRoom: () => ({ id: "room1", name: "Fight Club", members: [{}, {}, {}, {}] }),
   fnEv: { date: "2026-12-12" }, fnLive: false, fnModeOpen: () => false,
   _tkAdd: it => ticker.push(it),
   setInterval: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },

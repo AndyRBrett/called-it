@@ -95,10 +95,10 @@ try {
     await page.setViewportSize({ width, height: 900 });
     const g = await page.evaluate(() => {
       const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, l: r.left, r: innerWidth - r.right, t: r.top, b: r.bottom }; };
-      const cards = ["#sportBar", "#cd-wrap", "#cdOther", "#startCard", "#roomStrip", "#dailyQ", "#activityFeed", "#app .ev-band"].map(box);
+      const cards = ["#sportBar", "#cdOther", "#cd-wrap", "#startCard", "#roomStrip", "#dailyQ", "#activityFeed", "#app .ev-band"].map(box);
       const gap = (a, b) => Math.round(box(b).t - box(a).b), ring = box(".rst-av").l, who = document.querySelector(".rst-who");
       return { sides: cards.filter((c) => Math.abs(c.l - 12) > .6 || Math.abs(c.r - 12) > .6).map((c) => c.s + " " + c.l + "/" + c.r),
-        gaps: [gap("#sportBar", "#cd-wrap"), gap("#cd-wrap", "#cdOther"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#dailyQ"), gap("#dailyQ", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
+        gaps: [gap("#sportBar", "#cdOther"), gap("#cdOther", "#cd-wrap"), gap(".hero-sub", "#startCard"), gap("#startCard", "#roomStrip"), gap("#roomStrip", "#dailyQ"), gap("#dailyQ", "#activityFeed"), gap("#activityFeed", "#app .ev-band")],
         ring: Math.abs(ring - box(".rst-nm").l), spill: who.scrollWidth - who.clientWidth, snap: getComputedStyle(who).scrollSnapType };
     });
     check(width + "px wide: every section has the same side margin", g.sides.length === 0, g.sides.join("\n      "));
