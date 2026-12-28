@@ -86,6 +86,8 @@ check("lab modules define PickEngine and FightLab", PE && FL);
   check("tournament: the same day plays out the same way", JSON.stringify(run) === JSON.stringify(FL.runTournament(b, 77, cx)) && JSON.stringify(run) !== JSON.stringify(FL.runTournament(b, 78, cx)));
   const pair = (m) => [m.winner, m.loser].sort().join();
   check("tournament: four fights, then their winners, then the final over five rounds", run.length === 7 && pair(run[4]) === [run[0].winner, run[1].winner].sort().join() && pair(run[5]) === [run[2].winner, run[3].winner].sort().join() && pair(run[6]) === [run[4].winner, run[5].winner].sort().join() && run[6].rounds === 5);
+  const rk = FL.matchup("P1 Champ", "A2 Fighter", { ...cx, events: [{ fights: [{ f1: { n: "P1 Champ", rk: "C" }, f2: { n: "X" } }] }] }).rows.find((r) => r.label === "Rank");
+  check("a champion reads Champion in Matchup, not their pound-for-pound number", rk.a === "Champion" && rk.b === "#2", JSON.stringify(rk));
   check("tournament: no rankings, no bracket", FL.tournament(3, { stats: S, rankings: {}, events: [] }) === null);
 }
 
@@ -601,6 +603,16 @@ else {
     });
     check("Matchup is one menu of upcoming bouts (no free text, no any-two-fighters menus), each pair profiled, re-comparing on change",
       mu.text === 0 && mu.selects === 1 && mu.n > 0 && mu.allProfiled && mu.updated);
+    const go = await page.evaluate(() => {
+      const box = () => document.querySelector("#main a.dm-btn"), two = document.querySelector("#main select.mu-bout").value.split("\n"), rows = L.rows, ls = localRows, o = {};
+      L.rows = []; localRows = () => []; render(); o.pick = [box().textContent, box().getAttribute("href")];
+      const day = pickDate(two[0], two[1]), had = (d) => { localRows = () => [{ event_date: d, f1: two[1], f2: two[0], pick: two[1] }]; render(); }; had("2020-01-01"); o.rematch = box().textContent; had(day); o.have = [box().textContent, /You have /.test(document.getElementById("main").textContent)];
+      o.want = "./#pick=" + two.map(encodeURIComponent).join("~"); localRows = ls; L.rows = rows; o.old = pickDate("Nobody", two[1]);
+      setTab("market"); const mv = document.querySelector("#main button.mv"), vs = mv && mv.getAttribute("aria-label"); if (mv) { mv.click(); o.mv = L.tab === "matchup" && L.pair.split("\n").every((n) => vs.includes(n)); } else { o.mv = true; setTab("matchup"); }
+      L.pair = two.join("\n"); render(); return o;
+    });
+    check("a fight you've read about can be picked from there, and says who you have", go.pick[0] === "Pick this fight" && go.pick[1] === go.want && go.have[0] === "Change your pick" && go.have[1] && !go.old && go.rematch === "Pick this fight", JSON.stringify(go));
+    check("a fight whose odds moved opens those two in Matchup", go.mv, JSON.stringify(go));
     check("one tap on a matchup plays that same fight out", await page.evaluate(() => {
       const two = document.querySelector("#main select.mu-bout").value.split("\n");
       [...document.querySelectorAll("#main .dm-btn")].find((b) => /Play this fight out/.test(b.textContent)).click();

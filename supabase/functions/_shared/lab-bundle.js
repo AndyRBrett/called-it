@@ -1143,6 +1143,16 @@ export function analyticsInto(globalThis) {
   // ---------------------------------------------------------- Matchup Lab --
   function parseInches(s) { var m = /(\d+)'\s*(\d+)?/.exec(String(s || "")); if (m) return +m[1] * 12 + (+m[2] || 0); var r = /(\d+(?:\.\d+)?)/.exec(String(s || "")); return r ? +r[1] : null; }
   function ageOf(dob, now) { var t = Date.parse(dob); if (!isFinite(t)) return null; return Math.floor(((now || new Date()) - t) / (365.25 * DAY)); }
+  // The card says who holds a belt. The rankings can't: a champion is only in the
+  // pound-for-pound list there, so its number read as a champion ranked sixth.
+  function rankSaid(n, ctx) {
+    var rk = "";
+    (ctx.events || []).forEach(function (e) { (e.fights || []).forEach(function (f) { [f.f1, f.f2].forEach(function (x) { if (x && x.n === n && x.rk) rk = x.rk; }); }); });
+    if (rk === "C") return "Champion";
+    if (rk === "IC") return "Interim";
+    rk = rk || (ctx.rankings && ctx.rankings[n]);
+    return rk ? "#" + rk : "—";
+  }
   function matchup(a, b, ctx) {
     var S = ctx.stats || {}, sa = S[a], sb = S[b];
     if (!sa || !sb) return { a: a, b: b, missing: [!sa ? a : null, !sb ? b : null].filter(Boolean) };
@@ -1152,7 +1162,7 @@ export function analyticsInto(globalThis) {
     var ra = rated(sa), rb = rated(sb);
     var rows = [
       ["Record", sa.rec || "—", sb.rec || "—", null],
-      ["Rank", ctx.rankings && ctx.rankings[a] ? "#" + ctx.rankings[a] : "—", ctx.rankings && ctx.rankings[b] ? "#" + ctx.rankings[b] : "—", null],
+      ["Rank", rankSaid(a, ctx), rankSaid(b, ctx), null],
       ["Age", ageOf(sa.dob, now), ageOf(sb.dob, now), "lower"],
       ["Height", sa.ht || "—", sb.ht || "—", null, parseInches(sa.ht), parseInches(sb.ht)],
       ["Reach", sa.rch || "—", sb.rch || "—", "higher", parseInches(sa.rch), parseInches(sb.rch)],
