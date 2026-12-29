@@ -69,6 +69,9 @@ else {
         access_token: [enc({ alg: "HS256" }), enc({ sub: uid, email: "tester@example.com", is_anonymous: false, exp }), "x"].join(".") }));
     }, (html.match(/TERMS_VERSION="([^"]+)"/) || [])[1]);
     await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
+    // The committed feed's own cards come and go (RIZIN's lock came due and put a
+    // row of its own on this summary); a check below covers that row.
+    await page.evaluate(() => { window.sportSooner = () => null; });
     // A card of its own, a day ahead, so the test never depends on the real calendar.
     await page.evaluate(() => {
       const bout = (n1, n2, lbl, odds) => ({ f1: { n: n1, r: "9-1-0" }, f2: { n: n2, r: "8-2-0" }, lbl, wc: "Lightweight", odds, winner: "", method: "", state: "" });
@@ -114,7 +117,7 @@ else {
     check("…it goes up with the card's picks", stored.size === 3 && [...stored.values()].every((p) => p.bonus_pick === "Eve Park"), JSON.stringify([...stored.values()]));
     check("…and says nothing early, then waiting, right or who won", bp.open[0] === null && bp.old[0] === null && /aren't posted yet/.test(bp.wait[0]) && bp.wait[1] === null && bp.hit[2] && /^Park won one: \+1 point$/.test(bp.hit[0]) && bp.miss[0] === "Park missed out. Won by Vega, Stone and Reed" && bp.miss[1] === "Won by Vega, Stone and Reed" && /Park won one/.test(bp.row), JSON.stringify(bp));
     await page.evaluate(() => { fnDone(true); });
-    await page.click(".fnd-row >> nth=0"); s = await st();
+    await page.click(".fnd-row:has-text(\"no method\")"); s = await st();   // by its words: another sport's card closing sooner goes above it
     check("the method row goes to the fight that needs one", s.i === 0 && !/fn-mode-done/.test(s.cls), JSON.stringify(s));
     const part = await page.evaluate(() => { delete preds[pk(fnEv, fnFights[1])]; fnDone(true); const b = document.getElementById("fnDoneBody"); return { t: b.innerText, cta: document.querySelector("#fnDoneFoot .cd-cta").textContent }; });
     check("a part-picked card says so, and its main button goes back to picking", /2 of 3 called/i.test(part.t) && part.cta === "Finish your picks", JSON.stringify(part));
