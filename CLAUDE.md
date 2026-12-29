@@ -80,6 +80,7 @@ other.
 | `npm run check:home` | the home screen hiding the next card or a card a search matched, closing a card again on a redraw, fighters starting on different lines, or a button in the browser's own font |
 | `npm run check:signal` | a screen that waits for ever on a weak signal, says "none" when it couldn't look, or the kept copy of the board (`kept-copy` block) reaching another account, a signed-out phone, or holding a room's password |
 | `npm run check:season-start` | a new season's first weeks: League an empty page before its first card, a player from outside the room in the line-up, the champion or kickoff card opening behind League, friends read as "New here" on the home screen before the picks arrive, January's Year Wrapped turning to the new year, or `your-calls` (your past calls on a fighter) counting anyone else's pick or a result spoiler-free mode is holding |
+| `npm run check:friends` | a friend's page or "who picked who" disagreeing with the board, counting a card still going, showing someone outside the room or a pick on a bout that hasn't locked, or writing a nickname as HTML |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
 | `npm run check:matchups` | a matchup that disagrees with the standings, a pair re-drawn after people saw it, the same two meeting every card, someone left out, a card drawn after it started, or anyone outside the room reading one |
@@ -1835,6 +1836,13 @@ finished cards on every open: nothing stored, no points. Changing a mark in
 `TROPHIES` changes who holds what, so only ever lower one. `check:mycards` holds
 them. The lead line under the live standings (`fnRenderRoomLead`) is on the phone as
 well as the TV.
+
+**A friend's page and "who picked who"** (`// friends:start`, one sheet,
+`#fr-overlay`). Readers only: rows this phone already has, the board's own scoring
+(`boardStandings` with the selected room's scope) and the Tale of the Tape's columns
+(`_tapePair`). No request, no migration, nothing stored. `_frBoard` is what League
+last drew, so a card on screen follows the night. Spoiler-free cards come out as
+open, since their results are gone before either reads them. UFC only.
 
 **A phone's keyboard** (`// keyboard:start`, `html.kb` in the CSS). An iPhone
 doesn't shrink the page for its keyboard: it covers the bottom and slides the page

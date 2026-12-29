@@ -1252,6 +1252,8 @@ SCORING (the ℹ button on League shows this too)
 RANKS (the leaderboard)
 - Boards are private: names, picks, records and challenges show only to people who share a room. Without a room you see only yourself; start one or join a friend's under 👥. All friends is everyone you share any room with.
 - This Event or All-Time, and a Main Card toggle to score main-card bouts only.
+- A friend's page: tap a friend on Home, or open their row on League and tap You vs. (their name). It has the cards each of you has won against the other, how often you agree and who is right when you split, both records side by side, how they pick, their trophies and your last cards together. Only people in a room together have one for each other.
+- Who picked who: every fight on a card with who took which side and how. Open it from League or Live once a bout has locked, or from the Card Recap. Tap a name to see just their picks. A fight that hasn't locked shows nobody else's pick.
 - Ask FightBot about the group: who leads all-time, each player's best night (most points on one card) and everyone's score on recent cards, from the same numbers League shows.
 - 🏆 The Belt: the top scorer of each card takes it. The champ must defend every card (skipping scores 0). A challenger has to beat the champ's score; a tie with the champ is a defence. If challengers finish level without the champ, career accuracy breaks the tie, then most picks made; identical on both leaves the belt vacant. Title History at the bottom of the board shows the lineage.
 - Card Recap: after a card, your night in one sheet (points, rank, movement, best upset, the title) plus the Fight Night Report's stories. It pops up once; League → Card Recap brings it back. In a room it also says how your matchup came out, and its button goes on to the next card. Tap 🤖 FightBot's call under the stories for a one-line AI take on the night, and 🖼️ Share recap to share the recap (title, stories, standings, and FightBot's call once you have it) as an image.
@@ -1288,7 +1290,7 @@ MENU (tap your avatar, top left)
 - Sign Out: at the bottom of the Menu, under Settings, once you're signed in (or tap your email at the top of the Menu, then Sign out). It signs this phone out and stops this phone's notifications for that account; your picks, rooms and name stay on the account and come back when you sign in again with the same email. To switch accounts, sign out and then sign in with the other email.
 - How to play: the rules in five steps, what the words mean and where everything is. A new player sees it on their first open; it's under Help any time.
 - Theme: tap it to see the looks: Called It! (the default), Apex Neon, Stars & Stripes, Noche, Ice Cold, Seasonal.
-- 🏆 Trophies (in My Cards, from finished UFC cards only; bronze, silver and gold): Right calls (10, 50, 200 right picks), Upset caller (3, 15, 40 underdogs of +150 or longer), How it ends (5, 25, 100 methods), Lock landed (5, 20, 60 locks), On a run (5, 8, 12 right in a row), Perfect card (1, 3, 5), Card winner (1, 3, 10 cards won with someone else on it) and Always in (5, 15, 40 cards played). Tap one to see what it takes; a new one shows in the Card Recap. They give no points and only you see them.
+- 🏆 Trophies (in My Cards, from finished UFC cards only; bronze, silver and gold): Right calls (10, 50, 200 right picks), Upset caller (3, 15, 40 underdogs of +150 or longer), How it ends (5, 25, 100 methods), Lock landed (5, 20, 60 locks), On a run (5, 8, 12 right in a row), Perfect card (1, 3, 5), Card winner (1, 3, 10 cards won with someone else on it) and Always in (5, 15, 40 cards played). Tap one to see what it takes; a new one shows in the Card Recap. They give no points; the ones you've won show on your page to the people in your rooms.
 - My Cards (your record card by card, your trophies, your pick rate on each, the fighters you back most with when they fight next, and where your points came from: winners, methods, underdogs and locks), Fight Lab, Year Wrapped (listed in December and January), and Add to Home Screen.
 - Never delete the home-screen app without linking an email first: removing it clears its local data, and an unlinked account can't be recovered.
 
@@ -1316,7 +1318,7 @@ MMA BASICS
 // one is in APP_GUIDE and still exists in index.html or lab.html.
 export const GUIDE_UI_LABELS = [
   "Cards", "Picks", "Live", "League", "Menu", "Finish your picks", "Quick Pick", "More about this fight", "Compare Fighters", "🤖 Ask FightBot", "🎰 Parlay Picks", "⚡ AI",
-  "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap",
+  "Bonus Pick", "🔓 Lock it", "This Event", "All-Time", "Main Card", "Title History", "Card Recap", "Who picked who",
   "Trash Talk", "Challenges", "Wheel", "Profile", "Delete my account", "👥 All friends",
   "Notifications", "Result spoilers", "Spoiler-free", "Hide results", "I've watched it", "Sign In / Link Email", "Edit Profile", "Sign Out", "How to play", "My Cards", "Trophies", "Fighters you follow", "Fight Lab", "Year Wrapped",
   "Add to Home Screen", "Fight IQ", "Market", "Fight Week", "Matchup", "Dream match", "Tournament", "Play this fight out", "Full card", "Results", "Watch Party", "Schedule",
