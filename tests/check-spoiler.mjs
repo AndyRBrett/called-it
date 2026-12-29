@@ -181,7 +181,7 @@ async function app(n, flip, st, prefs, slow = 0) {
   await page.route(url + "/intel.json*", (rt) => rt.fulfill({ contentType: "application/json", body: JSON.stringify(n.intel) }));
   await page.addInitScript(([st, tok, me]) => {
     if (sessionStorage.getItem("_seeded")) return; sessionStorage.setItem("_seeded", "1"); sessionStorage.setItem("ufc_opened", "1");
-    const s = { ufc_whatsnew_seen: "9999", ufc_howto_seen: "1", ufc_name: "🥊 Demo", ufc_wrapped_seen: "2099", ufc_season_end: "{}", ufc_recap_seen: "2099-01-01", ufc_replay_seen: "2099-01-01", ufc_ai_consent: "1", ufc_user_id: me,
+    const s = { ufc_whatsnew_seen: "9999", ufc_howto_seen: "1", ufc_name: "🥊 Demo", ufc_wrapped_seen: "2099", ufc_season_shown: "{}", ufc_recap_seen: "2099-01-01", ufc_replay_seen: "2099-01-01", ufc_ai_consent: "1", ufc_user_id: me,
       ufc_sb_session: JSON.stringify({ user_id: me, email: "demo@x.test", access_token: tok, refresh_token: "r", expires_at: 4102444800 }) };
     if (st) s.ufc_spoiler = JSON.stringify(st);
     for (const k in s) localStorage.setItem(k, s[k]);

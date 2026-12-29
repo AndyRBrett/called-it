@@ -134,7 +134,7 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, serviceWorkers: "block" }), page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
-  await page.addInitScript(() => { localStorage.setItem("ufc_whatsnew_seen", "9999"); localStorage.setItem("ufc_wrapped_seen", "9999"); localStorage.setItem("ufc_season_end", "{}"); localStorage.setItem("ufc_howto_seen", "1"); sessionStorage.setItem("ufc_opened", "1"); });
+  await page.addInitScript(() => { localStorage.setItem("ufc_whatsnew_seen", "9999"); localStorage.setItem("ufc_wrapped_seen", "9999"); localStorage.setItem("ufc_season_shown", "{}"); localStorage.setItem("ufc_howto_seen", "1"); sessionStorage.setItem("ufc_opened", "1"); });
   await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
   await page.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 15000 });
   await page.evaluate(() => {
