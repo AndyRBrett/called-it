@@ -32,16 +32,17 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await launchChromium(chromium);
 
 // A made-up past: ten cards of six fights, the winner always named first, as
-// the results pages have it. Card 9 is only a week old on the test's clock.
+// the results pages have it, and eleven losers who keep coming back, so a card
+// often has to pass a fight over. Card 9 is only a week old on the test's clock.
 const NOW = "2027-01-05T18:00:00Z", EVIL = "<img src=x onerror=window.__pwned=1>";
 const day = (n) => new Date(Date.parse("2026-10-24T12:00:00Z") + n * 7 * 86400000).toISOString().slice(0, 10);
 const stat = (i) => ({ dob: "Jan 01, 199" + (i % 9), ht: "5' " + (i % 12) + "\"", rch: 65 + (i % 15) + "\"", stn: i % 3 ? "Orthodox" : "Southpaw", slpm: 2 + (i % 40) / 10, td: (i % 30) / 10, tdd: i % 100, acc: 30 + (i % 30), rec: "9-1-0", ko: 4, sub: 2, form: [{ r: "W", m: "KO" }], res: ["W KO/TKO R1 2026"], opp: ["Somebody"] });
 const archive = {}, stats = {};
 for (let c = 0; c < 10; c++) archive[day(c)] = { name: "UFC " + (300 + c) + ": Main vs. Event", fights: Array.from({ length: 6 }, (_, f) => {
-  const a = "Winner W" + c + f, b = "Loser L" + c + f; stats[a] = stat(c * 6 + f); stats[b] = stat(c * 6 + f + 7);
+  const a = "Winner W" + c + f, b = "Loser L" + (c * 6 + f) % 11; stats[a] = stat(c * 6 + f); stats[b] = stat((c * 6 + f) % 11 + 7);
   return { f1: a, f2: b, winner: a, method: ["KO/TKO", "Submission", "Decision (Split)"][f % 3] };
 }) };
-archive[day(0)].fights.push({ f1: "Draw One", f2: "Draw Two", method: "Draw", winner: "" }, { f1: "Nostats Ann", f2: "Loser L00", method: "KO/TKO", winner: "Nostats Ann" });
+archive[day(0)].fights.push({ f1: "Draw One", f2: "Draw Two", method: "Draw", winner: "" }, { f1: "Nostats Ann", f2: "Loser L0", method: "KO/TKO", winner: "Nostats Ann" });
 const DATA = `;RESULTS_ARCHIVE=window.RESULTS_ARCHIVE=${JSON.stringify(archive)};`, STATS = `var FIGHTER_STATS=${JSON.stringify(stats)};`;
 
 const errors = [];
@@ -65,8 +66,8 @@ try {
   const pool = await page.evaluate(() => { const p = blPool(); return { n: p.length, first: p.filter((q) => q.w === q.a).length, bad: p.filter((q) => /Draw|Nostats/.test(q.a + q.b)).length, last: p.map((q) => q.d).sort().pop() }; });
   check("a draw, a fight with no numbers on file and a card under two weeks old are never dealt", pool.bad === 0 && pool.n === 54 && pool.last === day(8), JSON.stringify(pool));
   check("the winner is no more on one side than the other", pool.first > pool.n * 0.3 && pool.first < pool.n * 0.7, JSON.stringify(pool));
-  const laps = await page.evaluate(() => { const lap = Math.floor(blPool().length / 5), d0 = Math.ceil(_dqDay(Date.now()) / lap) * lap; let again = 0, twice = 0; const seen = {}; for (let i = 0; i < lap; i++) { const c = blCard(d0 + i), n = {}; c.forEach((q) => { const k = q.d + q.a; if (seen[k]) again++; seen[k] = 1; [q.a, q.b].forEach((x) => { if (n[x]) twice++; n[x] = 1; }); }); } return { lap, again, twice }; });
-  check("a fight doesn't come back inside a lap, and nobody is on one card twice", laps.again === 0 && laps.twice === 0, JSON.stringify(laps));
+  const laps = await page.evaluate(() => { const d = _dqDay(Date.now()), d0 = d - d % BL_LAP, lap = Math.min(BL_LAP, Math.floor(blPool(d0 * DAY_MS).length / 5 * .8)); let again = 0, twice = 0, none = 0; const seen = {}; for (let i = 0; i < lap; i++) { const c = blCard(d0 + i), n = {}; if (!c) none++; else c.forEach((q) => { const k = q.d + q.a; if (seen[k]) again++; seen[k] = 1; [q.a, q.b].forEach((x) => { if (n[x]) twice++; n[x] = 1; }); }); } const next = blCard(d), keep = RESULTS_ARCHIVE; RESULTS_ARCHIVE = { ...keep, [new Date(d0 * DAY_MS).toISOString().slice(0, 10)]: { name: "New", fights: Object.values(keep)[0].fights.map((f) => ({ ...f, f1: f.f2, f2: f.f1 })) } }; const same = JSON.stringify(blCard(d)) === JSON.stringify(next); RESULTS_ARCHIVE = keep; return { lap, again, twice, none, same }; });
+  check("a fight doesn't come back inside a lap, a new card on file changes nothing in it, and nobody is on one card twice", laps.lap === 5 && laps.same && laps.again === 0 && laps.twice === 0 && laps.none === 0, JSON.stringify(laps));
 
   const sent = asked.length;
   await page.click(".dq-bl");

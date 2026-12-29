@@ -20909,28 +20909,32 @@ function blPool(now){
   });
   return out;
 }
-// Five off a list, nobody twice in one card.
-function _blDeal(list,from){
+// The next five off a list, nobody twice in one card. They come off it for good:
+// a fight passed over waits for the next card, and one dealt never comes back.
+function _blDeal(list){
   var got=[],seen={};
   for(var i=0;i<list.length&&got.length<BL_N;i++){
-    var q=list[(from+i)%list.length];if(seen[q.a]||seen[q.b])continue;
-    seen[q.a]=seen[q.b]=1;got.push(q);
+    var q=list[i];if(seen[q.a]||seen[q.b])continue;
+    seen[q.a]=seen[q.b]=1;got.push(q);list.splice(i--,1);
   }
   return got.length===BL_N?got:null;
 }
 function _blShuffled(pool,seed){return pool.map(function(q){return {q:q,h:_mfHash(seed+"|"+q.d+"|"+q.a+"|"+q.b)};}).sort(function(x,y){return x.h-y.h||(x.q.a<y.q.a?-1:1);}).map(function(x){return x.q;});}
 // One shuffle lasts up to BL_LAP days, five a day, so a fight doesn't come back
-// until the lap is done.
-function blCard(day,now){
-  var pool=blPool(now);if(pool.length<BL_N*4)return null;
-  var lap=Math.min(BL_LAP,Math.floor(pool.length/BL_N));
-  return _blDeal(_blShuffled(pool,"lap"+Math.floor(day/lap)),day%lap*BL_N);
+// until the lap is done. It is made from the cards on file when the lap began:
+// a new card coming in would reshuffle what's left.
+function blCard(day){
+  var k=day%BL_LAP,pool=blPool((day-k)*DAY_MS);if(pool.length<BL_N*4)return null;
+  // A few short of the whole pool, so the last cards still have fighters to choose from.
+  var lap=Math.min(BL_LAP,Math.floor(pool.length/BL_N*.8)),list=_blShuffled(pool,"lap"+(day-k%lap)),card=null;
+  for(var i=k%lap;i>=0;i--)card=_blDeal(list);   // the days before this one take theirs first
+  return card;
 }
 var _blAt={day:-1,q:null};
 function blToday(now){
   var day=_dqDay(now||Date.now()),d=_blLoad();
   if(d&&d.day===day)return d;
-  if(_blAt.day!==day)_blAt={day:day,q:blCard(day,now)};
+  if(_blAt.day!==day)_blAt={day:day,q:blCard(day)};
   return _blAt.q?{day:day,q:_blAt.q,said:[]}:null;
 }
 function blOver(d){return d.said.length>=BL_N;}
@@ -20975,7 +20979,7 @@ function blPick(side){
 function blNext(){_bl.said=false;blRender();}
 function blAgain(){
   var pool=blPool(),t=blToday(),used={};((t&&t.q)||[]).concat(_bl.run?_bl.run.q:[]).forEach(function(q){used[q.d+q.a]=1;});
-  var q=_blDeal(_blShuffled(pool.filter(function(x){return !used[x.d+x.a];}),"free"+Math.random()),0);if(!q)return;
+  var q=_blDeal(_blShuffled(pool.filter(function(x){return !used[x.d+x.a];}),"free"+Math.random()));if(!q)return;
   _bl.free=true;_bl.said=false;_bl.run={day:0,q:q,said:[]};blRender();
 }
 function blOpen(){

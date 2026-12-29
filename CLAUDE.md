@@ -1842,8 +1842,8 @@ well as the TV.
 `RESULTS_ARCHIVE` with the names hidden. The archive names the winner first, so
 `blPool` deals the sides by a hash of the two names. `blTape` shows only numbers
 that a result barely moves (age, size, stance, rates): never the record, form,
-knockout count or last opponents. The day's five are one slice of a shuffle that
-lasts `BL_LAP` days, and are kept on the phone from the first call, so a data
+knockout count or last opponents. The day's five come off a shuffle that lasts
+`BL_LAP` days, after every earlier day in it has taken its own, and are kept on the phone from the first call, so a data
 update can't change them halfway. Cards under two weeks old, and any that
 spoiler-free mode took out of the archive, are never dealt. No points, no server.
 
