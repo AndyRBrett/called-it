@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T16:10:44Z",
+  "generated_at": "2026-12-29T17:06:08Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27787,7 +27787,7 @@
           "f1": "Yair Rodriguez",
           "f2": "Steve Garcia",
           "lbl": "Main Event",
-          "points": 5,
+          "points": 6,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
@@ -27813,12 +27813,37 @@
               "at": "2026-12-28T16:15:55Z",
               "f1_odds": 114,
               "f2_odds": -138
+            },
+            {
+              "at": "2026-12-29T17:06:08Z",
+              "f1_odds": 110,
+              "f2_odds": -133
             }
           ],
           "open": {
             "at": "2026-12-17T05:16:47Z",
             "f1_odds": 105,
             "f2_odds": -125
+          },
+          "close": null,
+          "clv": null
+        },
+        {
+          "f1": "Daniel Rodriguez",
+          "f2": "Roberto Soldic",
+          "lbl": "Co-Main",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-29T17:06:08Z",
+              "f1_odds": 368,
+              "f2_odds": -525
+            }
+          ],
+          "open": {
+            "at": "2026-12-29T17:06:08Z",
+            "f1_odds": 368,
+            "f2_odds": -525
           },
           "close": null,
           "clv": null
@@ -27985,7 +28010,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 13,
+          "points": 14,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -28051,6 +28076,11 @@
               "at": "2026-12-26T15:38:05Z",
               "f1_odds": -190,
               "f2_odds": 152
+            },
+            {
+              "at": "2026-12-29T17:06:08Z",
+              "f1_odds": -186,
+              "f2_odds": 149
             }
           ],
           "open": {
@@ -29303,7 +29333,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Yair Rodriguez",
         "side": "f2",
-        "points": 5,
+        "points": 6,
         "open": -125,
         "close": null,
         "clv": null
@@ -31064,6 +31094,15 @@
         "open": 307,
         "close": 307,
         "clv": 0
+      },
+      {
+        "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
+        "opponent": "Roberto Soldic",
+        "side": "f1",
+        "points": 1,
+        "open": 368,
+        "close": null,
+        "clv": null
       }
     ],
     "Aleksandar Rakic": [
@@ -33783,6 +33822,15 @@
         "open": -318,
         "close": -214,
         "clv": 104
+      },
+      {
+        "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
+        "opponent": "Daniel Rodriguez",
+        "side": "f2",
+        "points": 1,
+        "open": -525,
+        "close": null,
+        "clv": null
       }
     ],
     "Khaos Williams": [
@@ -36143,7 +36191,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Steve Garcia",
         "side": "f1",
-        "points": 5,
+        "points": 6,
         "open": 105,
         "close": null,
         "clv": null
@@ -36154,7 +36202,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 13,
+        "points": 14,
         "open": -173,
         "close": null,
         "clv": null
@@ -36165,7 +36213,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 13,
+        "points": 14,
         "open": 138,
         "close": null,
         "clv": null

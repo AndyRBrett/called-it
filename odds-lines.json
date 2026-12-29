@@ -2,30 +2,6 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
-   "a": "Daniel Skvor",
-   "b": "Will Fleury",
-   "a_odds": 275,
-   "b_odds": -425,
-   "commence_time": "2026-12-29T15:00:00Z",
-   "seen_at": "2026-12-27T15:59:34Z"
-  },
-  {
-   "a": "Gokhan Aksu",
-   "b": "Ivan Buchinger",
-   "a_odds": 118,
-   "b_odds": -155,
-   "commence_time": "2026-12-29T15:00:00Z",
-   "seen_at": "2026-12-27T15:59:34Z"
-  },
-  {
-   "a": "Makhmud Muradov",
-   "b": "Krzysztof Jotko",
-   "a_odds": -165,
-   "b_odds": 125,
-   "commence_time": "2026-12-29T15:00:00Z",
-   "seen_at": "2026-12-27T15:59:34Z"
-  },
-  {
    "a": "Vladimir Lengal",
    "b": "Josef Hala",
    "a_odds": 245,
@@ -34,20 +10,76 @@
    "seen_at": "2026-12-27T15:59:34Z"
   },
   {
+   "a": "Ivan Buchinger",
+   "b": "Gokhan Aksu",
+   "a_odds": -175,
+   "b_odds": 135,
+   "commence_time": "2026-12-29T17:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Karlos Vemola",
+   "b": "Tomasz Narkun",
+   "a_odds": -182,
+   "b_odds": 132,
+   "commence_time": "2026-12-29T17:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Marc Doussis",
+   "b": "Pawe Biernat",
+   "a_odds": -244,
+   "b_odds": 170,
+   "commence_time": "2026-12-29T17:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Marco Novak",
+   "b": "Firas Daud",
+   "a_odds": 143,
+   "b_odds": -200,
+   "commence_time": "2026-12-29T17:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Robin Chaloupka",
+   "b": "Jan Holzer",
+   "a_odds": 750,
+   "b_odds": -1600,
+   "commence_time": "2026-12-29T17:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Will Fleury",
+   "b": "Daniel Skvor",
+   "a_odds": -435,
+   "b_odds": 290,
+   "commence_time": "2026-12-29T17:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Krzysztof Jotko",
+   "b": "Makhmud Muradov",
+   "a_odds": 120,
+   "b_odds": -155,
+   "commence_time": "2026-12-29T18:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
    "a": "Gegard Mousasi",
    "b": "Shara Magomedov",
-   "a_odds": -270,
-   "b_odds": 180,
+   "a_odds": -200,
+   "b_odds": 174,
    "commence_time": "2026-12-30T13:00:00Z",
-   "seen_at": "2026-12-27T15:59:34Z"
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Giga Chikadze",
    "b": "Arman Tsarukyan",
-   "a_odds": 1200,
+   "a_odds": 1550,
    "b_odds": -5000,
    "commence_time": "2026-12-30T13:00:00Z",
-   "seen_at": "2026-12-27T15:59:34Z"
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Justin Gaethje",
@@ -116,10 +148,18 @@
   {
    "a": "Yair Rodriguez",
    "b": "Steve Garcia Jr.",
-   "a_odds": 114,
-   "b_odds": -138,
+   "a_odds": 110,
+   "b_odds": -133,
    "commence_time": "2027-01-16T22:00:00Z",
-   "seen_at": "2026-12-28T16:15:33Z"
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
+   "a": "Daniel Rodriguez",
+   "b": "Roberto Soldic",
+   "a_odds": 368,
+   "b_odds": -525,
+   "commence_time": "2027-01-17T01:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Gabriel Bonfim",
@@ -132,10 +172,10 @@
   {
    "a": "Carlos Prates",
    "b": "Michael Morales",
-   "a_odds": -190,
-   "b_odds": 152,
+   "a_odds": -186,
+   "b_odds": 149,
    "commence_time": "2027-01-31T04:30:00Z",
-   "seen_at": "2026-12-26T15:37:28Z"
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Joshua Van",
@@ -176,6 +216,14 @@
    "b_odds": -189,
    "commence_time": "2027-02-21T04:30:00Z",
    "seen_at": "2026-12-26T15:37:28Z"
+  },
+  {
+   "a": "Esteban Ribovics",
+   "b": "Rafael Fiziev",
+   "a_odds": -112,
+   "b_odds": -108,
+   "commence_time": "2027-02-28T04:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Islam Makhachev",
@@ -220,10 +268,10 @@
   {
    "a": "Petr Yan",
    "b": "Sean O'Malley",
-   "a_odds": -180,
-   "b_odds": 157,
+   "a_odds": -170,
+   "b_odds": 149,
    "commence_time": "2027-06-27T02:00:00Z",
-   "seen_at": "2026-12-25T15:34:09Z"
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Islam Makhachev",
@@ -306,6 +354,14 @@
    "seen_at": "2026-11-15T15:30:50Z"
   },
   {
+   "a": "Jon Jones",
+   "b": "Francis Ngannou",
+   "a_odds": -175,
+   "b_odds": 150,
+   "commence_time": "2028-01-01T00:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
+  },
+  {
    "a": "Justin Gaethje",
    "b": "Diego Lopes",
    "a_odds": -120,
@@ -324,10 +380,10 @@
   {
    "a": "Justin Gaethje",
    "b": "Arman Tsarukyan",
-   "a_odds": 350,
-   "b_odds": -450,
+   "a_odds": 275,
+   "b_odds": -325,
    "commence_time": "2028-07-30T04:00:00Z",
-   "seen_at": "2026-09-29T05:00:31Z"
+   "seen_at": "2026-12-29T17:05:45Z"
   }
  ]
 }

@@ -1,16 +1,66 @@
 {
   "idle_pulls": 0,
-  "last_fetch_at": "2026-12-28T16:15:33.138507+00:00",
+  "last_fetch_at": "2026-12-29T17:05:45.859222+00:00",
   "last_status": 200,
-  "lines_digest": "8c6acdb8e03a89306263533725046f65151f4421",
+  "lines_digest": "047c04a09dfda217a3151ddeaed8aa9f8e2a324e",
   "markets": {
+    "2026-12-29": {
+      "fighters": [
+        "fleury",
+        "skvor",
+        "buchinger",
+        "aksu",
+        "chaloupka",
+        "holzer",
+        "jotko",
+        "muradov",
+        "novak",
+        "daud",
+        "vemola",
+        "narkun",
+        "doussis",
+        "biernat"
+      ],
+      "listed": 7,
+      "priced": 7
+    },
+    "2026-12-30": {
+      "fighters": [
+        "chikadze",
+        "tsarukyan",
+        "mousasi",
+        "magomedov"
+      ],
+      "listed": 2,
+      "priced": 2
+    },
+    "2026-12-31": {
+      "fighters": [
+        "gaethje",
+        "topuria",
+        "mcgregor",
+        "masvidal",
+        "silva",
+        "grasso",
+        "chimaev",
+        "costa",
+        "strickland",
+        "holloway",
+        "pimblett",
+        "imavov",
+        "shevchenko"
+      ],
+      "listed": 8,
+      "priced": 8
+    },
     "2027-01-16": {
       "fighters": [
         "rodriguez",
-        "jr."
+        "jr.",
+        "soldic"
       ],
-      "listed": 1,
-      "priced": 1
+      "listed": 2,
+      "priced": 2
     },
     "2027-01-23": {
       "fighters": [
@@ -46,6 +96,14 @@
       "listed": 2,
       "priced": 2
     },
+    "2027-02-13": {
+      "fighters": [
+        "pena",
+        "cyborg"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
     "2027-02-20": {
       "fighters": [
         "masvidal",
@@ -61,27 +119,136 @@
       ],
       "listed": 1,
       "priced": 1
+    },
+    "2027-02-27": {
+      "fighters": [
+        "ribovics",
+        "fiziev"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
+    "2027-04-24": {
+      "fighters": [
+        "makhachev",
+        "prates",
+        "morales"
+      ],
+      "listed": 2,
+      "priced": 2
+    },
+    "2027-06-26": {
+      "fighters": [
+        "gane",
+        "pereira",
+        "hokit",
+        "volkanovski",
+        "silva",
+        "yan",
+        "o'malley"
+      ],
+      "listed": 4,
+      "priced": 4
+    },
+    "2027-07-01": {
+      "fighters": [
+        "makhachev",
+        "usman"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
+    "2027-07-10": {
+      "fighters": [
+        "pimblett",
+        "mcgregor"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
+    "2027-07-24": {
+      "fighters": [
+        "yan",
+        "yadong"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
+    "2027-07-31": {
+      "fighters": [
+        "ankalaev",
+        "ulberg",
+        "prochazka",
+        "harrison",
+        "shevchenko"
+      ],
+      "listed": 3,
+      "priced": 3
+    },
+    "2027-10-24": {
+      "fighters": [
+        "gaethje",
+        "volkanovski"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
+    "2027-12-01": {
+      "fighters": [
+        "gane",
+        "volkov",
+        "aspinall",
+        "harrison",
+        "edwards"
+      ],
+      "listed": 3,
+      "priced": 3
+    },
+    "2027-12-31": {
+      "fighters": [
+        "jones",
+        "ngannou"
+      ],
+      "listed": 1,
+      "priced": 1
+    },
+    "2028-06-01": {
+      "fighters": [
+        "gaethje",
+        "lopes",
+        "holloway"
+      ],
+      "listed": 2,
+      "priced": 2
+    },
+    "2028-07-30": {
+      "fighters": [
+        "gaethje",
+        "tsarukyan"
+      ],
+      "listed": 1,
+      "priced": 1
     }
   },
-  "markets_at": "2026-12-28T16:15:33.138507+00:00",
-  "next_event_days_out": 19,
+  "markets_at": "2026-12-29T17:05:45.859222+00:00",
+  "next_event_days_out": 18,
   "providers": {
     "the-odds-api": {
-      "bouts": 6,
-      "last_fetch_at": "2026-12-28T16:15:33.138507+00:00",
-      "last_ok_at": "2026-12-28T16:15:33.138507+00:00",
+      "bouts": 46,
+      "last_fetch_at": "2026-12-29T17:05:45.859222+00:00",
+      "last_ok_at": "2026-12-29T17:05:45.859222+00:00",
       "last_status": 200,
       "provider": "the-odds-api:us2,uk,eu,au",
-      "requests_remaining": 60
+      "requests_remaining": 55
     },
     "the-odds-api-backup": {
-      "bouts": 7,
-      "last_fetch_at": "2026-12-28T16:15:33.138507+00:00",
-      "last_ok_at": "2026-12-28T16:15:33.138507+00:00",
+      "bouts": 44,
+      "last_fetch_at": "2026-12-29T17:05:45.859222+00:00",
+      "last_ok_at": "2026-12-29T17:05:45.859222+00:00",
       "last_status": 200,
       "provider": "the-odds-api-backup:us",
-      "requests_remaining": 412
+      "requests_remaining": 411
     }
   },
-  "requests_remaining": 60
+  "requests_remaining": 55
 }
