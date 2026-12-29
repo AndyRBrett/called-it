@@ -53,7 +53,7 @@ try {
     _rst.key = ""; roomStripSync(); await new Promise((r) => setTimeout(r, 60)); roomStripSync();
     const b = document.getElementById("roomStrip");
     return { on: !b.hidden, name: b.hidden ? "" : b.querySelector(".rst-nm").textContent, say: b.hidden ? "" : b.querySelector(".rst-say").textContent, html: b.innerHTML, asked: window.__asked,
-      ppl: b.hidden ? [] : [...b.querySelectorAll("li[aria-label]")].map((l) => l.getAttribute("aria-label")), tick: b.querySelectorAll(".rst-in").length };
+      ppl: b.hidden ? [] : [...b.querySelectorAll("li[aria-label],li .rst-pg")].map((l) => l.getAttribute("aria-label").replace(/\. Open .*/, "")), tick: b.querySelectorAll(".rst-in").length };
   }, { days: 5, ...o });
   let s = await setup({});
   check("a room member sees everyone in the room and how far along they are", s.on && s.ppl.join("|") === "Riley: 2 of 2 picked|Casey: 1 of 2 picked|You: 0 of 2 picked|Quinn: 0 of 2 picked", JSON.stringify(s.ppl));
