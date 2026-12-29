@@ -81,6 +81,7 @@ other.
 | `npm run check:signal` | a screen that waits for ever on a weak signal, says "none" when it couldn't look, or the kept copy of the board (`kept-copy` block) reaching another account, a signed-out phone, or holding a room's password |
 | `npm run check:season-start` | a new season's first weeks: League an empty page before its first card, a player from outside the room in the line-up, the champion or kickoff card opening behind League, friends read as "New here" on the home screen before the picks arrive, January's Year Wrapped turning to the new year, or `your-calls` (your past calls on a fighter) counting anyone else's pick or a result spoiler-free mode is holding |
 | `npm run check:friends` | a friend's page or "who picked who" disagreeing with the board, counting a card still going, showing someone outside the room or a pick on a bout that hasn't locked, or writing a nickname as HTML |
+| `npm run check:blind` | Blind Card giving away a name, a record or a winner before you call it, dealing two phones different fights or the same fight twice in a lap, showing a card spoiler-free mode is hiding, miscounting, or naming someone League wouldn't |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
 | `npm run check:matchups` | a matchup that disagrees with the standings, a pair re-drawn after people saw it, the same two meeting every card, someone left out, a card drawn after it started, or anyone outside the room reading one |
@@ -1836,6 +1837,21 @@ finished cards on every open: nothing stored, no points. Changing a mark in
 `TROPHIES` changes who holds what, so only ever lower one. `check:mycards` holds
 them. The lead line under the live standings (`fnRenderRoomLead`) is on the phone as
 well as the TV.
+
+**Blind Card** (`// blind:start`, `#bl-overlay`): five fights a day off
+`RESULTS_ARCHIVE` with the names hidden. The archive names the winner first, so
+`blPool` deals the sides by a hash of the two names. `blTape` shows only numbers
+that a result barely moves (age, size, stance, rates): never the record, form,
+knockout count or last opponents. The day's five are one slice of a shuffle that
+lasts `BL_LAP` days, and are kept on the phone from the first call, so a data
+update can't change them halfway. Cards under two weeks old, and any that
+spoiler-free mode took out of the archive, are never dealt. No points, no server.
+
+**The Picks tab picks in place** (`_psOpenRow`): UFC only. An open fight is two
+name buttons, with how it ends, the round and the lock under your pick, through
+the same setters as the home card. `_psOut` keeps a fight you touched unfolded
+until the sheet is opened again, so nothing below your thumb moves up. Another
+sport's sheet is still the plain list (`.ps-box` without `.one`).
 
 **A friend's page and "who picked who"** (`// friends:start`, one sheet,
 `#fr-overlay`). Readers only: rows this phone already has, the board's own scoring
