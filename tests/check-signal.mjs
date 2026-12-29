@@ -65,7 +65,7 @@ async function phone() {
   await page.addInitScript(([s]) => {
     if (sessionStorage.getItem("_s")) return;
     sessionStorage.setItem("_s", "1");
-    for (const [k, v] of Object.entries({ ufc_whatsnew_seen: "9999", ufc_name: "🥊 Demo", ufc_sb_session: s, ufc_terms: JSON.stringify({ v: "2026-12-18", at: "2026-12-20" }), ufc_wrapped_seen: "2027", ufc_season_end: "{}", ufc_howto_seen: "1" })) localStorage.setItem(k, v);
+    for (const [k, v] of Object.entries({ ufc_whatsnew_seen: "9999", ufc_name: "🥊 Demo", ufc_sb_session: s, ufc_terms: JSON.stringify({ v: "2026-12-18", at: "2026-12-20" }), ufc_wrapped_seen: "2027", ufc_season_shown: "{}", ufc_howto_seen: "1" })) localStorage.setItem(k, v);
   }, [session(ME)]);
   const load = async () => {
     await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
