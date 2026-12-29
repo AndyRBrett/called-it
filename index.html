@@ -24110,6 +24110,7 @@ function _lbDraw(_gen,_nextEv0,res,isLive,kept){
     if(lbMode!=="season")lbSeasonHall=false;
     var _sNow=seasonOf(_today,_seasonM),_season=lbMode==="season"?(lbSeasonAt&&seasonOf(lbSeasonAt,_seasonM))||_sNow:null;
     var _scoreRows=_season?seasonRows(_boardRows,_season):_boardRows;
+    if(_season&&_season.id!==_sNow.id)nextMainFights=[];   // paged back: the next card isn't part of a finished season
     if(_season&&nextEv&&(nextEv.date<_season.start||nextEv.date>_season.end))_hidden=[];
     var sorted=boardStandings(_scoreRows,roomScope({date:lbMode==="current"?nextEv.date:null,mainCard:lbScope==="main"}));
     // Players whose picks on this card are all still hidden (0017) go on the

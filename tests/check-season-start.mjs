@@ -111,6 +111,10 @@ try {
   await a.page.waitForTimeout(900);
   check("each shows once", await revealed(a.page) === "");
   check("the live view's own cards go back inside it", await a.page.evaluate(() => { rvPlace(); return document.getElementById("rv").parentNode.id; }) === "fnMode");
+  await a.page.evaluate(() => { document.querySelector("#lbBody .lb-szn-b").click(); });
+  await a.page.waitForFunction(() => /2026 season/.test((document.querySelector("#lbBody .lb-szn-n") || {}).textContent || ""), null, { timeout: 6000 }).catch(() => {});
+  const old = await a.page.evaluate(() => document.getElementById("lbBody").textContent);
+  check("paged back to 2026, its final board says nothing about the next card", /2026 season/.test(old) && /Final/.test(old) && !/Next up/.test(old), old.slice(0, 200));
   // The room on the home screen, opened again on a line that doesn't answer.
   a.hang(); await a.load();
   await a.page.waitForFunction(() => !document.getElementById("roomStrip").hidden, null, { timeout: 6000 }).catch(() => {});
