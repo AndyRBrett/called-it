@@ -6189,7 +6189,7 @@ function fetchCommunityPicks(){
     // card recap + Year Wrapped score them — so this select must carry every
     // column pickPts reads (method, confidence = 🔒 lock, bonus_pick = FOTN).
     // Without `confidence` the recap dropped every lock the board counted.
-    _commRows=rows;
+    _commRows=rows;if(typeof frFresh==="function")frFresh();
     roomStripSync();
     // The signal is back: a League that couldn't load, or is on an old copy, catches up.
     if(typeof _lbPanelOpen==="function"&&_lbPanelOpen()&&document.querySelector("#lbNote button,#lbBody .lb-retry"))loadLeaderboard();
@@ -16086,20 +16086,30 @@ function closeMyCards(){
 // phone already has (0040: people you share a room with; 0017: a pick only once
 // its bout has locked, unless the room shows picks early) and the board's own
 // scoring, so neither asks the server for anything nor shows more than League.
-var _fr={kind:"",arg:null,back:null,sig:"",who:""},_frPrev=null;
-var _frBoard=null;   // what League last drew: {room, date, rows, hidden}
+var _fr={kind:"",arg:null,back:null,sig:"",who:"",n:0},_frPrev=null;
+var _frBoard=null,_frSeq=0,_commAt=0;   // what League last drew: {room, date, rows, hidden, at}
+// The newer of the two reads this phone makes: League's own, or the home
+// screen's poll, which carries on after League has been left. League's extra
+// rows (a room that shows picks early) stay under the poll's.
 function _frRows(){
-  var b=_frBoard,r=_curRoom();
-  return b&&b.room===(r?r.id:"")?b.rows:_wrRows();
+  var b=_frBoard,r=_curRoom(),rows=b&&b.room===(r?r.id:"")?(_commRows&&_commAt>b.at?_mergePickRows(_commRows,b.rows):b.rows):_wrRows();
+  return rows&&_recapBoardOrder(rows);
+}
+function frFresh(){_commAt=++_frSeq;frSync();}
+// One card's board, bingo included where the room pays it, as League shows it.
+function _frNight(rows,date,scope,room){
+  var bd=boardStandings(rows,scope({date:date})),rule=room&&typeof bingoRule==="function"?bingoRule(room):null;
+  if(rule&&typeof roomBingoApply==="function")try{bd=roomBingoApply(bd,rows,room,rule,date);}catch(e){console.warn("[bingo pts]",e);}
+  return bd;
 }
 function _frFind(board,base){for(var i=0;i<board.length;i++)if(_lbBaseName(board[i].nickname)===base)return board[i];return null;}
 // Every finished card both of you have a scored pick on, each with the board's
 // points for that night. A card still going is left out, as in My Cards.
-function frCards(rows,me,them,scope){
+function frCards(rows,me,them,scope,room){
   var on=function(b){var o=Object.create(null);rows.forEach(function(p){if(_isUfcRow(p)&&p.event_date&&_lbBaseName(p.nickname)===b)o[p.event_date]=p.event_name||o[p.event_date]||"";});return o;};
   var a=on(me),b=on(them),scored=function(u){return u&&u.picks.some(function(p){return p.result!==null;});};
   return Object.keys(b).filter(function(d){return d in a&&_eventFinished(d);}).sort().map(function(d){
-    var bd=boardStandings(rows,scope({date:d})),x=_frFind(bd,me),y=_frFind(bd,them);
+    var bd=_frNight(rows,d,scope,room),x=_frFind(bd,me),y=_frFind(bd,them);
     return scored(x)&&scored(y)?{date:d,name:_recapEvName(d)||b[d]||d,me:userPts(x),them:userPts(y)}:null;
   }).filter(Boolean);
 }
@@ -16136,7 +16146,7 @@ function frData(rows,them,me,room){
     belt:!!(belt&&belt.holderBase===them),at:frStanding(rows,them,room),style:frStyle(u),fighters:myFighterLedger(h),trophies:h&&h.played?myTrophies(h.cards).filter(function(t){return t.tier;}):[]};
   d.scored=u.picks.some(function(p){return p.result!==null;});
   if(mine){
-    d.cards=frCards(rows,me,them,scope);d.w=0;d.l=0;d.t=0;
+    d.cards=frCards(rows,me,them,scope,room);d.w=0;d.l=0;d.t=0;
     d.cards.forEach(function(c){if(c.me>c.them)d.w++;else if(c.me<c.them)d.l++;else d.t++;});
     d.split=pickSplit(mine.picks,u.picks);
     if(d.cards.length)d.tape=_tapePair(mine,u,belt,null);
@@ -16156,8 +16166,7 @@ function frSay(d){
 function whoPicked(date,rows,scope){
   var ev=_recapEvent(date),ar=ev?null:RESULTS_ARCHIVE[date];
   if(!ev&&!ar)return null;
-  var room=_curRoom(),bd=boardStandings(rows,scope({date:date})),rule=room&&typeof bingoRule==="function"?bingoRule(room):null;
-  if(rule&&typeof roomBingoApply==="function")try{bd=roomBingoApply(bd,rows,room,rule,date);}catch(e){console.warn("[bingo pts]",e);}
+  var room=_curRoom(),bd=_frNight(rows,date,scope||roomScope,scope?null:room);   // the recap passes its scope, and counts no bingo
   var hid=_frBoard&&_frBoard.date===date&&_frBoard.room===(room?room.id:"")?_frBoard.hidden:[],inRoom=room?roomHas(room):null;
   var ranks=_recapRanks(bd),em=Object.create(null);
   var ppl=bd.map(function(u){
@@ -16192,7 +16201,7 @@ function _frHead(title,sub){
 }
 function renderFriend(d){
   var body=document.getElementById("fr-body"),me=typeof USER_ID!=="undefined"?USER_ID:"";
-  body.textContent="";
+  body.textContent="";body.removeAttribute("aria-busy");
   _frHead((d.emoji?d.emoji+" ":"")+d.name,[d.at&&"#"+d.at.rank+" in "+d.at.season+" · "+_mcPts(d.at.pts),d.belt&&"🏆 Has the belt"].filter(Boolean).join(" · "));
   if(!d.scored)body.appendChild(_mcEl("div","rc-sub",d.name+" hasn't had a card scored yet."));
   if(d.cards&&d.cards.length){
@@ -16241,7 +16250,7 @@ function renderFriend(d){
 }
 function renderWhoPicked(w){
   var body=document.getElementById("fr-body"),room=_curRoom(),top=body.scrollTop;
-  body.textContent="";
+  body.textContent="";body.removeAttribute("aria-busy");
   _frHead("👀 Who picked who",[_wrShort(w.name),room&&room.name].filter(Boolean).join(" · "));
   if(!w.ppl.length){body.appendChild(_mcEl("div","rc-sub","No picks to show yet. They appear as each fight locks."));return;}
   var strip=_mcEl("div","pw-who"),say=_mcEl("div","pw-say");say.setAttribute("aria-live","polite");
@@ -16303,15 +16312,22 @@ function openFriend(nick){
   var rows=_frRows(),base=_lbBaseName(nick);
   if(!rows){_whenReady(_frRows,function(){openFriend(nick);});return;}
   if(userName&&base===_lbBaseName(userName)){closeFriends();openMyCards();return;}
-  var d=frData(rows,base,userName?_lbBaseName(userName):"",_curRoom());
-  if(!d){toast("No picks from "+splitNick(nick).name+" that you can see yet");return;}
-  _frShow("friend",nick,function(){renderFriend(d);});
+  var room=_curRoom(),s=splitNick(nick),keep=standingsKeep(roomScopeOf(room,{})),body=document.getElementById("fr-body");
+  if(!rows.some(function(p){return _isUfcRow(p)&&_lbBaseName(p.nickname)===base&&keep(p);})){toast("No picks from "+s.name+" that you can see yet");return;}
+  // The sheet comes up on the tap; a year of cards takes an older phone a moment to add up.
+  _frShow("friend",nick,function(){body.textContent="";body.setAttribute("aria-busy","true");_frHead((s.emoji?s.emoji+" ":"")+s.name,"");});
+  var n=++_fr.n;
+  setTimeout(function(){
+    if(n!==_fr.n||_fr.kind!=="friend"||!_isOpen("fr-overlay"))return;
+    var d=frData(rows,base,userName?_lbBaseName(userName):"",room);
+    if(d)renderFriend(d);else closeFriends();
+  },30);
 }
 // scope: the recap passes its own, so the two sheets never list different people.
 function openWhoPicked(date,scope){
   var rows=_frRows();
   if(!rows){_whenReady(_frRows,function(){openWhoPicked(date,scope);});return;}
-  var w=whoPicked(date,rows,scope||roomScope);
+  var w=whoPicked(date,rows,scope);
   if(!w){toast("That card's fights aren't on this phone any more");return;}
   _fr.scope=scope||null;
   _frShow("who",date,function(){renderWhoPicked(w);});_fr.sig=_frSig(w);
@@ -16332,7 +16348,7 @@ function _frSig(w){return JSON.stringify([w.ppl.map(function(p){return [p.base,p
 // League (and the live view's own refresh) has new rows: a card on screen follows.
 function frSync(){
   if(_fr.kind!=="who"||!_isOpen("fr-overlay"))return;
-  var rows=_frRows(),w=rows&&whoPicked(_fr.arg,rows,_fr.scope||roomScope);if(!w)return;
+  var rows=_frRows(),w=rows&&whoPicked(_fr.arg,rows,_fr.scope);if(!w)return;
   var sig=_frSig(w);if(sig===_fr.sig)return;_fr.sig=sig;
   if(document.getElementById("fr-body").contains(document.activeElement)&&document.activeElement!==document.body)document.getElementById("fr-heading").focus();
   renderWhoPicked(w);
@@ -24432,7 +24448,7 @@ function _lbDraw(_gen,_nextEv0,res,isLive,kept){
     // A show-picks room (0024) adds its members' unlocked picks for this card,
     // for this board only: challenges and the belt keep the rows everyone reads.
     var _boardRows=_room&&_room.show_picks&&typeof _mergePickRows==="function"?_mergePickRows(rows,_early):rows;
-    _frBoard={room:_room?_room.id:"",date:nextEv?nextEv.date:"",rows:_boardRows,hidden:_hidden};
+    _frBoard={room:_room?_room.id:"",date:nextEv?nextEv.date:"",rows:_boardRows,hidden:_hidden,at:++_frSeq};
     // Season mode (the default): only the season on screen's cards count, so
     // every season starts from 0. The belt above and challenges keep all rows.
     var _seasonM=seasonPlan(_room),_today=_fzTodayET(),_bid=_room?_room.id:"";

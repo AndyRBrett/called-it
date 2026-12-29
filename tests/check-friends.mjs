@@ -82,11 +82,11 @@ const league = async (page) => {
   await page.waitForFunction(() => document.querySelector("#lbBody .lb-row") && _frBoard, null, { timeout: 9000 }).catch(() => {});
   await page.evaluate(() => rvHide());
 };
-const sheet = (page) => page.evaluate(() => { const o = document.getElementById("fr-overlay"), q = (s) => [...o.querySelectorAll(s)];
+const sheet = async (page) => (await page.waitForFunction(() => !document.getElementById("fr-body").hasAttribute("aria-busy"), null, { timeout: 5000 }), page.evaluate(() => { const o = document.getElementById("fr-overlay"), q = (s) => [...o.querySelectorAll(s)];
   return { open: o.classList.contains("open"), title: document.getElementById("fr-heading").textContent, sub: document.getElementById("fr-sub").textContent, text: document.getElementById("fr-body").textContent,
     vs: q(".fr-side b").map((e) => e.textContent).join("-"), tape: q(".tape-row").map((r) => [...r.children].map((c) => c.textContent).join("|")), ppl: q(".pw-p").map((e) => e.getAttribute("aria-label")),
     bouts: q(".pw-f").map((f) => [...f.querySelectorAll(".pw-s")].map((s) => s.querySelector(".pw-nm").textContent + ":" + [...s.querySelectorAll(".pw-c")].map((c) => c.getAttribute("aria-label")).join("+")).join(" / ")),
-    notes: q(".pw-note,.pw-shut").map((e) => e.textContent), back: !document.getElementById("fr-back").hidden, img: q("img").length }; });
+    notes: q(".pw-note,.pw-shut").map((e) => e.textContent), back: !document.getElementById("fr-back").hidden, img: q("img").length }; }));
 
 try {
   // --- between cards ---
@@ -112,6 +112,13 @@ try {
   check("a tap on a name leaves just their picks lit", dim.on === 3 && dim.off === 9 && /^Riley: 3 of 3 right/.test(dim.say) && /Riley's page/.test(dim.say), JSON.stringify(dim));
   await a.page.click("#fr-back"); s = await sheet(a.page);
   check("‹ goes back to the page it came from", s.title === "🐺 Riley" && !s.back, s.title);
+  // A room that pays bingo: the page's cards carry it, as League's do.
+  const bingo = await a.page.evaluate((d) => {
+    const keep = [bingoRule, roomBingoApply], mine = () => frCards(_frRows(), "demo", "riley", roomScope, _curRoom())[0].me, plain = mine();
+    bingoRule = () => ({ line: 4 }); roomBingoApply = (u) => { u.forEach((x) => { x.bingoPts = x.isMe ? 4 : 0; }); return u; };
+    const out = [plain, mine(), whoPicked(d, _frRows()).ppl.find((p) => p.me).pts]; [bingoRule, roomBingoApply] = keep; return out;
+  }, OLD);
+  check("bingo a room pays is in the cards won, as it is on League", bingo[1] === bingo[0] + 4 && bingo[2] === bingo[1], JSON.stringify(bingo));
   await a.page.keyboard.press("Escape");
   check("Escape closes it and the page lets go", !(await sheet(a.page)).open && await a.page.evaluate(() => document.body.style.position !== "fixed"));
   await a.page.evaluate(() => openFriend("🦂 Outsider"));
@@ -140,6 +147,12 @@ try {
   await b.page.waitForFunction(() => document.querySelectorAll(".pw-f").length === 2, null, { timeout: 9000 }).catch(() => {});
   s = await sheet(b.page);
   check("it follows the night while it's open", s.bouts.length === 2 && s.notes.includes("🙈 1 fight is still open. Picks show as each one locks."), JSON.stringify(s));
+  // Off League, the home screen's own poll is the newer read.
+  const fresh = await b.page.evaluate(() => {
+    const row = { ..._frRows().find((p) => /Riley/.test(p.nickname)), user_id: "77777777-1111-4111-8111-111111111111", nickname: "🐙 Late" }, had = _frRows().length;
+    _commRows = _commRows.concat([row]); frFresh(); return _frRows().length - had;
+  });
+  check("picks that arrive after League was left are in it", fresh === 1, String(fresh));
   await b.page.evaluate(() => openFriend("🐺 Riley")); s = await sheet(b.page);
   check("a card still going doesn't count in the head to head", s.vs === "0-1" && !/901/.test(s.text), s.vs + s.text);
   await b.page.evaluate(() => { closeFriends(); const r = [...document.querySelectorAll("#lbBody .lb-item")].find((e) => /Casey/.test(e.textContent)); r.querySelector(".lb-row").click(); r.querySelector(".fr-open").click(); });
