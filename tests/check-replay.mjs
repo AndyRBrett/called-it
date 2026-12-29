@@ -35,7 +35,7 @@ async function open({ w = 390, h = 844, still = false, calls = 7 } = {}) {
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
-  await page.addInitScript(() => { localStorage.setItem("ufc_whatsnew_seen", "9999"); localStorage.setItem("ufc_wrapped_seen", "9999"); localStorage.setItem("ufc_season_end", "{}"); });
+  await page.addInitScript(() => { localStorage.setItem("ufc_whatsnew_seen", "9999"); localStorage.setItem("ufc_wrapped_seen", "9999"); localStorage.setItem("ufc_season_shown", "{}"); });
   await page.goto(base + "/index.html", { waitUntil: "load", timeout: 20000 });
   await page.waitForFunction(() => !document.getElementById("boot"), null, { timeout: 15000 });
   await page.evaluate((calls) => {

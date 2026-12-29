@@ -42,7 +42,7 @@ async function open([w, h], signed = true) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route((u) => !u.href.startsWith(base), (r) => r.abort());
   await page.addInitScript((signed) => {
-    localStorage.setItem("ufc_whatsnew_seen", "9999"); localStorage.setItem("ufc_wrapped_seen", "9999"); localStorage.setItem("ufc_season_end", "{}"); localStorage.setItem("ufc_howto_seen", "1"); localStorage.setItem("ufc_landing_seen", "9");
+    localStorage.setItem("ufc_whatsnew_seen", "9999"); localStorage.setItem("ufc_wrapped_seen", "9999"); localStorage.setItem("ufc_season_shown", "{}"); localStorage.setItem("ufc_howto_seen", "1"); localStorage.setItem("ufc_landing_seen", "9");
     if (signed) localStorage.setItem("ufc_sb_session", JSON.stringify({ access_token: "t", refresh_token: "r", user_id: "u-Me", email: "me@example.com", expires_at: Math.floor(Date.now() / 1000) + 86400 }));
     const vv = Object.assign(new EventTarget(), { height: innerHeight, width: innerWidth, offsetTop: 0, offsetLeft: 0, scale: 1 });
     Object.defineProperty(window, "visualViewport", { value: vv, configurable: true });

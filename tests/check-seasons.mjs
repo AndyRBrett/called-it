@@ -266,8 +266,8 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   ctx.seasonEndMark("2026|all");
   check("seen once marked", ctx.seasonEndSeen("2026|all") && !ctx.seasonEndSeen("2026|room-1"));
   for (let i = 0; i < 60; i++) ctx.seasonEndMark("k" + i);
-  check("the record keeps at most 40 boards", Object.keys(JSON.parse(store.ufc_season_end)).length === 40);
-  store.ufc_season_end = "{broken";
+  check("the record keeps at most 40 boards", Object.keys(JSON.parse(store.ufc_season_shown)).length === 40);
+  store.ufc_season_shown = "{broken";
   check("a broken record reads as unseen", !ctx.seasonEndSeen("2026|all"));
 }
 
@@ -290,9 +290,9 @@ const pick = (s) => s && { id: s.id, start: s.start, end: s.end, label: s.label,
   check("the card counts the board's titles up to that season", shown[0][4] === JSON.stringify({ a: 1, b: 1 }));
   check("and only once on this phone", !ectx.seasonEndCheck(rows, null, null, 2, "2026-12-14") && shown.length === 1);
   check("a room gets its own card", ectx.seasonEndCheck(rows, { id: "room-1", name: "Crew", members: ["A", "B"] }, null, 2, "2026-12-20") && shown[1][2] === "Crew");
-  check("Season 1 2027 looks back at 2026 within 30 days", (() => { delete ectx.localStorage._s.ufc_season_end; return ectx.seasonEndCheck(rows, null, null, 2, "2027-01-20") && shown[2][0] === "2026"; })());
-  check("but not after 30 days", (() => { delete ectx.localStorage._s.ufc_season_end; return !ectx.seasonEndCheck(rows, null, null, 2, "2027-02-05"); })());
-  check("no card for a season nobody picked", (() => { delete ectx.localStorage._s.ufc_season_end; return !ectx.seasonEndCheck(rows, null, null, 2, "2027-03-10"); })());
+  check("Season 1 2027 looks back at 2026 within 30 days", (() => { delete ectx.localStorage._s.ufc_season_shown; return ectx.seasonEndCheck(rows, null, null, 2, "2027-01-20") && shown[2][0] === "2026"; })());
+  check("but not after 30 days", (() => { delete ectx.localStorage._s.ufc_season_shown; return !ectx.seasonEndCheck(rows, null, null, 2, "2027-02-05"); })());
+  check("no card for a season nobody picked", (() => { delete ectx.localStorage._s.ufc_season_shown; return !ectx.seasonEndCheck(rows, null, null, 2, "2027-03-10"); })());
   const rollover=[{user_id:"A",event_date:"2027-01-10"},{user_id:"A",event_date:"2027-02-28"}];
   ectx.EVENTS=[{date:"2027-01-10",fights:[{winner:"A"}]},{date:"2027-02-28",fights:[{winner:""}]}];
   const before=shown.length;
