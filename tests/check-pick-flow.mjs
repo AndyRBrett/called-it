@@ -204,8 +204,28 @@ else {
     });
     check("Next goes from missing pick to missing pick, then to the summary", gap.o.join() === "0,2" && gap.last === "Finish" && gap.done, JSON.stringify(gap));
     check("...the same for missing methods, and a tapped bar goes one by one again", gap.m.join() === "0,2" && gap.by === 1, JSON.stringify(gap));
-    check("the Picks tab says which picks still need a method, and what a finished fight paid", gap.cta === "Finish your picks" && gap.cta2 === "Finish your methods" && gap.from === 0 && gap.how.join() === "+ How ›,,+ How ›" && gap.paid === "✓ +" + gap.want, JSON.stringify(gap));
+    check("the Picks tab says which picks still need a method, and what a finished fight paid", gap.cta === "Finish your picks" && gap.cta2 === "Finish your methods" && gap.from === 0 && gap.how.join() === "How does it end?,by Dec ›,How does it end?" && gap.paid === "✓ +" + gap.want, JSON.stringify(gap));
     check("...and a pick that missed its lock paid nothing", gap.late === "Didn't count" && !/right/.test(gap.sum), JSON.stringify([gap.late, gap.sum]));
+    // The Picks tab is the whole card on one screen: a name is a pick, what goes
+    // with it sits under it, and it all goes through the setters the card uses.
+    const one = await page.evaluate(() => {
+      const keep = [preds, preds_method, preds_conf, fightLocked], ev = fnEv, k = ev.fights.map((f) => pk(ev, f)), rows = () => [...document.querySelectorAll("#psList .ps-row")];
+      const b = (i, j) => rows()[i].querySelectorAll(".ps-b")[j], m = (i, t) => [...rows()[i].querySelectorAll(".ps-m")].find((x) => x.textContent === t), cta = () => document.getElementById("psCta").textContent, sum = () => document.getElementById("psSum").textContent;
+      preds = {}; preds_method = {}; preds_conf = {}; openPicksSheet(); const o = { rows: rows().length, n: ev.fights.length, bare: !document.querySelector("#psList .ps-m"), hint: sum() };
+      const top0 = b(0, 0).getBoundingClientRect(); o.tall = top0.height >= 44; o.wide = document.getElementById("psBox").scrollWidth <= document.getElementById("psBox").clientWidth;
+      const y1 = b(1, 0).getBoundingClientRect().top; b(1, 1).focus(); b(1, 1).click(); o.still = Math.abs(b(1, 0).getBoundingClientRect().top - y1) < 1; o.took = preds[k[1]] === ev.fights[1].f2.n && b(1, 1).getAttribute("aria-pressed") === "true"; o.focus = document.activeElement === b(1, 1);
+      const y0 = b(1, 0).getBoundingClientRect().top; m(1, "Dec").click(); o.how = preds_method[k[1]] === "Dec" && Math.abs(b(1, 0).getBoundingClientRect().top - y0) < 1 && !!m(1, "Sub");
+      m(1, "🔓 Lock").click(); o.lock = preds_conf[k[1]] === 1 && !!m(1, "🔒 Locked") && /1 of 2 locks/.test(sum());
+      b(1, 0).click(); o.changed = preds[k[1]] === ev.fights[1].f1.n; o.finish = cta();
+      ev.fights.forEach((f, i) => { if (!preds[k[i]]) b(i, 0).click(); m(i, "Sub").click(); }); o.done = cta();
+      closePicksSheet(); openPicksSheet(); o.folded = !document.querySelector("#psList .ps-m"); b(0, 0).click(); o.open = !!m(0, "Sub") && preds[k[0]] === ev.fights[0].f1.n;
+      fightLocked = () => true; const was = preds[k[1]]; b(1, 1).click(); o.shut = preds[k[1]] === was; renderPicksSheet(); o.none = !document.querySelector("#psList .ps-b") && document.getElementById("psCta").hidden; fightLocked = keep[3];
+      renderPicksSheet(); document.getElementById("psCta").click(); o.review = document.getElementById("fnMode").classList.contains("fn-mode-done");
+      [preds, preds_method, preds_conf] = keep; closeFN(); return o;
+    });
+    check("the Picks tab is the whole card: tap a name and it's picked, in place, with a thumb-sized button", one.rows === one.n && one.bare && one.hint === "Tap who wins each fight" && one.tall && one.wide && one.still && one.took && one.focus && one.changed, JSON.stringify(one));
+    check("...how it ends and the lock sit under your pick, fold once it's finished and open again on a tap", one.how && one.lock && one.folded && one.open, JSON.stringify(one));
+    check("...a fight that has locked can't be picked there, and a full card goes to its summary", one.shut && one.none && one.finish === "Finish your picks" && one.done === "Review my card" && one.review, JSON.stringify(one));
     // Choosing how it ends moves on by itself; touching anything stops it, and a
     // phone set to less motion never does it.
     const auto = await page.evaluate(async () => {
