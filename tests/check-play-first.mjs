@@ -212,10 +212,10 @@ try {
   check("...and just opens today's game", /Two real fighters/.test(await e.page.innerText(".bl-say")) && await e.page.evaluate(() => _bl.vs === null));
   // Days in a row, by finishing the card.
   s = await e.page.evaluate(() => {
-    const day = _dqDay(Date.now()), q = blToday().q, put = (o) => { localStorage.setItem("ufc_blind", JSON.stringify(o)); return blSay(blToday()); }, all = q.map((x) => x.a);
+    const day = _dqDay(Date.now()), q = blToday().q, put = (o) => { localStorage.removeItem("ufc_blind_log"); localStorage.setItem("ufc_blind", JSON.stringify(o)); return blSay(blToday()); }, all = q.map((x) => x.a);
     return [put({ day: day - 1, q, said: all, run: 2 }), put({ day: day - 1, q, said: all.slice(0, 3), run: 2 }), put({ day: day - 2, q, said: all, run: 2 }), put({ day: day - 1, q, said: all })];
   });
-  check("days in a row carry on from a finished yesterday, and only then", s[0] === "🔥 3 days" && s.slice(1).every((x) => x === "5 real fights"), JSON.stringify(s));
+  check("days in a row carry on from a finished yesterday, and only then", s[0] === "🔥 3 days" && s[1] === "5 real fights" && s[2] === "5 real fights" && /^Beat your \d$/.test(s[3]), JSON.stringify(s));
   await e.ctx.close();
   check("no script errors", !errors.length, errors.join("\n      "));
 } catch (x) { check("the run finished", false, x.stack || x.message); }
