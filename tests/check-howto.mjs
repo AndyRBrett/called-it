@@ -104,15 +104,13 @@ else {
     check("the button leads to the first pick", !(await isOpen(page, "howto-overlay")) && await isOpen(page, "fcg-overlay"));
     await page.keyboard.press("Escape");
     const card = await page.evaluate(() => ({ shown: !document.getElementById("startCard").hidden, rows: [...document.querySelectorAll("#startCard .sc-l")].map((x) => x.textContent) }));
-    check("the home screen keeps the first things to do", card.shown && card.rows.length === 3 && /first pick/.test(card.rows[0]), JSON.stringify(card));
-    // With a pick made, the second row goes to that fight, where the How: buttons are.
+    check("the home screen keeps the first things to do", card.shown && card.rows.length === 3 && /Blind Card/.test(card.rows[0]) && /first pick/.test(card.rows[1]), JSON.stringify(card));
     const how = await page.evaluate(() => {
-      const ev = window.currentEvent(Date.now()), f = ev.fights[1], k = window.pk(ev, f);
-      window.preds[k] = f.f1.n; [...document.querySelectorAll("#startCard .sc-row")][1].click();
-      const out = { open: window.fnModeOpen(), f1: document.getElementById("fn-f1").textContent, want: f.f1.n, how: document.getElementById("fn-extras").textContent };
-      window.closeFN(); delete window.preds[k]; return out;
+      const row = (i) => document.querySelectorAll("#startCard .sc-row")[i]; row(0).click();
+      const open = document.getElementById("bl-overlay").classList.contains("open"); window.blPick(0); window.blClose(); window.startCardSync();
+      return { open, done: row(0).classList.contains("done"), next: row(1).classList.contains("done") };
     });
-    check("“Call how a fight ends” opens a fight already picked, with How: showing", how.open && how.f1 === how.want && /How/.test(how.how), JSON.stringify(how));
+    check("its first line plays a Blind Card, and ticks itself", how.open && how.done && !how.next, JSON.stringify(how));
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(2600);
     check("the second open is quiet: no welcome, no changelog", !(await isOpen(page, "landing")) && !(await isOpen(page, "howto-overlay")) && !(await isOpen(page, "wn-overlay")));

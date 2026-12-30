@@ -82,6 +82,7 @@ other.
 | `npm run check:season-start` | a new season's first weeks: League an empty page before its first card, a player from outside the room in the line-up, the champion or kickoff card opening behind League, friends read as "New here" on the home screen before the picks arrive, January's Year Wrapped turning to the new year, or `your-calls` (your past calls on a fighter) counting anyone else's pick or a result spoiler-free mode is holding |
 | `npm run check:friends` | a friend's page or "who picked who" disagreeing with the board, counting a card still going, showing someone outside the room or a pick on a bout that hasn't locked, or writing a nickname as HTML |
 | `npm run check:blind` | Blind Card giving away a name, a record or a winner before you call it, dealing two phones different fights or the same fight twice in a lap, showing a card spoiler-free mode is hiding, miscounting, or naming someone League wouldn't |
+| `npm run check:play-first` | a guest's pick reaching the server, lost at sign-in or replacing one the account had, RIZIN's picks loosening with the UFC's, a shared link saying who sent it or breaking the game, or a link preview without its picture |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
 | `npm run check:matchups` | a matchup that disagrees with the standings, a pair re-drawn after people saw it, the same two meeting every card, someone left out, a card drawn after it started, or anyone outside the room reading one |
@@ -853,6 +854,15 @@ Anyone can browse, but only an email-linked account can write a pick
 `is_account()`, the same test rooms use). Anonymous sign-up stays open, since
 the app needs a uid to read with, so before this a stranger could put a nickname
 and a pick on everyone's board in two taps (one did on 2026-09-30, from a VPN).
+**Someone with no account can still pick UFC cards** (`// guest:start … :end`).
+Those picks never leave the phone: `syncPick` and `syncAllPicks` return at once
+while `_guestOn()`, and the server would refuse them anyway (0015 is unchanged).
+Signing in (`guestEnd`, from `_postSignIn`) asks a new player's name and sends
+them, less any whose fight has started; `startupSyncPlan` keeps the account's own
+pick where it has one. Other sports, and everything that touches other players,
+still need an email, and an account waiting to be signed back in to
+(`_lostEmail`) is never a guest. `check:play-first`.
+
 In the app, `checkName` calls `_pickNeedsAccount` first, so a pick tap without
 an email opens "Sign In to Pick" and `_postSignIn` finishes the tapped pick
 (asking for a name first on a new account). Lock, method, bonus and the sport
@@ -1749,11 +1759,17 @@ popup: the newest entry marked `landing` is owed until `ufc_whatsnew_seen`
 passes its id, so a new marked entry shows it to everyone again. Don't do that
 lightly. It waits for a plain open: never over a live card, a link, an invite or
 a notification, and any sheet that opens itself closes it unseen. The main
-button is what is left to do (`_ldNext`), and someone signed in gets **Skip**.
+button is what is left to do (`_ldNext`), and someone signed in gets **Skip**. A
+stranger's is **Play now**, a Blind Card, since it answers on the first tap; within
+a day of a card it is their first pick instead.
 A phone that can't keep up steps down by itself (`_ldPace`), to a still picture
 at worst. The art is ours, drawn by `scripts/landing-art/`
 (how to redraw it is in `atlas.py`, then `tint.py`): no fighter, no promotion's mark, no
 eight-sided ring. Only this screen downloads `landing/stickers-2.webp`.
+
+A shared link's preview (the `og:` tags in `index.html`) shows `share-card-1.jpg`,
+drawn by `art/called-it-brand/share-card.mjs` from that art. Chats cache it, so a new
+picture needs a new file name there, in `build.mjs` and in `scripts/site_files.py`.
 
 `check:newcomer` holds the first three, `check:landing` the opening screen and
 `check:howto` the sheet.
@@ -1850,6 +1866,9 @@ knockout count or last opponents. The day's five come off a shuffle that lasts
 `BL_LAP` days, after every earlier day in it has taken its own, and are kept on the phone from the first call, so a data
 update can't change them halfway. Cards under two weeks old, and any that
 spoiler-free mode took out of the archive, are never dealt. No points, no server.
+A shared result is `?blind=<day>-<right>-<check>` (`blLink`): it opens the same five
+with the score to beat, straight in, no opening screen. The check is a hash of the
+five, so a phone that would deal others just plays its own. Never put a name in it.
 
 **The Picks tab picks in place** (`_psOpenRow`): UFC only. An open fight is two
 name buttons, with how it ends, the round and the lock under your pick, through

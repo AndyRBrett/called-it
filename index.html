@@ -8,6 +8,20 @@
 <meta http-equiv="Expires" content="0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://upload.wikimedia.org https://thumb.wikimedia.org https://a.espncdn.com data:; font-src 'self'; connect-src 'self' https://gkccophrdqtqcowmblre.supabase.co wss://gkccophrdqtqcowmblre.supabase.co https://en.wikipedia.org https://api.github.com https://raw.githubusercontent.com https://site.api.espn.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Called It! MMA Picks</title>
+<!-- What a shared link shows in a chat, before anyone taps it. The picture is
+     art/called-it-brand/share.html, drawn once; a new one needs a new file name,
+     because chats keep the old one for weeks. -->
+<meta name="description" content="Call who wins, how it ends, and settle it with your friends. Free, no ads, just points and bragging rights.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Called It!">
+<meta property="og:title" content="Think you can call a fight?">
+<meta property="og:description" content="Call who wins, how it ends, and settle it with your friends. Free, no ads, just points and bragging rights.">
+<meta property="og:url" content="https://andyrbrett.github.io/called-it/">
+<meta property="og:image" content="https://andyrbrett.github.io/called-it/share-card-1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Called It! A big red button, and the words: Think you can call a fight?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#07070a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -620,6 +634,7 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 #ld-h b{font-weight:700;color:rgb(var(--ld-h));display:inline-block;white-space:nowrap;margin-left:.27em}
 .ld-pill{display:block;width:100%;min-height:56px;border:0;border-radius:28px;background:#fff;color:#0b0b0e;font:700 18px var(--font-body);cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 10px 44px rgba(var(--ld-a),.5)}
 .ld-pill:active{transform:scale(.97)}
+.ld-pill small{display:block;font:600 12px var(--font-body);color:#5a5a62}
 .ld-alts{display:flex;justify-content:center;gap:10px;margin-top:4px}
 .ld-alts[hidden]{display:none}
 .ld-alts button,.ld-in{min-height:44px;padding:0 12px;border:0;background:none;color:rgba(255,255,255,.86);font:600 15px var(--font-body);cursor:pointer}
@@ -837,6 +852,7 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .bl-f:disabled{opacity:1;cursor:default}
 .bl-ph{width:64px;height:64px;display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:var(--card);border:2px solid var(--border2);font:700 28px/1 var(--font-display);color:var(--muted2);transition:border-color .2s}
 .bl-ph img{width:100%;height:100%;object-fit:cover}
+.bl-two:not(.out) .bl-f:first-child .bl-ph{border-color:#e0453f}.bl-two:not(.out) .bl-f:last-child .bl-ph{border-color:#4a86e8}
 .bl-f.won{border-color:var(--green-border);background:var(--green-dim)}.bl-f.won .bl-ph{border-color:var(--green)}
 .bl-f.lost{color:var(--muted)}.bl-f.lost .bl-ph{filter:grayscale(1);opacity:.6}
 .bl-f small{font-size:12px;font-weight:600;color:var(--muted2)}
@@ -893,6 +909,7 @@ div.tr-b{cursor:default}
 .lb-evhd span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pw-open{min-height:44px;padding:0 0 0 10px;background:none;border:0;color:var(--text);font:600 13px var(--font-body);letter-spacing:0;text-transform:none;cursor:pointer;flex-shrink:0}
 .fr-open{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 14px;background:none;border:0;border-bottom:1px solid var(--border);color:var(--text);font:600 14px var(--font-body);text-align:left;cursor:pointer}
+.rst-join{width:100%;margin-top:0}.rst-say.gst{margin-top:4px}
 .rst-pg{display:block;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .mc-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .mc-tile{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center}
@@ -5643,6 +5660,7 @@ function _accountToken(){
   return _refreshSession().catch(function(){});
 }
 function syncPick(ev,fight,notifyFriends,opts){
+  if(_guestOn()){guestNote(pk(ev,fight));roomStripSync();return Promise.resolve(null);}   // stays on the phone
   if(!userName)return Promise.resolve(null);
   // Never (re-)upload picks from the wiped pre-Freedom-250 test phase. A device
   // with a stale local cache would otherwise resurrect rows the server delete
@@ -5764,7 +5782,7 @@ function _dedupeMyPicks(){
   });
 }
 function syncAllPicks(){
-  if(!userName)return;
+  if(!userName||_guestOn())return;
   _authReady.then(function(){
     // Runs at every app start (and after a sign-in or a name change). It used
     // to re-upload every pick on the phone, stamped now, so a phone opened
@@ -6671,6 +6689,7 @@ function renderPicksSheet(){
   var used=locksOn(ev.date)?cardLocksUsed(ev):0;
   var parts=[picked||!canPick?picked+" of "+ev.fights.length+" picked":"Tap who wins each fight"];
   if(showLocks(ev)&&picked)parts.push(used+" of "+LOCKS_PER_CARD+" locks");
+  if(picked&&_guestOn())parts.push("on this phone only");
   if(done)parts.push(right+" of "+done+" right");
   sum.textContent=parts.join(" · ");
   bx.style.setProperty("--p",Math.round(picked/ev.fights.length*100)+"%");
@@ -6682,6 +6701,8 @@ function renderPicksSheet(){
   }else if(firstHow){
     cta.hidden=false;cta.textContent="Finish your methods";
     cta.onclick=function(){closePicksSheet();_fnJumpTo(ev,firstHow,"method");};
+  }else if(canPick&&picked&&_guestOn()){
+    cta.hidden=false;cta.textContent="Save my picks";cta.onclick=guestSignIn;
   }else if(canPick&&picked){
     cta.hidden=false;cta.textContent="Review my card";
     cta.onclick=function(){closePicksSheet();openFN(ev);if(!fnLive)fnDone(true);};
@@ -8056,6 +8077,8 @@ function _pickNeedsAccount(cb){
     openTermsSheet();
     return true;
   }
+  // No account yet: UFC picks stay on the phone until there is one (guest block).
+  if(_guestOn()&&curSport()==="ufc")return false;
   window._pp=cb||null;_acctHoldsPick=true;
   openAcct();
   if(_lostEmail()){document.getElementById("acctTitle").textContent="Sign Back In to Pick";document.getElementById("acctDesc").textContent=LOST_LINE;return true;}
@@ -8063,7 +8086,7 @@ function _pickNeedsAccount(cb){
   document.getElementById("acctDesc").textContent="Enter your email and we'll send a one-time code. No password, and your picks follow you to any phone.";
   return true;
 }
-function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName){cb();return;}
+function checkName(cb){if(_pickNeedsAccount(cb))return;if(userName||_guestOn()){cb();return;}
   document.getElementById("nmDelBtn").style.display="none";document.getElementById("nmSigninLink").style.display=_sessEmail()?"none":"";
   // Pre-select current emoji if set
   document.querySelectorAll(".nm-emoji-btn").forEach(function(b){var on=b.dataset.e===userEmoji;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on));});
@@ -8461,6 +8484,7 @@ function _recordTerms(){
     .catch(function(e){console.error("terms record failed",e);});
 }
 function _postSignIn(prevId,email){
+  guestEnd();   // hands over the picks made before there was an account
   _roomsAfterSignIn();
   if(email){try{var s=JSON.parse(localStorage.getItem("ufc_sb_session")||"null");if(s&&!s.email){s.email=email;_saveSession(s);}}catch(e){}}
   // After the email is saved: _claimInvite needs _sessEmail() to be true.
@@ -10016,14 +10040,17 @@ function _fnDoneDraw(focus){
     var br=mk("div","fnd-row fnd-bonus");var bi=mk("i",null,"🎁");bi.style.fontStyle="normal";bi.setAttribute("aria-hidden","true");br.appendChild(bi);
     br.appendChild(mk("span",null,"Bonus Pick"));br.appendChild(bonusSelect(fnEv));br.appendChild(mk("em",null,"+1"));rows.appendChild(br);
   }
-  if(!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
+  var gst=_guestOn();   // reminders, rooms and challenges all need the account first
+  if(!gst&&!_pushOn())row("🔔","Remind me on fight night","Turn on",function(){enablePush();});
   var crew=_gameRoom();
   if(crew&&(crew.members||[]).length>1&&_chalNextEv())row("⚔️","Challenge a friend","Set the stakes",function(){closeFN();openChallengeInbox();});
-  if(!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
+  if(!gst&&!_rooms.length)row("👥","Start a room and play friends","Free",function(){closeFN();openRoomSheet();});
   // One main button: the picks still to make while there are any, then sharing.
   var share=function(){openShare(fnEv);},cta=mk("button","cd-cta",s.open?"Finish your picks":"Share my card");cta.type="button";
   cta.onclick=s.open?function(){_fnGo("pick");}:share;
-  if(s.open&&n)row("📤","Share what I have so far","",share);
+  if(gst&&!s.open){cta.textContent="Save my picks";cta.onclick=function(){closeFN();guestSignIn();};}
+  if(gst&&n)box.appendChild(mk("p","fnd-line","📱 On this phone only so far. Sign in before the card starts and "+(n===1?"it counts":"they count")+" against your friends."));
+  if((s.open||gst)&&n)row("📤",s.open?"Share what I have so far":"Share my card","",share);
   if(rows.children.length)box.appendChild(rows);
   var foot=document.getElementById("fnDoneFoot");foot.textContent="";foot.appendChild(cta);
   var x=mk("button","fnd-close",_fnBack?"Back to Live":s.open?"I'll finish later":"Done");x.type="button";x.onclick=function(){fnClose();};foot.appendChild(x);
@@ -12531,6 +12558,10 @@ var WHATS_NEW=[
     desc:"Open Picks and tap your winners right there: how it ends and your locks sit under each fight. Stats opens the full picture, and picking one fight at a time still works as before."}
   ,{id:"2026-12-31-zzzz-d-blind-card",emoji:"🙈",title:"Blind Card",
     desc:"Five real fights a day with the names hidden. Call them on the numbers alone, then see who it was and who in your room had it right on the night. It's on the home screen, and you can play as many as you like."}
+  ,{id:"2026-12-31-zzzz-e-challenge",emoji:"🎯",title:"Challenge a friend on Blind Card",
+    desc:"Share your result and the link opens the same five fights for them, with your score to beat. No account needed to play."}
+  ,{id:"2026-12-31-zzzz-f-pick-first",emoji:"📱",title:"Friends can pick before signing in",
+    desc:"Someone new can call the whole UFC card right away. Their picks stay on their phone, and count once they sign in."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -16934,6 +16965,7 @@ function roomStripSay(people,total){
 function roomStripSync(){
   if(typeof bbStripSync==="function")bbStripSync();if(typeof followStripSync==="function")followStripSync();
   var box=document.getElementById("roomStrip");if(!box)return;
+  if(guestStrip(box))return;
   var room=roomStripRoom(),ev=room&&typeof _lbNextEvent==="function"?_lbNextEvent(Date.now()):null;
   var on=room&&ev&&ev.fights&&ev.fights.length&&curSport()==="ufc"&&!picksLocked(ev)&&!evConcluded(ev);
   if(!on){box.hidden=true;box._sig="";return;}
@@ -17546,7 +17578,7 @@ function _fcgTap(side){
   var ei=_fcg.ei,fi=_fcg.fi,n=_fcg.n,ov=document.getElementById("fcg-overlay");
   var name=side===0?b.f.f1.n:b.f.f2.n;
   // Sign-in and the name prompt open their own sheets: step aside for them.
-  var away=!_sessEmail()||!userName||_termsNeeded;
+  var away=!_guestOn()&&(!_sessEmail()||!userName||_termsNeeded);
   if(away)ov.classList.remove("open");
   checkName(function(){
     if(n!==_fcg.n)return;
@@ -17559,6 +17591,7 @@ function _fcgTap(side){
     if(preds[pk(b.ev,b.f)]!==name)pick(ri,side);
     if(preds[pk(b.ev,b.f)]!==name)return;   // pick() said no (and toasted why)
     _fcg.picked=name;_fcg.saved="phone";_fcgRender();
+    if(_guestOn())return;   // nowhere to confirm it with yet
     _fcgConfirm(b.ev,b.f,name,n,0);
   });
 }
@@ -17592,7 +17625,7 @@ function _fcgRender(){
   var list=_fcg.room?[["Joined "+_fcg.room,true],["Pick a winner",picked],["See it saved and when it locks",_fcg.saved==="account"]]
     :[["Pick a winner",picked],[_sessEmail()?"Saved to your account":"Sign in with your email to save it",_fcg.saved==="account"]];
   var nowAt=list.map(function(s){return s[1];}).indexOf(false);
-  list.forEach(function(s,i){var li=_fcgEl("li","fcg-step"+(s[1]?" done":i===nowAt?" now":""),s[0]);steps.appendChild(li);});
+  if(!_guestOn())list.forEach(function(s,i){var li=_fcgEl("li","fcg-step"+(s[1]?" done":i===nowAt?" now":""),s[0]);steps.appendChild(li);});
   body.appendChild(steps);
   if(!b){
     body.appendChild(_fcgEl("div","fcg-note","Every fight on the card is locked or over, so you're set for the next one."+(_fcg.room?" Your room's board is under League.":"")));
@@ -17617,7 +17650,7 @@ function _fcgRender(){
     card.appendChild(_fcgEl("div","fcg-note",lock+" You can change it until then."));
   }else{
     card.appendChild(_fcgEl("div","fcg-picked","✓ "+_fcg.picked+" to win"));
-    var sv=_fcg.saved==="account"?"Saved to your account, so it's on every phone you sign in on.":
+    var sv=_guestOn()?"Kept on this phone. Sign in any time to play it against friends.":_fcg.saved==="account"?"Saved to your account, so it's on every phone you sign in on.":
            _fcg.saved==="pending"?"Saved on this phone. It goes up to your account as soon as you have signal.":
            "Saved on this phone, checking your account…";
     card.appendChild(_fcgEl("div","fcg-save"+(_fcg.saved==="account"?" ok":""),sv));
@@ -17630,6 +17663,7 @@ function _fcgRender(){
     // On to the next open bout of the same card, not back to the home screen.
     more.onclick=function(){
       var ev=b.ev;closeFirstCardGuide();
+      if(_guestOn()&&ev===_picksCard()){goTab("picks");return;}   // the whole card on one screen
       for(var i=ev.fights.length-1;i>=0;i--){var f=ev.fights[i];if(!boutDecided(f)&&!fightLocked(ev,f)&&!preds[pk(ev,f)]){_tabPicks=false;_fnJumpTo(ev,f);return;}}
     };
     acts.appendChild(more);
@@ -17762,22 +17796,10 @@ function _htTrapFocus(e){
 function startCardItems(){
   var has=function(o){return Object.keys(o||{}).some(function(k){return !!o[k];});};
   return [
+    {t:"Play a Blind Card: real fights, no names",done:!!_blLoad(),go:function(){blOpen();}},
     {t:"Make your first pick",done:has(preds),go:function(){openFirstCardGuide("");}},
-    {t:"Call how a fight ends",done:has(preds_method),go:_startMethod},
     {t:"Start a room with friends",done:_rooms.length>0,go:function(){openRoomSheet();}}
   ];
-}
-// "Call how a fight ends" goes to a fight already picked, where the How:
-// buttons are. The hero's button goes to the next unpicked one, which has none.
-function _startMethod(){
-  for(var i=0;i<EVENTS.length;i++){
-    var run=EVENTS[i].fights.slice().reverse();
-    for(var j=0;j<run.length;j++){
-      var k=pk(EVENTS[i],run[j]);
-      if(preds[k]&&!preds_method[k]&&!boutDecided(run[j])&&!fightLocked(EVENTS[i],run[j])){_fnJumpTo(EVENTS[i],run[j],"method");return;}
-    }
-  }
-  if(currentEvent(Date.now()))openFirstCardGuide("");
 }
 function startCardSync(){
   var box=document.getElementById("startCard");if(!box)return;
@@ -18645,8 +18667,16 @@ function ldPress(){
 // What the main button is for, for this player: their first pick, the fights
 // still open on the next card, or nothing left to do but look.
 function _ldNext(){
-  if(!Object.keys(preds).length)return {say:"Make my first pick",go:function(){openFirstCardGuide("");}};
-  var ev=currentEvent(Date.now()),open=ev&&!evConcluded(ev)&&ev.fights.some(function(f){return !boutDecided(f)&&!fightLocked(ev,f)&&!preds[pk(ev,f)];});
+  var ev=currentEvent(Date.now());
+  // Someone new gets the quickest way to be right or wrong about a fight: a
+  // Blind Card answers on the first tap, where a pick waits for the card. On the
+  // day of a card the card is the better hello.
+  if(!Object.keys(preds).length){
+    var bell=ev?_segMs(ev,boutSegmentTime(ev,ev.fights[ev.fights.length-1])):null;
+    if(_guestOn()&&!(bell&&bell-Date.now()<DAY_MS)&&blToday())return {say:"Play now",sub:"No sign-up needed",go:function(){blOpen();}};
+    return {say:"Make my first pick",go:function(){openFirstCardGuide("");}};
+  }
+  var open=ev&&!evConcluded(ev)&&ev.fights.some(function(f){return !boutDecided(f)&&!fightLocked(ev,f)&&!preds[pk(ev,f)];});
   return open?{say:"Make my picks",go:function(){openFN(ev);}}:{say:"Let's go",go:null};
 }
 function openLanding(){
@@ -18660,7 +18690,7 @@ function openLanding(){
   _ld={cv:cv,c:cv.getContext("2d"),bg:document.getElementById("ld-bg"),tw:document.getElementById("ld-tw"),dpr:Math.min(2,window.devicePixelRatio||1),
     still:still,now:over?-.16:0,at:boot&&!still?.62:.42,glide:null,spin:.03,vel:.35,suck:0,touch:0,set:0,lv:0,f:0,fn:0,sum:0,bits:[],out:false};
   el.classList.remove("bye","noart","lite","iris","go");el.classList.add("open");
-  document.getElementById("ld-go").textContent=_ldNext().say;
+  var nx=_ldNext(),go=document.getElementById("ld-go");go.textContent=nx.say;if(nx.sub)go.appendChild(_htEl("small","",nx.sub));
   // Someone signed in needs a way past it, not a way in.
   sign.textContent=mine?"Skip":"Sign in";sign.onclick=function(){ldGo(mine?"look":"signin");};
   document.getElementById("ld-alts").hidden=mine;document.getElementById("ld-look").textContent=_htNew()?"Look around first":"Skip";
@@ -20887,6 +20917,59 @@ function mfFriendsEl(box,d){
   box.appendChild(ul);
 }
 // mystery:end
+// guest:start
+// Play first, sign in later. Someone with no account can pick UFC cards right
+// away: the picks stay on this phone (syncPick never sends a guest's), nobody
+// else sees them and no board counts them, so nothing about other players is
+// shown either. Signing in sends them up, except where the account already has
+// a pick of its own (startupSyncPlan) or the fight has started. An account
+// waiting to be signed back in to is not a guest: its picks belong to it.
+var GUEST_KEY="ufc_guest";
+var _guest=(function(){
+  try{var g=JSON.parse(localStorage.getItem(GUEST_KEY)||"null");return {mine:g&&g.mine&&typeof g.mine==="object"?g.mine:{}};}catch(e){return {mine:{}};}
+})();
+function _guestSave(){try{if(Object.keys(_guest.mine).length)localStorage.setItem(GUEST_KEY,JSON.stringify(_guest));else localStorage.removeItem(GUEST_KEY);}catch(e){}}
+function _guestOn(){return !_sessEmail()&&!_lostEmail();}
+// Which picks were made as a guest, so signing in can tell what came too late.
+function guestNote(key){
+  var first=!Object.keys(_guest.mine).length;
+  if(preds[key])_guest.mine[key]=1;else delete _guest.mine[key];
+  _guestSave();
+  if(first&&preds[key]&&!_isOpen("fcg-overlay")&&!_isOpen("picksSheet"))toast("Kept on this phone. Sign in any time to play friends.");
+}
+function _guestCount(ev){return ev?ev.fights.filter(function(f){return _guest.mine[pk(ev,f)]&&preds[pk(ev,f)];}).length:0;}
+function guestSignIn(){
+  var n=_guestCount(currentEvent(Date.now()));
+  openAcct({title:"Save Your Picks",text:n?(n===1?"Your pick goes":"Your "+n+" picks go")+" with you, and you can play friends.":"Then your picks count against your friends."});
+}
+// Called by _postSignIn before anything is sent: drops the picks whose fight has
+// already started, which the server would refuse. Returns how many.
+function guestEnd(){
+  var g=_guest,late=0;if(!Object.keys(g.mine).length)return 0;
+  EVENTS.forEach(function(ev){ev.fights.forEach(function(f){
+    var k=pk(ev,f);
+    if(g.mine[k]&&preds[k]&&fightLocked(ev,f)){delete preds[k];delete preds_method[k];delete preds_conf[k];delete preds_round[k];late++;}
+  });});
+  if(late){save();saveMethod();saveConf();saveRound();}
+  _guest={mine:{}};_guestSave();
+  // A new account has no name yet: ask for one, then send the picks.
+  if(!window._pp)window._pp=function(){syncAllPicks();};
+  if(late)setTimeout(function(){toast(late===1?"1 pick came after its fight started, so it doesn't count":late+" picks came after their fights started, so they don't count");},2500);
+  return late;
+}
+// The home screen's strip once there is something to keep. True when it drew it.
+function guestStrip(box){
+  var ev=_guestOn()&&curSport()==="ufc"?currentEvent(Date.now()):null,n=_guestCount(ev);
+  if(!n||picksLocked(ev)||evConcluded(ev))return false;
+  var sig="guest|"+ev.date+"|"+n;
+  if(box._sig===sig&&!box.hidden)return true;
+  box._sig=sig;box.textContent="";box.hidden=false;
+  box.appendChild(_htEl("h2","rst-nm","📱 "+(n===1?"1 pick":n+" picks")+" on this phone"));
+  box.appendChild(_htEl("p","rst-say gst","Sign in before "+new Date(ev.date+"T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric"})+" and "+(n===1?"it counts":"they count")+" against your friends."));
+  var b=_htEl("button","cd-cta rst-join","Save my picks");b.type="button";b.onclick=guestSignIn;box.appendChild(b);
+  return true;
+}
+// guest:end
 // blind:start
 // 🙈 Blind Card: five real fights off past cards with the names hidden. Call
 // each one on the numbers alone, then see who it was and who in your room had it
@@ -20898,7 +20981,7 @@ function mfFriendsEl(box,d){
 // its hidden cards out of. The results tables name the winner first, so the
 // sides are dealt by a hash, never in the order they came.
 var BL_KEY="ufc_blind",BL_N=5,BL_LAP=40,BL_REST_DAYS=14;
-var _bl={run:null,free:false,said:false,prev:null};
+var _bl={run:null,free:false,said:false,vs:null,prev:null};
 function _blLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(BL_KEY)||"null");}catch(e){}return d&&typeof d==="object"&&Array.isArray(d.q)&&d.q.length===BL_N&&Array.isArray(d.said)?d:null;}
 function _blKeep(d){try{localStorage.setItem(BL_KEY,JSON.stringify(d));}catch(e){}}
 function _blFull(s){return !!(s&&s.dob&&s.ht&&s.rch&&s.stn&&s.slpm>0&&s.td!=null);}
@@ -20943,11 +21026,34 @@ function blToday(now){
   var day=_dqDay(now||Date.now()),d=_blLoad();
   if(d&&d.day===day)return d;
   if(_blAt.day!==day)_blAt={day:day,q:blCard(day)};
-  return _blAt.q?{day:day,q:_blAt.q,said:[]}:null;
+  // Days in a row before today, carried on from yesterday's finished card.
+  return _blAt.q?{day:day,q:_blAt.q,said:[],run:d&&d.day===day-1&&blOver(d)?blRun(d):0}:null;
 }
+function blRun(d){return (d.run>0?Math.floor(d.run):0)+(blOver(d)?1:0);}
 function blOver(d){return d.said.length>=BL_N;}
 function blHits(d){return d.said.filter(function(n,i){return n===d.q[i].w;}).length;}
-function blSay(d){return blOver(d)?blHits(d)+" of "+BL_N+" today":d.said.length?"Fight "+(d.said.length+1)+" of "+BL_N:"5 real fights";}
+function blSay(d){return blOver(d)?blHits(d)+" of "+BL_N+" today":d.said.length?"Fight "+(d.said.length+1)+" of "+BL_N:blRun(d)>1?"🔥 "+blRun(d)+" days":"5 real fights";}
+// A shared result opens the same five: ?blind=<day>-<right>-<check>. It says how
+// the friend did and nothing about who they are. The check is the five
+// themselves, so a phone that would deal others never claims they're the same.
+function _blMark(q){return (_mfHash("mark|"+q.map(function(x){return x.d+x.a+x.b;}).join("|"))%1296).toString(36);}
+function blLink(d){return location.origin+location.pathname+"?blind"+(d.day&&blOver(d)?"="+d.day+"-"+blHits(d)+"-"+_blMark(d.q):"");}
+function blFromLink(to,now){
+  var m=/^(\d{5})-([0-5])-([0-9a-z]{1,2})$/.exec(to||""),today=_dqDay(now||Date.now());if(!m)return null;
+  var day=+m[1],q=Math.abs(today-day)<=BL_REST_DAYS?day===today?(blToday(now)||{}).q:blCard(day):null;
+  return q&&_blMark(q)===m[3]?{day:day,q:q,hits:+m[2],today:day===today}:null;
+}
+function _blBoot(){
+  var to=null;
+  try{
+    var u=new URL(location.href);to=u.searchParams.get("blind");if(to===null)return;
+    u.searchParams.delete("blind");history.replaceState(null,"",u.pathname+(u.searchParams.toString()?"?"+u.searchParams.toString():"")+u.hash);
+  }catch(e){return;}
+  var f=blFromLink(to);
+  if(!blToday()&&!f)return;
+  _htSeen();   // they came to play, so the game is their welcome
+  blOpen(f);
+}
 function _blAge(dob,date){
   var b=Date.parse(dob),d=Date.parse(date);if(!b||!d)return "";
   var x=new Date(b),y=new Date(d);return y.getFullYear()-x.getFullYear()-(y.getMonth()<x.getMonth()||y.getMonth()===x.getMonth()&&y.getDate()<x.getDate()?1:0);
@@ -20962,7 +21068,7 @@ function blTape(q){
   add("Takedowns per 15 min",a.td,b.td,true);add("Takedowns stopped",a.tdd!=null?a.tdd+"%":"",b.tdd!=null?b.tdd+"%":"",true);
   return r;
 }
-function blHow(m){return /dec/i.test(m)?/split/i.test(m)?"by split decision":/major/i.test(m)?"by majority decision":"by decision":/sub/i.test(m)?"by submission":/ko/i.test(m)?"by KO/TKO":m?"by "+m:"";}
+function blHow(m){return /dec|^\d\d.\d\d/i.test(m)?/split/i.test(m)?"by split decision":/major/i.test(m)?"by majority decision":"by decision":/sub/i.test(m)?"by submission":/ko/i.test(m)?"by KO/TKO":m?"by "+m:"";}
 // Who had this one on the night, among the people League shows you.
 function blNight(q){
   var rows=null;try{rows=_frRows();}catch(e){}
@@ -20988,11 +21094,12 @@ function blNext(){_bl.said=false;blRender();}
 function blAgain(){
   var pool=blPool(),t=blToday(),used={};((t&&t.q)||[]).concat(_bl.run?_bl.run.q:[]).forEach(function(q){used[q.d+q.a]=1;});
   var q=_blDeal(_blShuffled(pool.filter(function(x){return !used[x.d+x.a];}),"free"+Math.random()));if(!q)return;
-  _bl.free=true;_bl.said=false;_bl.run={day:0,q:q,said:[]};blRender();
+  _bl.free=true;_bl.said=false;_bl.vs=null;_bl.run={day:0,q:q,said:[]};blRender();
 }
-function blOpen(){
-  var d=blToday();if(!d){toast("No Blind Card today");return;}
-  _bl.run=d;_bl.free=false;_bl.said=false;
+function blOpen(from){
+  // A friend's card from another day is played on the side: today's is still there.
+  var side=!!from&&!from.today,d=side?{day:from.day,q:from.q,said:[]}:blToday();if(!d){toast("No Blind Card today");return;}
+  _bl.run=d;_bl.free=side;_bl.said=false;_bl.vs=from?from.hits:null;
   var ov=document.getElementById("bl-overlay");
   if(!ov.classList.contains("open")){_bl.prev=document.activeElement;ov.classList.add("open");lockScroll();}
   blRender();try{document.getElementById("bl-heading").focus({preventScroll:true});}catch(e){}
@@ -21005,7 +21112,7 @@ function blClose(){
 }
 function blShareText(d){return "🙈 Called It! Blind Card"+(d.day?", "+new Date(d.day*DAY_MS).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"}):"")+"\n"+d.said.map(function(n,i){return n===d.q[i].w?"🟩":"🟥";}).join("")+" "+blHits(d)+" of "+BL_N+", names hidden";}
 function blShare(){
-  var text=blShareText(_bl.run),url=location.origin+location.pathname;
+  var d=_bl.run,text=blShareText(d)+(d.day?". Same five for you:":""),url=blLink(d);
   if(navigator.share){navigator.share({text:text+"\n"+url}).catch(function(){});return;}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text+"\n"+url).then(function(){toast("Copied. Paste it to your friends.");},function(){});
 }
@@ -21020,9 +21127,9 @@ function blRender(){
   // The same block before and after, so nothing below it moves on the tap.
   var say=el("div","bl-say"+(hit?" hit":"")),on=RESULTS_ARCHIVE[q.d];say.setAttribute("role","status");
   say.appendChild(_htEl("b","",!out?"Who won?":hit?"Called it!":"Not this one"));
-  say.appendChild(document.createTextNode(out?shortNm(q.w)+" won "+blHow(q.m):"These two really fought. Tap your winner."));
+  say.appendChild(document.createTextNode(out?shortNm(q.w)+" won "+blHow(q.m):_bl.vs!==null&&!i?"Your friend got "+_bl.vs+" of "+BL_N+" on these. Tap your winner.":"Two real fighters, names hidden. Tap your winner."));
   if(out)say.appendChild(_htEl("small","",(on?_wrShort(on.name).replace(/^(UFC \d+):.*/,"$1")+" · ":"")+new Date(q.d+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})));
-  var two=el("div","bl-two");
+  var two=el("div","bl-two"+(out?" out":""));
   [q.a,q.b].forEach(function(n,s){
     var won=out&&n===q.w,b=_htEl("button","bl-f"+(out?won?" won":" lost":""));b.type="button";b.disabled=out;
     var ph=_htEl("span","bl-ph",out?n.split(" ").map(function(x){return x.charAt(0);}).join("").slice(0,2):s?"B":"A");ph.setAttribute("aria-hidden","true");b.appendChild(ph);
@@ -21053,6 +21160,8 @@ function _blEnd(box,d,el,btn){
   if(n>=4){var bb=bbEl();big.appendChild(bb);setTimeout(function(){bbGo(bb);},180);}
   big.appendChild(_htEl("b","",n+" of "+BL_N));
   big.appendChild(_htEl("span","",["Names help.","Tough five. Go again.","The numbers don't tell it all.","Better than a coin flip.","You can read a fight.","Perfect. No names needed."][n]));
+  if(_bl.vs!==null)big.appendChild(_htEl("span","bl-vs",n>_bl.vs?"Your friend got "+_bl.vs+". You win.":n===_bl.vs?"Your friend got "+_bl.vs+" too. Dead level.":"Your friend got "+_bl.vs+". They take this one."));
+  if(!_bl.free&&blRun(d)>1)big.appendChild(_htEl("span","","🔥 "+blRun(d)+" days in a row"));
   // The people you play with, on the same five: only those who picked most of them.
   var by={},ord=[];
   d.q.forEach(function(q){blNight(q).forEach(function(x){if(!by[x.name]){by[x.name]={n:x.name,me:x.me,hit:0,of:0};ord.push(by[x.name]);}by[x.name].of++;if(x.hit)by[x.name].hit++;});});
@@ -21061,10 +21170,11 @@ function _blEnd(box,d,el,btn){
     var nt=el("div","bl-night");nt.appendChild(_htEl("h3","","The same fights on the night, names and all"));
     ord.forEach(function(x){var r=_htEl("div");r.appendChild(_htEl("span","",x.me?"You, back then":x.n));r.appendChild(_htEl("b","",x.hit+" of "+x.of));nt.appendChild(r);});
   }
-  btn("nm-btn","Play another",blAgain);
-  btn("nm-btn nm-btn-ghost","Share my result",blShare);
-  var ev=currentEvent(Date.now());
-  if(SPORT==="ufc"&&ev&&!evConcluded(ev)&&ev.fights.some(function(f){return !_myPickKey(ev,f)&&!fightLocked(ev,f);}))btn("nm-btn nm-btn-ghost","Now call the real card",function(){blClose();goTab("picks");});
+  // Someone with nothing on the next card yet goes there first: that one counts.
+  var ev=currentEvent(Date.now()),real=SPORT==="ufc"&&ev&&!evConcluded(ev)&&ev.fights.some(function(f){return !_myPickKey(ev,f)&&!fightLocked(ev,f);}),first=real&&!ev.fights.some(function(f){return _myPickKey(ev,f);});
+  var ways=[["Play another",blAgain],[_bl.free&&!d.day?"Share my result":"Challenge a friend",blShare]];
+  if(real)ways.splice(first?0:2,0,["Now call the real card",function(){blClose();goTab("picks");}]);
+  ways.forEach(function(w,i){btn("nm-btn"+(i?" nm-btn-ghost":""),w[0],w[1]);});
   var ul=el("ul","bl-list");
   d.q.forEach(function(q,i){
     var ok=d.said[i]===q.w,li=_htEl("li",ok?"hit":""),w=_htEl("span","",q.w+" beat "+(q.w===q.a?q.b:q.a));
@@ -26347,6 +26457,11 @@ var _escClosers=[
   ["fcg-overlay",function(){closeFirstCardGuide();}],
   ["howto-overlay",function(){closeHowTo();}],
   ["landing",function(){closeLanding();}],
+  // Signing in opens over whatever asked for it, and its Terms over that.
+  ["termsBg",function(){closeTermsSheet();}],
+  ["acctBg",function(){closeAcct();}],
+  ["delBg",function(){closeDeleteConfirm();}],   // opens over the profile
+  ["nmBg",function(){closeNameModal();}],
   ["picksSheet",function(){closePicksSheet();}],
   // Report opens over the roast sheet, the challenge inbox and Ranks: before them.
   ["reportBg",function(){closeReport();}],
@@ -26365,16 +26480,12 @@ var _escClosers=[
   ["cmpBg",function(){closeCmp();}],
   ["shareBg",function(){closeShare();}],
   ["statsModal",function(){closeModal();}],
-  ["delBg",function(){closeDeleteConfirm();}],
-  ["acctBg",function(){closeAcct();}],
-  ["termsBg",function(){closeTermsSheet();}],
   ["notifBg",function(){closeNotifSheet();}],
   ["spoilerBg",function(){closeSpoiler();}],
   ["fantasyBg",function(){if(_fz.fighter){_fz.fighter=null;renderFantasy();}else closeFantasy();}],
   ["roomBg",function(){closeRoomSheet();}],
   ["mfBg",function(){mfClose();}],
   ["inviteBg",function(){closeInvite();}],
-  ["nmBg",function(){closeNameModal();}],
   ["install-overlay",function(){closeInstall();}],
   ["fnMode",function(){closeFN();}],
   ["spMode",function(){closeSportPick();}],
@@ -27746,6 +27857,7 @@ syncBlocks();
 _pickLink();      // #pick: Fight Lab sent them to a fight
 // Rooms read ?join= before the tap router below rewrites the URL.
 _invitesBoot();   // before the tap router below rewrites the URL, like ?join=
+_blBoot();        // ?blind: a friend's result, opened into the same five
 _tvBoot();        // ?tv=1: tonight's card in TV party mode
 _roomsBoot();
 (function(){

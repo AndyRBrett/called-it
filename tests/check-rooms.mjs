@@ -67,7 +67,7 @@ function makeCtx(opts = {}) {
     _authReady: Promise.resolve(),
     _authBearer: () => "Bearer " + ctx.__token,
     __token: opts.token || "tok-1",
-    _sessEmail: () => (ctx.__email || null),
+    _sessEmail: () => (ctx.__email || null), _guestOn: () => false, guestStrip: () => false,
     __email: opts.email || null,
     _refreshToken: (rt) => { calls.push({ refresh: rt }); return opts.refreshFails ? Promise.reject(new Error("auth 400")) : Promise.resolve({ access_token: "tok-2" }); },
     _adoptSession: (raw) => { ctx.__token = raw.access_token; },
@@ -669,7 +669,7 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
   const m14 = readFileSync(join(ROOT, "supabase/migrations/0014_delete_account.sql"), "utf8");
   check("deleting an account deletes the rooms it owns and its seats in others", /'rooms:owner_id'/.test(m14) && /'room_members:user_id'/.test(m14));
   check("the room sheet is a real overlay (Escape closes it, What's New waits for it)", /\["roomBg",function\(\)\{closeRoomSheet\(\);\}\]/.test(html));
-  check("a sign-in resumes a pending join", /function _postSignIn\(prevId,email\)\{\s*_roomsAfterSignIn\(\);/.test(html));
+  check("a sign-in resumes a pending join", /function _postSignIn\(prevId,email\)\{\s*guestEnd\(\);[^\n]*\s*_roomsAfterSignIn\(\);/.test(html));
   check("?join= is read before the tap router rewrites the URL", html.indexOf("_roomsBoot();\n(function(){\n  var params=new URLSearchParams") > 0);
 }
 
