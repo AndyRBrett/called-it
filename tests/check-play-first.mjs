@@ -93,6 +93,8 @@ try {
   await a.page.keyboard.press("Escape");
   check("Escape closes the sign-in box and leaves the card under it", await a.open() === "picksSheet");
   s = await a.page.evaluate(() => { closePicksSheet(); roomStripSync(); const b = document.getElementById("roomStrip"); return { strip: b.hidden ? "" : b.innerText, board: boardPrivateEl().textContent, bot: [...document.querySelectorAll("#roomStrip button")].length }; });
+  const gap = await a.page.evaluate(() => { const b = document.getElementById("roomStrip"), h = b.querySelector(".rst-nm"), r = document.createRange(); r.selectNodeContents(h); return Math.round(r.getBoundingClientRect().top - b.getBoundingClientRect().top); });
+  check("...with room above its title", gap >= 10 && gap <= 20, gap + "px");
   check("the home screen keeps one line about it", /2 picks on this phone/.test(s.strip) && /Save my picks/.test(s.strip) && s.bot === 1, s.strip);
   check("League still shows nobody", /private/i.test(s.board), s.board);
   s = await a.page.evaluate(() => { openFN(EVENTS[0]); fnDone(true); const t = document.getElementById("fnDoneBody").innerText + document.getElementById("fnDoneFoot").innerText; closeFN(); return t; });
