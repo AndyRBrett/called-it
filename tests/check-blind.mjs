@@ -6,11 +6,14 @@
 // in (the results tables name the winner first), not a number that moved with
 // the result. It also has to deal two phones the same five, keep a day's card
 // through a data update, leave out what spoiler-free mode is hiding, count
-// right, and name only people League already shows you.
-import { readFileSync, existsSync } from "node:fs";
+// right, and name only people League already shows you. It also remembers: a day
+// lost or counted twice, a friend's score a stranger can read or a blocked one
+// shown, or a guest's sent, would all be wrong (0054).
+import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import http from "node:http";
+import { PGlite } from "@electric-sql/pglite";
 import { launchChromium } from "./lib/browser.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -98,6 +101,46 @@ try {
   check("it asks no server of ours for anything", !asked.slice(sent).some((u) => /supabase/.test(u) && /blind|rpc/.test(u)), asked.slice(sent).join("\n"));
   await ctx.close();
 
+  // Day two and three on one phone: it remembers, and it's near the top.
+  const w = await phone({ ls: { ufc_blind: JSON.stringify({ day: 0, q: [], said: [] }) } });
+  const wk = await w.page.evaluate(() => {
+    const o = {}, D = _dqDay(Date.now()), five = (n) => { blOpen(); for (let i = 0; i < 5; i++) { const q = _bl.run.q[i]; blPick((q.w === q.a) === (i < n) ? 0 : 1); blNext(); } }, days = () => [...document.querySelectorAll(".bl-days div")].map((x) => x.innerText.trim().split("\n")[0] + ":" + x.className).join();
+    // Yesterday, finished before the log was kept: the card itself fills it in.
+    localStorage.setItem("ufc_blind", JSON.stringify({ day: D - 1, q: blCard(D - 1), said: blCard(D - 1).map((q, i) => i < 2 ? q.w : "x") }));
+    dqSync(); o.tile = document.querySelector(".dq-bl").innerText; o.log0 = JSON.stringify(blLog().map((x) => [x[0] - D, x[1]]));
+    five(4); o.days = days(); o.say = document.querySelector(".bl-week p").innerText; o.aria = document.querySelector(".bl-days").getAttribute("aria-label"); o.free = blAgain() || document.querySelectorAll(".bl-days").length;
+    five(1); o.log = JSON.stringify(blLog().map((x) => [x[0] - D, x[1]])); blClose();
+    const top = () => document.getElementById("dailyQ").previousElementSibling.id, was = daysOut; o.at = top(); window.daysOut = () => 3; dqSync(); document.getElementById("dailyQ")._sig = ""; dqSync(); o.near = top(); window.daysOut = was; dqSync(); o.back = top();
+    localStorage.setItem("ufc_blind_log", '[["<img>",9],[5,99],null,7]'); o.bad = blLog().filter((x) => x[0] !== D).length;
+    return o;
+  });
+  check("the next day it knows how yesterday went", /Beat your 2/.test(wk.tile) && wk.log0 === "[[-1,2]]", JSON.stringify(wk));
+  check("...and the end shows the week from your first day, today's marked and the rest to come", /^2: did,4:on top,(\w*:next,?){5}$/.test(wk.days) && /2 days in a row · 6 of 10 right so far · New five at midnight/.test(wk.say) && /Your week: \w+ 2 of 5, \w+ 4 of 5/.test(wk.aria), JSON.stringify(wk));
+  check("...counted once a day, and never from Play another", wk.log === "[[-1,2],[0,4]]" && wk.free === 0, wk.log);
+  check("between cards the day's games are right under the countdown; the last three days your room comes first", wk.at === "heroTop" && wk.near === "followStrip" && wk.back === "heroTop", JSON.stringify([wk.at, wk.near, wk.back]));
+  check("a broken log on the phone is ignored", wk.bad === 0, String(wk.bad));
+  // Friends, with an account and a room.
+  const fr = await w.page.evaluate(async (evil) => {
+    localStorage.clear(); _blf.rows = null; _blf.at = 0; const D = _dqDay(Date.now()), day = (n) => _mfDate(D - n), sent = []; let rows = [["r", 0, 4], ["r", 1, 3], ["o", 1, 5], ["z", 0, 5], ["e", 0, 1], ["me", 2, 3]].map(([u, n, h]) => ({ user_id: u, day: day(n), hits: h }));
+    const five = () => { blOpen(); for (let i = 0; i < 5; i++) { const q = _bl.run.q[i]; blPick(q.w === q.a ? (i < 3 ? 0 : 1) : (i < 3 ? 1 : 0)); blNext(); } }, wait = () => new Promise((r) => setTimeout(r, 30));
+    window._roomRpc = (f, a) => { sent.push([f, a]); return Promise.resolve(f === "save_blind" ? true : rows); };
+    five(); blClose(); await wait(); const guest = sent.length; localStorage.removeItem("ufc_blind"); localStorage.removeItem("ufc_blind_log");
+    window._sessEmail = () => "a@b.c"; USER_ID = "me"; userName = "🥊 Demo"; isBlocked = (id) => id === "z"; _wrRows = () => [["r", "🐺 Riley"], ["o", "🦂 Olly"], ["z", "🐍 Blocked"], ["e", "🐢 " + evil]].map(([user_id, nickname]) => ({ user_id, nickname, event_date: day(1) }));
+    _rooms = [{ id: "x", members: ["me"] }]; dqSync(); await wait(); const alone = sent.length;
+    _rooms = [{ id: "x", members: ["me", "r"] }]; dqSync(); await wait(); const tile = document.querySelector(".dq-bl").innerText; dqSync(); dqSync(); await wait(); const asked = sent.length - alone;
+    five(); await wait(); const board = [...document.querySelectorAll("#bl-friends li")].map((x) => x.innerText.replace(/\s+/g, " ")), days = [...document.querySelectorAll(".bl-days b")].map((x) => x.textContent).join("|");
+    blClose(); blOpen(); await wait(); blClose(); const saves = sent.filter((x) => x[0] === "save_blind");
+    _blf.at = 0; window._roomRpc = () => Promise.reject(new Error("Could not find the function public.circle_blind in the schema cache")); blAsk(); await wait(); const off = _blf.off; sent.length = 0; blAsk(); blSend();
+    return { guest, alone, asked, tile, board, days, saves: JSON.stringify(saves), day: day(0), img: document.querySelectorAll("#bl-friends img").length, off };
+  }, EVIL);
+  check("no account, or nobody in your room: nothing is sent or asked", fr.guest === 0 && fr.alone === 0, JSON.stringify(fr));
+  check("the tile says the friend to beat, and asks the server once", /Riley got 4/.test(fr.tile) && fr.asked === 1, JSON.stringify(fr));
+  check("your score goes up once: the day and how many, nothing else", fr.saves === JSON.stringify([["save_blind", { p_day: fr.day, p_hits: 3 }]]), fr.saves);
+  check("friends on the same five: best today first, the week beside it, nobody you blocked, a name is text", /^Riley 4 of 5 7 of 10 this week$/.test(fr.board[0]) && /^You 3 of 5 6 of 10 this week$/.test(fr.board[1]) && /^Olly Not yet 5 of 5/.test(fr.board[3]) && fr.board.length === 4 && !/Blocked/.test(fr.board.join()) && fr.img === 0, JSON.stringify(fr.board));
+  check("...and a day played on another phone is in your week", /^3\|–\|3\|/.test(fr.days), fr.days);
+  check("before 0054 is applied it asks once and leaves it", fr.off === true);
+  await w.ctx.close();
+
   // Another phone, the same five; and "Play another" leaves the day's score be.
   const b = await phone({ w: 320 });
   check("another phone gets the same five", JSON.stringify(await card(b.page)) === JSON.stringify(q));
@@ -127,5 +170,43 @@ try {
   check("no script errors", !errors.length, errors.join("\n"));
 } catch (e) { check("the run finished", false, e.stack || e.message); }
 await browser.close(); server.close();
+
+// --------------------------------------------------------------- the database
+{
+  const DIR = join(ROOT, "supabase", "migrations"), files = readdirSync(DIR).filter((f) => /^\d{4}_.+\.sql$/.test(f)).sort(), db = new PGlite();
+  await db.exec(`
+    create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+    create schema auth;
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+    create table auth.users (id uuid primary key, email text);
+    create table auth.identities (id bigserial primary key, user_id uuid not null references auth.users(id) on delete cascade);
+    grant usage on schema auth to anon, authenticated, service_role; grant execute on function auth.uid(), auth.jwt() to anon, authenticated, service_role;`);
+  for (const f of files) await db.exec(readFileSync(join(DIR, f), "utf8"));
+  for (const n of ["0054", "0014"]) await db.exec(readFileSync(join(DIR, files.find((f) => f.startsWith(n))), "utf8"));   // twice, and 0014 again after it
+  const id = (n) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`, U = [1, 2, 3].map(id), OUT = id(9), R = "aaaaaaaa-0000-4000-8000-000000000001";
+  const as = (role, uid, sql, args = [], anonymous = false) => db.transaction(async (tx) => {
+    await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)`, [uid || "", uid ? JSON.stringify({ sub: uid, is_anonymous: anonymous }) : ""]);
+    await tx.exec(`set local role ${role}`); return (await tx.query(sql, args)).rows;
+  });
+  const refused = (p, re = /./) => p.then(() => false, (e) => re.test(e.message));
+  for (const u of [...U, OUT]) await db.query("insert into auth.users (id, email) values ($1, 'p@x.test')", [u]);
+  await db.query("insert into rooms (id, name, code, owner_id) values ($1, 'Crew', 'AAAAAA', $2)", [R, U[0]]);
+  for (const u of U) await db.query("insert into room_members (room_id, user_id) values ($1, $2)", [R, u]);
+  const iso = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), today = iso(0);
+  const save = (u, d, h, anon) => as("authenticated", u, "select save_blind($1, $2)", [d, h], anon), read = (u, d = today) => as("authenticated", u, "select * from circle_blind($1)", [d]);
+  await save(U[0], today, 2); await save(U[0], today, 5); await save(U[1], iso(-1), 0);
+  check("the first score of the day stands", (await read(U[0])).find((x) => x.user_id === U[0]).hits === 2);
+  check("roommates read each other's, a stranger reads nobody's", (await read(U[1])).length === 2 && (await read(OUT)).length === 0);
+  check("only today's, only 0 to 5, only an email account", await refused(save(U[2], iso(-3), 2), /not today/) && await refused(save(U[2], iso(5), 2), /not today/) && await refused(save(U[2], null, 2), /not today/) && await refused(save(U[2], today, 6), /no such score/) && await refused(save(U[2], today, null), /no such score/) && await refused(save(U[2], today, 1, true), /link an email/) && await refused(as("authenticated", null, "select save_blind($1, 1)", [today]), /not signed in/));
+  await db.query("insert into blind_scores values ($1, $2, 1), ($1, $3, 1)", [U[2], iso(-60), iso(-9)]); await save(U[2], today, 4);
+  check("scores older than 40 days go, and the board reads one week", (await db.query("select day from blind_scores where user_id = $1", [U[2]])).rows.length === 2 && !(await read(U[0])).some((x) => x.day < iso(-6)) && (await read(U[0], "x' or 1=1")).length === 0);
+  check("the table itself is closed, and so is everything to the public key", await refused(as("authenticated", U[0], "select * from blind_scores")) && await refused(as("authenticated", U[0], "insert into blind_scores (user_id, day, hits) values ($1, $2, 5)", [U[0], today])) && await refused(as("anon", null, "select * from circle_blind($1)", [today])) && await refused(as("anon", null, "select save_blind($1, 1)", [today])));
+  const out = await as("authenticated", U[2], "select delete_my_account()");
+  check("deleting your account takes them with it, and nobody deleted can write one", (await db.query("select 1 from blind_scores where user_id = $1", [U[2]])).rows.length === 0 && /blind_scores/.test(JSON.stringify(out)) && await refused(save(U[2], today, 1)));
+  await db.query("delete from auth.users where id = $1", [U[1]]);
+  check("...nor does removing the login by hand leave any", (await db.query("select 1 from blind_scores where user_id = $1", [U[1]])).rows.length === 0);
+  await db.close();
+}
 console.log(failures ? `check-blind: ${failures} failed.` : "check-blind: all checks passed.");
 process.exit(failures ? 1 : 0);

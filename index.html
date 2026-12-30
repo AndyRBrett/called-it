@@ -722,6 +722,7 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .mf-board{list-style:none;margin:14px 0 0;padding:0}.mf-board li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--border);font-size:13px}
 .mf-who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mf-wk{color:var(--muted);min-width:92px;text-align:right}.mf-board .me .mf-who{color:var(--red)}
 .gt-list{list-style:none;margin:0 0 14px;padding:0;max-height:42vh;overflow-y:auto}.gt-list li{padding:9px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}.gt-list b,.gt-list span{display:block}.gt-list span{color:var(--muted)}
+.dq-done{margin:10px 0 0;font-size:13px;color:var(--muted2);text-align:center}
 .dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .bot-strip{margin:0 var(--gut) var(--sec)}
 .bot-strip[hidden]{display:none}
@@ -864,6 +865,13 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .bl-foot{position:sticky;bottom:0;margin-top:auto;padding-top:8px;background:var(--card)}
 .bl-say b{display:block;font:700 26px/1.1 var(--font-display);text-transform:uppercase;color:var(--text)}.bl-say.hit b{color:var(--green)}
 .bl-big{text-align:center}.bl-big b{display:block;font:700 44px/1 var(--font-display);text-transform:uppercase}.bl-big span{display:block;margin-top:6px;font-size:14px;color:var(--muted2)}
+.bl-week p{margin:8px 0 0;font-size:13px;color:var(--muted2);text-align:center}
+.bl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:360px;margin:0 auto}
+.bl-days div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.bl-days small{font-size:12px;color:var(--muted)}
+.bl-days b{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:1px solid var(--border2);border-radius:10px;font:700 18px/1 var(--font-display);color:var(--muted)}
+.bl-days .did b{background:var(--card2);color:var(--text)}.bl-days .top b{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
+.bl-days .on b{outline:2px solid var(--text);outline-offset:-2px}.bl-days .on small{color:var(--text);font-weight:600}.bl-days .next b{border-style:dashed}
+.bl-board{margin:0}
 .bl-big .bb{margin:0 auto 10px;width:120px;height:104px}
 .bl-list{list-style:none;margin:0;padding:0}.bl-list li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.35}
 .bl-list li>b{flex:0 0 16px;color:var(--loss)}.bl-list li.hit>b{color:var(--green)}.bl-list small{display:block;font-size:12px;color:var(--muted)}
@@ -4091,7 +4099,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <div class="season-tag" aria-hidden="true"><div class="se-band"></div><span class="season-tag-row"></span></div>
 <div class="usa-tag" aria-hidden="true"><div class="us-flag"></div><span class="usa-tag-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3L2 9.2h7.6z"/></svg><span>Land of the free &middot; Home of the <b>brave</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2h7.6l-6.1 4.5 2.3 7.3-6.2-4.5-6.2 4.5 2.3-7.3L2 9.2h7.6z"/></svg></span></div>
 <div class="sport-bar" id="sportBar" role="tablist" aria-label="Sport" hidden></div>
-<section class="hero">
+<section class="hero" id="heroTop">
   <h1 class="sr-only">Upcoming Fight Cards</h1>
   <button class="cd-first" id="cdOther" type="button" hidden></button>
   <div class="cd-wrap" id="cd-wrap" style="display:none">
@@ -6281,6 +6289,7 @@ function fetchCommunityPicks(){
     // column pickPts reads (method, confidence = 🔒 lock, bonus_pick = FOTN).
     // Without `confidence` the recap dropped every lock the board counted.
     _commRows=rows;if(typeof frFresh==="function")frFresh();
+    if(typeof _blf!=="undefined"&&_blf.rows)dqSync();   // a friend's score can say whose it is now
     roomStripSync();
     // The signal is back: a League that couldn't load, or is on an old copy, catches up.
     if(typeof _lbPanelOpen==="function"&&_lbPanelOpen()&&document.querySelector("#lbNote button,#lbBody .lb-retry"))loadLeaderboard();
@@ -12579,6 +12588,8 @@ var WHATS_NEW=[
     desc:"Share your result and the link opens the same five fights for them, with your score to beat. No account needed to play."}
   ,{id:"2026-12-31-zzzz-f-pick-first",emoji:"📱",title:"Friends can pick before signing in",
     desc:"Someone new can call the whole UFC card right away. Their picks stay on their phone, and count once they sign in."}
+  ,{id:"2026-12-31-zzzz-g-blind-week",emoji:"📅",title:"Blind Card keeps your week",
+    desc:"See how each day went, and how your friends did on the same five. New ones every midnight, right under the countdown."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -16978,6 +16989,7 @@ function roomStripSay(people,total){
   return t+(me&&!me.n?". You're not in yet.":".");
 }
 function roomStripSync(){
+  if(typeof blAsk==="function")blAsk();   // the rooms are in: how friends did on today's Blind Card
   if(typeof bbStripSync==="function")bbStripSync();if(typeof followStripSync==="function")followStripSync();
   var box=document.getElementById("roomStrip");if(!box)return;
   if(guestStrip(box))return;
@@ -20711,6 +20723,11 @@ function dqSync(){
   var off=!ev||(SPORT!=="ufc"&&!_sportFeed)||evConcluded(ev)||ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})||document.body.classList.contains("sport-other");
   var q=off?null:said?d.q:dqQuestion(ev,day),mf=off?null:mfToday(now),bl=off?null:blToday(now);
   if(!q&&!mf&&!bl){box.hidden=true;box._sig="";return;}
+  // Between cards the day's games are what's new, so they sit right under the
+  // countdown; from three days out your room and your picks come first again.
+  var at=document.getElementById(daysOut(ev.date)>3?"heroTop":"followStrip");
+  if(at&&box.previousElementSibling!==at)at.after(box);
+  if(bl){blSend();blAsk();}
   var mfDid=mf&&mfDone(mf)?mfSay(mfScore(mf)):mf&&mf.tries.length?"Clue "+(mf.tries.length+1)+" of "+MF_CLUES:mf?"Name today's":"";
   var f=said?ev.fights.filter(function(x){return q.date===ev.date&&nmBout(x,q.f1,q.f2);})[0]:null,todo=!!f&&!_myPickKey(ev,f);
   var cup=_cupSaid(),blDid=bl?blSay(bl):"",sig=JSON.stringify([q,said,todo,mfDid,cup,blDid]);
@@ -20723,6 +20740,7 @@ function dqSync(){
   if(mf)tile("button","🕵️","Mystery",mfDid,mfOpen);
   if(bl)tile("button","🙈","Blind Card",blDid,function(){blOpen();}).classList.add("dq-bl");
   tile("a","🏆","Tournament",cup===null?"Today's bracket":cup+" of 7 today").href="lab.html#tournament";
+  if((!q||said)&&(!mf||mfDone(mf))&&(!bl||blOver(bl))&&cup!==null)box.appendChild(_htEl("p","dq-done","All done today. New ones at midnight."));
 }
 function _dqDraw(box,q,said,d,day,ev,todo){
   var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
@@ -21071,13 +21089,15 @@ function _guestStripWait(box){
 // 🙈 Blind Card: five real fights off past cards with the names hidden. Call
 // each one on the numbers alone, then see who it was and who in your room had it
 // right on the night. Everyone gets the same five a day (the date picks them),
-// and Play another deals five more. It lives on this phone, scores nothing and
-// asks the server nothing.
+// and Play another deals five more. No points. The fights and calls stay on this
+// phone, with how each day went (BL_LOG). An account's first score for the day
+// goes to 0054's save_blind, the number right and nothing else, and only people
+// you share a room with see it (circle_blind).
 //
 // Results come from RESULTS_ARCHIVE, which spoiler-free mode has already taken
 // its hidden cards out of. The results tables name the winner first, so the
 // sides are dealt by a hash, never in the order they came.
-var BL_KEY="ufc_blind",BL_N=5,BL_LAP=40,BL_REST_DAYS=14;
+var BL_KEY="ufc_blind",BL_LOG="ufc_blind_log",BL_POLL_MS=300000,BL_N=5,BL_LAP=40,BL_REST_DAYS=14;
 var _bl={run:null,free:false,said:false,vs:null,prev:null};
 function _blLoad(){var d=null;try{d=JSON.parse(localStorage.getItem(BL_KEY)||"null");}catch(e){}return d&&typeof d==="object"&&Array.isArray(d.q)&&d.q.length===BL_N&&Array.isArray(d.said)?d:null;}
 function _blKeep(d){try{localStorage.setItem(BL_KEY,JSON.stringify(d));}catch(e){}}
@@ -21129,7 +21149,60 @@ function blToday(now){
 function blRun(d){return (d.run>0?Math.floor(d.run):0)+(blOver(d)?1:0);}
 function blOver(d){return d.said.length>=BL_N;}
 function blHits(d){return d.said.filter(function(n,i){return n===d.q[i].w;}).length;}
-function blSay(d){return blOver(d)?blHits(d)+" of "+BL_N+" today":d.said.length?"Fight "+(d.said.length+1)+" of "+BL_N:blRun(d)>1?"🔥 "+blRun(d)+" days":"5 real fights";}
+// Where you are with today's, for its tile: a friend's score to beat, or how
+// you did yesterday, says more than what the game is.
+function blSay(d){
+  if(blOver(d))return blHits(d)+" of "+BL_N+" today";
+  if(d.said.length)return "Fight "+(d.said.length+1)+" of "+BL_N;
+  var f=blFriends(d.day).filter(function(p){return !p.me&&p.today!==null;})[0],was=blLog().filter(function(x){return x[0]===d.day-1;})[0];
+  return f?(f.name.length>9?"A friend":f.name)+" got "+f.today:blRun(d)>1?"🔥 "+blRun(d)+" days":was?(was[1]<BL_N?"Beat your ":"Match your ")+was[1]:"5 real fights";
+}
+// How each day went on this phone, oldest first: [day, right]. A card finished
+// before this was kept, or on the day it changed, is added from the card itself.
+function blLog(){
+  var a=null,d=_blLoad();try{a=JSON.parse(localStorage.getItem(BL_LOG)||"null");}catch(e){}
+  a=(Array.isArray(a)?a:[]).filter(function(x){return Array.isArray(x)&&x[0]>0&&x[1]>=0&&x[1]<=BL_N;});
+  if(d&&d.day>0&&blOver(d)&&!a.some(function(x){return x[0]===d.day;})){
+    a.push([d.day,blHits(d)]);a.sort(function(x,y){return x[0]-y[0];});a=a.slice(-366);
+    try{localStorage.setItem(BL_LOG,JSON.stringify(a));}catch(e){}
+  }
+  return a;
+}
+// Friends' scores for the week, the way the mystery fighter's go up (mfSend).
+var _blf={rows:null,day:0,at:0,busy:false,sending:false,off:false};
+function _blfErr(e){_blf.busy=_blf.sending=false;if(/save_blind|circle_blind|does not exist|schema cache/i.test((e&&e.message)||""))_blf.off=true;}
+function blSend(){
+  var d=_blLoad();
+  if(!d||d.sent||!blOver(d)||d.day!==_dqDay(Date.now())||!_sessEmail()||_blf.off||_blf.sending)return;
+  _blf.sending=true;
+  _roomRpc("save_blind",{p_day:_mfDate(d.day),p_hits:blHits(d)}).then(function(){
+    var x=_blLoad();if(x&&x.day===d.day){x.sent=true;_blKeep(x);}
+    _blf.sending=false;_blf.at=0;blAsk();
+  }).catch(_blfErr);
+}
+function blAsk(){
+  var day=_dqDay(Date.now());
+  if(!_sessEmail()||_blf.off||_blf.busy||!_rooms.some(function(r){return r.members.length>1;})||(_blf.day===day&&Date.now()-_blf.at<BL_POLL_MS))return;
+  _blf.busy=true;_blf.day=day;_blf.at=Date.now();
+  _roomRpc("circle_blind",{p_day:_mfDate(day)}).then(function(a){
+    _blf.busy=false;if(_blf.day!==day)return;
+    _blf.rows=Array.isArray(a)?a:[];dqSync();
+    if(_bl.run&&!_bl.free)_blBoard(document.getElementById("bl-friends"),_bl.run);
+  }).catch(_blfErr);
+}
+// One line per person who has played this week, best today first, then who hasn't yet.
+function blFriends(day){
+  var by=Object.create(null),today=_mfDate(day),names=mmNames(_wrRows()||[]),d=_blLoad(),rows=_blf.day===day&&_blf.rows||[];
+  // This phone's score stands in until the account has one: the first sent counts.
+  if(d&&d.day===day&&blOver(d)&&!rows.some(function(r){return r.user_id===USER_ID&&r.day===today;}))rows=rows.concat({user_id:USER_ID,day:today,hits:blHits(d)});
+  rows.forEach(function(r){
+    if(r.user_id!==USER_ID&&isBlocked(r.user_id))return;
+    var p=by[r.user_id]||(by[r.user_id]={id:r.user_id,today:null,hit:0,of:0});
+    p.hit+=r.hits;p.of+=BL_N;if(r.day===today)p.today=r.hits;
+  });
+  return Object.keys(by).map(function(k){var p=by[k];p.me=k===USER_ID;p.name=p.me?"You":splitNick(names[k]||"").name||"A friend";return p;})
+    .sort(function(a,b){return (b.today===null?-1:b.today)-(a.today===null?-1:a.today)||b.hit-a.hit||(a.name<b.name?-1:1);});
+}
 // A shared result opens the same five: ?blind=<day>-<right>-<check>. It says how
 // the friend did and nothing about who they are. The check is the five
 // themselves, so a phone that would deal others never claims they're the same.
@@ -21183,7 +21256,7 @@ function blPick(side){
   var d=_bl.run;if(!d||blOver(d)||_bl.said)return;
   var q=d.q[d.said.length],hit=(side?q.b:q.a)===q.w;
   d.said.push(side?q.b:q.a);_bl.said=true;
-  if(!_bl.free)_blKeep(d);
+  if(!_bl.free){_blKeep(d);if(blOver(d)){blLog();blSend();}}
   if(navigator.vibrate)try{navigator.vibrate(hit?[12,60,12]:12);}catch(e){}
   blRender();dqSync();
 }
@@ -21200,6 +21273,7 @@ function blOpen(from){
   var ov=document.getElementById("bl-overlay");
   if(!ov.classList.contains("open")){_bl.prev=document.activeElement;ov.classList.add("open");lockScroll();}
   blRender();try{document.getElementById("bl-heading").focus({preventScroll:true});}catch(e){}
+  blSend();blAsk();
 }
 function blClose(){
   var ov=document.getElementById("bl-overlay");if(!ov.classList.contains("open"))return;
@@ -21258,7 +21332,7 @@ function _blEnd(box,d,el,btn){
   big.appendChild(_htEl("b","",n+" of "+BL_N));
   big.appendChild(_htEl("span","",["Names help.","Tough five. Go again.","The numbers don't tell it all.","Better than a coin flip.","You can read a fight.","Perfect. No names needed."][n]));
   if(_bl.vs!==null)big.appendChild(_htEl("span","bl-vs",n>_bl.vs?"Your friend got "+_bl.vs+". You win.":n===_bl.vs?"Your friend got "+_bl.vs+" too. Dead level.":"Your friend got "+_bl.vs+". They take this one."));
-  if(!_bl.free&&blRun(d)>1)big.appendChild(_htEl("span","","🔥 "+blRun(d)+" days in a row"));
+  if(!_bl.free){_blWeek(el,d);var fr=el("ul","mf-board bl-board");fr.id="bl-friends";_blBoard(fr,d);}
   // The people you play with, on the same five: only those who picked most of them.
   var by={},ord=[];
   d.q.forEach(function(q){blNight(q).forEach(function(x){if(!by[x.name]){by[x.name]={n:x.name,me:x.me,hit:0,of:0};ord.push(by[x.name]);}by[x.name].of++;if(x.hit)by[x.name].hit++;});});
@@ -21269,7 +21343,7 @@ function _blEnd(box,d,el,btn){
   }
   // Someone with nothing on the next card yet goes there first: that one counts.
   var ev=currentEvent(Date.now()),real=SPORT==="ufc"&&ev&&!evConcluded(ev)&&ev.fights.some(function(f){return !_myPickKey(ev,f)&&!fightLocked(ev,f);}),first=real&&!ev.fights.some(function(f){return _myPickKey(ev,f);});
-  var ways=[["Play another",blAgain],[_bl.free&&!d.day?"Share my result":"Challenge a friend",blShare]];
+  var ways=[["Play another",blAgain],[_bl.free&&!d.day?"Share my result":_bl.vs!==null?"Send yours back":"Challenge a friend",blShare]];
   if(real)ways.splice(first?0:2,0,["Now call the real card",function(){blClose();goTab("picks");}]);
   ways.forEach(function(w,i){btn("nm-btn"+(i?" nm-btn-ghost":""),w[0],w[1]);});
   var ul=el("ul","bl-list");
@@ -21277,7 +21351,37 @@ function _blEnd(box,d,el,btn){
     var ok=d.said[i]===q.w,li=_htEl("li",ok?"hit":""),w=_htEl("span","",q.w+" beat "+(q.w===q.a?q.b:q.a));
     li.appendChild(_htEl("b","",ok?"✓":"✗"));w.appendChild(_htEl("small","",blHow(q.m).replace(/^by /,"By ")+" · "+new Date(q.d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"})));li.appendChild(w);ul.appendChild(li);
   });
-  if(!_bl.free)el("p","bl-how","Everyone gets the same five. New ones at midnight.");
+}
+// The week so far: one box a day, today's outlined and the next one waiting. A
+// newcomer's starts on their first day, so the empty ones are still to come.
+function _blWeek(el,d){
+  // An account's other phones count too, as far as the week the server holds.
+  var log=blLog(),by={};
+  (_blf.day===d.day&&_blf.rows||[]).forEach(function(r){
+    var n=Math.round(Date.parse(r.day)/DAY_MS);
+    if(r.user_id===USER_ID&&n<d.day&&!log.some(function(x){return x[0]===n;}))log.push([n,r.hits]);
+  });
+  log.sort(function(a,b){return a[0]-b[0];});
+  var first=Math.max(d.day-6,Math.min(d.day,log.length?log[0][0]:d.day)),w=el("div","bl-week"),hit=0;
+  log.forEach(function(x){by[x[0]]=x[1];hit+=x[1];});
+  var row=_htEl("div","bl-days");row.setAttribute("role","img");w.appendChild(row);
+  for(var i=0,said=[];i<7;i++){
+    var day=first+i,n=by[day],nm=new Date(day*DAY_MS).toLocaleDateString(undefined,{weekday:"short",timeZone:"UTC"});
+    var c=_htEl("div",(day===d.day?"on":day>d.day?"next":"")+(n>=4?" top":n!==undefined?" did":""));
+    c.appendChild(_htEl("b","",n===undefined?day<d.day?"–":"":String(n)));c.appendChild(_htEl("small","",nm));row.appendChild(c);
+    if(n!==undefined)said.push(nm+" "+n+" of "+BL_N);
+  }
+  row.setAttribute("aria-label","Your week: "+said.join(", "));
+  w.appendChild(_htEl("p","",(blRun(d)>1?"🔥 "+blRun(d)+" days in a row · ":"")+(log.length>1?hit+" of "+log.length*BL_N+" right so far · ":"")+"New five at midnight"));
+}
+function _blBoard(ul,d){
+  if(!ul)return;
+  var list=blFriends(d.day);ul.textContent="";ul.hidden=!list.some(function(p){return !p.me;});if(ul.hidden)return;
+  list.forEach(function(p){
+    var li=_htEl("li",p.me?"me":"");li.appendChild(_htEl("span","mf-who",p.name));
+    li.appendChild(_htEl("span","mf-td",p.today===null?"Not yet":p.today+" of "+BL_N));
+    li.appendChild(_htEl("span","mf-wk",p.hit+" of "+p.of+" this week"));ul.appendChild(li);
+  });
 }
 // blind:end
 // bold-calls:start
