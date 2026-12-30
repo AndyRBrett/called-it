@@ -1,10 +1,9 @@
-// check:guest: trying a room before signing in (`// guest:start … :end`, 0042).
+// check:guest: trying a room before signing in (`// try-room:start … :end`, 0042).
 //
 // Someone with an invite link can call a card with no account. The ways that
 // could go wrong: a guest's pick reaching the server, the link giving away who
 // is in the room or what they picked, a short code being guessable through it,
-// picks lost at sign-in or counted when they came too late, or the rule that
-// picks need an email loosening for everybody else.
+// or the room lost at sign-in. Picking without an account is check:play-first.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +15,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let failures = 0;
 const check = (name, cond, extra = "") => cond ? console.log("  ✓ " + name) : (failures++, console.error("  ✗ " + name + (extra ? "\n      " + extra : "")));
 const html = readFileSync(join(ROOT, "index.html"), "utf8");
-const blk = html.slice(html.indexOf("// guest:start"), html.indexOf("// guest:end"));
+const blk = html.slice(html.indexOf("// try-room:start"), html.indexOf("// try-room:end"));
 check("a room's name goes in as text (no innerHTML)", blk.length > 1000 && !/innerHTML/.test(blk));
 
 // ------------------------------------------------------------- the database
@@ -93,22 +92,22 @@ try {
     window.__idx = (i) => FIGHTS.findIndex((x) => x.fight === EVENTS[0].fights[i]);
   });
   await setup();
-  let s = await page.evaluate(() => { pick(__idx(0), 0); const o = __open(); __clear(); return { o, n: Object.keys(preds).length }; });
-  check("without an invite, a pick still asks for an email first", s.o.includes("acctBg") && s.n === 0, JSON.stringify(s));
-  s = await page.evaluate(async () => { localStorage.setItem("ufc_room_join", "ABCDEFGHJK"); await guestOffer("ABCDEFGHJK"); return { o: __open(), t: document.getElementById("guestTitle").textContent, b: document.getElementById("guestBody").textContent, asked: __peek }; });
-  check("an invite link opens a welcome: the room, how many are in it, and the next card", s.o.join() === "guestBg" && s.t === "Join Garage <b>Crew</b>" && /4 friends/.test(s.b) && /Card One/.test(s.b), JSON.stringify(s));
+  let s = await page.evaluate(() => [_tryOn(), guestCta()]);
+  check("without an invite, a guest is trying no room", s[0] === false && s[1] === "Save my picks", JSON.stringify(s));
+  s = await page.evaluate(async () => { localStorage.setItem("ufc_room_join", "ABCDEFGHJK"); await tryOffer("ABCDEFGHJK"); return { o: __open(), t: document.getElementById("tryTitle").textContent, b: document.getElementById("tryBody").textContent, asked: __peek }; });
+  check("an invite link opens a welcome: the room, how many are in it, and the next card", s.o.join() === "tryBg" && s.t === "Join Garage <b>Crew</b>" && /4 friends/.test(s.b) && /Card One/.test(s.b), JSON.stringify(s));
   check("...saying where the picks stay, that it's for points, and the age", /stay on this phone until you sign in/.test(s.b) && /points only/.test(s.b) && /18 and up/.test(s.b));
-  s = await page.evaluate(() => { closeGuest(); return { g: _guestOn(), j: localStorage.getItem("ufc_room_join") }; });
+  s = await page.evaluate(() => { closeTry(); return { g: _tryOn(), j: localStorage.getItem("ufc_room_join") }; });
   check("closing it leaves nothing on and doesn't come back by itself", !s.g && s.j === null);
   s = await page.evaluate(async () => {
-    __peek = []; await guestOffer("ABC123"); const t = document.getElementById("guestTitle").textContent, asked = __peek.length; closeGuest();
-    await guestOffer("ABCDEFGHJK"); document.querySelector("#guestBody .nm-btn").click();
+    __peek = []; await tryOffer("ABC123"); const t = document.getElementById("tryTitle").textContent, asked = __peek.length; closeTry();
+    await tryOffer("ABCDEFGHJK"); document.querySelector("#tryBody .nm-btn").click();
     const o = __open(); pick(__idx(0), 0); pick(__idx(1), 1); setPickMethod(EVENTS[0], EVENTS[0].fights[0], "Sub"); toggleLock(EVENTS[0], EVENTS[0].fights[0]);
     return { t, asked, o, open: __open(), picks: Object.values(preds), m: Object.values(preds_method), l: Object.values(preds_conf), kept: Object.keys(JSON.parse(localStorage.getItem("ufc_guest")).mine).length };
   });
   check("an old short code gets the welcome without a name, and asks nothing", s.t === "You've been invited" && s.asked === 0);
-  check("Make my picks opens the card, and picks, methods and locks all work with no sign-in", s.o.join() === "fnMode" && s.open.join() === "fnMode" && s.picks.join() === "Rosa Vega,Eve Park" && s.m.join() === "Sub" && s.l.join() === "1" && s.kept === 2, JSON.stringify(s));
-  s = await page.evaluate(() => { fnDone(true); const t = ["fnDoneBody", "fnDoneFoot"].map((i) => document.getElementById(i).textContent).join(" "); closeFN(); roomStripSync(); const b = document.getElementById("roomStrip"); return { t, strip: b.hidden ? "" : b.textContent, bot: document.getElementById("botStrip").hidden }; });
+  check("Make my picks opens the card, and picks, methods and locks all work with no sign-in", s.o.join() === "picksSheet" && s.open.join() === "picksSheet" && s.picks.join() === "Rosa Vega,Eve Park" && s.m.join() === "Sub" && s.l.join() === "1" && s.kept === 2, JSON.stringify(s));
+  s = await page.evaluate(() => { closePicksSheet(); openFN(EVENTS[0]); fnDone(true); const t = ["fnDoneBody", "fnDoneFoot"].map((i) => document.getElementById(i).textContent).join(" "); closeFN(); roomStripSync(); const b = document.getElementById("roomStrip"); return { t, strip: b.hidden ? "" : b.textContent, bot: document.getElementById("botStrip").hidden }; });
   check("…with one strip on the home screen: FightBot steps aside for the room", s.bot === true);
   check("the end of the card says it's only on this phone, and how to put it on the board", /On this phone only so far/.test(s.t) && /Join Garage <b>Crew<\/b>/.test(s.t), s.t);
   check("so does the home screen", /2 of 2 picked, on this phone only/.test(s.strip), s.strip);
@@ -123,25 +122,25 @@ try {
   });
   check("the strip's Join button fills its row, and before a first pick the countdown's own button is the only one", Math.abs(bare.some) <= 1 && bare.none === "none", JSON.stringify(bare));
   check("League says how to open the room's board, and shows no one", /board opens when you sign in/.test(s) && /Join Garage/.test(s), s);
-  s = await page.evaluate(() => { guestSignIn(); return { o: __open(), t: document.getElementById("acctTitle").textContent, d: document.getElementById("acctDesc").textContent, tick: document.getElementById("acctAgree").checked }; });
+  s = await page.evaluate(() => { trySignIn(); return { o: __open(), t: document.getElementById("acctTitle").textContent, d: document.getElementById("acctDesc").textContent, tick: document.getElementById("acctAgree").checked }; });
   check("joining goes through the usual sign-in, Terms tick and all", s.o.includes("acctBg") && s.t === "Join Garage <b>Crew</b>" && /picks go with you/.test(s.d) && s.tick === false, JSON.stringify(s));
   s = await page.evaluate(async () => {
-    closeAcct(); const asGuest = JSON.stringify(_guest), was = preds; const g = localStorage.getItem("ufc_guest");
+    closeAcct(); const asGuest = JSON.stringify([_guest, _try]), was = preds; const g = ["ufc_guest", "ufc_try_room"].map((k) => localStorage.getItem(k));
     window._roomApi = () => Promise.resolve([{ name: "Second Crew", players: 2 }]);
-    await guestOffer("BBBBBBBBBB"); document.querySelector("#guestBody .ht-alt").click();
+    await tryOffer("BBBBBBBBBB"); document.querySelector("#tryBody .ht-alt").click();
     const t = document.getElementById("acctTitle").textContent; guestEnd(); const joins = localStorage.getItem("ufc_room_join");
-    closeAcct(); _guest = JSON.parse(asGuest); localStorage.setItem("ufc_guest", g); preds = was; localStorage.removeItem("ufc_room_join"); window._pp = null;
+    closeAcct(); [_guest, _try] = JSON.parse(asGuest); localStorage.setItem("ufc_guest", g[0]); localStorage.setItem("ufc_try_room", g[1]); preds = was; localStorage.removeItem("ufc_room_join"); window._pp = null;
     return { t, joins };
   });
   check("signing in from another room's invite joins that room, not the one being tried", s.t === "Join Second Crew" && s.joins === "BBBBBBBBBB", JSON.stringify(s));
   s = await page.evaluate(() => {
     closeAcct(); window._pp = null; EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post";
-    const order = []; window._sessEmail = () => "a@b.c"; window._roomsAfterSignIn = () => order.push("join " + localStorage.getItem("ufc_room_join") + " guest=" + _guestOn()); window.syncAllPicks = () => order.push("send " + Object.values(preds).join()); window.checkName = (cb) => { order.push("name"); userName = "🥊 New"; cb(); };
+    const order = []; window._sessEmail = () => "a@b.c"; window._roomsAfterSignIn = () => order.push("join " + localStorage.getItem("ufc_room_join") + " trying=" + _tryOn()); window.syncAllPicks = () => order.push("send " + Object.values(preds).join()); window.checkName = (cb) => { order.push("name"); userName = "🥊 New"; cb(); };
     window._restoreMyPicks = window._prefsLoad = window._recordTerms = window._notifOffLoad = window.fetchCommunityPicks = window._claimInvite = () => {};
     _postSignIn("anon-1", "a@b.c");
-    return new Promise((r) => setTimeout(() => r({ order, left: localStorage.getItem("ufc_guest"), picks: Object.values(preds) }), 300));
+    return new Promise((r) => setTimeout(() => r({ order, left: localStorage.getItem("ufc_guest") || localStorage.getItem("ufc_try_room"), picks: Object.values(preds) }), 300));
   });
-  check("signing in joins that room, asks a new player's name, then sends the picks", s.order[0] === "join ABCDEFGHJK guest=false" && s.order.includes("name") && s.order.some((x) => x === "send Rosa Vega") && s.left === null, JSON.stringify(s));
+  check("signing in joins that room, asks a new player's name, then sends the picks", s.order[0] === "join ABCDEFGHJK trying=false" && s.order.includes("name") && s.order.some((x) => x === "send Rosa Vega") && s.left === null, JSON.stringify(s));
   check("...without the pick whose fight was already over", s.picks.join() === "Rosa Vega", JSON.stringify(s.picks));
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } catch (e) { check("the browser run finished", false, e.stack); }

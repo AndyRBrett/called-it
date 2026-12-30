@@ -360,7 +360,7 @@ check("the picks database connection is opened early (preconnect, in the CSP)",
     _accountToken:()=>Promise.resolve(), _sbHeaders:()=>({}), _rtBroadcast(){},
     _triggerPush(){pushes++;}, daysOut:()=>1, splitNick:()=>({name:"Tester"}),
     preds:{}, preds_method:{}, preds_conf:{}, preds_round:{},preds_fotn:{},
-    _cpDelta(){},checkName:f=>f(),fightLocked:()=>false,
+    _cpDelta(){},checkName:f=>f(),fightLocked:()=>false,_guestOn:()=>false,
     _myPickKey:(e,f)=>c.preds[c.pk(e,f)]?c.pk(e,f):"",
     fetch:(_,opt)=>{
       if(opt.method==="DELETE")return Promise.resolve({ok:true});

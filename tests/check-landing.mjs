@@ -131,7 +131,14 @@ try {
   }
 
   // 2. The ways out.
-  for (const [name, want] of [["Make my first pick", "fcg-overlay"], ["How it works", "howto-overlay"], ["Sign in", "acctBg"]]) {
+  // A stranger's main button is a game, or on the day of a card their first pick (check:play-first).
+  const hello = async (page) => (await page.evaluate(() => _ldNext().say)) === "Play now" ? "bl-overlay" : "fcg-overlay";
+  {
+    const { ctx, page } = await open(), want = await hello(page); await page.locator("#ld-go").click();
+    check("the main button goes straight in", await isOpen(page, want) && await gone(page) && await isOpen(page, want));
+    await ctx.close();
+  }
+  for (const [name, want] of [["How it works", "howto-overlay"], ["Sign in", "acctBg"]]) {
     const { ctx, page } = await open(); await btn(page, name).click();
     check(`${name} opens the right place`, await isOpen(page, want) && await gone(page) && await isOpen(page, want));
     await ctx.close();
@@ -168,9 +175,9 @@ try {
   }
   {
     const { ctx, page, errors } = await open({ noArt: true, still: false }); await page.waitForFunction(() => document.getElementById("landing").classList.contains("noart"), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(400);
-    check("with no art it still says everything and lets you in", await page.evaluate(() => document.getElementById("landing").classList.contains("noart")) && await btn(page, "Make my first pick").isVisible());
-    await btn(page, "Make my first pick").click();
-    check("…to the first pick", await isOpen(page, "fcg-overlay") && errors.length === 0, errors.join("\n"));
+    check("with no art it still says everything and lets you in", await page.evaluate(() => document.getElementById("landing").classList.contains("noart")) && await page.locator("#ld-go").isVisible());
+    const want = await hello(page); await page.locator("#ld-go").click();
+    check("…to where it says", await isOpen(page, want) && errors.length === 0, errors.join("\n"));
     await ctx.close();
   }
 
