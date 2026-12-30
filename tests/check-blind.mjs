@@ -130,9 +130,12 @@ try {
     _rooms = [{ id: "x", members: ["me", "r"] }]; dqSync(); await wait(); const tile = document.querySelector(".dq-bl").innerText; dqSync(); dqSync(); await wait(); const asked = sent.length - alone;
     five(); await wait(); const board = [...document.querySelectorAll("#bl-friends li")].map((x) => x.innerText.replace(/\s+/g, " ")), days = [...document.querySelectorAll(".bl-days b")].map((x) => x.textContent).join("|");
     blClose(); blOpen(); await wait(); blClose(); const saves = sent.filter((x) => x[0] === "save_blind");
+    _rooms = [{ id: "x", members: ["me"] }]; roomStripSync(); const left = blFriends(D).map((p) => p.name).join();
+    _rooms = [{ id: "x", members: ["me", "r"] }]; roomStripSync(); await wait(); const back = blFriends(D).length; USER_ID = "other"; const swap = blFriends(D).filter((p) => !p.me).length; USER_ID = "me";
     _blf.at = 0; window._roomRpc = () => Promise.reject(new Error("Could not find the function public.circle_blind in the schema cache")); blAsk(); await wait(); const off = _blf.off; sent.length = 0; blAsk(); blSend();
-    return { guest, alone, asked, tile, board, days, saves: JSON.stringify(saves), day: day(0), img: document.querySelectorAll("#bl-friends img").length, off };
+    return { guest, alone, asked, tile, board, days, saves: JSON.stringify(saves), day: day(0), img: document.querySelectorAll("#bl-friends img").length, off, left, back, swap };
   }, EVIL);
+  check("leave your last shared room, or switch account, and their scores go at once", fr.left === "You" && fr.back === 4 && fr.swap === 0, JSON.stringify([fr.left, fr.back, fr.swap]));
   check("no account, or nobody in your room: nothing is sent or asked", fr.guest === 0 && fr.alone === 0, JSON.stringify(fr));
   check("the tile says the friend to beat, and asks the server once", /Riley got 4/.test(fr.tile) && fr.asked === 1, JSON.stringify(fr));
   check("your score goes up once: the day and how many, nothing else", fr.saves === JSON.stringify([["save_blind", { p_day: fr.day, p_hits: 3 }]]), fr.saves);

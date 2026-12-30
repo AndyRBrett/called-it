@@ -21171,7 +21171,9 @@ function blLog(){
   return a;
 }
 // Friends' scores for the week, the way the mystery fighter's go up (mfSend).
-var _blf={rows:null,day:0,at:0,busy:false,sending:false,off:false};
+// The answer is good for one day, one account and the people in its rooms right
+// now (_blfKey): leave a room and theirs goes at once.
+var _blf={rows:null,key:"",at:0,busy:false,sending:false,off:false};
 function _blfErr(e){_blf.busy=_blf.sending=false;if(/save_blind|circle_blind|does not exist|schema cache/i.test((e&&e.message)||""))_blf.off=true;}
 function blSend(){
   var d=_blLoad();
@@ -21182,19 +21184,25 @@ function blSend(){
     _blf.sending=false;_blf.at=0;blAsk();
   }).catch(_blfErr);
 }
+function _blfKey(day){
+  var ids={};_rooms.forEach(function(r){r.members.forEach(function(m){if(m!==USER_ID)ids[m]=1;});});ids=Object.keys(ids).sort();
+  return ids.length&&_sessEmail()?day+"|"+USER_ID+"|"+ids.join():"";
+}
+function _blfRows(day){return _blf.key&&_blf.key===_blfKey(day)&&_blf.rows||[];}
 function blAsk(){
-  var day=_dqDay(Date.now());
-  if(!_sessEmail()||_blf.off||_blf.busy||!_rooms.some(function(r){return r.members.length>1;})||(_blf.day===day&&Date.now()-_blf.at<BL_POLL_MS))return;
-  _blf.busy=true;_blf.day=day;_blf.at=Date.now();
+  var day=_dqDay(Date.now()),key=_blfKey(day);
+  if(_blf.key!==key&&_blf.rows){_blf.rows=null;_blf.key="";dqSync();}
+  if(!key||_blf.off||_blf.busy||(_blf.key===key&&Date.now()-_blf.at<BL_POLL_MS))return;
+  _blf.busy=true;_blf.key=key;_blf.at=Date.now();
   _roomRpc("circle_blind",{p_day:_mfDate(day)}).then(function(a){
-    _blf.busy=false;if(_blf.day!==day)return;
+    _blf.busy=false;if(key!==_blfKey(day)){_blf.key="";blAsk();return;}
     _blf.rows=Array.isArray(a)?a:[];dqSync();
     if(_bl.run&&!_bl.free)_blBoard(document.getElementById("bl-friends"),_bl.run);
   }).catch(_blfErr);
 }
 // One line per person who has played this week, best today first, then who hasn't yet.
 function blFriends(day){
-  var by=Object.create(null),today=_mfDate(day),names=mmNames(_wrRows()||[]),d=_blLoad(),rows=_blf.day===day&&_blf.rows||[];
+  var by=Object.create(null),today=_mfDate(day),names=mmNames(_wrRows()||[]),d=_blLoad(),rows=_blfRows(day);
   // This phone's score stands in until the account has one: the first sent counts.
   if(d&&d.day===day&&blOver(d)&&!rows.some(function(r){return r.user_id===USER_ID&&r.day===today;}))rows=rows.concat({user_id:USER_ID,day:today,hits:blHits(d)});
   rows.forEach(function(r){
@@ -21359,7 +21367,7 @@ function _blEnd(box,d,el,btn){
 function _blWeek(el,d){
   // An account's other phones count too, as far as the week the server holds.
   var log=blLog(),by={};
-  (_blf.day===d.day&&_blf.rows||[]).forEach(function(r){
+  _blfRows(d.day).forEach(function(r){
     var n=Math.round(Date.parse(r.day)/DAY_MS);
     if(r.user_id===USER_ID&&n<d.day&&!log.some(function(x){return x[0]===n;}))log.push([n,r.hits]);
   });
