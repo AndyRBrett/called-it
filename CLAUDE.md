@@ -857,9 +857,14 @@ and a pick on everyone's board in two taps (one did on 2026-09-30, from a VPN).
 **Someone with no account can still pick UFC cards** (`// guest:start … :end`).
 Those picks never leave the phone: `syncPick` and `syncAllPicks` return at once
 while `_guestOn()`, and the server would refuse them anyway (0015 is unchanged).
-Signing in (`guestEnd`, from `_postSignIn`) asks a new player's name and sends
-them, less any whose fight has started; `startupSyncPlan` keeps the account's own
-pick where it has one. Other sports, and everything that touches other players,
+Signing in (`guestEnd`, from `_postSignIn`) asks a new player's name, then
+`guestHandOver` (from `syncAllPicks`) puts them on the account, less any whose
+fight has started. Each stays marked in `ufc_guest` until it is up, so a sign-in
+cut short (no name, no signal, the app closed) carries on at the next open; until
+then the home strip says what it waits for, `pickSendState` calls the pick a
+draft, and signing out warns. Where the account has the bout called another way,
+finish, lock and round included, `#gtBg` asks which one counts and neither is
+touched before that. The account's Bonus Pick stands, and it says so. Other sports, and everything that touches other players,
 still need an email, and an account waiting to be signed back in to
 (`_lostEmail`) is never a guest. `check:play-first`.
 
