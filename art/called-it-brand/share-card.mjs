@@ -2,6 +2,7 @@
 // app's own opening-screen art (landing/stickers-2.webp) and fonts. No fighter,
 // promotion or player is in it. Run with the repo served at BASE:
 //   BASE=http://127.0.0.1:8080 node art/called-it-brand/share-card.mjs share-card-1.jpg
+/* global openLanding, _ldImg, _ld, _ldSprite */
 import { chromium } from "playwright";
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: "reduce" });
