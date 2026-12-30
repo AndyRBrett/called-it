@@ -108,7 +108,7 @@ try {
     // Yesterday, finished before the log was kept: the card itself fills it in.
     localStorage.setItem("ufc_blind", JSON.stringify({ day: D - 1, q: blCard(D - 1), said: blCard(D - 1).map((q, i) => i < 2 ? q.w : "x") }));
     dqSync(); o.tile = document.querySelector(".dq-bl").innerText; o.log0 = JSON.stringify(blLog().map((x) => [x[0] - D, x[1]]));
-    five(4); o.days = days(); o.say = document.querySelector(".bl-week p").innerText; o.aria = document.querySelector(".bl-days").getAttribute("aria-label"); o.free = blAgain() || document.querySelectorAll(".bl-days").length;
+    five(4); o.days = days(); o.say = document.querySelector(".bl-week").innerText.replace(/\n+/g, " · "); o.aria = document.querySelector(".bl-days").getAttribute("aria-label"); o.free = blAgain() || document.querySelectorAll(".bl-days").length;
     five(1); o.log = JSON.stringify(blLog().map((x) => [x[0] - D, x[1]])); blClose();
     const top = () => document.getElementById("dailyQ").previousElementSibling.id, was = daysOut; o.at = top(); window.daysOut = () => 3; dqSync(); document.getElementById("dailyQ")._sig = ""; dqSync(); o.near = top(); window.daysOut = was; dqSync(); o.back = top();
     localStorage.setItem("ufc_blind_log", '[["<img>",9],[5,99],null,7]'); o.bad = blLog().filter((x) => x[0] !== D).length;

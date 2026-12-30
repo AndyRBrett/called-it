@@ -865,8 +865,8 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .bl-foot{position:sticky;bottom:0;margin-top:auto;padding-top:8px;background:var(--card)}
 .bl-say b{display:block;font:700 26px/1.1 var(--font-display);text-transform:uppercase;color:var(--text)}.bl-say.hit b{color:var(--green)}
 .bl-big{text-align:center}.bl-big b{display:block;font:700 44px/1 var(--font-display);text-transform:uppercase}.bl-big span{display:block;margin-top:6px;font-size:14px;color:var(--muted2)}
-.bl-week p{margin:8px 0 0;font-size:13px;color:var(--muted2);text-align:center}
-.bl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:360px;margin:0 auto}
+.bl-week p{margin:4px 0 0;font-size:13px;color:var(--muted2);text-align:center}
+.bl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:360px;margin:0 auto 8px}
 .bl-days div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.bl-days small{font-size:12px;color:var(--muted)}
 .bl-days b{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:1px solid var(--border2);border-radius:10px;font:700 18px/1 var(--font-display);color:var(--muted)}
 .bl-days .did b{background:var(--card2);color:var(--text)}.bl-days .top b{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
@@ -21374,7 +21374,9 @@ function _blWeek(el,d){
     if(n!==undefined)said.push(nm+" "+n+" of "+BL_N);
   }
   row.setAttribute("aria-label","Your week: "+said.join(", "));
-  w.appendChild(_htEl("p","",(blRun(d)>1?"🔥 "+blRun(d)+" days in a row · ":"")+(log.length>1?hit+" of "+log.length*BL_N+" right so far · ":"")+"New five at midnight"));
+  var how=[blRun(d)>1?"🔥 "+blRun(d)+" days in a row":"",log.length>1?hit+" of "+log.length*BL_N+" right so far":""].filter(Boolean).join(" · ");
+  if(how)w.appendChild(_htEl("p","",how));
+  w.appendChild(_htEl("p","","New five at midnight"));
 }
 function _blBoard(ul,d){
   if(!ul)return;
