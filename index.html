@@ -21035,8 +21035,10 @@ function guestTwoPick(phone){
   var two=_gh.two||[],sent=[];_gh.two=null;
   two.forEach(function(y){
     var k=pk(y.x.ev,y.x.f);if(!_guestHeld(k))return;
-    if(phone&&!fightLocked(y.x.ev,y.x.f))sent.push(syncPick(y.x.ev,y.x.f,false,{freshSelection:true}));
-    else{guestDone(k);wifiKeepNewer(y.x.ev,y.x.f,y.row);}
+    if(phone&&!fightLocked(y.x.ev,y.x.f)){
+      if(preds_round[k]===undefined)preds_round[k]=0;   // sent as none, so the account's round doesn't stay on it
+      sent.push(syncPick(y.x.ev,y.x.f,false,{freshSelection:true}));
+    }else{guestDone(k);wifiKeepNewer(y.x.ev,y.x.f,y.row);}
   });
   save();saveMethod();saveConf();saveRound();render();if(typeof updatePicksWidget==="function")updatePicksWidget();
   guestTwoClose();
