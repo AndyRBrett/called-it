@@ -65,7 +65,7 @@ async function phone({ q = "", ahead = 11, ls = {}, store = null } = {}) {
     const json = (b) => r.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(b) });
     if (/player_names/.test(x.url())) return json(store.name ? [{ name: store.name }] : []);
     if (x.method() === "POST") { const b = JSON.parse(x.postData()), i = store.rows.findIndex((p) => p.f1 === b.f1 && p.f2 === b.f2); if (i < 0) store.rows.push(b); else store.rows[i] = { ...store.rows[i], ...b }; return json([b]); }
-    return x.method() === "GET" ? json(store.rows) : r.fulfill({ status: 204, headers: CORS }); });
+    return x.method() === "GET" ? json(/user_id=eq\.u1\b/.test(x.url()) ? store.rows : []) : r.fulfill({ status: 204, headers: CORS }); });
   await page.route(base + "/data.js*", (r) => r.fulfill({ contentType: "text/javascript", body: readFileSync(join(ROOT, "data.js"), "utf8") + `;RESULTS_ARCHIVE=window.RESULTS_ARCHIVE=${JSON.stringify(archive)};EVENTS=window.EVENTS=${JSON.stringify(events(ahead))};` }));
   await page.route(base + "/fighter-stats.js*", (r) => r.fulfill({ contentType: "text/javascript", body: `var FIGHTER_STATS=${JSON.stringify(stats)};` }));
   await page.addInitScript((s) => { sessionStorage.setItem("ufc_opened", "1"); for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, ls);
@@ -125,7 +125,7 @@ try {
     await g.page.evaluate(() => { const ev = EVENTS[0]; [["Rosa Vega", "KO/TKO", 1], ["Eve Park", "", 0]].forEach(([n, m, l], i) => { const k = pk(ev, ev.fights[i]); preds[k] = n; preds_method[k] = m; preds_conf[k] = l; syncPick(ev, ev.fights[i], true); }); preds_fotn["fotn_" + ev.date] = "Mia Stone"; save(); saveMethod(); saveConf(); saveFOTN(); });
     store.down = down;
     store.name = name;
-    await g.page.evaluate(({ won }) => { if (won) { EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post"; } USER_ID = "anon"; _adoptSession({ access_token: "a.eyJpc19hbm9ueW1vdXMiOmZhbHNlfQ.c", refresh_token: "r", expires_in: 36000, user: { id: "u1", email: "a@b.c" } }, null); _postSignIn("anon", "a@b.c"); }, { won });
+    await g.page.evaluate(({ won }) => { if (won) { EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post"; } USER_ID = "anon"; _adoptSession({ access_token: "a." + btoa('{"is_anonymous":false}') + ".c", refresh_token: "r", expires_in: 36000, user: { id: "u1", email: "a@b.c" } }, null); _postSignIn("anon", "a@b.c"); }, { won });
     await g.page.waitForTimeout(700);
     g.look = () => g.page.evaluate(() => { roomStripSync(); const b = document.getElementById("roomStrip"), ev = EVENTS[0]; return { open: [...document.querySelectorAll(".open")].map((e) => e.id).filter(Boolean).join(), strip: b.hidden ? "" : b.innerText.replace(/\s+/g, " "), phone: ev.fights.map((f) => [preds[pk(ev, f)], preds_method[pk(ev, f)], preds_conf[pk(ev, f)] || 0, pickSendState(pk(ev, f))].join("/")), left: Object.keys(_guest.mine).length, toast: (document.getElementById("toast") || {}).textContent || "", bonus: preds_fotn["fotn_" + ev.date] }; });
     g.has = () => store.rows.map((r) => [r.pick, r.method, r.confidence].join("/")).sort().join();
@@ -160,7 +160,7 @@ try {
   check("...and the next open sends them by itself", g.has() === "Eve Park//0,Rosa Vega/KO/TKO/1" && s.left === 0, JSON.stringify([g.has(), s]));
   await g.ctx.close();
   // The account already called these: another winner, and the same winner another way.
-  const had = () => ({ rows: [P("Rosa Vega", "Mia Stone", "Mia Stone", { method: "Sub", bonus_pick: "Ana Cruz" }), P("Ana Cruz", "Eve Park", "Eve Park", { confidence: 1 })] });
+  const had = () => ({ rows: [P("Rosa Vega", "Mia Stone", "Mia Stone", { method: "Sub", round: 2, bonus_pick: "Ana Cruz" }), P("Ana Cruz", "Eve Park", "Eve Park", { confidence: 1 })] });
   const before = "Eve Park//1,Mia Stone/Sub/0";
   g = await signIn(had(), { name: "Old" });
   s = await g.look();
@@ -172,8 +172,9 @@ try {
   await g.page.click("#roomStrip button"); await g.page.locator("#gtBg .nm-btn").nth(0).click(); await g.page.waitForTimeout(400); s = await g.look();
   check("keeping the account's brings them to this phone, finish and lock included", g.has() === before && s.phone.join() === "Mia Stone/Sub/0/,Eve Park//1/" && s.left === 0 && s.open === "", JSON.stringify([g.has(), s]));
   await g.ctx.close();
-  g = await signIn(had(), { name: "Old" });
+  store = had(); g = await signIn(store, { name: "Old" });
   await g.page.locator("#gtBg .nm-btn").nth(1).click(); await g.page.waitForTimeout(500); s = await g.look();
+  check("...and nothing of the account's call stays on them: its round is cleared", store.rows.every((r) => !r.round) && store.rows.length === 2, JSON.stringify(store.rows.map((r) => r.round)));
   check("choosing this phone's puts those on the account", g.has() === "Eve Park//0,Rosa Vega/KO/TKO/1" && s.left === 0 && s.phone.every((x) => x.endsWith("/")), JSON.stringify([g.has(), s]));
   await g.ctx.close();
 
