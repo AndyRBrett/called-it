@@ -53,12 +53,19 @@ const archive = {}, stats = {};
 for (let c = 0; c < 10; c++) archive[day(c)] = { name: "UFC " + (300 + c), fights: Array.from({ length: 6 }, (_, f) => { const a = "Winner W" + c + f, b = "Loser L" + c + f; stats[a] = stat(c * 6 + f); stats[b] = stat(c * 6 + f + 7); return { f1: a, f2: b, winner: a, method: "KO/TKO" }; }) };
 const bout = (a, b, lbl) => ({ f1: { n: a, r: "9-1-0" }, f2: { n: b, r: "8-2-0" }, lbl, wc: "Lightweight", odds: null, winner: "", method: "", state: "pre" });
 const events = (ahead) => [{ id: "g", name: "Card One", date: new Date(Date.parse(NOW) + ahead * 864e5).toISOString().slice(0, 10), time: "21:00", prelimTime: "18:00", loc: "Houston", tv: "", fights: [bout("Rosa Vega", "Mia Stone", "Main Event"), bout("Ana Cruz", "Eve Park", "Co-Main")] }];
-async function phone({ q = "", ahead = 11, ls = {} } = {}) {
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
+// `store`: a stand-in for the picks table, one account's rows. Without it nothing answers.
+async function phone({ q = "", ahead = 11, ls = {}, store = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", reducedMotion: "reduce", timezoneId: "America/Chicago" });
   const page = await ctx.newPage(), sent = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.setSystemTime(new Date(NOW));
-  await page.route((u) => !u.href.startsWith(base), (r) => { const x = r.request(); if (/\/rest\/v1\//.test(x.url()) && x.method() !== "GET") sent.push(x.method() + " " + x.url()); return r.abort(); });
+  await page.route((u) => !u.href.startsWith(base), (r) => { const x = r.request(); if (/\/rest\/v1\//.test(x.url()) && x.method() !== "GET") sent.push(x.method() + " " + x.url());
+    if (!store || store.down || !/\/rest\/v1\/(picks|player_names)/.test(x.url())) return r.abort();
+    const json = (b) => r.fulfill({ status: 200, headers: { ...CORS, "content-type": "application/json" }, body: JSON.stringify(b) });
+    if (/player_names/.test(x.url())) return json(store.name ? [{ name: store.name }] : []);
+    if (x.method() === "POST") { const b = JSON.parse(x.postData()), i = store.rows.findIndex((p) => p.f1 === b.f1 && p.f2 === b.f2); if (i < 0) store.rows.push(b); else store.rows[i] = { ...store.rows[i], ...b }; return json([b]); }
+    return x.method() === "GET" ? json(store.rows) : r.fulfill({ status: 204, headers: CORS }); });
   await page.route(base + "/data.js*", (r) => r.fulfill({ contentType: "text/javascript", body: readFileSync(join(ROOT, "data.js"), "utf8") + `;RESULTS_ARCHIVE=window.RESULTS_ARCHIVE=${JSON.stringify(archive)};EVENTS=window.EVENTS=${JSON.stringify(events(ahead))};` }));
   await page.route(base + "/fighter-stats.js*", (r) => r.fulfill({ contentType: "text/javascript", body: `var FIGHTER_STATS=${JSON.stringify(stats)};` }));
   await page.addInitScript((s) => { sessionStorage.setItem("ufc_opened", "1"); for (const k in s) if (localStorage.getItem(k) === null) localStorage.setItem(k, s[k]); }, ls);
@@ -107,18 +114,68 @@ try {
   s = await a.page.evaluate(() => { const was = _readSession; _saveSession({ user_id: "u1", lost_email: "a@b.c" }); const g = _guestOn(), n = _pickNeedsAccount(null); closeAcct(); localStorage.removeItem("ufc_sb_session"); return { g, n, was: !!was }; });
   check("an account waiting to be signed back in to is not a guest", !s.g && s.n === true, JSON.stringify(s));
 
-  // ---- signing in
-  s = await a.page.evaluate(() => {
-    EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post"; window._pp = null;
-    const order = []; window._sessEmail = () => "a@b.c"; window._roomsAfterSignIn = window._restoreMyPicks = window._prefsLoad = window._recordTerms = window._notifOffLoad = window.fetchCommunityPicks = window._claimInvite = () => {};
-    window.syncAllPicks = () => order.push("send " + Object.values(preds).join()); const cn = checkName; window.checkName = (cb) => { order.push("name"); userName = "🥊 New"; cb(); };
-    USER_ID = "anon-1"; _postSignIn("anon-1", "a@b.c");
-    return new Promise((r) => setTimeout(() => { window.checkName = cn; r({ order, left: localStorage.getItem("ufc_guest"), m: Object.values(preds_method) }); }, 400));
-  });
-  check("signing in asks a new player's name, then sends the picks, less the one whose fight was over", s.order.includes("name") && s.order.includes("send Rosa Vega") && !s.order.some((x) => /Eve/.test(x)) && s.left === null && s.m.join() === "Sub", JSON.stringify(s));
-  s = await a.page.evaluate(() => { const ev = EVENTS[0], f = ev.fights[0], k = pk(ev, f); const plan = startupSyncPlan([{ ev, f }], [{ event_date: ev.date, f1: f.f1.n, f2: f.f2.n, pick: "Mia Stone", updated_at: "2027-01-01T00:00:00Z" }], _unsentMap(), { [k]: "Rosa Vega" }, {}); return { send: plan.send.length, keep: plan.keep.length }; });
-  check("a pick the account already had is never replaced by one made as a guest", s.send === 0 && s.keep === 1, JSON.stringify(s));
   await a.ctx.close();
+
+  // ---- signing in, with a stand-in server: no pick lost, none replaced unasked
+  const P = (f1, f2, pick, more) => ({ user_id: "u1", event_date: EV, f1, f2, pick, method: "", confidence: 0, round: null, bonus_pick: null, nickname: "🥊 Old", updated_at: "2027-01-01T00:00:00Z", ...more });
+  const EV = events(11)[0].date;
+  // A guest's phone with Rosa by KO and a lock, Eve, and a Bonus Pick; then the code is right.
+  const signIn = async (store, { name = "", down = false, won = false } = {}) => {
+    const g = await phone({ ls: { ufc_whatsnew_seen: "9999" }, store });
+    await g.page.evaluate(() => { const ev = EVENTS[0]; [["Rosa Vega", "KO/TKO", 1], ["Eve Park", "", 0]].forEach(([n, m, l], i) => { const k = pk(ev, ev.fights[i]); preds[k] = n; preds_method[k] = m; preds_conf[k] = l; syncPick(ev, ev.fights[i], true); }); preds_fotn["fotn_" + ev.date] = "Mia Stone"; save(); saveMethod(); saveConf(); saveFOTN(); });
+    store.down = down;
+    store.name = name;
+    await g.page.evaluate(({ won }) => { if (won) { EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post"; } USER_ID = "anon"; _adoptSession({ access_token: "a.eyJpc19hbm9ueW1vdXMiOmZhbHNlfQ.c", refresh_token: "r", expires_in: 36000, user: { id: "u1", email: "a@b.c" } }, null); _postSignIn("anon", "a@b.c"); }, { won });
+    await g.page.waitForTimeout(700);
+    g.look = () => g.page.evaluate(() => { roomStripSync(); const b = document.getElementById("roomStrip"), ev = EVENTS[0]; return { open: [...document.querySelectorAll(".open")].map((e) => e.id).filter(Boolean).join(), strip: b.hidden ? "" : b.innerText.replace(/\s+/g, " "), phone: ev.fights.map((f) => [preds[pk(ev, f)], preds_method[pk(ev, f)], preds_conf[pk(ev, f)] || 0, pickSendState(pk(ev, f))].join("/")), left: Object.keys(_guest.mine).length, toast: (document.getElementById("toast") || {}).textContent || "", bonus: preds_fotn["fotn_" + ev.date] }; });
+    g.has = () => store.rows.map((r) => [r.pick, r.method, r.confidence].join("/")).sort().join();
+    return g;
+  };
+  let g = await signIn({ rows: [] }, { name: "Old" });
+  s = await g.look();
+  check("signing in puts a guest's picks on the account and says so", g.has() === "Eve Park//0,Rosa Vega/KO/TKO/1" && s.left === 0 && s.strip === "" && /Your 2 picks are on your account/.test(s.toast) && s.phone.every((x) => x.endsWith("/")), JSON.stringify([g.has(), s]));
+  await g.ctx.close();
+  g = await signIn({ rows: [] }, { name: "Old", won: true });
+  s = await g.look();
+  check("a fight that started before the sign-in is left out, and it says why", g.has() === "Rosa Vega/KO/TKO/1" && /1 pick was on a fight that had already started/.test(s.toast) && /^\/|^undefined|^\/\//.test(s.phone[1]), JSON.stringify([g.has(), s]));
+  await g.ctx.close();
+  g = await signIn({ rows: [] });
+  s = await g.look();
+  check("a new account is asked for a name first, and nothing goes up without one", /nmBg/.test(s.open) && g.has() === "", JSON.stringify(s));
+  await g.page.evaluate(() => closeNameModal()); await g.page.goto(base + "/index.html"); await g.page.waitForTimeout(600);
+  s = await g.look();
+  check("closing that box, or the app, doesn't strand the picks: home says they're waiting, and they read as drafts", /2 picks not sent yet/.test(s.strip) && /Pick a name/.test(s.strip) && s.phone.every((x) => x.endsWith("draft")) && s.left === 2, JSON.stringify(s));
+  await g.page.click("#roomStrip button"); await g.page.evaluate(() => { _commitName("🥊", "Rookie"); }); await g.page.waitForTimeout(600);
+  s = await g.look();
+  check("...and a name sends them", g.has() === "Eve Park//0,Rosa Vega/KO/TKO/1" && s.left === 0 && s.strip === "", JSON.stringify([g.has(), s]));
+  await g.ctx.close();
+  let store = { rows: [] };
+  g = await signIn(store, { name: "Old", down: true });
+  s = await g.look();
+  check("a sign-in that loses its signal keeps them, and offers to send them", /2 picks not sent yet/.test(s.strip) && s.left === 2 && g.has() === "", JSON.stringify(s));
+  check("...without asking for a name the account may already have", s.open === "" && /Send them now/.test(s.strip), JSON.stringify(s));
+  check("...and signing out then warns first", await g.page.evaluate(() => _signOutUnsent()) === 2);
+  store.down = false; await g.page.goto(base + "/index.html"); await g.page.waitForTimeout(700);
+  s = await g.look();
+  check("...and the next open sends them by itself", g.has() === "Eve Park//0,Rosa Vega/KO/TKO/1" && s.left === 0, JSON.stringify([g.has(), s]));
+  await g.ctx.close();
+  // The account already called these: another winner, and the same winner another way.
+  const had = () => ({ rows: [P("Rosa Vega", "Mia Stone", "Mia Stone", { method: "Sub", bonus_pick: "Ana Cruz" }), P("Ana Cruz", "Eve Park", "Eve Park", { confidence: 1 })] });
+  const before = "Eve Park//1,Mia Stone/Sub/0";
+  g = await signIn(had(), { name: "Old" });
+  s = await g.look();
+  const ask = await g.page.evaluate(() => document.getElementById("gtBg").innerText);
+  check("where the account has a different call, neither is touched until they choose", /gtBg/.test(s.open) && g.has() === before && s.left === 2 && /^Rosa Vega\/KO/.test(s.phone[0]) && /Account: Stone by Sub/.test(ask) && /This phone: Vega by KO\/TKO 🔒/.test(ask) && /Account: Park 🔒/.test(ask), JSON.stringify([g.has(), s, ask]));
+  check("...and the account's Bonus Pick stays, and says so", s.bonus === "Ana Cruz" && /Bonus Pick stays: Cruz/.test(s.toast), s.toast);
+  await g.page.keyboard.press("Escape"); s = await g.look();
+  check("...deciding later leaves it on the home screen", s.open === "" && /2 picks to sort out/.test(s.strip) && g.has() === before, JSON.stringify(s));
+  await g.page.click("#roomStrip button"); await g.page.locator("#gtBg .nm-btn").nth(0).click(); await g.page.waitForTimeout(400); s = await g.look();
+  check("keeping the account's brings them to this phone, finish and lock included", g.has() === before && s.phone.join() === "Mia Stone/Sub/0/,Eve Park//1/" && s.left === 0 && s.open === "", JSON.stringify([g.has(), s]));
+  await g.ctx.close();
+  g = await signIn(had(), { name: "Old" });
+  await g.page.locator("#gtBg .nm-btn").nth(1).click(); await g.page.waitForTimeout(500); s = await g.look();
+  check("choosing this phone's puts those on the account", g.has() === "Eve Park//0,Rosa Vega/KO/TKO/1" && s.left === 0 && s.phone.every((x) => x.endsWith("/")), JSON.stringify([g.has(), s]));
+  await g.ctx.close();
 
   // ---- card day, and someone who already plays
   const b = await phone({ ahead: 0 }); await b.until("landing");
