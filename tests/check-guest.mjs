@@ -134,14 +134,14 @@ try {
   });
   check("signing in from another room's invite joins that room, not the one being tried", s.t === "Join Second Crew" && s.joins === "BBBBBBBBBB", JSON.stringify(s));
   s = await page.evaluate(() => {
-    closeAcct(); window._pp = null; EVENTS[0].fights[1].winner = "Ana Cruz"; EVENTS[0].fights[1].state = "post";
+    closeAcct(); window._pp = null; _gh.unsure = false;   // the account answered: it has no name yet
     const order = []; window._sessEmail = () => "a@b.c"; window._roomsAfterSignIn = () => order.push("join " + localStorage.getItem("ufc_room_join") + " trying=" + _tryOn()); window.syncAllPicks = () => order.push("send " + Object.values(preds).join()); window.checkName = (cb) => { order.push("name"); userName = "🥊 New"; cb(); };
     window._restoreMyPicks = window._prefsLoad = window._recordTerms = window._notifOffLoad = window.fetchCommunityPicks = window._claimInvite = () => {};
     _postSignIn("anon-1", "a@b.c");
-    return new Promise((r) => setTimeout(() => r({ order, left: localStorage.getItem("ufc_guest") || localStorage.getItem("ufc_try_room"), picks: Object.values(preds) }), 300));
+    return new Promise((r) => setTimeout(() => r({ order, left: localStorage.getItem("ufc_try_room"), picks: Object.values(preds) }), 300));
   });
-  check("signing in joins that room, asks a new player's name, then sends the picks", s.order[0] === "join ABCDEFGHJK trying=false" && s.order.includes("name") && s.order.some((x) => x === "send Rosa Vega") && s.left === null, JSON.stringify(s));
-  check("...without the pick whose fight was already over", s.picks.join() === "Rosa Vega", JSON.stringify(s.picks));
+  check("signing in joins that room, asks a new player's name, then sends the picks", s.order[0] === "join ABCDEFGHJK trying=false" && s.order.includes("name") && s.order.some((x) => x === "send Rosa Vega,Eve Park") && s.left === null, JSON.stringify(s));
+  // From there guestHandOver takes over, late picks and clashes included: check:play-first.
   check("no page errors", errors.length === 0, errors.join("\n      "));
 } catch (e) { check("the browser run finished", false, e.stack); }
 finally { await browser.close(); server.close(); }

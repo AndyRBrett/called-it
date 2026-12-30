@@ -81,7 +81,7 @@ other.
 | `npm run check:signal` | a screen that waits for ever on a weak signal, says "none" when it couldn't look, or the kept copy of the board (`kept-copy` block) reaching another account, a signed-out phone, or holding a room's password |
 | `npm run check:season-start` | a new season's first weeks: League an empty page before its first card, a player from outside the room in the line-up, the champion or kickoff card opening behind League, friends read as "New here" on the home screen before the picks arrive, January's Year Wrapped turning to the new year, or `your-calls` (your past calls on a fighter) counting anyone else's pick or a result spoiler-free mode is holding |
 | `npm run check:friends` | a friend's page or "who picked who" disagreeing with the board, counting a card still going, showing someone outside the room or a pick on a bout that hasn't locked, or writing a nickname as HTML |
-| `npm run check:blind` | Blind Card giving away a name, a record or a winner before you call it, dealing two phones different fights or the same fight twice in a lap, showing a card spoiler-free mode is hiding, miscounting, or naming someone League wouldn't |
+| `npm run check:blind` | Blind Card giving away a name, a record or a winner before you call it, dealing two phones different fights or the same fight twice in a lap, showing a card spoiler-free mode is hiding, miscounting, naming someone League wouldn't, forgetting a day, or a score sent for a guest, read by a stranger or kept after the account is gone |
 | `npm run check:play-first` | a guest's pick reaching the server, lost at sign-in or replacing one the account had, RIZIN's picks loosening with the UFC's, a shared link saying who sent it or breaking the game, or a link preview without its picture |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
@@ -858,9 +858,14 @@ and a pick on everyone's board in two taps (one did on 2026-09-30, from a VPN).
 **Someone with no account can still pick UFC cards** (`// guest:start … :end`).
 Those picks never leave the phone: `syncPick` and `syncAllPicks` return at once
 while `_guestOn()`, and the server would refuse them anyway (0015 is unchanged).
-Signing in (`guestEnd`, from `_postSignIn`) asks a new player's name and sends
-them, less any whose fight has started; `startupSyncPlan` keeps the account's own
-pick where it has one. Other sports, and everything that touches other players,
+Signing in (`guestEnd`, from `_postSignIn`) asks a new player's name, then
+`guestHandOver` (from `syncAllPicks`) puts them on the account, less any whose
+fight has started. Each stays marked in `ufc_guest` until it is up, so a sign-in
+cut short (no name, no signal, the app closed) carries on at the next open; until
+then the home strip says what it waits for, `pickSendState` calls the pick a
+draft, and signing out warns. Where the account has the bout called another way,
+finish, lock and round included, `#gtBg` asks which one counts and neither is
+touched before that. The account's Bonus Pick stands, and it says so. Other sports, and everything that touches other players,
 still need an email, and an account waiting to be signed back in to
 (`_lostEmail`) is never a guest. `check:play-first`.
 
@@ -1871,7 +1876,16 @@ that a result barely moves (age, size, stance, rates): never the record, form,
 knockout count or last opponents. The day's five come off a shuffle that lasts
 `BL_LAP` days, after every earlier day in it has taken its own, and are kept on the phone from the first call, so a data
 update can't change them halfway. Cards under two weeks old, and any that
-spoiler-free mode took out of the archive, are never dealt. No points, no server.
+spoiler-free mode took out of the archive, are never dealt. No points. The phone
+keeps how each day went (`ufc_blind_log`, `blLog`), drawn as a week at the end
+(`_blWeek`). `save_blind` (0054) keeps an account's first score for its own local
+day, the number right and nothing else; `circle_blind` gives a week of them to
+people sharing a room, and `blFriends` leaves out anyone you blocked. The tile says
+the best friend's score to beat, else your streak, else yesterday's.
+
+**The day's games sit under the countdown until three days before a card**
+(`dqSync`), then drop below your room and picks. The app is empty of news between
+cards, and someone who came back the next day found the same screen as yesterday.
 A shared result is `?blind=<day>-<right>-<check>` (`blLink`): it opens the same five
 with the score to beat, straight in, no opening screen. The check is a hash of the
 five, so a phone that would deal others just plays its own. Never put a name in it.
@@ -2338,6 +2352,7 @@ select m, ok from (values
   ('0021 card picked bouts',       exists(select 1 from pg_proc where proname='card_picked_bouts')),
   ('0022 apns devices',            to_regclass('public.apns_devices') is not null),
   ('0023 challenge paid',          exists(select 1 from pg_proc where proname='mark_challenge_paid')),
+  ('0054 blind card scores',       exists(select 1 from pg_proc where proname='save_blind') and exists(select 1 from pg_proc where proname='circle_blind')),
   ('0053 spoiler-free',            exists(select 1 from pg_proc where proname='spoiler_held') and exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='spoiler_since')),
   ('0052 room scoring',            exists(select 1 from pg_proc where proname='set_room_scoring') and exists(select 1 from information_schema.columns where table_name='picks' and column_name='round')),
   ('0051 followed fighters',       exists(select 1 from information_schema.columns where table_name='user_prefs' and column_name='follows') and exists(select 1 from pg_proc where proname='set_follow')),
