@@ -5447,6 +5447,8 @@ function _sheetSync(){
     // notification) goes first.
     if(id!=="landing"&&typeof _ld!=="undefined"&&_ld&&!_ld.out)closeLanding(true);
     _sheetN++;_sheetUp.push({id:id,from:from&&!el.contains(from)?from:null});
+    // The season card over League lets taps through: what they opened comes first.
+    var rv=document.getElementById("rv");if(rv&&rv.parentNode===document.body)rvHide();
     // After the sheet's own code, which may have put the cursor in a field.
     setTimeout(function(){
       if(!_isOpen(id)||el.contains(document.activeElement)||_sheetUp[_sheetUp.length-1].id!==id)return;
@@ -12609,6 +12611,8 @@ var WHATS_NEW=[
     desc:"Play two or more of the day's games and one tap sends how you did. If you've played Blind Card, the link opens the same five fights for your friends to beat."}
   ,{id:"2026-12-31-zzzz-k-blind-reminder",emoji:"🔔",title:"A daily Blind Card reminder",
     desc:"Turn it on in Menu → Notifications and we'll nudge you in the evening if you haven't played. It's off until you do."}
+  ,{id:"2026-12-31-zzzz-l-alert-taps",emoji:"🎯",title:"Alerts take you there",
+    desc:"Tap an alert and the right screen opens: your picks when a card is about to start, your night played back the morning after, a fighter you follow on their page."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -27692,7 +27696,7 @@ if('serviceWorker'in navigator){
     // or the next launch would replay the same roast.
     if(!e.data)return;
     if(e.data.type==='trash-talk'&&e.data.fullMessage){_routeTap('',e.data.fullMessage,e.data.sender,e.data.ts,0);clearPendingTap();}
-    else if(e.data.type==='challenge'||e.data.type==='blind'){_routeTap(e.data.type,'','',e.data.ts,0);clearPendingTap();}
+    else if(e.data.type==='challenge'||e.data.type==='blind'||/^go:/.test(e.data.type)){_routeTap(e.data.type,'','',e.data.ts,0);clearPendingTap();}
     // A push just landed on this device: if it was a roast, it's in the inbox.
     else if(e.data.type==='push-arrived'){
       if(e.data.kind==='challenge')setTimeout(function(){checkChallengeInbox(true);},400);
@@ -28121,7 +28125,8 @@ function _routeTap(kind,msg,sender,ts,delay){
     if(_tapSeen[ts])return;
     _tapSeen[ts]=1;
   }
-  if(kind!=='challenge'&&kind!=='blind'&&!msg)return;
+  var go=/^go:/.test(kind);
+  if(kind!=='challenge'&&kind!=='blind'&&!go&&!msg)return;
   var tap={kind:kind,fullMessage:msg,sender:sender||"",ts:ts||0,at:Date.now(),shown:false};
   _liveTap=tap;
   // A tap always beats the What's New popup: hold it off while this is on its
@@ -28135,10 +28140,64 @@ function _routeTap(kind,msg,sender,ts,delay){
     _wnTapIncoming=false;
     if(kind==='challenge')openChallengeInbox();
     else if(kind==='blind'){if(!document.getElementById("bl-overlay").classList.contains("open"))blOpen();}   // ?blind may have opened it already
+    else if(go)_tapGo(kind,msg);
     else showIncomingTrashTalk(msg,sender||"");
-    if(suspended)_focusTapSheet(kind);
+    if(suspended&&!go)_focusTapSheet(kind);
   },delay||0);
 }
+// tap-go:start
+// Every alert opens the screen it is about (send-push's tapKind says which):
+//   go:card:<date>    the picks you still owe on it, else the card live
+//   go:swap:<date>    the picks, with what changed said once more
+//   go:result:<date>  live while the card is on, then your night played back
+//   go:night:<date>   your night played back, else League
+//   go:sport:<id>     that promotion: its picks while they're open, else its card
+//   go:fighter:<name> their page
+//   go:picks, go:league
+// What it carries came through a notification, so each part is matched against
+// what the app already holds and anything unknown is just the home screen.
+function _tapGo(kind,msg){
+  var m=/^go:([a-z]+)(?::(.{1,80}))?$/.exec(kind)||[],to=m[1]||"",arg=m[2]||"";
+  // Nothing they had open stays in the way of what they tapped.
+  for(var n=0;n<8&&_anyOverlayOpen();n++)_escClosers.some(function(x){
+    var e=document.getElementById(x[0]);if(!e||!e.classList.contains("open"))return false;
+    try{x[1]();}catch(_){}
+    if(e.classList.contains("open"))e.classList.remove("open");
+    return true;
+  });
+  if(to==="sport"){
+    _tapWhen(function(){return !!_sportFeed;},function(){
+      var evs=sportEvents(arg);if(!evs.length)return goTab("cards");
+      setSport(arg);
+      goTab(evs.some(function(e){return _sportOpenBouts(arg,e).length;})?"picks":"cards");
+    });
+    return;
+  }
+  if(SPORT!=="ufc"&&to!=="league")setSport("ufc");
+  var ev=EVENTS.filter(function(e){return e.date===arg;})[0],over=ev&&(evConcluded(ev)||_eventFinished(ev.date));
+  if(to==="fighter"){goTab("cards");if(stOf({n:arg}))openFighter({n:arg});return;}
+  if(to==="picks"||to==="swap"){goTab("picks");if(to==="swap"&&msg)toast(msg.slice(0,160));return;}
+  if(to==="league"){goTab("league");return;}
+  if((to==="night"||to==="result"&&over)&&ev){
+    goTab("cards");_tapWhen(function(){return !!_commRows;},function(){if(!openReplay(arg))goTab("league");});return;
+  }
+  if((to==="card"||to==="result")&&ev&&!over){
+    var owe=to==="card"&&ev.fights.some(function(f){return !_myPickKey(ev,f)&&!fightLocked(ev,f);}),soon=fnIsLive(ev)||_evStartUtc(ev)-Date.now()<6*HOUR_MS;
+    goTab(owe?"picks":soon||to==="result"?"live":"cards");return;
+  }
+  goTab("cards");
+}
+// Goes as soon as what it needs is in, and after four seconds whatever happens;
+// not if you've gone somewhere else meanwhile.
+function _tapWhen(ready,go){
+  var t0=Date.now(),tap=_liveTap;
+  (function look(){
+    if(tap!==_liveTap||_anyOverlayOpen())return;
+    if(ready()||Date.now()-t0>4000)return go();
+    setTimeout(look,120);
+  })();
+}
+// tap-go:end
 // Hands focus to the sheet a tap just opened — its close button, the one
 // control every tap sheet has — when the What's New popup had been holding it.
 function _focusTapSheet(kind){
@@ -28154,6 +28213,7 @@ function _focusTapSheet(kind){
 function _tapStillLive(){
   var t=_liveTap;if(!t)return false;
   if(!t.shown)return true;
+  if(/^go:/.test(t.kind))return Date.now()-t.at<8000;   // a screen, not a sheet: just opened is all there is to go by
   var el=document.getElementById(t.kind==='challenge'?"chalSheet":t.kind==='blind'?"bl-overlay":"trashSheet");
   if(!el||!el.classList.contains("open"))return false;
   if(t.kind==='challenge'||t.kind==='blind')return true;
