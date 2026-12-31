@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-31T08:25:39Z",
+ "generated_at": "2026-12-31T09:15:49Z",
  "promotions": [
   {
    "id": "pfl",
@@ -173,17 +173,32 @@
      ]
     },
     {
-     "a": "Saori Oshima",
-     "b": "Natalia Kuziutina",
+     "a": "Natalia Kuziutina",
+     "b": "Saori Oshima",
      "label": "",
      "division": "Women's Super Atomweight",
      "title": true,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "aRecord": "17-7",
+     "winner": "Natalia Kuziutina",
+     "method": "Decision (Unanimous)",
+     "round": 3,
+     "aRecord": "11-1",
      "aForm": [
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      }
+     ],
+     "bRecord": "17-7",
+     "bForm": [
       {
        "r": "W",
        "m": "Sub"
@@ -196,21 +211,6 @@
        "r": "L",
        "m": "Dec"
       }
-     ],
-     "bRecord": "11-1",
-     "bForm": [
-      {
-       "r": "W",
-       "m": "Sub"
-      },
-      {
-       "r": "W",
-       "m": "Sub"
-      },
-      {
-       "r": "W",
-       "m": "Dec"
-      }
      ]
     },
     {
@@ -220,9 +220,9 @@
      "division": "Featherweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Kleber Koike Erbst",
+     "method": "KO/TKO",
+     "round": 3,
      "aRecord": "35-10-1",
      "aForm": [
       {
