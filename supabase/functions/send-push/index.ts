@@ -590,6 +590,24 @@ export function notifKind(type: string): string | null {
 // asked for is worse than one that's late, so a list that can't be read sends
 // nothing and spends nothing, and the sender tries again.
 export const OPT_IN = new Set(["blind"]);
+// Where a tap on this push lands in the app (index.html's `tap-go` block). The
+// app used to open its trash talk sheet for every push but a challenge, so
+// "Main card starting" read as a roast from "A Famous Friend". It rides in
+// `kind`, which every service worker already hands over whole; a page too old
+// to know it does what it always did. A roast has none: its text is the thing
+// to show. A sender that knows better (a fighter you follow) sets its own.
+export function tapKind(type: string, date: string): string | undefined {
+  const sport = /^sport-([a-z0-9]{2,12})$/.exec(type) || /^night-([a-z0-9]{2,12})-[\da-f]{8}-/.exec(type);
+  if (sport) return `go:sport:${sport[1]}`;
+  if (/^(main|prelim)$/.test(type)) return `go:card:${date}`;
+  if (/^swap-/.test(type)) return `go:swap:${date}`;
+  if (/^result:/.test(type)) return `go:result:${date}`;
+  if (/^night-/.test(type)) return `go:night:${date}`;
+  if (/^nudge-/.test(type)) return "go:picks";
+  if (/^pick-(first|done)-/.test(type)) return "go:league";
+  if (/^follow-/.test(type)) return `go:card:${date}`;
+  return undefined;
+}
 // The accounts that switched this kind off. Read with the service key: the
 // row is owner-only. null when it can't be read (0019 not applied yet, or the
 // table is down): the push then goes to everyone, as it did before the
@@ -1018,7 +1036,7 @@ Deno.serve(async (req) => {
   // The one other page is the Fight Lab, and only by its known tabs (the
   // Friday brief links to #week).
   const safeUrl = body.url && /^\.\/((\?[\w=&-]*)?|lab\.html(#[a-z]+)?)$/.test(body.url) ? body.url : undefined;
-  const routing = { url: safeUrl, kind: body.kind || undefined };
+  const routing = { url: safeUrl, kind: body.kind || tapKind(body.type, body.event_date) };
   const livePayload = JSON.stringify({ title: body.title, body: body.body, ...routing });
   // When a spoiler-free variant is supplied, it is the default; the full
   // result only goes to subscribers who explicitly opted in to live results.
