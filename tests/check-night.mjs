@@ -79,7 +79,7 @@ reads = 0; await at("2026-11-15T16:08:00Z"); check("after that, nothing is sent 
 const sp = readFileSync(join(ROOT, "supabase/functions/send-push/index.ts"), "utf8");
 const re = (n) => new RegExp(new RegExp("const " + n + " = /(.+)/;").exec(sp)[1]);
 check("send-push knows the type, and only our own functions may send it", re("TYPE_RE").test("night-0b1c-2d") && re("SERVICE_ONLY").test("night-0b1c-2d") && !re("SOCIAL").test("night-0b1c-2d") && !re("REBUILT").test("night-0b1c-2d"));
-check("the Fight results switch turns it off", /\/\^\(result:\|night-\)\/\.test\(type\)\) return "result"/.test(sp) && /k:"result"[^}]*the morning after/.test(readFileSync(join(ROOT, "index.html"), "utf8")));
+check("the Fight results switch turns it off", /\/\^\(result:\|night-\)\/\.test\(type\)\) return "result"/.test(sp) && /k:"result"[^}]*your score next day/.test(readFileSync(join(ROOT, "index.html"), "utf8")));
 // Another promotion's card, in a gap between UFC ones.
 const bouts = (n) => Array.from({ length: n }, (_, i) => ({ a: `Ann Alpha${String.fromCharCode(65 + i)}`, b: `Bea Bravo${String.fromCharCode(65 + i)}`, label: "", division: "Flyweight", title: i < 2, odds: null, winner: "", method: "", round: null }));
 const feed = (n = 6, date = "2026-12-31") => ({ ...JSON.parse(readFileSync(join(ROOT, "events-extra.json"), "utf8")), events: [{ promotion: "rizin", name: "Super Rizin 6", date, venue: "Dome", location: "Nagoya", broadcast: "", bouts: bouts(n) }] });

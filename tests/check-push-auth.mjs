@@ -483,7 +483,7 @@ for (const t of ["brief", "swap-old-bout"]) {
 {
   const A = "a11ce000-0000-4000-8000-000000000001", B = "b0b00000-0000-4000-8000-000000000002", C = "ca201000-0000-4000-8000-000000000003";
   const kinds = { main: "start", prelim: "start", "result:x:y": "result", brief: "brief", "swap-a-b": "swap", "pick-first-x": "pick",
-    "pick-done-x": "pick", "trash-talk-9": "roast", "chal-c1": "challenge", "chal-resp-c1": "challenge", "nudge-a-b-1": "nudge", register: null };
+    "pick-done-x": "pick", "trash-talk-9": "roast", "chal-c1": "challenge", "chal-resp-c1": "challenge", "nudge-a-b-1": "nudge", blind: "blind", register: null };
   check("every push type maps to its switch (and the app lists the same switches)",
     Object.entries(kinds).every(([t, k]) => mod.notifKind(t) === k) &&
     (() => { const html = readFileSync(join(ROOT, "index.html"), "utf8"); const m = /var NOTIF_KINDS=\[([\s\S]*?)\n\];/.exec(html);
@@ -500,6 +500,17 @@ for (const t of ["brief", "swap-old-bout"]) {
   prefsState = "missing";
   const before = await send({ event_date: "2026-10-03", type: "brief", title: "📋 Fight Week Brief", body: "Lab numbers" }, { service: SERVICE });
   check("before 0019 is applied (no column) the push goes to everyone, as it always did", before.status === 200 && before.sent.length === SUBS.length);
+  // A kind that starts off: only who asked for it, and nobody when we can't tell.
+  const daily = (ids, o = { service: SERVICE }) => send({ event_date: "2026-10-04", type: "blind", title: "🙈 x", body: "y", include_user_ids: ids, url: "./?blind", kind: "blind" }, o);
+  const blurred = await daily([A, B]);
+  check("the daily reminder: a list we can't read sends it to nobody, and it can be tried again", blurred.status === 503 && !blurred.to.length);
+  prefsState = "ok"; PREFS_OFF = { [B]: ["onblind", "roast"], [C]: ["blind"] };
+  check("...nobody but our own functions may send it", (await daily([B], { auth: jwt("alice") })).status === 403);
+  const all = await daily(undefined), noOne = await daily([A, C]);
+  check("...with no list, or a list of people who never asked, it goes to nobody", all.status === 200 && !all.to.length && noOne.status === 200 && !noOne.to.length, JSON.stringify([all.to, noOne.to]));
+  const one = await daily([A, B, C]);
+  check("...and it reaches only who turned it on, even when the sender names others", one.status === 200 && one.to.join() === B, JSON.stringify(one.to));
+  check("...the app says the same kinds start off", (() => { const m = /var NOTIF_KINDS=\[([\s\S]*?)\n\];/.exec(readFileSync(join(ROOT, "index.html"), "utf8")); return [...m[1].matchAll(/\{k:"([a-z]+)"[^\n]*opt:true/g)].map((x) => x[1]).join() === [...mod.OPT_IN].join(); })());
   prefsState = "ok"; PREFS_OFF = {};
   // Spoiler-free mode: what gives a result away waits, nothing else does.
   HELD = [B]; heldReads = 0;
