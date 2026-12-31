@@ -12069,7 +12069,7 @@ function makeFightRow(fight,ei,fi,regIdx,showPick){
     pr.appendChild(pl);
     pr.appendChild(makePickButton(fight.f1,0,myPick,fw,locked,regIdx));
     pr.appendChild(makePickButton(fight.f2,1,myPick,fw,locked,regIdx));
-    row.appendChild(pr);
+    if(myPick||!boutDecided(fight))row.appendChild(pr);   // settled and not yours: the result says it all
     var sendNote=myPick?pickSendLine(key):null;if(sendNote)row.appendChild(sendNote);
     if(!fw){
       var ck=pk(EVENTS[ei],fight);var cp=communityPicks[ck];
@@ -13235,7 +13235,7 @@ function makeEventBlock(ev,ei,evNum,visTotal,isFeat){
   // (cardLocksUsed, the same count toggleLock caps at LOCKS_PER_CARD). Locks
   // only exist on cards from LOCKS_START, so an old card shows just the picks.
   var pickedN=ev.fights.filter(function(f){return preds[pk(ev,f)];}).length;
-  var bpk=document.createElement("span");bpk.className="badge b-picks";bpk.textContent=pickedN+"/"+ev.fights.length+" picked";badges.appendChild(bpk);
+  var bpk=document.createElement("span");bpk.className="badge b-picks";bpk.textContent=pickedN+"/"+ev.fights.length+" picked";if(pickedN||!evConcluded(ev))badges.appendChild(bpk);
   // The next card shows its locks from the start; a later one once it has any.
   if(showLocks(ev)&&(isFeat||cardLocksUsed(ev))){var blk=document.createElement("span");blk.className="badge b-locks";blk.textContent="🔒 "+cardLocksUsed(ev)+"/"+LOCKS_PER_CARD;blk.title="Locks used";blk.setAttribute("aria-label",cardLocksUsed(ev)+" of "+LOCKS_PER_CARD+" locks used");blk.setAttribute("role","img");badges.appendChild(blk);}
   var qpBtn=document.createElement("button");qpBtn.className="ev-qp";qpBtn.textContent="Quick Pick";
@@ -16400,7 +16400,7 @@ function renderWhoPicked(w){
   var body=document.getElementById("fr-body"),room=_curRoom(),top=body.scrollTop;
   body.textContent="";body.removeAttribute("aria-busy");
   _frHead("👀 Who picked who",[_wrShort(w.name),room&&room.name].filter(Boolean).join(" · "));
-  if(!w.ppl.length){body.appendChild(_mcEl("div","rc-sub","No picks to show yet. They appear as each fight locks."));return;}
+  if(!w.ppl.length){body.appendChild(_mcEl("div","rc-sub",!_sessEmail()?"Sign in to see who your friends picked.":w.bouts.every(function(b){return !b.open;})?"Nobody you play with picked this card.":"No picks to show yet. They appear as each fight locks."));return;}
   var strip=_mcEl("div","pw-who"),say=_mcEl("div","pw-say");say.setAttribute("aria-live","polite");
   function lit(){
     var p=w.ppl.filter(function(x){return x.base===_fr.who;})[0];
@@ -23496,7 +23496,7 @@ function sportFightRow(promo,ev,b,bi){
     if(!lk&&!fw)btn.onclick=function(){sportPick(promo,ev,b,nm);};
     pr.appendChild(btn);
   });
-  row.appendChild(pr);
+  if(pick||!_sportDecided(b))row.appendChild(pr);   // as makeFightRow
   if(pick){
     var meta=_sportMetaOf(k),on=_wcSport(promo,ev),lockable=on.lock;
     if(!lk&&!fw){
@@ -23551,8 +23551,8 @@ function sportEventBlock(promo,ev,ei,total,isNext){
   if(feat)badges.appendChild(_spEl("span","badge b-next","Next Up"));
   if(titleN)badges.appendChild(_spEl("span","badge b-title",titleN>1?titleN+" Title Fights":"Title Fight"));
   var mine=ev.bouts.filter(function(b){return _sportPicks[sportKey(promo,ev.date,b.a,b.b)];}).length;
-  badges.appendChild(_spEl("span","badge b-picks",mine+"/"+ev.bouts.length+" picked"));
-  if(_wcSport(promo,ev).lock){var slk=_spEl("span","badge b-locks","\u{1F512} "+_sportCardLocks(promo,ev)+"/"+LOCKS_PER_CARD);slk.setAttribute("role","img");slk.setAttribute("aria-label",_sportCardLocks(promo,ev)+" of "+LOCKS_PER_CARD+" locks used");badges.appendChild(slk);}
+  if(mine||!over)badges.appendChild(_spEl("span","badge b-picks",mine+"/"+ev.bouts.length+" picked"));
+  if((mine||!over)&&_wcSport(promo,ev).lock){var slk=_spEl("span","badge b-locks","\u{1F512} "+_sportCardLocks(promo,ev)+"/"+LOCKS_PER_CARD);slk.setAttribute("role","img");slk.setAttribute("aria-label",_sportCardLocks(promo,ev)+" of "+LOCKS_PER_CARD+" locks used");badges.appendChild(slk);}
   band.appendChild(badges);
   var colBtn=_spEl("div","ev-collapse-btn"),svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","2.5");svg.style.cssText="width:18px;height:18px";
@@ -23621,6 +23621,8 @@ function _sportHeroPicks(promo,ev){
   var total=ev.bouts.length,picked=ev.bouts.filter(function(b){return _sportPicks[sportKey(promo,ev.date,b.a,b.b)];}).length;
   var open=_sportOpenBouts(promo,ev);
   var box=_spEl("div","cd-picks"),row=_spEl("div","cd-picks-row");
+  // Past the lock how full the card was no longer matters: the line above has your score.
+  if(Date.now()<sportLockMs(ev)||(picked&&!ev.bouts.some(_sportDecided))){
   row.appendChild(_spEl("span",null,"Your picks"));row.appendChild(_spEl("span",null,picked+" of "+total));
   box.appendChild(row);
   var bar=_spEl("div","cd-bar"),fill=_spEl("div","cd-bar-fill");bar.setAttribute("aria-hidden","true");
@@ -23634,6 +23636,7 @@ function _sportHeroPicks(promo,ev){
     var b2=_spEl("div","cd-bar"),f2=_spEl("div","cd-bar-fill");b2.setAttribute("aria-hidden","true");
     f2.style.width=(m[2]?Math.round(m[1]/m[2]*100):0)+"%";b2.appendChild(f2);box.appendChild(b2);
   });
+  }
   if(open.length){
     var cta=_spEl("button","cd-cta",picked?"Finish your picks":"Make your picks");
     cta.id="sportCdCta";
