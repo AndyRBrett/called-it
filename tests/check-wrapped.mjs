@@ -306,14 +306,16 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
 {
   const due = (m, d, seen, r) => ctx.wrappedPopupDue(r || rows, "ann", new Date(2026, m, d, 12), seen);
   check("due in December for the year being lived", due(11, 1, "") === "2026" && due(11, 31, null) === "2026");
-  check("not due in November or January", due(10, 30, "") === null && ctx.wrappedPopupDue(rows, "ann", new Date(2027, 0, 2, 12), "") === null);
+  const jan = (d, seen) => ctx.wrappedPopupDue(rows, "ann", new Date(2027, 0, d, 12), seen);
+  check("not due in November, nor from mid-January", due(10, 30, "") === null && jan(15, "") === null);
+  check("whoever missed December gets it in the first two weeks of January, once", jan(1, "") === "2026" && jan(14, "2025") === "2026" && jan(2, "2026") === null);
   check("once a year: a checkpointed year is not shown again", due(11, 15, "2026") === null);
   check("last year's checkpoint doesn't block this year", due(11, 15, "2025") === "2026");
   check("no scored pick this year, no popup", due(11, 15, "", rows.filter((p) => p.event_date === OLD)) === null);
   check("no name, no popup", ctx.wrappedPopupDue(rows, "", new Date(2026, 11, 5), "") === null);
   const cw = fn("closeWrapped");
   check("closing in December checkpoints the year (auto-opened or by hand)",
-    /getMonth\(\)===11/.test(cw) && /WRAPPED_SEEN_KEY/.test(cw));
+    /getMonth\(\)===11/.test(cw) && /getMonth\(\)===0&&_wrData.year===String\(now.getFullYear\(\)-1\)/.test(cw) && /WRAPPED_SEEN_KEY/.test(cw));
   const cp = fn("checkWrappedPopup");
   check("the popup waits behind What's New and a card recap instead of stacking",
     /wn-overlay/.test(cp) && /recap-overlay/.test(cp) && /_recapQueued/.test(cp) && /_wrQueued=true/.test(cp));

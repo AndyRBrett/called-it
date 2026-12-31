@@ -125,6 +125,17 @@ try {
   check("...and a phone that has never had them waits, rather than call everyone new", await c.page.evaluate(() => document.getElementById("roomStrip").hidden && _rst.rows !== null));
   await c.ctx.close();
 
+  // --- a phone left on League as the year turns (midnight Eastern) ---
+  const n = await phone("2027-01-01T04:58:00Z", ROWS);
+  await n.load(); b = await league(n.page); await n.page.evaluate(() => rvHide());
+  const eve = await n.page.evaluate(() => document.querySelector("#lbBody .lb-szn-n").textContent);
+  await n.page.clock.setSystemTime(new Date("2027-01-01T14:00:00Z"));
+  await n.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await n.page.waitForFunction(() => /Season 1/.test((document.querySelector("#lbBody .lb-szn-n") || {}).textContent || ""), null, { timeout: 6000 }).catch(() => {});
+  const morn = await n.page.evaluate(() => document.querySelector("#lbBody .lb-szn-n").textContent);
+  check("a phone left on League overnight comes back to the new season", /2026 season/.test(eve) && /Season 1/.test(morn), eve + " / " + morn);
+  await n.ctx.close();
+
   // --- picks in for the first card, nothing scored ---
   const d = await phone("2027-01-15T16:00:00Z", [...ROWS, pick(NEW, "🐢 Newbie", NEXT, "Rosa Vega", "Kim Lane", "Kim Lane"), pick(CASEY, "🔥 Casey", NEXT, "Rosa Vega", "Kim Lane", "Kim Lane")]);
   await d.load(); b = await league(d.page);

@@ -15420,14 +15420,16 @@ function computeYearWrapped(rows,year,myBase){
     archetype:_wrArchetype(stats)
   };
 }
-// The December popup: once a year, like the real thing. Due only in December
-// (the viewer's local calendar), only for the year being lived — a player
-// whose last scored pick was last year gets no popup about it — and only
+// The December popup: once a year, like the real thing. Due in December and,
+// for whoever didn't open the app then, the first two weeks of January (the
+// viewer's local calendar), only for the year being lived or just ended — a
+// player whose last scored pick was earlier gets no popup about it — and only
 // until this browser has checkpointed that year.
 var WRAPPED_SEEN_KEY="ufc_wrapped_seen";
 function wrappedPopupDue(rows,myBase,now,seen){
-  if(!myBase||!now||now.getMonth()!==11)return null;
-  var y=String(now.getFullYear());
+  var jan=!!now&&now.getMonth()===0&&now.getDate()<=14;
+  if(!myBase||!now||now.getMonth()!==11&&!jan)return null;
+  var y=String(now.getFullYear()-(jan?1:0));
   if((seen||"")>=y)return null;
   return wrappedYear(rows,myBase)===y?y:null;
 }
@@ -15784,11 +15786,11 @@ function closeWrapped(){
   var ov=document.getElementById("wr-overlay");
   if(!ov||!ov.classList.contains("open"))return;
   ov.classList.remove("open");
-  // Seen in December = this year's popup is done, whether it auto-opened or
-  // was opened by hand. Earlier in the year it's not: the year isn't over, and
+  // Seen in December, or in January looking back = that year's popup is done,
+  // whether it auto-opened or was opened by hand. Earlier in the year it's not: the year isn't over, and
   // an October look must not swallow December's.
   var now=new Date();
-  if(_wrData&&now.getMonth()===11&&_wrData.year===String(now.getFullYear()))
+  if(_wrData&&(now.getMonth()===11?_wrData.year===String(now.getFullYear()):now.getMonth()===0&&_wrData.year===String(now.getFullYear()-1)))
     try{localStorage.setItem(WRAPPED_SEEN_KEY,_wrData.year);}catch(e){}
   if(_wrLocked)unlockScroll();
   _wrLocked=false;
@@ -27056,6 +27058,13 @@ document.addEventListener("DOMContentLoaded",function(){
     if(panel&&panel.classList.contains("open"))loadLeaderboard(true);
     else if(fnLive&&fnModeOpen())loadLeaderboard(true);  // keep live fans/standings fresh on pick changes
   });
+  // A phone left on League overnight comes back to a new day: a season that
+  // ended, one that began, an event now past. Cards are dated in Eastern.
+  var lbDay=_fzTodayET(),newDay=function(){
+    var d=_fzTodayET();if(document.hidden||d===lbDay)return;
+    lbDay=d;if(_isOpen("lbPanel"))loadLeaderboard(true);
+  };
+  document.addEventListener("visibilitychange",newDay);setInterval(newDay,60000);
   _fnOnReaction(function(p){if(p&&fnLive&&fnModeOpen())spawnReactionFloat(p.e,p.by);});
   _fnOnReaction(function(p){if(p&&fnLive&&fnModeOpen()&&typeof tkOnReaction==="function"){tkOnReaction(p);tkRender();}});
   try{if(localStorage.getItem("ufc_push")==="1")_setBellActive(true);}catch(e){}
