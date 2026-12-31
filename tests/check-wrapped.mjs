@@ -444,7 +444,7 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
     vm.runInContext("function roomYearFor(r,y){asked.push(y);return {};}var _wrData,_wrSlides,_wrIdx,_wrPrevFocus,_wrLocked;" + op + "openWrapped();", c);
     check("the room's page is this season's, even for someone whose own last year was an older one", c.asked.join() === "2026" && c._wrSlides.length === 3, c.asked.join());
   }
-  check("someone who sat the year out still sees their room's, and it doesn't checkpoint December's popup", /if\(!w&&!pb\)/.test(op) && /_wrData=w;/.test(op) && /_wrData&&now\.getMonth/.test(fn("closeWrapped")));
+  check("someone who sat the year out still sees their room's, and it doesn't checkpoint December's popup", /if\(!w&&!pb\)/.test(op) && /_wrData=w;/.test(op) && /if\(_wrData&&\(now\.getMonth/.test(fn("closeWrapped")));
   {
     const w = wrap(rows, "2026", "ann"), ws = ctx.wrappedSlides(w).concat(sl);
     check("every slide but your card has its own picture", ws.every((x) => x.summary || x.art && /^(btn|em|bars|ring|dots|run|face|duo|pod)$/.test(x.art.k)));
