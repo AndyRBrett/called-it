@@ -107,7 +107,10 @@ try {
   await a.page.waitForTimeout(900);
   rv = await revealed(a.page);
   check("next time the new season opens, on top of League too, and only then", /Season 1 is on/.test(rv), rv);
-  await a.page.evaluate(() => { rvHide(); goTab("cards"); goTab("league"); });
+  await a.page.evaluate(() => document.getElementById("lbInfoModal").classList.add("open"));
+  await a.page.waitForTimeout(200);
+  check("...and is out of the way of a sheet opened while it's up", await a.page.evaluate(() => document.getElementById("rv").hidden && _isOpen("lbInfoModal")));
+  await a.page.evaluate(() => { document.getElementById("lbInfoModal").classList.remove("open"); goTab("cards"); goTab("league"); });
   await a.page.waitForTimeout(900);
   check("each shows once", await revealed(a.page) === "");
   check("the live view's own cards go back inside it", await a.page.evaluate(() => { rvPlace(); return document.getElementById("rv").parentNode.id; }) === "fnMode");
@@ -124,6 +127,17 @@ try {
   const c = await phone("2027-01-01T16:00:00Z", ROWS); c.hang(); await c.load(); await c.page.waitForTimeout(700);
   check("...and a phone that has never had them waits, rather than call everyone new", await c.page.evaluate(() => document.getElementById("roomStrip").hidden && _rst.rows !== null));
   await c.ctx.close();
+
+  // --- a phone left on League as the year turns (midnight Eastern) ---
+  const n = await phone("2027-01-01T04:58:00Z", ROWS);
+  await n.load(); b = await league(n.page); await n.page.evaluate(() => rvHide());
+  const eve = await n.page.evaluate(() => document.querySelector("#lbBody .lb-szn-n").textContent);
+  await n.page.clock.setSystemTime(new Date("2027-01-01T14:00:00Z"));
+  await n.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await n.page.waitForFunction(() => /Season 1/.test((document.querySelector("#lbBody .lb-szn-n") || {}).textContent || ""), null, { timeout: 6000 }).catch(() => {});
+  const morn = await n.page.evaluate(() => document.querySelector("#lbBody .lb-szn-n").textContent);
+  check("a phone left on League overnight comes back to the new season", /2026 season/.test(eve) && /Season 1/.test(morn), eve + " / " + morn);
+  await n.ctx.close();
 
   // --- picks in for the first card, nothing scored ---
   const d = await phone("2027-01-15T16:00:00Z", [...ROWS, pick(NEW, "🐢 Newbie", NEXT, "Rosa Vega", "Kim Lane", "Kim Lane"), pick(CASEY, "🔥 Casey", NEXT, "Rosa Vega", "Kim Lane", "Kim Lane")]);
