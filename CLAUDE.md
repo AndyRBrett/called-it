@@ -40,6 +40,7 @@ other.
 | `npm run check:functions` | syntax errors in any Supabase edge function (incl. the paid one) |
 | `npm run smoke`       | the app failing to **boot** — loads it headlessly and opens the leaderboard |
 | `npm run check:tap`   | a tapped push notification not surfacing its message            |
+| `npm run check:alert-taps` | an alert opening the trash talk sheet instead of the screen it is about, or acting on something the app doesn't hold |
 | `npm run check:audience` | trash talk reaching the wrong people (roast targets vs. push recipients) |
 | `npm run check:prompt` | a typed roast angle losing its place as the roast's subject, or the length cap drifting |
 | `npm run check:provider` | the roast losing its unfiltered model, or analysis drifting onto it |
@@ -1037,7 +1038,11 @@ off with the service key), so check-results' and send-reminders' pushes obey it
 too. A switched-off roast still lands in the in-app inbox: the switch is about
 the phone buzzing. If the column can't be read, the push goes to everyone, as
 before. **A new push type needs a kind in `notifKind` and a row in
-`NOTIF_KINDS`**. **One that starts off** (`opt:true` in the app, `OPT_IN` in
+`NOTIF_KINDS`**, and a place to land in `tapKind`: a tap opens the screen its
+push is about (`// tap-go:start` in `index.html`), because a push with no `kind`
+opens as a roast, Report button and all. What it carries (`go:card:<date>`,
+`go:sport:rizin`, `go:fighter:<name>`) is matched against what the app holds and
+never shown or run; anything else is the home screen. **One that starts off** (`opt:true` in the app, `OPT_IN` in
 send-push; Blind Card's is the only one) keeps its yes in the same list as the
 word `on<kind>`, and send-push sends it to nobody it can't see that word for: a
 failed read is a 503 and the next run tries again. `check:pushauth` fails when the two lists differ, and
@@ -2272,6 +2277,8 @@ board or another tab closes the hall. The same history puts 👑 ×N (`.lb-title
 meta line of every title holder on the Season board. The champion card counts the board's titles up to
 its season (`seasonEndCheck` → `seasonEndShow(…, titles)`): a repeat champion
 reads "Sam (Title #3)" with a "🏆 Titles on this board" line.
+A phone left on League overnight re-reads the board when the Eastern date changes
+(`newDay`), so a season turns over without reopening it.
 `check:seasons` holds the dates, plans, paging, champions, hall and wiring; `check:rooms`
 runs 0036 in PGlite. Applied by hand.
 
