@@ -309,6 +309,7 @@ check("nemesis is the lowest agreement rate (Bob)", ann.nemesis && /Bob/.test(an
   const jan = (d, seen) => ctx.wrappedPopupDue(rows, "ann", new Date(2027, 0, d, 12), seen);
   check("not due in November, nor from mid-January", due(10, 30, "") === null && jan(15, "") === null);
   check("whoever missed December gets it in the first two weeks of January, once", jan(1, "") === "2026" && jan(14, "2025") === "2026" && jan(2, "2026") === null);
+  check("...even with a card of the new year already scored", ctx.wrappedPopupDue(rows, "ann", new Date(2026, 0, 10, 12), "") === "2025");
   check("once a year: a checkpointed year is not shown again", due(11, 15, "2026") === null);
   check("last year's checkpoint doesn't block this year", due(11, 15, "2025") === "2026");
   check("no scored pick this year, no popup", due(11, 15, "", rows.filter((p) => p.event_date === OLD)) === null);

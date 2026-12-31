@@ -15431,7 +15431,7 @@ function wrappedPopupDue(rows,myBase,now,seen){
   if(!myBase||!now||now.getMonth()!==11&&!jan)return null;
   var y=String(now.getFullYear()-(jan?1:0));
   if((seen||"")>=y)return null;
-  return wrappedYear(rows,myBase)===y?y:null;
+  return wrappedYear(rows,myBase,now)===y?y:null;
 }
 // year-wrapped:end
 // year-wrapped-ui:start
