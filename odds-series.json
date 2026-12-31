@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-30T07:05:42Z",
+  "generated_at": "2026-12-31T13:31:00Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27832,12 +27832,17 @@
           "f1": "Daniel Rodriguez",
           "f2": "Roberto Soldic",
           "lbl": "Co-Main",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-29T17:06:08Z",
               "f1_odds": 368,
               "f2_odds": -525
+            },
+            {
+              "at": "2026-12-30T18:01:06Z",
+              "f1_odds": 448,
+              "f2_odds": -642
             }
           ],
           "open": {
@@ -28248,7 +28253,7 @@
           "f1": "Sean Strickland",
           "f2": "Nassourdine Imavov",
           "lbl": "Main Event",
-          "points": 4,
+          "points": 5,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
@@ -28269,6 +28274,11 @@
               "at": "2026-12-26T15:38:05Z",
               "f1_odds": -125,
               "f2_odds": 105
+            },
+            {
+              "at": "2026-12-30T18:01:06Z",
+              "f1_odds": -120,
+              "f2_odds": -104
             }
           ],
           "open": {
@@ -28305,6 +28315,32 @@
             "at": "2026-12-17T05:16:47Z",
             "f1_odds": 148,
             "f2_odds": -182
+          },
+          "close": null,
+          "clv": null
+        }
+      ]
+    },
+    {
+      "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
+      "concluded": false,
+      "bouts": [
+        {
+          "f1": "Rafael Fiziev",
+          "f2": "Esteban Ribovics",
+          "lbl": "Main Event",
+          "points": 1,
+          "series": [
+            {
+              "at": "2026-12-30T18:01:06Z",
+              "f1_odds": 100,
+              "f2_odds": -120
+            }
+          ],
+          "open": {
+            "at": "2026-12-30T18:01:06Z",
+            "f1_odds": 100,
+            "f2_odds": -120
           },
           "close": null,
           "clv": null
@@ -29819,6 +29855,15 @@
         "open": -117,
         "close": -109,
         "clv": 8
+      },
+      {
+        "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
+        "opponent": "Esteban Ribovics",
+        "side": "f1",
+        "points": 1,
+        "open": 100,
+        "close": null,
+        "clv": null
       }
     ],
     "Manuel Torres": [
@@ -31099,7 +31144,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Roberto Soldic",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 368,
         "close": null,
         "clv": null
@@ -31635,6 +31680,15 @@
         "open": -300,
         "close": -200,
         "clv": 100
+      },
+      {
+        "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
+        "opponent": "Rafael Fiziev",
+        "side": "f2",
+        "points": 1,
+        "open": -120,
+        "close": null,
+        "clv": null
       }
     ],
     "Chidi Njokuani": [
@@ -33827,7 +33881,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Daniel Rodriguez",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -525,
         "close": null,
         "clv": null
@@ -36244,7 +36298,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Nassourdine Imavov",
         "side": "f1",
-        "points": 4,
+        "points": 5,
         "open": -139,
         "close": null,
         "clv": null
@@ -36255,7 +36309,7 @@
         "event_id": "2027-02-20:ufc-337-strickland-vs-imavov-2",
         "opponent": "Sean Strickland",
         "side": "f2",
-        "points": 4,
+        "points": 5,
         "open": 114,
         "close": null,
         "clv": null

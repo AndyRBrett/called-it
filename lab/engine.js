@@ -32,7 +32,7 @@
     "nmKey", "nmEq", "nmBout", "setNameAliases", "splitNick",
     "dogPtsFor", "dogPtsForPick", "userPts", "locksOn", "isLockPick", "lockPtsFor",
     "pickPts", "scoreMethod", "_findFightResult", "_isMainCardPick", "_eventFinished",
-    "_lbScoreUsers", "boardStandings", "standingsKeep", "computeBeltLineage", "roomScopeOf", "roomRules", "scoringCuts", "isMainCardBout", "isEarlyPrelimBout", "boutSegmentKey", "segmentRunOrder", "boutDecided", "intelKey", "intelItemsFor",
+    "_lbScoreUsers", "boardStandings", "standingsKeep", "computeBeltLineage", "roomScopeOf", "roomRules", "sportStandings", "scoringCuts", "isMainCardBout", "isEarlyPrelimBout", "boutSegmentKey", "segmentRunOrder", "boutDecided", "intelKey", "intelItemsFor",
     "modelProb", "modelImplied", "modelDeVig", "modelEdge",
     "DOG_TIERS", "LOCKS_PER_CARD", "LOCK_HIT", "LOCK_MISS", "LOCKS_START"
   ];

@@ -589,3 +589,15 @@ def test_a_stats_source_that_stopped_answering_warns_once_a_card_is_near():
     assert not run({**broken, "C": {"rec": "3-0-0", "fetched_at": (NOW - timedelta(hours=1)).isoformat()}})
     # Fighters with no article fail every time by design and don't count.
     assert not run({n: {"rec": "1-0-0", "fetched_at": old, "fetch_failed": failed} for n in "AB"})
+
+
+def test_a_card_that_stopped_reading_is_reported():
+    """extra.py keeps the last good card when a page stops parsing, so nothing
+    looked wrong while Super Rizin 6 could no longer take a result."""
+    def got(**r):
+        row = {"promotion": "rizin", "event": "Super Rizin 6", "date": "2026-08-08", "problem": "only 0 bout(s) parsed", **r}
+        return [f["check"] for f in health.extra_findings({"report": [row]}, NOW)]
+    assert got() == ["extra-card-unread"]
+    assert got(date="2026-08-06") == ["extra-card-unread"]
+    assert got(problem=None) == [] and got(date="2026-09-20") == [] and got(date=None) == []
+    assert health.extra_findings({}, NOW) == []

@@ -287,6 +287,7 @@ _DIVISION_FIX = {"welteweight": "Welterweight", "welterwieght": "Welterweight", 
 
 def card_from_wikitext(wikitext):
     """Bouts from an event's wikitext, main event first, with any results."""
+    wikitext = scrape.one_cell_per_line(wikitext)
     fights = scrape.parse_upcoming_card(wikitext)
     results = scrape.parse_results(wikitext)
     titled = _title_pairs(wikitext)
@@ -483,6 +484,26 @@ PULLED = [
 ]
 
 
+# A fighter who missed weight and fights on under a no-contest rule: a loss
+# counts, a win is officially a no contest. The page may still list it as a
+# plain "def.", so the ruling is written here. `who` is the one who missed.
+NO_CONTEST_IF_WINS = [
+    {"promotion": "rizin", "date": "2026-12-31", "who": "Vugar Karamov", "vs": "Shunki Mitsui",
+     "why": "missed weight at the Dec 30 weigh-in; announced as a no contest if he wins (oricon.co.jp/news/2503421)"},
+    {"promotion": "rizin", "date": "2026-12-31", "who": "Tatsuki Shinotsuka", "vs": "Kyohei Takagi",
+     "why": "missed weight at the Dec 30 weigh-in; announced as a no contest if he wins (oricon.co.jp/news/2503421)"},
+]
+
+
+def with_rulings(promotion, date, bouts):
+    """The card with a win that officially doesn't count as a no contest."""
+    def void(b):
+        return any(x["promotion"] == promotion and x["date"] == date and b.get("winner") and
+                   scrape.names_match(b["winner"], x["who"]) and
+                   any(scrape.names_match(b[k], x["vs"]) for k in ("a", "b")) for x in NO_CONTEST_IF_WINS)
+    return [dict(b, winner="", method="NC") if void(b) else b for b in bouts]
+
+
 def without_pulled(promotion, date, bouts):
     """The card without its called-off fights, the next one down the main event."""
     def off(b):
@@ -593,7 +614,7 @@ def build(fetch, now, previous=None, lines=None):
 
 def _publishable(p, ev, bouts, entry, source, prev_events, events, report):
     """Add the card, or, if it parsed to a stub, the previous version of it."""
-    entry["bouts"] = bouts = without_pulled(p["id"], ev["date"], bouts)
+    entry["bouts"] = bouts = with_rulings(p["id"], ev["date"], without_pulled(p["id"], ev["date"], bouts))
     if len(bouts) < MIN_BOUTS:
         old = prev_events.get((p["id"], ev["date"], ev["name"]))
         report.append({"promotion": p["id"], "event": ev["name"], "date": ev["date"],

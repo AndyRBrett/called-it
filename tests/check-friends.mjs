@@ -5,6 +5,7 @@
 // two finished cards and one half fought, and checks the head to head against
 // boardStandings, that a card still going isn't counted, that a pick on a bout
 // that hasn't locked is a count and never a name, and that a nickname is text.
+// Then the same screen for a RIZIN card, and as a picture.
 import { readFileSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -161,6 +162,50 @@ try {
   await b.page.evaluate(() => document.querySelector(".fr-chal").click());
   check("Challenge starts one with them", await b.page.evaluate(() => document.getElementById("chalSheet").classList.contains("open") && /Casey/.test(document.getElementById("chalComposeTitle").textContent) && !document.getElementById("fr-overlay").classList.contains("open")));
   await b.ctx.close();
+
+  // --- the same screen for a RIZIN card ---
+  const RZ = "2026-12-31", RB = [["Rin Abe", "Sho Oda"], ["Ken Ito", "Jun Mori"], ["Aki Ueda", "Taro Endo"], ["Yui Hara", "Emi Kato"]];
+  const rp = (id, nick, i, who, x) => pick(id, nick, RZ, ...RB[i], RB[i][who], { promotion: "rizin", ...x });
+  const rz = [rp(ME, "🥊 Demo", 0, 0), rp(ME, "🥊 Demo", 1, 0), rp(ME, "🥊 Demo", 2, 0), rp(RILEY, "🐺 Riley", 0, 1, { method: "KO/TKO", confidence: 1 }), rp(RILEY, "🐺 Riley", 1, 0), rp(RILEY, "🐺 Riley", 2, 1), rp(CASEY, "🔥 Casey", 0, 0), rp(CASEY, "🔥 Casey", 1, 1), rp(OUT, "🦂 Outsider", 0, 1)];
+  const feed = (won) => ({ promotions: [{ id: "rizin", name: "RIZIN" }], events: [{ promotion: "rizin", date: RZ, name: "Test Night 6", location: "Nagoya", bouts: RB.map(([x, y], i) => ({ a: x, b: y, label: i ? "Main Card" : "Main Event", division: "Featherweight", title: false, odds: null, winner: "", method: "", round: null, ...won[i] })) }] });
+  const RES = { 0: { winner: "Sho Oda", method: "KO/TKO", round: 2 }, 1: { winner: "Ken Ito", method: "Decision (Split)", round: 3 }, 2: { winner: "", method: "NC", round: null } };
+  const night = async (now, won) => {
+    const c = await phone(now, now < "2026-12-31T02:05" ? rz.filter((p) => p.user_id === ME) : rz, { ufc_sport: "rizin" });
+    let f = feed(won);
+    await c.page.route(base + "/events-extra.json*", (rt) => rt.fulfill({ contentType: "application/json", body: JSON.stringify(f) }));
+    await c.load(); await ready(c.page);
+    await c.page.waitForFunction(() => curSport() === "rizin" && document.querySelector(".sport-hero"), null, { timeout: 9000 }).catch(() => {});
+    return { ...c, feed: (w) => { f = feed(w); } };
+  };
+  const who = (page) => page.evaluate(() => [...document.querySelectorAll(".sport-hero .cd-cta")].some((x) => /Who picked who/.test(x.textContent)));
+  const r0 = await night("2026-12-30T20:00:00Z", {});
+  check("RIZIN: nothing offers who picked who before the card locks", !(await who(r0.page)) && !(await r0.page.evaluate(async () => { goTab("league"); await loadLeaderboard(true); return !!document.querySelector("#lbBody .pw-open"); })));
+  await r0.ctx.close();
+  const r1 = await night("2026-12-31T05:00:00Z", { 1: RES[1] });
+  check("RIZIN: the card offers it once everyone's picks can be read", await who(r1.page));
+  await r1.page.evaluate(() => [...document.querySelectorAll(".sport-hero .cd-cta")].pop().click());
+  await r1.page.waitForFunction(() => document.querySelector("#fr-overlay.open .pw-f"), null, { timeout: 9000 }).catch(() => {});
+  s = await sheet(r1.page);
+  check("...with every fight, and only the room", s.sub.startsWith("Test Night 6") && s.bouts.length === 4 && !/Outsider/.test(JSON.stringify(s)) && s.bouts[1] === "✓ Ito:You+Riley / Mori:Casey", JSON.stringify(s));
+  r1.feed(RES); await r1.page.evaluate(() => _sportFeedLoad());
+  s = await sheet(r1.page);
+  check("...it follows the results, a lone call and a no contest included", s.bouts[0] === "Abe:You+Casey / ✓ Oda:Riley, KO/TKO, locked" && s.notes[0] === "Only Riley called it" && /No contest/.test(s.text), JSON.stringify([s.bouts, s.notes]));
+  await r1.page.evaluate(() => { closeFriends(); goTab("league"); });
+  await r1.page.waitForFunction(() => _sportBoardCache && _sportBoardCache.users.length && document.querySelector("#lbBody .pw-open"), null, { timeout: 9000 }).catch(() => {});
+  const std = await r1.page.evaluate(() => _sportBoardCache.users.map((u) => [splitNick(u.nickname).name, u.pts]));
+  await r1.page.evaluate(() => document.querySelector("#lbBody .pw-open").click()); s = await sheet(r1.page);
+  check("...points are the standings' own", std.length === 3 && s.ppl.every((x) => { const [n, p] = x.replace("You", "Demo").split(", "); return std.some(([m, v]) => m === n && parseFloat(p) === v); }), JSON.stringify([std, s.ppl]));
+  // --- as a picture ---
+  await r1.page.waitForFunction(() => _pwPic.file, null, { timeout: 9000 }).catch(() => {});
+  const pic = await r1.page.evaluate(() => {
+    const said = [], real = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { said.push(String(t)); return real.call(this, t, ...a); };
+    const w = whoPickedSport("rizin", _fr.arg, _fr.bd); drawWhoPoster(document.createElement("canvas"), w, "Garage Crew"); const all = said.splice(0);
+    w.bouts[3].open = true; w.bouts[3].f1 = "Still Open"; drawWhoPoster(document.createElement("canvas"), w, ""); CanvasRenderingContext2D.prototype.fillText = real;
+    return { file: _pwPic.file && _pwPic.file.type, all, open: said, share: [...document.querySelectorAll(".pw-say .pw-go")].map((x) => x.textContent) };
+  });
+  check("Share makes a picture of the same screen, room and all", pic.file === "image/png" && pic.share.includes("Share ›") && ["WHO PICKED WHO · Garage Crew", "Test Night 6", "✓ Oda", "Riley", "No contest"].every((x) => pic.all.includes(x)) && !pic.all.includes("Outsider"), JSON.stringify(pic));
+  check("...and a fight that hasn't locked stays out of it", !pic.open.includes("Open") && pic.open.includes("✓ Oda"), JSON.stringify(pic.open));
+  await r1.ctx.close();
   check("no page errors", !errors.length, errors.join("; "));
 } finally {
   await browser.close(); server.close();

@@ -116,6 +116,38 @@ try {
     return { out, went, sport };
   });
   check("a card that closes first leads the home page, says how long and how many, and opens its picks", !first.out[0][0] && first.out[0][2] === "cd-wrap" && /^SUPER CARD Closes in \d.* · 0 of 2 picked Pick now$/i.test(first.out[0][1]) && /1 of 2 picked Finish/.test(first.out[1][1]) && /all 2 picked See picks/.test(first.out[2][1]) && first.went.join() === "rizin,Super Card,pick" && first.sport === "rizin", JSON.stringify(first));
+  // Once that card has locked, the same line says how it's going, then how it went.
+  const after = await page.evaluate(() => {
+    const keep = [_sportFeed, SPORT, currentEvent], day = new Date(Date.now()).toISOString().slice(0, 10);
+    const bouts = [{ a: "Ana Cruz", b: "Eve Park" }, { a: "Rosa Vega", b: "Mia Stone" }, { a: "Kim Lane", b: "Joy Reed" }];
+    SPORT = "ufc"; _sportFeed = { promotions: [{ id: "rizin", name: "RIZIN" }], events: [{ promotion: "rizin", date: day, time: "00:00", name: "Super Card", bouts }] };
+    const lock = sportLockMs, k = bouts.map((x) => sportKey("rizin", day, x.a, x.b)); const shut = Date.now() - 6e5; sportLockMs = () => shut; currentEvent = () => ({ date: "2099-01-01", fights: [{}] });
+    const b = document.getElementById("cdOther"), say = () => { _syncSooner(); return b.hidden ? "" : b.innerText.replace(/\s+/g, " "); }, out = [say()];
+    _sportPicks[k[0]] = "Ana Cruz"; _sportPicks[k[1]] = "Mia Stone"; out.push(say());
+    Object.assign(bouts[0], { winner: "Ana Cruz", method: "Decision", round: 3 }); out.push(say());
+    Object.assign(bouts[1], { winner: "Rosa Vega", method: "KO/TKO", round: 1 }); Object.assign(bouts[2], { winner: "", method: "NC" }); out.push(say());
+    currentEvent = () => ({ date: day, fights: [{ winner: "", state: "in", f1: { n: "Q" }, f2: { n: "R" } }, { winner: "X", method: "KO/TKO", state: "post" }] }); out.push(say()); currentEvent = () => ({ date: "2099-01-01", fights: [{}] });
+    b.hidden = false; _syncSooner(); b.click(); const sport = SPORT;
+    _sportPicks = Object.fromEntries(Object.entries(_sportPicks).filter(([x]) => !k.includes(x))); sportLockMs = lock; [_sportFeed, SPORT, currentEvent] = keep; renderSportBar(); renderSportView();
+    return { out, sport };
+  });
+  check("after it locks, a card you picked says how you're doing, and nothing if you didn't", after.out[0] === "" && /^SUPER CARD Picks closed Follow it$/i.test(after.out[1]) && /^SUPER CARD 1 of 1 right so far · 1 pt Follow it$/i.test(after.out[2]) && /^SUPER CARD 1 of 2 right · 1 pt See results$/i.test(after.out[3]) && after.sport === "rizin", JSON.stringify(after));
+  check("...and makes way for a UFC card that's on", after.out[4] === "", after.out[4]);
+  // The day's games as one message: how you did, never an answer.
+  const day = await page.evaluate(() => {
+    const said = [], ev = currentEvent(Date.now()), today = _dqDay(Date.now()), keep = ["ufc_tourney", DQ_KEY, MF_KEY, BL_KEY].map((x) => [x, localStorage.getItem(x)]), sh = navigator.share;
+    navigator.share = (o) => { said.push(o.text); return Promise.resolve(); };
+    const q = { day: today, date: ev.date, f1: "Ana Cruz", f2: "Eve Park", q: "Who has the longer reach?", ans: "Ana Cruz", vals: ["70\"", "68\""] }, ask = dqQuestion; dqQuestion = () => q;
+    const mf = mfToday(Date.now()), bl = blToday(Date.now()), btn = () => { dqSync(); const b = document.querySelector("#dailyQ .dq-share"); if (b) b.click(); return !!b; }, shown = [btn()];
+    dqAnswer(q, q.ans); shown.push(btn());
+    mf.tries = [mf.q.ans]; _mfKeep(mf); shown.push(btn());
+    bl.said = bl.q.map((x, i) => i ? x.w : x.a === x.w ? x.b : x.a); _blKeep(bl); localStorage.setItem("ufc_tourney", JSON.stringify({ day: today, res: [], score: 5 })); shown.push(btn());
+    const names = [q.f1, q.f2, mf.q.ans, ...bl.q.flatMap((x) => [x.a, x.b])], line = document.querySelector("#dailyQ .dq-done").textContent;
+    keep.forEach(([x, v]) => v === null ? localStorage.removeItem(x) : localStorage.setItem(x, v)); navigator.share = sh; dqQuestion = ask; document.getElementById("dailyQ")._sig = ""; dqSync();
+    return { said, shown, line, leak: names.filter((n) => said.join().includes(n)) };
+  });
+  check("today's games share as one message once two are played", day.shown.join() === "false,false,true,true" && /❓ Question ✅\n🕵️ Mystery on clue 1 of 5\nYour turn:\nhttp\S+$/.test(day.said[0]) && !/blind=/.test(day.said[0]), JSON.stringify(day));
+  check("...with the same five Blind Card fights behind the link, and no answer in it", /🙈 Blind Card 🟥🟩🟩🟩🟩\n🏆 Tournament 5 of 7\nYour turn:\nhttp\S+\?blind=\d+-4-\w+$/.test(day.said[1]) && !day.leak.length && /^All done today/.test(day.line), JSON.stringify(day));
   // The menu says what each row holds right now, from what's on the phone.
   const news = await page.evaluate(() => {
     const keep = [_sessEmail, _rooms, _chalIncoming, resolveChallenge, _challenges, _chalMine, _wrRows, myCardHistory, _pushOn], now = (id) => document.querySelector("#" + id + " > span").getAttribute("data-now"), hot = (id) => document.querySelector("#" + id + " > span").classList.contains("hot"), ids = ["roomsMenuBtn", "chalMenuBtn", "labBtn", "myCardsBtn", "notifBell"], out = [], say = () => { _menuNews(); out.push(ids.map((x) => (now(x) || "") + (hot(x) ? "!" : "")).join("|")); };
