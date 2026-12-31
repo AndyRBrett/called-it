@@ -572,11 +572,11 @@ check("anon holds no grant on user_prefs",
       // One that starts off: only an account can turn it on, and only its own word goes up.
       writes.length = 0; rpcReply = ["nudge", "onblind"];
       const opt = await page.evaluate(async () => {
-        const o = { was: _notifOn("blind"), sw: [...document.querySelectorAll("#notifList .notif-row")].pop().getAttribute("aria-checked") }, real = [_sessEmail, openAcct]; let asked = null;
+        const o = { was: window._notifOn("blind"), sw: [...document.querySelectorAll("#notifList .notif-row")].pop().getAttribute("aria-checked") }, real = [window._sessEmail, window.openAcct]; let asked = null;
         window.openAcct = (w) => { asked = w.title; }; window._sessEmail = () => "";
-        flipNotifKind("blind"); o.guest = !_notifOn("blind") && asked === "Sign In for Reminders" && !document.getElementById("notifBg").classList.contains("open");
-        window._sessEmail = () => "a@b.c"; openNotifSheet(); flipNotifKind("blind"); await new Promise((r) => setTimeout(r, 300));
-        o.on = _notifOn("blind"); o.others = _notifOn("roast"); [window._sessEmail, window.openAcct] = real; return o;
+        window.flipNotifKind("blind"); o.guest = !window._notifOn("blind") && asked === "Sign In for Reminders" && !document.getElementById("notifBg").classList.contains("open");
+        window._sessEmail = () => "a@b.c"; window.openNotifSheet(); window.flipNotifKind("blind"); await new Promise((r) => setTimeout(r, 300));
+        o.on = window._notifOn("blind"); o.others = window._notifOn("roast"); [window._sessEmail, window.openAcct] = real; return o;
       });
       const ow = writes.filter((x) => /set_notif_kind/.test(x.url)).map((x) => x.body);
       check("notif kinds: the Blind Card reminder is off until you turn it on, and asks a guest to sign in", !opt.was && opt.sw === "false" && opt.guest && opt.on, JSON.stringify(opt));
