@@ -18,6 +18,7 @@
 //   fold            _fold            names_match  namesMatch
 //   cleanWiki       clean_wiki       norm_method  normMethod
 //   parseResults    parse_results    _wiki_event_slug  eventSlug
+//   oneCellPerLine  one_cell_per_line plainCell     _plain_cell
 // and fightKey is the result push's dedup key (send_push_notifications).
 //
 // Plain ES5, no globals but ResultsParse: it runs in the page, in Node (vm, for
@@ -108,7 +109,51 @@
 
   function stripLine(l) { return l.trim().replace(/^\|+/, "").trim(); }
 
+  // The fight card with every bout template written one cell to a line, which
+  // is how the parser below reads it. Wikipedia's visual editor saves a card it
+  // touches as "{{MMAevent bout|Featherweight|[[A]]|vs.|B||||", all on one
+  // line, and Super Rizin 6 read as no bouts at all because of it. A template
+  // already on separate lines stays as it was, apart from flag icons: their
+  // "}}" would end the bout early.
+  var BOUT_OPEN = /\{\{MMAevent bout[ \t]*(?=\|)/gi;
+  var FLAG = /\{\{\s*flag(?:icon|deco|athlete)?\s*\|[^{}]*\}\}[ \t]*/gi;
+  var KEEP_ARG = /\{\{\s*(?:nowrap|nobr|small|no wrap)\s*\|([^{}]*)\}\}/gi;
+  // A cell without inner templates. One that is nothing but a footnote keeps its
+  // words: "{{efn|For the vacant ... Championship.}}" marks a title bout.
+  function plainCell(c) {
+    c = c.replace(KEEP_ARG, "$1");
+    return c.replace(/\{\{[^{}]*\}\}/g, "").trim() || c.replace(/\{\{(?:[^{}|]*\|)?|\}\}/g, "");
+  }
+  function oneCellPerLine(wt) {
+    wt = String(wt || "").replace(FLAG, "");
+    var out = "", at = 0, m;
+    BOUT_OPEN.lastIndex = 0;
+    while ((m = BOUT_OPEN.exec(wt)) !== null) {
+      if (m.index < at) continue;
+      var i = m.index + m[0].length, cell = i + 1, depth = 1, cells = [];
+      while (i < wt.length && depth) {
+        var two = wt.substr(i, 2);
+        if (two === "{{" || two === "[[") { depth++; i += 2; }
+        else if (two === "}}" || two === "]]") {
+          depth--;
+          if (!depth) cells.push(wt.slice(cell, i));
+          i += 2;
+        } else {
+          if (wt.charAt(i) === "|" && depth === 1 && i >= cell) { cells.push(wt.slice(cell, i)); cell = i + 1; }
+          i++;
+        }
+      }
+      if (depth) continue;   // never closed: leave the text alone
+      out += wt.slice(at, m.index) + "{{MMAevent bout\n" + cells.map(function (c) {
+        return "| " + plainCell(c).replace(/\s*\n\s*/g, " ").trim() + "\n";
+      }).join("") + "}}";
+      at = i;
+    }
+    return out + wt.slice(at);
+  }
+
   function parseMMATemplate(wt) {
+    wt = oneCellPerLine(wt);
     var results = [], re = /\{\{MMAevent bout\s*\n([\s\S]*?)\}\}/gi, m;
     while ((m = re.exec(wt)) !== null) {
       var lines = m[1].split("\n").map(stripLine).filter(Boolean);
@@ -206,6 +251,6 @@
   root.ResultsParse = {
     fold: fold, cleanWiki: cleanWiki, clean: clean, lastName: lastName, namesMatch: namesMatch,
     normMethod: normMethod, parseResults: parseResults, parseMMATemplate: parseMMATemplate,
-    parseWikitable: parseWikitable, eventSlug: eventSlug, fightKey: fightKey,
+    parseWikitable: parseWikitable, oneCellPerLine: oneCellPerLine, eventSlug: eventSlug, fightKey: fightKey,
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);

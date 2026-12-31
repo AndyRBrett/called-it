@@ -1578,6 +1578,7 @@ def one_cell_per_line(wikitext):
 
 def parse_upcoming_card(wikitext):
     """Parse {{MMAevent bout}} templates from Wikipedia wikitext into fight dicts."""
+    wikitext = one_cell_per_line(wikitext)
     fights = []
     for block in re.finditer(
         r"\{\{MMAevent bout\s*\n(.*?)\}\}", wikitext, re.DOTALL | re.IGNORECASE
@@ -1789,6 +1790,7 @@ def parse_bonuses(wikitext):
 
 
 def _parse_results_mma_template(wikitext):
+    wikitext = one_cell_per_line(wikitext)
     results = []
     for block in re.finditer(
         r"\{\{MMAevent bout\s*\n(.*?)\}\}", wikitext, re.DOTALL | re.IGNORECASE
