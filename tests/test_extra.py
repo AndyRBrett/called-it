@@ -949,3 +949,58 @@ def test_the_week_before_a_card_pulls_every_hour():
     assert go(56, "2026-12-31") and not go(30, "2026-12-31")
     assert not go(56, "2027-01-08")                 # not this week yet
     assert not go(56, "2026-12-26", "A") and go(241, "2026-12-26", "A")   # over: every 4h is plenty
+
+
+# Super Rizin 6's section as Wikipedia had it on card day: the visual editor had
+# put every bout on one line, with flag icons and one empty template on top.
+INLINE_CARD = """==Super Rizin 6==
+===Fight card===
+{{MMAevent}}
+{{MMAevent card|Main card (Rizin.tv)}}
+{{MMAevent bout||||||||
+}}
+{{MMAevent bout|Featherweight|{{flagicon|Kyrgyzstan}} [[Razhabali Shaydullaev]] (c)|vs.|{{flagicon|Japan}} Kyoma Akimoto||||For the [[Rizin Fighting Federation#Featherweight Championship|Rizin Featherweight Championship]].
+}}
+{{MMAevent bout|Featherweight|[[Chihiro Suzuki (fighter)|Chihiro Suzuki]]|%s|[[YA-MAN|{{nowrap|Ren Sugiyama}}]]|%s||
+}}
+{{MMAevent bout|Featherweight|Vugar Karamov|%s|Shunki Mitsui|%s|
+}}
+{{MMAevent card|Opening Ceremony: Rizin MMA Special Rules (5min / 2R)|header=no}}
+{{MMAevent bout|Heavyweight|Masashi Inada|vs.|Kosuke Kindaichi||||
+}}
+{{MMAevent end|notes=yes}}
+"""
+
+
+def test_a_card_written_one_bout_to_a_line_still_reads():
+    got = extra.card_from_wikitext(INLINE_CARD % ("vs.", "|", "vs.", "||"))
+    assert [(b["a"], b["b"]) for b in got] == [
+        ("Razhabali Shaydullaev", "Kyoma Akimoto"), ("Chihiro Suzuki", "Ren Sugiyama"),
+        ("Vugar Karamov", "Shunki Mitsui"), ("Masashi Inada", "Kosuke Kindaichi")]
+    assert got[0]["division"] == "Featherweight" and got[0]["title"] and not got[1]["title"]
+    assert not any(extra.decided(b) for b in got)
+    # ...and takes its results.
+    got = extra.card_from_wikitext(INLINE_CARD % ("def.", "Decision (unanimous) (30–27, 30–27, 29–28)|3|5:00", "vs.", "No contest (missed weight)|2|3:11"))
+    assert (got[1]["winner"], got[1]["method"], got[1]["round"]) == ("Chihiro Suzuki", "Decision (Unanimous)", 3)
+    assert (got[2]["winner"], got[2]["method"]) == ("", "NC") and extra.decided(got[2])
+
+
+def test_the_usual_one_cell_a_line_card_is_left_alone():
+    assert extra.scrape.one_cell_per_line(CHICAGO) == CHICAGO
+    # A flag icon's own braces used to end the bout early there too.
+    wt = "{{MMAevent bout\n| Flyweight\n| {{flagicon|JPN}} [[Ann One]]\n| def.\n| {{flagicon|USA}} Bea Two\n| KO (punch)\n| 1\n| 0:30\n}}\n"
+    assert [(b["a"], b["b"], b["winner"]) for b in extra.card_from_wikitext(wt)] == [("Ann One", "Bea Two", "Ann One")]
+    # A template nobody closed is not guessed at.
+    assert extra.card_from_wikitext("{{MMAevent bout|Flyweight|Ann One|vs.|Bea Two") == []
+
+
+def test_a_win_after_missing_weight_is_the_no_contest_it_was_announced_as():
+    def ruled(a, b, won, date="2026-12-31"):
+        got = extra.with_rulings("rizin", date, [{"a": a, "b": b, "winner": won, "method": "KO/TKO", "round": 1}])[0]
+        return got["winner"], got["method"]
+    assert ruled("Vugar Karamov", "Shunki Mitsui", "Vugar Karamov") == ("", "NC")
+    assert ruled("Kyohei Takagi", "Tatsuki Shinotsuka", "Tatsuki Shinotsuka") == ("", "NC")
+    # The other fighter's win stands, and so does any other night's.
+    assert ruled("Vugar Karamov", "Shunki Mitsui", "Shunki Mitsui") == ("Shunki Mitsui", "KO/TKO")
+    assert ruled("Vugar Karamov", "Shunki Mitsui", "Vugar Karamov", "2027-05-01") == ("Vugar Karamov", "KO/TKO")
+    assert ruled("Vugar Karamov", "Shunki Mitsui", "") == ("", "KO/TKO")
