@@ -385,6 +385,84 @@
    }
   ],
   "empty": [],
+  "inline_draws_and_no_contests": [
+   {
+    "f1": "Ernesta Kareckaite",
+    "f2": "Melissa Gatto",
+    "loser": "",
+    "method": "Draw",
+    "round": 3,
+    "undecided": true,
+    "winner": ""
+   },
+   {
+    "f1": "Bo Nickal",
+    "f2": "Joe Pyfer",
+    "loser": "",
+    "method": "NC",
+    "round": 1,
+    "undecided": true,
+    "winner": ""
+   },
+   {
+    "f1": "Allen Frye Jr.",
+    "f2": "RJ Harris",
+    "loser": "",
+    "method": "NC",
+    "round": 2,
+    "undecided": true,
+    "winner": ""
+   },
+   {
+    "loser": "Daria Zhelezniakova",
+    "method": "KO/TKO",
+    "round": 1,
+    "winner": "Alice Pereira"
+   }
+  ],
+  "inline_ppv": [
+   {
+    "loser": "Josh Hokit",
+    "method": "KO/TKO",
+    "round": 2,
+    "winner": "Ciryl Gane"
+   },
+   {
+    "loser": "Amanda Nunes",
+    "method": "Decision (Unanimous)",
+    "round": 5,
+    "winner": "Kayla Harrison"
+   },
+   {
+    "loser": "Drew Dober",
+    "method": "Submission",
+    "round": 3,
+    "winner": "Chris Duncan"
+   },
+   {
+    "loser": "Charles Radtke",
+    "method": "KO/TKO",
+    "round": 1,
+    "winner": "Stephen Thompson"
+   }
+  ],
+  "inline_with_flags": [
+   {
+    "loser": "Bea Two",
+    "method": "KO/TKO",
+    "round": 2,
+    "winner": "Ann One"
+   },
+   {
+    "f1": "Cat Three",
+    "f2": "Dee Four",
+    "loser": "",
+    "method": "NC",
+    "round": 1,
+    "undecided": true,
+    "winner": ""
+   }
+  ],
   "ppv_template": [
    {
     "loser": "Josh Hokit",
@@ -514,6 +592,12 @@
     "method": "Decision",
     "round": 0,
     "winner": "Stipe Miocic"
+   },
+   {
+    "loser": "Alex Pereira",
+    "method": "KO/TKO",
+    "round": null,
+    "winner": "Ilia Topuria"
    }
   ],
   "random_009": [
@@ -587,6 +671,12 @@
     "method": "NC",
     "round": 3,
     "winner": "Ilia Topuriax"
+   },
+   {
+    "loser": "Ciryl Gane",
+    "method": "DQ",
+    "round": 3,
+    "winner": "Jose Aldo"
    }
   ],
   "random_017": [],
@@ -660,10 +750,16 @@
   "random_024": [],
   "random_025": [
    {
-    "loser": "x",
-    "method": "Submission",
-    "round": null,
-    "winner": "Jon Jones"
+    "loser": "Jiri Prochazka",
+    "method": "DQ",
+    "round": 1,
+    "winner": "Khalil Rountree Jr."
+   },
+   {
+    "loser": "Dricus du Plessis",
+    "method": "Draw",
+    "round": 5,
+    "winner": "Mairbek Taisumov"
    }
   ],
   "random_026": [
@@ -771,10 +867,22 @@
     "method": "NC",
     "round": 3,
     "winner": "Khalil Rountree Jr."
+   },
+   {
+    "loser": "Khalil Rountree Jr.",
+    "method": "Submission",
+    "round": 10,
+    "winner": "Josh Hokit"
    }
   ],
   "random_034": [],
   "random_035": [
+   {
+    "loser": "Ilia Topuria",
+    "method": "Decision (Split)",
+    "round": 12,
+    "winner": "rjan As"
+   },
    {
     "loser": "Jiri Prochazkax",
     "method": "NC",
@@ -785,10 +893,22 @@
   "random_036": [],
   "random_037": [
    {
+    "loser": "Alex Pereira",
+    "method": "KO/TKO",
+    "round": null,
+    "winner": "Jon Jones"
+   },
+   {
     "loser": "Drew Dober",
     "method": "NC",
     "round": null,
     "winner": "Bia Mesquita"
+   },
+   {
+    "loser": "Levi Rodrigues Jr.",
+    "method": "Decision",
+    "round": null,
+    "winner": "Mairbek Taisumov"
    }
   ],
   "random_038": [
@@ -899,6 +1019,12 @@
     "winner": ""
    },
    {
+    "loser": "Dricus du Plessis",
+    "method": "Submission",
+    "round": null,
+    "winner": "Ciryl Gane"
+   },
+   {
     "loser": "Ilia Topuria",
     "method": "DQ",
     "round": 3,
@@ -911,6 +1037,12 @@
     "method": "Decision (Unanimous)",
     "round": null,
     "winner": "Chris Duncan"
+   },
+   {
+    "loser": "Levi Rodrigues Jr.",
+    "method": "Decision (Split)",
+    "round": 3,
+    "winner": "Josh Hokit"
    }
   ],
   "random_051": [],
@@ -993,6 +1125,12 @@
     "winner": "Jiri Prochazka"
    },
    {
+    "loser": "Ciryl Gane",
+    "method": "Decision (Unanimous)",
+    "round": 12,
+    "winner": "rjan As"
+   },
+   {
     "loser": "Jose Aldo",
     "method": "Decision (Majority)",
     "round": 0,
@@ -1031,6 +1169,12 @@
   ],
   "random_064": [],
   "random_065": [
+   {
+    "loser": "Drew Dober",
+    "method": "Submission",
+    "round": 3,
+    "winner": "Josh Hokitx"
+   },
    {
     "loser": "Stipe Miocic",
     "method": "KO/TKO",
@@ -1118,6 +1262,12 @@
     "loser": "Dricus du Plessis",
     "method": "Draw",
     "round": 0,
+    "winner": "Alex Pereira"
+   },
+   {
+    "loser": "Wang Cong",
+    "method": "Decision",
+    "round": 3,
     "winner": "Alex Pereira"
    },
    {
@@ -1398,10 +1548,10 @@
   ],
   "random_094": [
    {
-    "loser": "Jiri Prochazka",
-    "method": "Submission",
-    "round": null,
-    "winner": "Khalil Rountree Jr."
+    "loser": "Levi Rodrigues Jr.",
+    "method": "Decision",
+    "round": 1,
+    "winner": "Dricus du Plessis"
    }
   ],
   "random_095": [
@@ -1462,6 +1612,12 @@
   "random_099": [],
   "random_100": [],
   "random_101": [
+   {
+    "loser": "Khalil Rountree Jr.",
+    "method": "Decision (Split)",
+    "round": 2,
+    "winner": "Bia Mesquita"
+   },
    {
     "loser": "rjan As",
     "method": "DQ",
@@ -1633,6 +1789,12 @@
     "method": "Decision (Unanimous)",
     "round": null,
     "winner": "Chris Duncan"
+   },
+   {
+    "loser": "Dricus du Plessis",
+    "method": "Decision (Unanimous)",
+    "round": 5,
+    "winner": "Mairbek Taisumov"
    }
   ],
   "random_121": [],
@@ -1732,6 +1894,12 @@
     "method": "Decision (Majority)",
     "round": 2,
     "winner": "Klaudia Sygua"
+   },
+   {
+    "loser": "Josh Hokit",
+    "method": "NC",
+    "round": 5,
+    "winner": "Chris Duncan"
    }
   ],
   "random_128": [
@@ -1883,6 +2051,12 @@
   ],
   "random_145": [],
   "random_146": [
+   {
+    "loser": "Mairbek Taisumov",
+    "method": "Submission",
+    "round": null,
+    "winner": "Chris Duncan"
+   },
    {
     "loser": "Ciryl Gane",
     "method": "Draw",

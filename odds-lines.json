@@ -130,14 +130,6 @@
    "seen_at": "2026-09-29T05:00:31Z"
   },
   {
-   "a": "Sean Strickland",
-   "b": "Nassourdine Imavov",
-   "a_odds": -125,
-   "b_odds": 105,
-   "commence_time": "2027-01-01T03:00:00Z",
-   "seen_at": "2026-12-26T15:37:28Z"
-  },
-  {
    "a": "Valentina Shevchenko",
    "b": "Natalia Silva",
    "a_odds": -190,
@@ -156,10 +148,10 @@
   {
    "a": "Daniel Rodriguez",
    "b": "Roberto Soldic",
-   "a_odds": 368,
-   "b_odds": -525,
+   "a_odds": 448,
+   "b_odds": -642,
    "commence_time": "2027-01-17T01:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
+   "seen_at": "2026-12-30T18:00:31Z"
   },
   {
    "a": "Gabriel Bonfim",
@@ -218,12 +210,20 @@
    "seen_at": "2026-12-26T15:37:28Z"
   },
   {
+   "a": "Sean Strickland",
+   "b": "Nassourdine Imavov",
+   "a_odds": -120,
+   "b_odds": -104,
+   "commence_time": "2027-02-21T05:00:00Z",
+   "seen_at": "2026-12-30T18:00:31Z"
+  },
+  {
    "a": "Esteban Ribovics",
    "b": "Rafael Fiziev",
-   "a_odds": -112,
-   "b_odds": -108,
+   "a_odds": -120,
+   "b_odds": 100,
    "commence_time": "2027-02-28T04:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
+   "seen_at": "2026-12-30T18:00:31Z"
   },
   {
    "a": "Islam Makhachev",
@@ -354,28 +354,28 @@
    "seen_at": "2026-11-15T15:30:50Z"
   },
   {
-   "a": "Jon Jones",
-   "b": "Francis Ngannou",
-   "a_odds": -175,
-   "b_odds": 150,
-   "commence_time": "2028-01-01T00:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
    "a": "Justin Gaethje",
    "b": "Diego Lopes",
    "a_odds": -120,
    "b_odds": 100,
-   "commence_time": "2028-06-02T02:00:00Z",
-   "seen_at": "2026-12-17T05:15:53Z"
+   "commence_time": "2027-12-26T03:00:00Z",
+   "seen_at": "2026-12-30T18:00:31Z"
   },
   {
    "a": "Max Holloway",
    "b": "Diego Lopes",
    "a_odds": -140,
    "b_odds": 120,
-   "commence_time": "2028-06-02T02:00:00Z",
-   "seen_at": "2026-12-17T05:15:53Z"
+   "commence_time": "2027-12-26T03:00:00Z",
+   "seen_at": "2026-12-30T18:00:31Z"
+  },
+  {
+   "a": "Jon Jones",
+   "b": "Francis Ngannou",
+   "a_odds": -175,
+   "b_odds": 150,
+   "commence_time": "2028-01-01T00:00:00Z",
+   "seen_at": "2026-12-29T17:05:45Z"
   },
   {
    "a": "Justin Gaethje",

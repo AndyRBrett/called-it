@@ -1,5 +1,5 @@
 {
- "last_fetch": "2026-12-30T07:05:42Z",
+ "last_fetch": "2026-12-31T13:31:00Z",
  "publish": true,
  "events": 1,
  "report": [
@@ -7,8 +7,9 @@
    "promotion": "rizin",
    "event": "Super Rizin 6",
    "date": "2026-12-31",
-   "problem": "only 0 bout(s) parsed",
-   "kept_previous": true
+   "bouts": 18,
+   "source": "year page",
+   "main_event": "Razhabali Shaydullaev vs Kyoma Akimoto"
   }
  ],
  "fighters": {
@@ -120,24 +121,6 @@
    ],
    "at": "2026-12-29T14:01:05Z"
   },
-  "Saori Oshima": {
-   "rec": "17-7",
-   "form": [
-    {
-     "r": "W",
-     "m": "Sub"
-    },
-    {
-     "r": "W",
-     "m": "Dec"
-    },
-    {
-     "r": "L",
-     "m": "Dec"
-    }
-   ],
-   "at": "2026-12-29T14:01:05Z"
-  },
   "Natalia Kuziutina": {
    "rec": "11-1",
    "form": [
@@ -151,6 +134,24 @@
     },
     {
      "r": "W",
+     "m": "Dec"
+    }
+   ],
+   "at": "2026-12-29T14:01:05Z"
+  },
+  "Saori Oshima": {
+   "rec": "17-7",
+   "form": [
+    {
+     "r": "W",
+     "m": "Sub"
+    },
+    {
+     "r": "W",
+     "m": "Dec"
+    },
+    {
+     "r": "L",
      "m": "Dec"
     }
    ],

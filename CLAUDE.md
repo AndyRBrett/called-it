@@ -91,7 +91,7 @@ other.
 | `npm run check:fightbot` | FightBot's MCP stream corrupted by stray stdout, a tool crashing the session, or its standings drifting from the board |
 | `npm run check:history` | FightBot / Ask Claude losing a fighter's cached opponent history, citing nothing for a searched answer, or punting to "check UFCStats" instead of searching |
 | `npm run check:brief` | the Friday Fight Week Brief push firing at the wrong time, twice, after the bell, off the Lab's numbers, or not at all |
-| `npm run check:night` | the morning-after push going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
+| `npm run check:night` | the morning-after push (a UFC card, or a RIZIN, PFL or DWCS one by its own standings) going out early, twice, half-counted, to the wrong player, or naming a result to someone with spoilers off |
 | `npm run check:mystery` | two phones getting different mystery fighters, a puzzle changing halfway, a clue naming the answer, a score sent twice or read by a stranger, or a season call read or made after it should be |
 | `npm run check:rehearsal` | the pieces each passing alone but not together: a pick, lock, reminder, result push, dropped bout or morning-after score going wrong somewhere in one whole card |
 | `npm run check:aibudget` | a paid AI call made without taking from the app's own monthly budget (0048), a cost booked too low, two calls taking the last of it, or a new workflow spending on an AI key with no cap |
@@ -1687,6 +1687,9 @@ method. `check:pickflow` holds it.
 `// daily-q:start … :end`: one trivia question a day (`tqQuestions`, without the
 betting one) about the next card, on the home screen until its first bell, the
 same on every phone. Kept in `ufc_daily`; no points, no server. `check:home`.
+Two of the day's games played puts Share under them (`dqDay`, `dqShare`): one
+message with how you did and never an answer, and Blind Card's own challenge link
+once that's played. `check:roomhome`.
 
 ## Mystery fighter and season calls (0043)
 
@@ -1891,7 +1894,11 @@ sport's sheet is still the plain list (`.ps-box` without `.one`).
 (`boardStandings` with the selected room's scope) and the Tale of the Tape's columns
 (`_tapePair`). No request, no migration, nothing stored. `_frBoard` is what League
 last drew, so a card on screen follows the night. Spoiler-free cards come out as
-open, since their results are gone before either reads them. UFC only.
+open, since their results are gone before either reads them. A friend's page is
+UFC only. Who picked who has a RIZIN, PFL and DWCS twin, `whoPickedSport`: the
+rows and scoring of that sport's standings (`sportBoardRows`), offered once the
+whole card's picks can be read (`sportWhoReady`). Share draws the same screen as
+a picture on the phone (`// who-poster:start`), without fights that haven't locked.
 
 **A phone's keyboard** (`// keyboard:start`, `html.kb` in the CSS). An iPhone
 doesn't shrink the page for its keyboard: it covers the bottom and slides the page

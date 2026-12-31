@@ -1522,8 +1522,63 @@ def fetch_rankings():
     return rankings
 
 
+_BOUT_OPEN_RE = re.compile(r"\{\{MMAevent bout[ \t]*(?=\|)", re.IGNORECASE)
+_FLAG_RE = re.compile(r"\{\{\s*flag(?:icon|deco|athlete)?\s*\|[^{}]*\}\}[ \t]*", re.IGNORECASE)
+_KEEP_ARG_RE = re.compile(r"\{\{\s*(?:nowrap|nobr|small|no wrap)\s*\|([^{}]*)\}\}", re.IGNORECASE)
+
+
+def _plain_cell(cell):
+    """A cell without inner templates: "{{nowrap|A}}" is A, and a footnote goes
+    from beside a name. A cell that is nothing but a footnote keeps its words:
+    "{{efn|For the vacant ... Championship.}}" is how a title bout is marked."""
+    cell = _KEEP_ARG_RE.sub(r"\1", cell)
+    return re.sub(r"\{\{[^{}]*\}\}", "", cell).strip() or re.sub(r"\{\{(?:[^{}|]*\|)?|\}\}", "", cell)
+
+
+def one_cell_per_line(wikitext):
+    """The fight card with every bout template written one cell to a line.
+
+    Wikipedia's visual editor rewrites a card it touches as
+    "{{MMAevent bout|Featherweight|[[A]]|vs.|B||||", all on one line. The
+    parsers read a cell per line, so Super Rizin 6 went from 18 bouts to none
+    the night before the card and no result could have come in (2026-12-30). A
+    template already on separate lines is left exactly as it was, apart from
+    flag icons: their "}}" would end the bout early.
+    """
+    wt = _FLAG_RE.sub("", wikitext or "")
+    out, at = [], 0
+    for m in _BOUT_OPEN_RE.finditer(wt):
+        if m.start() < at:
+            continue
+        # The template's own end, and the pipes that are its own: a link or an
+        # inner template can hold both.
+        cells, cell, depth, i = [], m.end() + 1, 1, m.end()
+        while i < len(wt) and depth:
+            two = wt[i:i + 2]
+            if two in ("{{", "[["):
+                depth += 1
+                i += 2
+            elif two in ("}}", "]]"):
+                depth -= 1
+                if not depth:
+                    cells.append(wt[cell:i])
+                i += 2
+            else:
+                if wt[i] == "|" and depth == 1 and i >= cell:
+                    cells.append(wt[cell:i])
+                    cell = i + 1
+                i += 1
+        if depth:
+            continue   # never closed: leave the text alone
+        cells = [re.sub(r"\s*\n\s*", " ", _plain_cell(c)).strip() for c in cells]
+        out += [wt[at:m.start()], "{{MMAevent bout\n", "".join("| %s\n" % c for c in cells), "}}"]
+        at = i
+    return "".join(out) + wt[at:]
+
+
 def parse_upcoming_card(wikitext):
     """Parse {{MMAevent bout}} templates from Wikipedia wikitext into fight dicts."""
+    wikitext = one_cell_per_line(wikitext)
     fights = []
     for block in re.finditer(
         r"\{\{MMAevent bout\s*\n(.*?)\}\}", wikitext, re.DOTALL | re.IGNORECASE
@@ -1735,6 +1790,7 @@ def parse_bonuses(wikitext):
 
 
 def _parse_results_mma_template(wikitext):
+    wikitext = one_cell_per_line(wikitext)
     results = []
     for block in re.finditer(
         r"\{\{MMAevent bout\s*\n(.*?)\}\}", wikitext, re.DOTALL | re.IGNORECASE
