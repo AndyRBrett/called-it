@@ -8,12 +8,14 @@
 // through a data update, leave out what spoiler-free mode is hiding, count
 // right, and name only people League already shows you. It also remembers: a day
 // lost or counted twice, a friend's score a stranger can read or a blocked one
-// shown, or a guest's sent, would all be wrong (0054).
+// shown, or a guest's sent, would all be wrong (0054). And the daily reminder:
+// off until asked for, once a day, never to someone who has played.
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import http from "node:http";
 import { PGlite } from "@electric-sql/pglite";
+import { transform } from "esbuild";
 import { launchChromium } from "./lib/browser.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -142,6 +144,22 @@ try {
   check("friends on the same five: best today first, the week beside it, nobody you blocked, a name is text", /^Riley 4 of 5 7 of 10 this week$/.test(fr.board[0]) && /^You 3 of 5 6 of 10 this week$/.test(fr.board[1]) && /^Olly Not yet 5 of 5/.test(fr.board[3]) && fr.board.length === 4 && !/Blocked/.test(fr.board.join()) && fr.img === 0, JSON.stringify(fr.board));
   check("...and a day played on another phone is in your week", /^3\|–\|3\|/.test(fr.days), fr.days);
   check("before 0054 is applied it asks once and leaves it", fr.off === true);
+  // The daily reminder, offered on the result to an account that hasn't got it.
+  const rem = await w.page.evaluate(async () => {
+    const o = {}, wait = () => new Promise((r) => setTimeout(r, 30)), sw = []; let pushed = 0, on = false;
+    const btn = () => document.querySelector(".bl-rem"), end = () => { blOpen(); return btn(); };
+    localStorage.removeItem("ufc_notif_off"); window._notifKindWrite = (k, e) => sw.push([k, e]); window.enablePush = () => { pushed++; on = true; }; window._pushOn = () => on;
+    window._sessEmail = () => ""; o.guest = !!end(); blClose();
+    window._sessEmail = () => "a@b.c"; const b = end(); o.tall = b.getBoundingClientRect().height; b.click(); o.gone = !btn(); o.focus = document.activeElement.id; blClose();
+    o.again = !!end(); blClose(); on = false; const back = end(); o.noPush = !!back; back.click(); o.sw = JSON.stringify(sw); o.pushed = pushed; blClose();
+    flipNotifKind("blind"); o.last = JSON.stringify(sw.pop()); o.off = !_notifOn("blind") && !!end(); blClose();
+    // The tap on it opens the card, whether the app was open, or ?blind got there first.
+    _routeTap("blind", "", "", 111, 0); await wait(); o.tap = document.getElementById("bl-overlay").classList.contains("open");
+    _routeTap("blind", "text", "", 222, 0); await wait(); o.roast = document.getElementById("trashSheet").classList.contains("open"); blClose(); return o;
+  });
+  check("the result offers the reminder to an account without it, never to a guest", !rem.guest && rem.tall >= 44 && rem.gone && rem.focus === "bl-heading" && !rem.again, JSON.stringify(rem));
+  check("...one tap turns it on, and this phone's notifications with it, once each", rem.sw === '[["onblind",false]]' && rem.last === '["onblind",true]' && rem.pushed === 2 && rem.noPush && rem.off, JSON.stringify(rem));
+  check("a tap on the reminder opens the card, not a message", rem.tap && !rem.roast, JSON.stringify(rem));
   await w.ctx.close();
 
   // Another phone, the same five; and "Play another" leaves the day's score be.
@@ -173,6 +191,48 @@ try {
   check("no script errors", !errors.length, errors.join("\n"));
 } catch (e) { check("the run finished", false, e.stack || e.message); }
 await browser.close(); server.close();
+
+// ------------------------------------------------------ the daily reminder, sent
+{
+  const SB = "https://sb.test", id = (n) => `${String(n).repeat(8)}-0000-4000-8000-000000000000`, A = id(1), B = id(2);
+  const ENV = { CRON_SECRET: "s", SUPABASE_URL: SB, SB_ANON_KEY: "anon", SB_SERVICE_ROLE_KEY: "svc" }, RealDate = Date, realFetch = globalThis.fetch;
+  let at = 0, on = [], played = {}, log = [], pushes = [], down = "", fail = false, handler = null; const reads = [];
+  class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [at])); } static now() { return at; } }
+  globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (h) => { handler = h; } };
+  globalThis.fetch = async (url, init) => {
+    url = String(url); const js = (x, status = 200) => new Response(JSON.stringify(x), { status });
+    if (/data\.js/.test(url)) return new Response("var EVENTS=[];", { status: 200 });
+    if (/functions\/v1\/send-push/.test(url)) {
+      const b = JSON.parse(init.body); if (b.type !== "blind") return js({ sent: 0 });
+      if (fail) return js({}, 503);
+      log.push(b.event_date); pushes.push(b); return js({ sent: b.include_user_ids.length });
+    }
+    if (down && url.includes("/rest/v1/" + down) && /onblind|blind_scores|type=eq\.blind/.test(url)) return js({}, 500);
+    if (/user_prefs.*onblind/.test(url)) { reads.push(url); return js(on.map((user_id) => ({ user_id }))); }
+    if (/blind_scores/.test(url)) { reads.push(url); const d = /day=gte\.([\d-]+)/.exec(url)[1]; return js(Object.keys(played).filter((x) => x >= d).flatMap((x) => played[x]).map((user_id) => ({ user_id }))); }
+    if (/notif_log.*type=eq\.blind/.test(url)) { const d = /event_date=eq\.([\d-]+)/.exec(url)[1]; return js(log.filter((x) => x === d).map(() => ({ type: "blind" }))); }
+    return js([]);
+  };
+  const { code } = await transform(readFileSync(join(ROOT, "supabase/functions/send-reminders/index.ts"), "utf8"), { loader: "ts", format: "esm" });
+  const mod = await import("data:text/javascript;base64," + Buffer.from(code.replace(/from "\.\.\/_shared\/([\w-]+\.js)"/g, (_m, x) => `from "${pathToFileURL(join(ROOT, "supabase/functions/_shared", x)).href}"`)).toString("base64"));
+  const run = async (iso) => {
+    at = RealDate.parse(iso); pushes = []; reads.length = 0; globalThis.Date = FakeDate; const warn = console.warn; console.warn = () => {};
+    try { return (await (await handler(new Request("https://fn/x", { method: "POST", headers: { Authorization: "Bearer s" } }))).json()).blind; } finally { globalThis.Date = RealDate; console.warn = warn; }
+  };
+  check("the reminder is due 6 to 8 PM Eastern, winter and summer, across midnight UTC", mod.blindDue(Date.parse("2027-01-05T22:59:00Z")) === null && mod.blindDue(Date.parse("2027-01-05T23:00:00Z")) === "2027-01-05" && mod.blindDue(Date.parse("2027-01-06T00:59:00Z")) === "2027-01-05" && mod.blindDue(Date.parse("2027-01-06T01:00:00Z")) === null && mod.blindDue(Date.parse("2027-07-05T22:00:00Z")) === "2027-07-05");
+  await run("2027-01-05T23:05:00Z"); check("nobody turned it on: nothing is sent", !pushes.length);
+  on = [A, B]; await run("2027-01-05T20:00:00Z"); check("outside the window it doesn't even ask", !pushes.length && !reads.length);
+  played = { "2027-01-05": [A], "2027-01-04": [B] };
+  for (down of ["user_prefs", "blind_scores", "notif_log"]) { const r = await run("2027-01-05T23:05:00Z"); check(`${down} can't be read: nothing goes out`, !pushes.length && !!r.error, JSON.stringify(r)); }
+  down = ""; fail = true; await run("2027-01-05T23:10:00Z"); fail = false; await run("2027-01-05T23:15:00Z");
+  check("one push, to who asked and hasn't played today, after a failed try", pushes.length === 1 && pushes[0].include_user_ids.join() === B && pushes[0].event_date === "2027-01-05" && pushes[0].url === "./?blind" && pushes[0].kind === "blind", JSON.stringify(pushes));
+  check("...it names no fighter, score or money", !/\$|vs|\d/.test(pushes[0].title + pushes[0].body), JSON.stringify(pushes[0]));
+  await run("2027-01-05T23:20:00Z"); check("...once a day", !pushes.length);
+  await run("2027-01-06T23:05:00Z"); check("...and again the next day, for both", pushes.length === 1 && pushes[0].include_user_ids.join() === [A, B].join());
+  played["2027-01-09"] = [A]; await run("2027-01-08T23:05:00Z"); check("someone abroad who has played tomorrow's already isn't told to play", pushes.length === 1 && pushes[0].include_user_ids.join() === B); delete played["2027-01-09"];
+  played["2027-01-07"] = [A, B]; await run("2027-01-07T23:05:00Z"); check("everyone has played: nothing is sent", !pushes.length);
+  globalThis.fetch = realFetch;
+}
 
 // --------------------------------------------------------------- the database
 {
