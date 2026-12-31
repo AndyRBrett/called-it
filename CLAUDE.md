@@ -2268,6 +2268,8 @@ board or another tab closes the hall. The same history puts 👑 ×N (`.lb-title
 meta line of every title holder on the Season board. The champion card counts the board's titles up to
 its season (`seasonEndCheck` → `seasonEndShow(…, titles)`): a repeat champion
 reads "Sam (Title #3)" with a "🏆 Titles on this board" line.
+A phone left on League overnight re-reads the board when the Eastern date changes
+(`newDay`), so a season turns over without reopening it.
 `check:seasons` holds the dates, plans, paging, champions, hall and wiring; `check:rooms`
 runs 0036 in PGlite. Applied by hand.
 
