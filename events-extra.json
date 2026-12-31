@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-31T11:45:37Z",
+ "generated_at": "2026-12-31T12:25:36Z",
  "promotions": [
   {
    "id": "pfl",
@@ -60,9 +60,9 @@
      "division": "Bantamweight",
      "title": true,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Danny Sabatello",
+     "method": "Decision (Unanimous)",
+     "round": 3,
      "aRecord": "19-4-1",
      "aForm": [
       {
