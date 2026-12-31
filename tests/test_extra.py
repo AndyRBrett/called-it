@@ -990,6 +990,9 @@ def test_the_usual_one_cell_a_line_card_is_left_alone():
     # A flag icon's own braces used to end the bout early there too.
     wt = "{{MMAevent bout\n| Flyweight\n| {{flagicon|JPN}} [[Ann One]]\n| def.\n| {{flagicon|USA}} Bea Two\n| KO (punch)\n| 1\n| 0:30\n}}\n"
     assert [(b["a"], b["b"], b["winner"]) for b in extra.card_from_wikitext(wt)] == [("Ann One", "Bea Two", "Ann One")]
+    # A title marked only in a footnote is still a title; one beside a name goes.
+    wt = "{{MMAevent bout|Flyweight|Ann One{{efn|Missed weight.}}|vs.|Bea Two||||{{efn|For the vacant Flyweight Championship.}}}}"
+    assert [(b["a"], b["b"], b["title"]) for b in extra.card_from_wikitext(wt)] == [("Ann One", "Bea Two", True)]
     # A template nobody closed is not guessed at.
     assert extra.card_from_wikitext("{{MMAevent bout|Flyweight|Ann One|vs.|Bea Two") == []
 

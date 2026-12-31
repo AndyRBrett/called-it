@@ -1527,6 +1527,14 @@ _FLAG_RE = re.compile(r"\{\{\s*flag(?:icon|deco|athlete)?\s*\|[^{}]*\}\}[ \t]*",
 _KEEP_ARG_RE = re.compile(r"\{\{\s*(?:nowrap|nobr|small|no wrap)\s*\|([^{}]*)\}\}", re.IGNORECASE)
 
 
+def _plain_cell(cell):
+    """A cell without inner templates: "{{nowrap|A}}" is A, and a footnote goes
+    from beside a name. A cell that is nothing but a footnote keeps its words:
+    "{{efn|For the vacant ... Championship.}}" is how a title bout is marked."""
+    cell = _KEEP_ARG_RE.sub(r"\1", cell)
+    return re.sub(r"\{\{[^{}]*\}\}", "", cell).strip() or re.sub(r"\{\{(?:[^{}|]*\|)?|\}\}", "", cell)
+
+
 def one_cell_per_line(wikitext):
     """The fight card with every bout template written one cell to a line.
 
@@ -1562,8 +1570,7 @@ def one_cell_per_line(wikitext):
                 i += 1
         if depth:
             continue   # never closed: leave the text alone
-        cells = [re.sub(r"\{\{[^{}]*\}\}", "", _KEEP_ARG_RE.sub(r"\1", c)) for c in cells]
-        cells = [re.sub(r"\s*\n\s*", " ", c).strip() for c in cells]
+        cells = [re.sub(r"\s*\n\s*", " ", _plain_cell(c)).strip() for c in cells]
         out += [wt[at:m.start()], "{{MMAevent bout\n", "".join("| %s\n" % c for c in cells), "}}"]
         at = i
     return "".join(out) + wt[at:]
