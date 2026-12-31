@@ -107,7 +107,10 @@ try {
   await a.page.waitForTimeout(900);
   rv = await revealed(a.page);
   check("next time the new season opens, on top of League too, and only then", /Season 1 is on/.test(rv), rv);
-  await a.page.evaluate(() => { rvHide(); goTab("cards"); goTab("league"); });
+  await a.page.evaluate(() => document.getElementById("lbInfoModal").classList.add("open"));
+  await a.page.waitForTimeout(200);
+  check("...and is out of the way of a sheet opened while it's up", await a.page.evaluate(() => document.getElementById("rv").hidden && _isOpen("lbInfoModal")));
+  await a.page.evaluate(() => { document.getElementById("lbInfoModal").classList.remove("open"); goTab("cards"); goTab("league"); });
   await a.page.waitForTimeout(900);
   check("each shows once", await revealed(a.page) === "");
   check("the live view's own cards go back inside it", await a.page.evaluate(() => { rvPlace(); return document.getElementById("rv").parentNode.id; }) === "fnMode");

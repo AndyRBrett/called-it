@@ -253,7 +253,9 @@ export function sportNightNotes(k: any, ev: any, rows: any[], rooms: { id: strin
 export const FOLLOW_DAY_LEAD_MS = 5 * 60 * 60 * 1000;
 export const FOLLOW_DAY_FROM_ET = "10:00";
 type Follow = { user_id: string; follows: string[] };
-type FollowNote = { event_date: string; type: string; uid: string; title: string; body: string };
+type FollowNote = { event_date: string; type: string; uid: string; title: string; body: string; kind?: string };
+// One fighter: the tap opens their page. More than one: the card (send-push's tapKind).
+const followTap = (on: { me: string }[]) => on.length === 1 ? { kind: "go:fighter:" + nightTxt(on[0].me, 60) } : {};
 const followSlug = (k: any, n: string) => String(k.nmKey(n)).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 // A push's log row outlives the list, so it carries a number, not who you follow.
 const followKey = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0).toString(36); };
@@ -309,7 +311,7 @@ export function followNotes(k: any, cards: any[], people: Follow[], seen: Set<st
         if (on.length) {
           notes.push({ event_date: e.date, uid: p.user_id, type: `follow-${p.user_id}-${followKey(on.map((x) => followSlug(k, x.me)).sort()[0])}`,
             title: on.length === 1 ? `⭐ ${nightTxt(on[0].me, 60)} is booked` : `⭐ ${on.length} fights booked with fighters you follow`,
-            body: `${on.length === 1 ? "vs. " + nightTxt(on[0].opp, 40) : followSay(on)}. ${card}, ${followDay(e.date)}.` });
+            body: `${on.length === 1 ? "vs. " + nightTxt(on[0].opp, 40) : followSay(on)}. ${card}, ${followDay(e.date)}.`, ...followTap(on) });
         }
       }
       if (day && !told(`follow-day-${p.user_id}`)) {
@@ -318,7 +320,7 @@ export function followNotes(k: any, cards: any[], people: Follow[], seen: Set<st
           const bellEt = [e.earlyPrelimTime, e.prelimTime, e.time].find((x) => phaseUtc(e.date, String(x ?? "")) === followFirstBell(e));
           notes.push({ event_date: e.date, uid: p.user_id, type: `follow-day-${p.user_id}`,
             title: on.length === 1 ? `⭐ ${nightTxt(on[0].me, 60)} fights today` : `⭐ ${on.length} fights today with fighters you follow`,
-            body: `${followSay(on)}. ${card} starts at ${to12(String(bellEt))} ET.` });
+            body: `${followSay(on)}. ${card} starts at ${to12(String(bellEt))} ET.`, ...followTap(on) });
         }
       }
     }
@@ -1131,7 +1133,7 @@ Deno.serve(async (req) => {
       let ok = true, told = 0;
       for (const n of notes) {
         const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
-          body: JSON.stringify({ event_date: n.event_date, type: n.type, title: n.title, body: n.body, include_user_ids: [n.uid], url: "./" }) }).catch(() => null);
+          body: JSON.stringify({ event_date: n.event_date, type: n.type, title: n.title, body: n.body, include_user_ids: [n.uid], url: "./", kind: n.kind }) }).catch(() => null);
         const j = r && r.ok ? await r.json().catch(() => null) : null;
         if (!j || typeof j.sent !== "number") { ok = false; continue; }   // the next run tries this one again
         if (j.sent) { fired++; sent += j.sent; told++; }
