@@ -144,6 +144,23 @@ export function nightDue(date: string, now: number): boolean {
   const t = phaseUtc(new Date(d.getTime() + 864e5).toISOString().slice(0, 10), `${NIGHT_HOUR_ET}:00`);
   return t !== null && now >= t && now < t + NIGHT_WINDOW_MS;
 }
+// ── The daily Blind Card reminder ───────────────────────────────────────────
+// 18:00 ET, one push to the players who turned it on (the word "onblind" in
+// their list: send-push's OPT_IN) and have no score up for today. Off for
+// everyone else. Names no fight and no score, like the card itself. A score is
+// kept under the player's own date, which is Eastern's everywhere in the US at
+// this hour and may already be tomorrow abroad: either one counts as played, so
+// the mistake it can make is staying quiet, never nagging someone who has.
+export const BLIND_HOUR_ET = 18;
+export const BLIND_WINDOW_MS = 2 * 60 * 60 * 1000;
+// The ET day whose reminder is due right now, or null.
+export function blindDue(now: number): string | null {
+  for (const back of [0, 1]) {
+    const d = new Date(now - back * 864e5).toISOString().slice(0, 10), t = phaseUtc(d, `${BLIND_HOUR_ET}:00`);
+    if (t !== null && now >= t && now < t + BLIND_WINDOW_MS) return d;
+  }
+  return null;
+}
 const nightPts = (n: number) => String(Math.round(n * 10) / 10).replace("-", "−");
 const nightTxt = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
 const nth = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th");
@@ -1133,8 +1150,50 @@ Deno.serve(async (req) => {
     }
   }
 
+  // The daily Blind Card reminder (see blindDue). A read that fails sends
+  // nothing, so nobody who has played is told to; the next run tries again.
+  let blind: unknown = null;
+  const blindDay = blindDue(now);
+  if (SB_SERVICE_ROLE_KEY && blindDay) {
+    try {
+      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` };
+      const get = async (path: string): Promise<any[]> => {
+        const out: any[] = [];
+        for (let from = 0, PAGE = 1000; from < 50 * PAGE; from += PAGE) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { ...h, Range: `${from}-${from + PAGE - 1}` } });
+          if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
+          const page: any[] = await r.json();
+          out.push(...page);
+          if (page.length < PAGE) break;
+        }
+        return out;
+      };
+      const told = await get(`notif_log?select=type&event_date=eq.${blindDay}&type=eq.blind`);
+      if (told.length) blind = { day: blindDay, done: true };
+      else {
+        const [on, played] = await Promise.all([
+          get("user_prefs?select=user_id&notif_off=cs.%7Bonblind%7D&order=user_id"),
+          get(`blind_scores?select=user_id&day=gte.${blindDay}&order=user_id,day`),
+        ]);
+        const did = new Set(played.map((x) => x.user_id)), to = on.map((x) => x.user_id).filter((u) => !did.has(u));
+        blind = { day: blindDay, on: on.length, to: to.length };
+        if (to.length) {
+          const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
+            body: JSON.stringify({ event_date: blindDay, type: "blind", title: "🙈 Today's Blind Card is waiting", body: "Five real fights, names hidden. Can you call all five?",
+              include_user_ids: to, url: "./?blind", kind: "blind" }) }).catch(() => null);
+          const j = r && r.ok ? await r.json().catch(() => null) : null;
+          if (j && j.sent) { fired++; sent += j.sent; }
+          blind = { day: blindDay, on: on.length, to: to.length, sent: j && typeof j.sent === "number" ? j.sent : null };
+        }
+      }
+    } catch (e) {
+      console.warn("[blind] skipped this run:", (e as Error).message);
+      blind = { error: (e as Error).message };
+    }
+  }
+
   return new Response(
-    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, sportNight, follow, reports, swaps, locks, sportLocks }),
+    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, sportNight, follow, blind, reports, swaps, locks, sportLocks }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 });

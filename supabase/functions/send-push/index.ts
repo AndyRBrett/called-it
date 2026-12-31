@@ -73,7 +73,7 @@ function globalRateLimited(): boolean {
 
 // Only notification types the app actually sends. Anything else is rejected so
 // the public anon key can't be used to mint arbitrary notification streams.
-const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
+const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|blind|report-\d+)$/;
 // MAX_BODY must comfortably exceed the longest message any client can send.
 // The AI trash-talk roast is now capped at 120 tokens (~500 chars of English),
 // but 1600 is kept: it also covers roasts generated before the cap that a
@@ -167,7 +167,7 @@ type Caller = { kind: "service" } | { kind: "user"; uid: string } | { kind: "ano
 // Types only a service caller may send: their copy (the Friday brief's Lab
 // numbers, a swap's who-replaced-whom, a player's own night, another promotion's card)
 // can't be rebuilt here.
-const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|report-\d+)$/;
+const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|blind|report-\d+)$/;
 // The app's backups for the cron senders: any caller may trigger them, but a
 // non-service caller's text and audience are ignored and rebuilt from data.
 const REBUILT = /^(main|prelim|result:.+)$/;
@@ -571,7 +571,7 @@ export async function blockedWith(sb: string, h: Record<string, string>, uid: st
 // Each push belongs to one kind, and each account can switch a kind off
 // (user_prefs.notif_off, 0019; the app's ⋯ More → Notifications). The app
 // sends the same names. A type outside these (none today) has no switch.
-export const NOTIF_KINDS = ["start", "result", "brief", "swap", "pick", "roast", "challenge", "nudge", "follow"] as const;
+export const NOTIF_KINDS = ["start", "result", "brief", "swap", "pick", "roast", "challenge", "nudge", "follow", "blind"] as const;
 export function notifKind(type: string): string | null {
   if (/^(main|prelim|sport-.+)$/.test(type)) return "start";
   if (/^(result:|night-)/.test(type)) return "result";
@@ -582,8 +582,14 @@ export function notifKind(type: string): string | null {
   if (/^chal(-resp)?-/.test(type)) return "challenge";
   if (/^nudge-/.test(type)) return "nudge";
   if (/^follow-/.test(type)) return "follow";
+  if (type === "blind") return "blind";
   return null;
 }
+// Kinds that start off (opt:true in the app's list). Having "on" + the kind in
+// the same list is the yes. The opposite of optedOut's rule: a push nobody
+// asked for is worse than one that's late, so a list that can't be read sends
+// nothing and spends nothing, and the sender tries again.
+export const OPT_IN = new Set(["blind"]);
 // The accounts that switched this kind off. Read with the service key: the
 // row is owner-only. null when it can't be read (0019 not applied yet, or the
 // table is down): the push then goes to everyone, as it did before the
@@ -892,6 +898,16 @@ Deno.serve(async (req) => {
     }
   } else if (body.include_user_ids && (!Array.isArray(body.include_user_ids) || !body.include_user_ids.every((u) => typeof u === "string" && UID_RE.test(u)))) {
     return new Response(JSON.stringify({ error: "Bad include_user_ids" }), { status: 400, headers: CORS });
+  }
+
+  // A kind that starts off goes to the accounts that turned it on, out of the
+  // ones it was for, and never to everyone.
+  const asked = notifKind(body.type);
+  if (asked && OPT_IN.has(asked)) {
+    const on = await optedOut(SUPABASE_URL, sbHeaders, "on" + asked);
+    if (!on) return new Response(JSON.stringify({ error: "Could not check who turned this on" }), { status: 503, headers: CORS });
+    body.include_user_ids = (body.include_user_ids || []).filter((u) => on.has(u));
+    if (!body.include_user_ids.length) return new Response(JSON.stringify({ sent: 0, skipped: false, reason: "no subscribers" }), { status: 200, headers: CORS });
   }
 
   // Deduplicate: check if already sent for this event + type

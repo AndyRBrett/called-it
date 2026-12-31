@@ -81,7 +81,7 @@ other.
 | `npm run check:signal` | a screen that waits for ever on a weak signal, says "none" when it couldn't look, or the kept copy of the board (`kept-copy` block) reaching another account, a signed-out phone, or holding a room's password |
 | `npm run check:season-start` | a new season's first weeks: League an empty page before its first card, a player from outside the room in the line-up, the champion or kickoff card opening behind League, friends read as "New here" on the home screen before the picks arrive, January's Year Wrapped turning to the new year, or `your-calls` (your past calls on a fighter) counting anyone else's pick or a result spoiler-free mode is holding |
 | `npm run check:friends` | a friend's page or "who picked who" disagreeing with the board, counting a card still going, showing someone outside the room or a pick on a bout that hasn't locked, or writing a nickname as HTML |
-| `npm run check:blind` | Blind Card giving away a name, a record or a winner before you call it, dealing two phones different fights or the same fight twice in a lap, showing a card spoiler-free mode is hiding, miscounting, naming someone League wouldn't, forgetting a day, or a score sent for a guest, read by a stranger or kept after the account is gone |
+| `npm run check:blind` | the daily reminder reaching someone who didn't ask or has played, and Blind Card giving away a name, a record or a winner before you call it, dealing two phones different fights or the same fight twice in a lap, showing a card spoiler-free mode is hiding, miscounting, naming someone League wouldn't, forgetting a day, or a score sent for a guest, read by a stranger or kept after the account is gone |
 | `npm run check:play-first` | a guest's pick reaching the server, lost at sign-in or replacing one the account had, RIZIN's picks loosening with the UFC's, a shared link saying who sent it or breaking the game, or a link preview without its picture |
 | `npm run check:league` | the race, rival, tape or nudges stacking above the first player again, the nudges staying buried when the card is close, or a failed load with no way to try again |
 | `npm run check:roomhome` | the home screen's room strip showing a pick, someone outside the room or another account's room, counting a pick that never arrived, or staying up once the card has started. It also measures the home screen at four iPhone widths: every section sits on `--gut` (12px) with a `--sec` (12px) gap, so give a new section those, never its own margin. |
@@ -1023,7 +1023,8 @@ compares both copies line by line.
 ⋯ More → Notifications lists one switch per kind of push (`NOTIF_KINDS` in
 `index.html`'s `// notif-kinds:start … :end` block), in the order they reach
 you: before a card (card starting, fight changes, the Friday brief), during and
-after (results), from friends (nudges, friends' picks, challenges, trash talk).
+after (results), from friends (nudges, friends' picks, challenges, trash talk),
+daily games (the Blind Card reminder).
 Each is on until switched off. The account's list of kinds switched OFF
 lives in `user_prefs.notif_off` (`0019_notif_categories.sql`, applied by hand),
 so a new kind starts on for everyone. A switch changes **one kind** through the
@@ -1036,7 +1037,10 @@ off with the service key), so check-results' and send-reminders' pushes obey it
 too. A switched-off roast still lands in the in-app inbox: the switch is about
 the phone buzzing. If the column can't be read, the push goes to everyone, as
 before. **A new push type needs a kind in `notifKind` and a row in
-`NOTIF_KINDS`**; `check:pushauth` fails when the two lists differ, and
+`NOTIF_KINDS`**. **One that starts off** (`opt:true` in the app, `OPT_IN` in
+send-push; Blind Card's is the only one) keeps its yes in the same list as the
+word `on<kind>`, and send-push sends it to nobody it can't see that word for: a
+failed read is a 503 and the next run tries again. `check:pushauth` fails when the two lists differ, and
 `check:prefs` drives the sheet in a browser.
 
 ## A respelled fighter keeps the picks made under the old name
@@ -1886,6 +1890,9 @@ cards, and someone who came back the next day found the same screen as yesterday
 A shared result is `?blind=<day>-<right>-<check>` (`blLink`): it opens the same five
 with the score to beat, straight in, no opening screen. The check is a hash of the
 five, so a phone that would deal others just plays its own. Never put a name in it.
+The daily reminder (`blindDue` in send-reminders, push type `blind`, 6 to 8 PM ET)
+is off until a player turns it on, in ⋯ More → Notifications or from the result,
+and skips anyone with a `blind_scores` row for the day, so it needs an account.
 
 **The Picks tab picks in place** (`_psOpenRow`): UFC only. An open fight is two
 name buttons, with how it ends, the round and the lock under your pick, through
