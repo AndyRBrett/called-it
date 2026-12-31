@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-27T20:22:57Z",
+ "generated_at": "2026-12-31T07:05:49Z",
  "promotions": [
   {
    "id": "pfl",
@@ -283,20 +283,20 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Hiroya Kondo",
+     "method": "Submission",
+     "round": 3
     },
     {
-     "a": "Daichi Tomizawa",
-     "b": "Ryo Kawabata",
+     "a": "Ryo Kawabata",
+     "b": "Daichi Tomizawa",
      "label": "",
      "division": "Catchweight (130 Lb)",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Ryo Kawabata",
+     "method": "Decision (Unanimous)",
+     "round": 3
     },
     {
      "a": "Yutaro Muramoto",
@@ -305,9 +305,9 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Yutaro Muramoto",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Kyohei Takagi",
@@ -316,9 +316,9 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Kyohei Takagi",
+     "method": "Decision (Unanimous)",
+     "round": 3,
      "bRecord": "1-1",
      "bForm": [
       {
@@ -332,17 +332,17 @@
      ]
     },
     {
-     "a": "Genji Umeno",
-     "b": "Ryotaro Ihara",
+     "a": "Ryotaro Ihara",
+     "b": "Genji Umeno",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "aRecord": "2-2",
-     "aForm": [
+     "winner": "Ryotaro Ihara",
+     "method": "Decision (Unanimous)",
+     "round": 3,
+     "bRecord": "2-2",
+     "bForm": [
       {
        "r": "L",
        "m": "Dec"
@@ -358,37 +358,15 @@
      ]
     },
     {
-     "a": "Christian Akira Matsuo",
-     "b": "Sora Kaneko",
+     "a": "Sora Kaneko",
+     "b": "Christian Akira Matsuo",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Souru Hamaguchi",
-     "b": "Daisuke Kobayashi",
-     "label": "",
-     "division": "Flyweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Alan Yamaniha",
-     "b": "Arihito Yamamoto",
-     "label": "",
-     "division": "Bantamweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Sora Kaneko",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Masashi Inada",
@@ -397,9 +375,31 @@
      "division": "Heavyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Masashi Inada",
+     "method": "KO/TKO",
+     "round": 1
+    },
+    {
+     "a": "Alan Yamaniha",
+     "b": "Arihito Yamamoto",
+     "label": "",
+     "division": "Bantamweight",
+     "title": false,
+     "odds": null,
+     "winner": "Alan Yamaniha",
+     "method": "Submission",
+     "round": 2
+    },
+    {
+     "a": "Souru Hamaguchi",
+     "b": "Daisuke Kobayashi",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "Souru Hamaguchi",
+     "method": "Decision (Unanimous)",
+     "round": 2
     }
    ]
   }
