@@ -209,7 +209,7 @@ await browser.close(); server.close();
     }
     if (down && url.includes("/rest/v1/" + down) && /onblind|blind_scores|type=eq\.blind/.test(url)) return js({}, 500);
     if (/user_prefs.*onblind/.test(url)) { reads.push(url); return js(on.map((user_id) => ({ user_id }))); }
-    if (/blind_scores/.test(url)) { reads.push(url); const d = /day=eq\.([\d-]+)/.exec(url)[1]; return js((played[d] || []).map((user_id) => ({ user_id }))); }
+    if (/blind_scores/.test(url)) { reads.push(url); const d = /day=gte\.([\d-]+)/.exec(url)[1]; return js(Object.keys(played).filter((x) => x >= d).flatMap((x) => played[x]).map((user_id) => ({ user_id }))); }
     if (/notif_log.*type=eq\.blind/.test(url)) { const d = /event_date=eq\.([\d-]+)/.exec(url)[1]; return js(log.filter((x) => x === d).map(() => ({ type: "blind" }))); }
     return js([]);
   };
@@ -229,6 +229,7 @@ await browser.close(); server.close();
   check("...it names no fighter, score or money", !/\$|vs|\d/.test(pushes[0].title + pushes[0].body), JSON.stringify(pushes[0]));
   await run("2027-01-05T23:20:00Z"); check("...once a day", !pushes.length);
   await run("2027-01-06T23:05:00Z"); check("...and again the next day, for both", pushes.length === 1 && pushes[0].include_user_ids.join() === [A, B].join());
+  played["2027-01-09"] = [A]; await run("2027-01-08T23:05:00Z"); check("someone abroad who has played tomorrow's already isn't told to play", pushes.length === 1 && pushes[0].include_user_ids.join() === B); delete played["2027-01-09"];
   played["2027-01-07"] = [A, B]; await run("2027-01-07T23:05:00Z"); check("everyone has played: nothing is sent", !pushes.length);
   globalThis.fetch = realFetch;
 }

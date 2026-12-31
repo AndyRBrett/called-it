@@ -147,7 +147,10 @@ export function nightDue(date: string, now: number): boolean {
 // ── The daily Blind Card reminder ───────────────────────────────────────────
 // 18:00 ET, one push to the players who turned it on (the word "onblind" in
 // their list: send-push's OPT_IN) and have no score up for today. Off for
-// everyone else. Names no fight and no score, like the card itself.
+// everyone else. Names no fight and no score, like the card itself. A score is
+// kept under the player's own date, which is Eastern's everywhere in the US at
+// this hour and may already be tomorrow abroad: either one counts as played, so
+// the mistake it can make is staying quiet, never nagging someone who has.
 export const BLIND_HOUR_ET = 18;
 export const BLIND_WINDOW_MS = 2 * 60 * 60 * 1000;
 // The ET day whose reminder is due right now, or null.
@@ -1170,7 +1173,7 @@ Deno.serve(async (req) => {
       else {
         const [on, played] = await Promise.all([
           get("user_prefs?select=user_id&notif_off=cs.%7Bonblind%7D&order=user_id"),
-          get(`blind_scores?select=user_id&day=eq.${blindDay}&order=user_id`),
+          get(`blind_scores?select=user_id&day=gte.${blindDay}&order=user_id,day`),
         ]);
         const did = new Set(played.map((x) => x.user_id)), to = on.map((x) => x.user_id).filter((u) => !did.has(u));
         blind = { day: blindDay, on: on.length, to: to.length };
