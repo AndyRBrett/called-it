@@ -872,6 +872,7 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .bl-say b{display:block;font:700 26px/1.1 var(--font-display);text-transform:uppercase;color:var(--text)}.bl-say.hit b{color:var(--green)}
 .bl-big{text-align:center}.bl-big b{display:block;font:700 44px/1 var(--font-display);text-transform:uppercase}.bl-big span{display:block;margin-top:6px;font-size:14px;color:var(--muted2)}
 .bl-week p{margin:4px 0 0;font-size:13px;color:var(--muted2);text-align:center}
+.bl-rem{display:block;min-height:44px;margin:0 auto;padding:0 12px;background:none;border:0;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
 .bl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:360px;margin:0 auto 8px}
 .bl-days div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.bl-days small{font-size:12px;color:var(--muted)}
 .bl-days b{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:1px solid var(--border2);border-radius:10px;font:700 18px/1 var(--font-display);color:var(--muted)}
@@ -2656,10 +2657,10 @@ body.tv-on .tabbar{display:none}
 .acct-in #acctEmail,.acct-in .acct-agree,.acct-in #acctSendBtn,#acctBg:not(.acct-in) #acctOther{display:none!important}
 .nm-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:400;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .nm-bg.open{display:flex}
-.notif-box{max-width:400px;max-height:92vh;overflow-y:auto;padding:16px 18px}
-.notif-box .nm-top{margin-bottom:10px}
-.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 2px 2px}
-.notif-row{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:6px 2px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.notif-box.nm-box{max-height:95vh;overflow-y:auto;padding:20px 22px}
+.notif-box .nm-top{margin-bottom:6px}
+.notif-grp{font:700 11px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 2px 0}
+.notif-row{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;padding:4px 2px;background:none;border:none;color:var(--text);text-align:left;cursor:pointer;font:inherit}
 .notif-row+.notif-row{border-top:1px solid var(--border)}
 .notif-row.master{background:var(--card2);border:1px solid var(--border2);border-radius:12px;padding:9px 12px}
 .notif-row.sub{padding-left:37px;border-top:none!important;min-height:44px;padding-top:2px}
@@ -8799,19 +8800,24 @@ function _prefsApply(p){
 // Listed in the order they reach you: before a card, during and after it, then
 // whatever friends send. Moving or rewording a row never moves a choice: the
 // kind key (k) is what's stored.
+// A row marked opt starts OFF instead, and only a tap turns it on. The same
+// list keeps it, as the word "on"+k: having the word is the yes, so an account
+// that never touched it, and one whose list can't be read, gets nothing.
 var NOTIF_KINDS=[
   {k:"start",g:"Before a card",i:"⏰",t:"Card starting",d:"Last call to pick, UFC and RIZIN"},
   {k:"swap",g:"Before a card",i:"🔄",t:"Fight changes",d:"A fight you picked has changed"},
   {k:"follow",g:"Before a card",i:"⭐",t:"Fighters you follow",d:"Booked, and the day they fight"},
   {k:"brief",g:"Before a card",i:"📰",t:"Friday brief",d:"A quick preview of the card"},
-  {k:"result",g:"During and after",i:"🏁",t:"Fight results",d:"Fights you picked, your score the morning after"},
+  {k:"result",g:"During and after",i:"🏁",t:"Fight results",d:"Your picks, and your score next day"},
   {k:"nudge",g:"From friends",i:"👉",t:"Nudges",d:"Reminders to make your picks"},
   {k:"pick",g:"From friends",i:"✅",t:"Friends' picks",d:"When they start or finish"},
   {k:"challenge",g:"From friends",i:"⚔️",t:"Challenges",d:"New ones, and answers to yours"},
-  {k:"roast",g:"From friends",i:"🔥",t:"Trash talk",d:"Roasts, also kept in the app"}
+  {k:"roast",g:"From friends",i:"🔥",t:"Trash talk",d:"Roasts, also kept in the app"},
+  {k:"blind",g:"Daily games",i:"🙈",t:"Blind Card",d:"Evenings, if you haven't played",opt:true}
 ];
 function _notifOff(){try{var a=JSON.parse(localStorage.getItem("ufc_notif_off")||"[]");return Array.isArray(a)?a.filter(function(k){return typeof k==="string";}):[];}catch(e){return [];}}
-function _notifOn(k){return _notifOff().indexOf(k)<0;}
+function _notifOpt(k){return NOTIF_KINDS.some(function(x){return x.k===k&&x.opt;});}
+function _notifOn(k){var o=_notifOpt(k);return (_notifOff().indexOf(o?"on"+k:k)>=0)===o;}
 var _notifOffTouched=false,_notifKindQ=Promise.resolve(),_notifKindSeq=0;
 function _notifOffSet(list){
   try{localStorage.setItem("ufc_notif_off",JSON.stringify(list));}catch(e){}
@@ -8837,12 +8843,14 @@ function _notifKindWrite(k,enabled){
   }).catch(function(e){console.error("notif kind save failed",e);});
 }
 function flipNotifKind(k){
-  var off=_notifOff(),i=off.indexOf(k),kd=NOTIF_KINDS.filter(function(x){return x.k===k;})[0];
-  if(i<0)off.push(k);else off.splice(i,1);
+  var opt=_notifOpt(k),on=!_notifOn(k),w=opt?"on"+k:k,off=_notifOff(),i=off.indexOf(w),kd=NOTIF_KINDS.filter(function(x){return x.k===k;})[0];
+  // Only an account's scores reach the server, which is how it knows you've played.
+  if(opt&&on&&!_sessEmail()){closeNotifSheet();openAcct({title:"Sign In for Reminders",text:"With an account, we only remind you on days you haven't played."});return;}
+  if(i<0)off.push(w);else off.splice(i,1);
   _notifOffTouched=true;
   _notifOffSet(off);
-  _notifKindWrite(k,i>=0);
-  if(kd)toast(kd.t+(i<0?" off":" on"));
+  _notifKindWrite(w,i>=0);
+  if(kd)toast(kd.t+(opt?" reminder":"")+(on?" on":" off"));
 }
 // The account's choice comes down on boot and after a sign-in; a switch
 // flipped on this device since then wins (it has already been written up).
@@ -12609,6 +12617,8 @@ var WHATS_NEW=[
     desc:"The home screen keeps your score on a RIZIN or PFL card you picked, and once it's over you get your night as an alert: how many you got right and your place in your room. It's under Fight results in Notifications."}
   ,{id:"2026-12-31-zzzz-j-share-day",emoji:"📣",title:"Share today's games",
     desc:"Play two or more of the day's games and one tap sends how you did. If you've played Blind Card, the link opens the same five fights for your friends to beat."}
+  ,{id:"2026-12-31-zzzz-k-blind-reminder",emoji:"🔔",title:"A daily Blind Card reminder",
+    desc:"Turn it on in ⋯ More → Notifications and we'll nudge you in the evening if you haven't played. It's off until you do."}
   ,{id:"2027-01-01-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
    desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
@@ -21660,6 +21670,17 @@ function _blWeek(el,d){
   var how=[blRun(d)>1?"🔥 "+blRun(d)+" days in a row":"",log.length>1?hit+" of "+log.length*BL_N+" right so far":""].filter(Boolean).join(" · ");
   if(how)w.appendChild(_htEl("p","",how));
   w.appendChild(_htEl("p","","New five at midnight"));
+  if(_sessEmail()&&!(_notifOn("blind")&&_pushOn())){
+    var rb=_htEl("button","bl-rem","🔔 Remind me daily");rb.type="button";rb.onclick=blRemind;w.appendChild(rb);
+  }
+}
+// Turns the daily reminder on (⋯ More → Notifications turns it off again), and
+// this device's notifications first where they're off, or it could never arrive.
+function blRemind(){
+  if(!_notifOn("blind"))flipNotifKind("blind");
+  if(!_pushOn())enablePush();
+  var b=document.querySelector(".bl-rem");
+  if(b){b.remove();try{document.getElementById("bl-heading").focus({preventScroll:true});}catch(e){}}
 }
 function _blBoard(ul,d){
   if(!ul)return;
@@ -27780,7 +27801,7 @@ if('serviceWorker'in navigator){
     // or the next launch would replay the same roast.
     if(!e.data)return;
     if(e.data.type==='trash-talk'&&e.data.fullMessage){_routeTap('',e.data.fullMessage,e.data.sender,e.data.ts,0);clearPendingTap();}
-    else if(e.data.type==='challenge'){_routeTap('challenge','','',e.data.ts,0);clearPendingTap();}
+    else if(e.data.type==='challenge'||e.data.type==='blind'){_routeTap(e.data.type,'','',e.data.ts,0);clearPendingTap();}
     // A push just landed on this device: if it was a roast, it's in the inbox.
     else if(e.data.type==='push-arrived'){
       if(e.data.kind==='challenge')setTimeout(function(){checkChallengeInbox(true);},400);
@@ -28209,7 +28230,7 @@ function _routeTap(kind,msg,sender,ts,delay){
     if(_tapSeen[ts])return;
     _tapSeen[ts]=1;
   }
-  if(kind!=='challenge'&&!msg)return;
+  if(kind!=='challenge'&&kind!=='blind'&&!msg)return;
   var tap={kind:kind,fullMessage:msg,sender:sender||"",ts:ts||0,at:Date.now(),shown:false};
   _liveTap=tap;
   // A tap always beats the What's New popup: hold it off while this is on its
@@ -28222,6 +28243,7 @@ function _routeTap(kind,msg,sender,ts,delay){
     tap.shown=true;
     _wnTapIncoming=false;
     if(kind==='challenge')openChallengeInbox();
+    else if(kind==='blind'){if(!document.getElementById("bl-overlay").classList.contains("open"))blOpen();}   // ?blind may have opened it already
     else showIncomingTrashTalk(msg,sender||"");
     if(suspended)_focusTapSheet(kind);
   },delay||0);
@@ -28229,6 +28251,7 @@ function _routeTap(kind,msg,sender,ts,delay){
 // Hands focus to the sheet a tap just opened — its close button, the one
 // control every tap sheet has — when the What's New popup had been holding it.
 function _focusTapSheet(kind){
+  if(kind==='blind')return;   // blOpen puts it on the card's heading
   try{
     var sh=document.getElementById(kind==='challenge'?"chalSheet":"trashSheet");
     var btn=sh&&sh.querySelector(".lb-trash-close");
@@ -28240,9 +28263,9 @@ function _focusTapSheet(kind){
 function _tapStillLive(){
   var t=_liveTap;if(!t)return false;
   if(!t.shown)return true;
-  var el=document.getElementById(t.kind==='challenge'?"chalSheet":"trashSheet");
+  var el=document.getElementById(t.kind==='challenge'?"chalSheet":t.kind==='blind'?"bl-overlay":"trashSheet");
   if(!el||!el.classList.contains("open"))return false;
-  if(t.kind==='challenge')return true;
+  if(t.kind==='challenge'||t.kind==='blind')return true;
   var tx=document.getElementById("trashText");
   return !!tx&&tx.textContent===t.fullMessage;
 }
