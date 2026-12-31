@@ -722,7 +722,9 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .mf-board{list-style:none;margin:14px 0 0;padding:0}.mf-board li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--border);font-size:13px}
 .mf-who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mf-wk{color:var(--muted);min-width:92px;text-align:right}.mf-board .me .mf-who{color:var(--red)}
 .gt-list{list-style:none;margin:0 0 14px;padding:0;max-height:42vh;overflow-y:auto}.gt-list li{padding:9px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}.gt-list b,.gt-list span{display:block}.gt-list span{color:var(--muted)}
-.dq-done{margin:10px 0 0;font-size:13px;color:var(--muted2);text-align:center}
+.dq-end{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -8px}
+.dq-done{flex:1;margin:12px 0;font-size:13px;color:var(--muted2)}
+.dq-share{min-height:44px;padding:0 0 0 10px;background:none;border:0;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
 .dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .bot-strip{margin:0 var(--gut) var(--sec)}
 .bot-strip[hidden]{display:none}
@@ -1446,6 +1448,7 @@ body.sport-other .ps-all{display:none}
 .lb-fresh-go{display:block;width:100%;min-height:48px;margin:0 0 12px}
 .lb-empty-go{display:block;margin:16px auto 0;min-height:44px;padding:0 22px;flex:none;width:auto}
 .sport-board-hdr{display:flex;flex-direction:column;gap:4px;margin:2px 4px 10px;font-family:var(--font-display);text-transform:uppercase;font-size:20px;letter-spacing:.06em;color:var(--text)}
+.sport-board-hdr .pw-open{align-self:flex-start;padding:0}
 .sport-board-hdr small{font:500 12px/1.4 var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
 /* A player on the board: the row, its next-card picks and its history are one
    card, closed at the bottom by whichever is last. */
@@ -4208,7 +4211,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
 <!-- The live poll's Wikipedia reader, shared with check-results (results.js).
      Optional: without it there is no live poll, and data.js still carries
      every result the scraper has committed. -->
-<script src="results.js?v=2026-11-16-1"></script>
+<script src="results.js?v=2026-12-31-1"></script>
 <script>
 // data.js loads synchronously above; by here it has fully run (or failed). If it
 // failed to load — a stale/corrupt service-worker cache is the usual cause —
@@ -12600,6 +12603,12 @@ var WHATS_NEW=[
     desc:"Someone new can call the whole UFC card right away. Their picks stay on their phone, and count once they sign in."}
   ,{id:"2026-12-31-zzzz-g-blind-week",emoji:"📅",title:"Blind Card keeps your week",
     desc:"See how each day went, and how your friends did on the same five. New ones every midnight, right under the countdown."}
+  ,{id:"2026-12-31-zzzz-h-who-any",emoji:"👀",title:"Who picked who, for every card",
+    desc:"RIZIN and PFL cards have it too, once their picks close. Tap Share and it's a picture for the group chat, on UFC cards as well."}
+  ,{id:"2026-12-31-zzzz-i-night-any",emoji:"🌅",title:"How your RIZIN night went",
+    desc:"The home screen keeps your score on a RIZIN or PFL card you picked, and once it's over you get your night as an alert: how many you got right and your place in your room. It's under Fight results in Notifications."}
+  ,{id:"2026-12-31-zzzz-j-share-day",emoji:"📣",title:"Share today's games",
+    desc:"Play two or more of the day's games and one tap sends how you did. If you've played Blind Card, the link opens the same five fights for your friends to beat."}
   ,{id:"2027-01-01-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
    desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
@@ -16349,6 +16358,50 @@ function frSay(d){
   return out.join(" ");
 }
 // --- who picked who ---
+// Shared by whoPicked (UFC) and whoPickedSport: a person, their mark, a bout's sides.
+function _pwPerson(u,pts,rank,picks){
+  var s=splitNick(u.nickname),me=!!(u.isMe||u.user_id&&u.user_id===USER_ID);
+  return {base:_lbBaseName(u.nickname),id:u.user_id,nick:u.nickname,name:me?"You":s.name||"Anon",me:me,mark:s.emoji||(s.name||"?").charAt(0).toUpperCase(),pts:pts,rank:rank,right:u.correct,n:picks.filter(function(p){return p.result!==null;}).length,made:u.total,picks:picks};
+}
+// Two people with the same emoji: both go by their first letters here.
+function _pwMarks(ppl){
+  var em=Object.create(null);
+  ppl.forEach(function(p){em[p.mark]=(em[p.mark]||0)+1;});
+  ppl.forEach(function(p){if(em[p.mark]>1)p.mark=(splitNick(p.nick).name||p.name).slice(0,2);});
+  return ppl;
+}
+function _pwHow(m,round){return m?String(m).replace(/^Decision.*/,"Decision").replace("KO/TKO","KO").replace("Submission","Sub")+(round&&!/^Dec/.test(m)?" R"+round:""):"";}
+function _pwSides(b,ppl,on){
+  ppl.forEach(function(p){
+    var k=p.picks.filter(on)[0];if(!k)return;
+    (nmEq(k.pick,b.f1)?b.a:b.b).push({p:p,how:k.method||"",lock:!!k.locked,right:k.result,howRight:!!k.methodCorrect});
+  });
+}
+function _pwNote(b){
+  var hit=b.win===1?b.a:b.win===2?b.b:[],n=b.a.length+b.b.length;
+  b.note=b.win&&n>=3?(hit.length===1?(hit[0].p.me?"Only you called it":"Only "+hit[0].p.name+" called it"):!hit.length?"Nobody saw it coming":""):"";
+  return b;
+}
+// The same screen for a RIZIN, PFL or DWCS card, from the rows its standings
+// read (sportBoardRows) and scored the way they are. Nobody's pick is in those
+// rows until the whole card has locked (0017), so nothing here is a count.
+function whoPickedSport(promo,date,bd){
+  var ev=bd&&_sportFeed&&_sportFeed.events.filter(function(e){return e.promotion===promo&&e.date===date;})[0];if(!ev)return null;
+  var on=(bd.rules&&bd.rules(date))||SCORE_USUAL,by=Object.create(null),rank=0,users=sportStandings(bd.rows,[ev],promo,bd.rules);
+  bd.rows.forEach(function(p){
+    var h=sportBout([ev],promo,p.event_date,p.f1,p.f2),id=p.user_id||p.nickname||"unknown";if(!h)return;
+    var l=by[id]||(by[id]=[]);if(l.some(function(x){return x.idx===h.idx;}))return;   // newest row first, one a bout
+    var w=h.bout.winner,hit=!!w&&nmEq(p.pick,w),m=on.m?p.method||"":"";
+    l.push({idx:h.idx,pick:p.pick,method:m,locked:!!on.l&&isLockPick(p),result:w?hit:null,methodCorrect:hit&&!!scoreMethod(m,h.bout.method||"")});
+  });
+  var ppl=_pwMarks(users.map(function(u,i){if(!i||u.pts!==users[i-1].pts)rank=i+1;return _pwPerson(u,u.pts,rank,by[u.user_id||u.nickname||"unknown"]||[]);}));
+  var bouts=ev.bouts.map(function(f,i){
+    var w=f.winner,b={f1:f.a,f2:f.b,lbl:f.label||"",win:w?(nmEq(w,f.a)?1:2):0,how:w?_pwHow(f.method,f.round):"",off:!w&&_sportDecided(f)?(/draw/i.test(f.method)?"Draw":"No contest"):"",open:false,a:[],b:[],wait:0};
+    _pwSides(b,ppl,function(x){return x.idx===i;});
+    return _pwNote(b);
+  });
+  return {date:date,promo:promo,name:ev.name||date,ppl:ppl,bouts:bouts,any:ppl.some(function(p){return p.n;})};
+}
 // A card's bouts, live or archived, with one side list each. Locked bouts show
 // everyone; before that, your own pick and how many are waiting.
 function whoPicked(date,rows,scope){
@@ -16356,29 +16409,17 @@ function whoPicked(date,rows,scope){
   if(!ev&&!ar)return null;
   var room=_curRoom(),bd=_frNight(rows,date,scope||roomScope,scope?null:room);   // the recap passes its scope, and counts no bingo
   var hid=_frBoard&&_frBoard.date===date&&_frBoard.room===(room?room.id:"")?_frBoard.hidden:[],inRoom=room?roomHas(room):null;
-  var ranks=_recapRanks(bd),em=Object.create(null);
-  var ppl=bd.map(function(u){
-    var s=splitNick(u.nickname),b=_lbBaseName(u.nickname);
-    return {base:b,id:u.user_id,nick:u.nickname,name:u.isMe?"You":s.name||"Anon",me:!!u.isMe,mark:s.emoji||(s.name||"?").charAt(0).toUpperCase(),pts:userPts(u),rank:ranks[b],right:u.correct,n:u.picks.filter(function(p){return p.result!==null;}).length,made:u.total,picks:u.picks};
-  });
-  // Two people with the same emoji: both go by their first letters here.
-  ppl.forEach(function(p){em[p.mark]=(em[p.mark]||0)+1;});
-  ppl.forEach(function(p){if(em[p.mark]>1)p.mark=(splitNick(p.nick).name||p.name).slice(0,2);});
+  var ranks=_recapRanks(bd),ppl=_pwMarks(bd.map(function(u){return _pwPerson(u,userPts(u),ranks[_lbBaseName(u.nickname)],u.picks);}));
   var bouts=(ev?ev.fights:ar.fights).map(function(f){
     var o=ev?f:{f1:{n:f.f1},f2:{n:f.f2},winner:f.winner,method:f.method,lbl:f.lbl};
-    var b={f1:o.f1.n,f2:o.f2.n,lbl:o.lbl||"",win:o.winner?(nmEq(o.winner,o.f1.n)?1:2):0,how:o.winner&&o.method?String(o.method).replace(/^Decision.*/,"Decision").replace("KO/TKO","KO").replace("Submission","Sub")+(ev&&f.round&&!/^Dec/.test(o.method)?" R"+f.round:""):"",off:!o.winner&&ev?voidOutcome(f)||"":"",open:!!ev&&!o.winner&&!fightLocked(ev,f),a:[],b:[],wait:0};
-    ppl.forEach(function(p){
-      var k=p.picks.filter(function(x){return nmBout(o,x.f1,x.f2);})[0];if(!k)return;
-      (nmEq(k.pick,b.f1)?b.a:b.b).push({p:p,how:k.method||"",lock:!!k.locked,right:k.result,howRight:!!k.methodCorrect});
-    });
+    var b={f1:o.f1.n,f2:o.f2.n,lbl:o.lbl||"",win:o.winner?(nmEq(o.winner,o.f1.n)?1:2):0,how:o.winner?_pwHow(o.method,ev&&f.round):"",off:!o.winner&&ev?voidOutcome(f)||"":"",open:!!ev&&!o.winner&&!fightLocked(ev,f),a:[],b:[],wait:0};
+    _pwSides(b,ppl,function(x){return nmBout(o,x.f1,x.f2);});
     if(b.open){
       var seen=Object.create(null);
       hid.forEach(function(x){if(x.user_id&&x.user_id!==USER_ID&&!seen[x.user_id]&&(!inRoom||inRoom(x.user_id))&&nmBout(f,x.f1,x.f2)&&!b.a.concat(b.b).some(function(c){return c.p.id===x.user_id;}))seen[x.user_id]=true;});
       b.wait=Object.keys(seen).length;
     }
-    var hit=b.win===1?b.a:b.win===2?b.b:[],n=b.a.length+b.b.length;
-    b.note=b.win&&n>=3?(hit.length===1?(hit[0].p.me?"Only you called it":"Only "+hit[0].p.name+" called it"):!hit.length?"Nobody saw it coming":""):"";
-    return b;
+    return _pwNote(b);
   });
   return {date:date,name:_recapEvName(date),ppl:ppl,bouts:bouts,any:ppl.some(function(p){return p.n;})};
 }
@@ -16447,8 +16488,14 @@ function renderWhoPicked(w){
     [].forEach.call(strip.children,function(b){b.setAttribute("aria-pressed",String(!!p&&b.dataset.u===p.base));});
     [].forEach.call(body.querySelectorAll(".pw-c"),function(c){c.classList.toggle("off",!!p&&c.dataset.u!==p.base);});
     say.textContent="";
-    if(!p){say.textContent="Tap a name to see just their picks.";return;}
+    if(!p){
+      say.appendChild(_mcEl("span","","Tap a name to see just their picks."));
+      if(!w.bouts.some(function(b){return !b.open&&b.a.length+b.b.length;}))return;
+      var sh=_mcEl("button","pw-go","Share ›");sh.type="button";sh.setAttribute("aria-label","Share this card's picks as a picture");
+      sh.onclick=shareWhoPicked;say.appendChild(sh);return;
+    }
     say.appendChild(_mcEl("span","",(p.me?"You: ":p.name+": ")+(p.n?p.right+" of "+p.n+" right · "+_mcPts(p.pts):p.made+(p.made===1?" pick":" picks"))));
+    if(w.promo&&(p.me||!_frHas(p.nick)))return;   // their page is their UFC record
     var go=_mcEl("button","pw-go",p.me?"My Cards ›":p.name+"'s page ›");go.type="button";
     go.onclick=function(){if(p.me){closeFriends();openMyCards();}else openFriend(p.nick);};say.appendChild(go);
   }
@@ -16486,22 +16533,45 @@ function renderWhoPicked(w){
   });
   if(shut.length)list.appendChild(_mcEl("li","pw-shut","🙈 "+(shut.length===1?"1 fight is":shut.length+" fights are")+" still open. Picks show as each one locks."));
   body.appendChild(list);lit();body.scrollTop=top;
+  _pwPrep(w,room&&room.name);
+}
+// The same screen as a picture for the group chat, drawn on this phone. Ready
+// before the tap, as the recap's is: iOS drops a share sheet that waits.
+var _pwPic={file:null,n:0,name:""};
+function _pwPrep(w,room){
+  var n=++_pwPic.n;_pwPic.file=null;_pwPic.name=w.name;
+  if(typeof drawWhoPoster!=="function"||!w.ppl.length)return;
+  setTimeout(function(){
+    ((document.fonts&&document.fonts.ready)||Promise.resolve()).then(function(){
+      if(n!==_pwPic.n||!_isOpen("fr-overlay"))return;
+      drawWhoPoster(document.createElement("canvas"),w,room||"").toBlob(function(b){if(b&&n===_pwPic.n)_pwPic.file=new File([b],"who-picked-who.png",{type:"image/png"});},"image/png");
+    }).catch(function(){});
+  },60);
+}
+function shareWhoPicked(){
+  if(!_pwPic.file){toast("Still drawing the picture. Tap again in a second.");return;}
+  _shareImageFile(_pwPic.file,"Who picked who: "+_pwPic.name,"picture");
 }
 function _frShow(kind,arg,draw){
   var ov=document.getElementById("fr-overlay"),was=ov.classList.contains("open");
-  _fr.back=was&&_fr.kind&&(_fr.kind!==kind||_fr.arg!==arg)?{kind:_fr.kind,arg:_fr.arg,who:_fr.who,back:_fr.back}:was?_fr.back:null;
+  _fr.back=was&&_fr.kind&&(_fr.kind!==kind||_fr.arg!==arg)?{kind:_fr.kind,arg:_fr.arg,who:_fr.who,promo:_fr.promo,back:_fr.back}:was?_fr.back:null;
   _fr.kind=kind;_fr.arg=arg;_fr.who="";_fr.sig="";
   document.getElementById("fr-body").scrollTop=0;draw();
   if(was){try{document.getElementById("fr-heading").focus();}catch(e){}return;}
   _frPrev=document.activeElement;ov.classList.add("open");lockScroll();
   try{document.getElementById("fr-close-btn").focus();}catch(e){}
 }
+// Is there a page to open for them: at least one UFC pick you can see.
+function _frHas(nick){
+  var rows=_frRows(),base=_lbBaseName(nick),keep=standingsKeep(roomScopeOf(_curRoom(),{}));
+  return !!rows&&rows.some(function(p){return _isUfcRow(p)&&_lbBaseName(p.nickname)===base&&keep(p);});
+}
 function openFriend(nick){
   var rows=_frRows(),base=_lbBaseName(nick);
   if(!rows){_whenReady(_frRows,function(){openFriend(nick);});return;}
   if(userName&&base===_lbBaseName(userName)){closeFriends();openMyCards();return;}
-  var room=_curRoom(),s=splitNick(nick),keep=standingsKeep(roomScopeOf(room,{})),body=document.getElementById("fr-body");
-  if(!rows.some(function(p){return _isUfcRow(p)&&_lbBaseName(p.nickname)===base&&keep(p);})){toast("No picks from "+s.name+" that you can see yet");return;}
+  var room=_curRoom(),s=splitNick(nick),body=document.getElementById("fr-body");
+  if(!_frHas(nick)){toast("No picks from "+s.name+" that you can see yet");return;}
   // The sheet comes up on the tap; a year of cards takes an older phone a moment to add up.
   _frShow("friend",nick,function(){body.textContent="";body.setAttribute("aria-busy","true");_frHead((s.emoji?s.emoji+" ":"")+s.name,"");});
   var n=++_fr.n;
@@ -16517,18 +16587,36 @@ function openWhoPicked(date,scope){
   if(!rows){_whenReady(_frRows,function(){openWhoPicked(date,scope);});return;}
   var w=whoPicked(date,rows,scope);
   if(!w){toast("That card's fights aren't on this phone any more");return;}
-  _fr.scope=scope||null;
+  _fr.scope=scope||null;_fr.promo="";
   _frShow("who",date,function(){renderWhoPicked(w);});_fr.sig=_frSig(w);
 }
+// A RIZIN, PFL or DWCS card: its standings' rows if League has just read them,
+// (after the card locked, or they hold nobody else's picks), else its own read.
+function openWhoSport(promo,date,bd){
+  var show=function(bd){
+    var w=whoPickedSport(promo,date,bd);
+    if(!w){toast("That card's fights aren't on this phone any more");return;}
+    _fr.scope=null;_fr.promo=promo;_fr.bd=bd;
+    _frShow("who",date,function(){renderWhoPicked(w);});_fr.sig=_frSig(w);
+  },c=bd||_sportBoardCache,ev=sportEvents(promo).filter(function(e){return e.date===date;})[0];
+  if(c&&c.promo===promo&&c.rows&&c.room===((_curRoom()||{}).id||"")&&ev&&c.at>=_sportRevealMs(ev))return Promise.resolve(show(c));
+  return sportBoardRows(promo).then(show).catch(function(){toast("The picks didn't load. Try again in a moment.");});
+}
+// Once every pick on the card is readable: the same moment the standings show them.
+function sportWhoReady(ev){return !!ev&&(Date.now()>=_sportRevealMs(ev)||ev.bouts.some(_sportDecided));}
 // The card that's on, once a bout has locked; else the last one that finished.
 function openWhoLatest(){
+  if(curSport()!=="ufc"){
+    var sp=sportEvents(curSport()).filter(sportWhoReady).pop();
+    if(sp){openWhoSport(sp.promotion,sp.date);return;}
+  }
   var rows=_frRows()||[],ev=currentEvent(Date.now()),d=ev&&ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);})?ev.date:latestRecapDate(rows);
   if(d)openWhoPicked(d);else goTab("league");   // no card to show yet: the board says what to do
 }
 function frBack(){
   var b=_fr.back;if(!b)return closeFriends();
   _fr.kind="";_fr.back=null;
-  if(b.kind==="friend")openFriend(b.arg);else openWhoPicked(b.arg,_fr.scope);
+  if(b.kind==="friend")openFriend(b.arg);else if(b.promo)openWhoSport(b.promo,b.arg,_fr.bd);else openWhoPicked(b.arg,_fr.scope);
   _fr.back=b.back||null;document.getElementById("fr-back").hidden=!_fr.back;
   if(b.who&&b.kind==="who"){var x=[].filter.call(document.querySelectorAll(".pw-p"),function(e){return e.dataset.u===b.who;})[0];if(x)x.click();}
 }
@@ -16536,14 +16624,14 @@ function _frSig(w){return JSON.stringify([w.ppl.map(function(p){return [p.base,p
 // League (and the live view's own refresh) has new rows: a card on screen follows.
 function frSync(){
   if(_fr.kind!=="who"||!_isOpen("fr-overlay"))return;
-  var rows=_frRows(),w=rows&&whoPicked(_fr.arg,rows,_fr.scope);if(!w)return;
+  var rows=_fr.promo?null:_frRows(),w=_fr.promo?whoPickedSport(_fr.promo,_fr.arg,_fr.bd):rows&&whoPicked(_fr.arg,rows,_fr.scope);if(!w)return;
   var sig=_frSig(w);if(sig===_fr.sig)return;_fr.sig=sig;
   if(document.getElementById("fr-body").contains(document.activeElement)&&document.activeElement!==document.body)document.getElementById("fr-heading").focus();
   renderWhoPicked(w);
 }
 function closeFriends(){
   var ov=document.getElementById("fr-overlay");if(!ov||!ov.classList.contains("open"))return;
-  ov.classList.remove("open");unlockScroll();_fr.kind="";_fr.back=null;_fr.who="";
+  ov.classList.remove("open");unlockScroll();_fr.kind="";_fr.back=null;_fr.who="";_fr.promo="";_fr.bd=null;
   try{if(_frPrev&&document.documentElement.contains(_frPrev))_frPrev.focus();}catch(e){}
   _frPrev=null;
 }
@@ -18509,6 +18597,56 @@ function drawRecapPoster(canvas,rc,myBase,call){
   return canvas;
 }
 // recap-poster:end
+// who-poster:start
+// Who picked who as an image: the players on top, then a line a fight with each
+// side's marks beside the name. Only fights that have locked: a pick still to
+// play stays in the room. Every fact is one the sheet shows (whoPicked).
+function drawWhoPoster(canvas,w,room){
+  canvas.width=TP_W;canvas.height=TP_H;
+  var c=canvas.getContext("2d"),W=TP_W,H=TP_H,L=60,R=W-60,mid=W/2,foot=H-100;
+  var g=c.createLinearGradient(0,0,W*.6,H);
+  g.addColorStop(0,"#e8192c");g.addColorStop(.42,"#6d0514");g.addColorStop(1,"#0b0206");
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.textBaseline="alphabetic";c.textAlign="left";c.fillStyle="#fff";
+  c.globalAlpha=.85;c.fillText(_wrFit(c,"WHO PICKED WHO"+(room?" · "+room:""),R-L,34,"800",22),L,96);
+  c.globalAlpha=1;c.fillText(_wrFit(c,w.name,R-L,60,"800",32),L,164);
+  // The players, best first; past eight, the rest are a count.
+  var ppl=w.ppl.slice(0,w.ppl.length>8?7:8),more=w.ppl.length-ppl.length,n=ppl.length+(more?1:0),cw=(R-L)/Math.max(n,4),x0=mid-cw*n/2;
+  c.textAlign="center";
+  ppl.forEach(function(p,i){
+    var x=x0+cw*(i+.5);
+    c.fillStyle="rgba(0,0,0,.38)";c.beginPath();c.arc(x,218,34,0,7);c.fill();   // so a red mark shows on the red
+    c.fillStyle=p.me?"#ffc63d":"#fff";c.font="700 40px "+_WR_FONT;c.fillText(p.mark,x,232);
+    c.fillText(_wrFit(c,p.me?splitNick(p.nick).name||"Me":p.name,cw-12,24,"700",15),x,282);
+    c.fillStyle="#fff";c.globalAlpha=.75;c.fillText(_wrFit(c,w.any?_mcPts(p.pts):p.made+(p.made===1?" pick":" picks"),cw-12,22,"600",14),x,312);c.globalAlpha=1;
+  });
+  if(more){c.globalAlpha=.75;c.font="700 30px "+_WR_FONT;c.fillText("+"+more,x0+cw*(n-.5),229);c.globalAlpha=1;}
+  var bouts=w.bouts.filter(function(b){return !b.open;}),top=340,rh=Math.min(74,(foot-top)/Math.max(1,bouts.length)),fs=Math.min(30,Math.round(rh*.54)),half=mid-L-52;
+  bouts.forEach(function(b,i){
+    var y=top+rh*i,base=y+rh/2+fs*.35;
+    if(i%2===0){c.fillStyle="rgba(0,0,0,.24)";c.fillRect(L-20,y,R-L+40,rh);}
+    [[1,b.f1,b.a],[2,b.f2,b.b]].forEach(function(s){
+      var left=s[0]===1,won=b.win===s[0],nm=(won?"✓ ":"")+shortNm(s[1]);
+      c.globalAlpha=b.win&&!won?.5:1;c.fillStyle=won?"#ffc63d":"#fff";
+      c.textAlign=left?"left":"right";var t=_wrFit(c,nm,half*.56,fs,won?"800":"600",14);
+      var nw=c.measureText(t).width;c.fillText(t,left?L:R,base);
+      // Marks run in from the middle, as many as fit beside the name.
+      var step=fs*1.24,fit=Math.max(1,Math.floor((half-nw-14)/step)),m=s[2].length>fit?s[2].slice(0,fit-1):s[2];
+      c.textAlign="center";
+      m.forEach(function(k,j){
+        c.fillStyle=k.p.me?"#ffc63d":"#fff";c.font="700 "+(/^[\x20-\x7e]+$/.test(k.p.mark)?Math.round(fs*.72):fs)+"px "+_WR_FONT;
+        c.fillText(k.p.mark,left?mid-52-step*(j+.5):mid+52+step*(j+.5),base);
+      });
+      if(m.length<s[2].length){c.fillStyle="#fff";c.font="700 "+Math.round(fs*.72)+"px "+_WR_FONT;c.fillText("+"+(s[2].length-m.length),left?mid-52-step*(m.length+.5):mid+52+step*(m.length+.5),base);}
+    });
+    c.globalAlpha=.8;c.fillStyle="#fff";c.textAlign="center";c.fillText(_wrFit(c,b.how||b.off||"vs",92,Math.round(fs*.72),"600",12),mid,base-fs*.06);c.globalAlpha=1;
+  });
+  c.fillStyle="#fff";c.textAlign="center";c.globalAlpha=.7;
+  c.fillText(_wrFit(c,"🥊 CALLED IT! · "+String(location.host+location.pathname).replace(/\/(index\.html)?$/,""),R-L,28,"600",20),mid,H-46);
+  c.globalAlpha=1;
+  return canvas;
+}
+// who-poster:end
 // The board's tape: only in a room, and never able to break the board. It
 // stays up through the card (live and finished, not just before the first
 // bell): it used to vanish at the opening bout, right when the room is
@@ -20757,7 +20895,29 @@ function dqSync(){
   if(mf)tile("button","🕵️","Mystery",mfDid,mfOpen);
   if(bl)tile("button","🙈","Blind Card",blDid,function(){blOpen();}).classList.add("dq-bl");
   tile("a","🏆","Tournament",cup===null?"Today's bracket":cup+" of 7 today").href="lab.html#tournament";
-  if((!q||said)&&(!mf||mfDone(mf))&&(!bl||blOver(bl))&&cup!==null)box.appendChild(_htEl("p","dq-done","All done today. New ones at midnight."));
+  var all=(!q||said)&&(!mf||mfDone(mf))&&(!bl||blOver(bl))&&cup!==null,day2=dqDay(q,said?d:null,mf,bl,cup);
+  if(all||day2.n>1){
+    var end=_htEl("div","dq-end");box.appendChild(end);
+    end.appendChild(_htEl("p","dq-done",all?"All done today. New ones at midnight.":day2.n+" of "+day2.of+" played today"));
+    if(day2.n>1){var sh=_htEl("button","dq-share","Share ›");sh.type="button";sh.setAttribute("aria-label","Share today's games");sh.onclick=function(){dqShare();};end.appendChild(sh);}
+  }
+}
+// Today's games as one message for the group chat: how you did, never an answer.
+// With Blind Card played, the link opens the same five fights to beat.
+function dqDay(q,d,mf,bl,cup){
+  var o=[],st=d?dqStreak(d,_dqDay(Date.now())):0;
+  if(d)o.push("❓ Question "+(d.said===d.q.ans?"✅":"❌")+(st>1?" 🔥 "+st+" days":""));
+  if(mf&&mfDone(mf))o.push("🕵️ Mystery "+(mfWon(mf)?"on clue "+mfScore(mf)+" of "+MF_CLUES:"❌"));
+  if(bl&&blOver(bl))o.push("🙈 Blind Card "+bl.said.map(function(n,i){return n===bl.q[i].w?"🟩":"🟥";}).join(""));
+  if(cup!==null)o.push("🏆 Tournament "+cup+" of 7");
+  return {n:o.length,of:(q?1:0)+(mf?1:0)+(bl?1:0)+1,lines:o,link:bl&&blOver(bl)?blLink(bl):location.origin+location.pathname};
+}
+function dqShare(){
+  var now=Date.now(),day=_dqDay(now),d=_dqLoad(),did=d.last===day&&d.q?d:null,t=dqDay(did,did,mfToday(now),blToday(now),_cupSaid());
+  if(!t.n)return;
+  var text="Called It! "+new Date(day*DAY_MS).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})+"\n"+t.lines.join("\n")+"\nYour turn:\n"+t.link;
+  if(navigator.share){navigator.share({text:text}).catch(function(){});return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast("Copied. Paste it to your friends.");},function(){});
 }
 function _dqDraw(box,q,said,d,day,ev,todo){
   var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
@@ -23363,10 +23523,28 @@ function sportSooner(){
 }
 // Straight into its picks: the first fight still to call, or the finished card.
 function sportGoPick(s){setSport(s.id);window.scrollTo(0,0);openSportPick(s.id,s.ev,"pick");}
+// A RIZIN, PFL or DWCS card you picked, from its lock until two days after it:
+// how it's going, then how it went, without leaving the UFC page.
+function sportNightOn(){
+  var ev=currentEvent(Date.now()),best=null;
+  if(ev&&!evConcluded(ev)&&ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);}))return null;   // a UFC card is on
+  sportPromos().forEach(function(p){sportEvents(p.id).forEach(function(e){
+    if(Date.now()<sportLockMs(e)||Date.parse(e.date+"T00:00:00Z")<Date.now()-2*DAY_MS||!_sportMine(p.id,e).picked)return;
+    if(!best||e.date>best.ev.date)best={id:p.id,ev:e};
+  });});
+  return best;
+}
 function _syncSooner(){
   var b=document.getElementById("cdOther");if(!b)return;
-  var s=curSport()==="ufc"?sportSooner():null;
-  b.hidden=!s;if(!s)return;
+  var s=curSport()==="ufc"?sportSooner():null,on=s||curSport()!=="ufc"?null:sportNightOn();
+  b.hidden=!s&&!on;
+  if(on){
+    var over=_sportOver(on.ev),nt=_spEl("span");b.textContent="";b.classList.toggle("done",over);
+    nt.appendChild(_spEl("b",null,on.ev.name||_sportName(on.id)));nt.appendChild(document.createTextNode(_sportCdSay(on.id,on.ev)));
+    b.appendChild(nt);b.appendChild(_spEl("em",null,over?"See results":"Follow it"));
+    b.onclick=function(){setSport(on.id);window.scrollTo(0,0);};return;
+  }
+  if(!s)return;
   var parts=_sportCdHtml(s.lock)||[],left=parts.length?parts[0][0]>0?parts[0][0]+"d "+parts[1][0]+"h":parts[1][0]>0?parts[1][0]+"h "+parts[2][0]+"m":Math.max(1,parts[2][0])+"m":"";
   var all=s.picked>=s.total;b.textContent="";b.classList.toggle("done",all);
   var t=_spEl("span");t.appendChild(_spEl("b",null,s.ev.name||s.name));
@@ -23441,6 +23619,7 @@ function _sportCdSay(promo,ev){
 function _sportTick(){
   var t=document.getElementById("sportCdTimer");if(!t||!t._lock)return;
   if(Date.now()>=t._lock&&_sportLockDone!==t._lock){_sportLockDone=t._lock;renderSportView();return;}
+  if(!t._who&&Date.now()>=t._lock+LOCK_GRACE_MS){renderSportView();return;}   // everyone's picks can be read now: Who picked who
   var parts=_sportCdHtml(t._lock);t.innerHTML="";
   if(!parts){t.appendChild(_spEl("span","cd-live",t._say||"Picks closed"));return;}
   parts.forEach(function(p,i){
@@ -23601,7 +23780,7 @@ function renderSportView(){
     info.appendChild(_spEl("div","cd-label",Date.now()<sportLockMs(next)?name+" picks close in":_sportOver(next)?name+" results":name+" is on"));
     info.appendChild(_spEl("div","cd-event",next.name));
     cd.appendChild(info);
-    var tm=_spEl("div","cd-timer");tm.id="sportCdTimer";tm._lock=sportLockMs(next);tm._say=_sportCdSay(promo,next);
+    var tm=_spEl("div","cd-timer");tm.id="sportCdTimer";tm._lock=sportLockMs(next);tm._say=_sportCdSay(promo,next);tm._who=sportWhoReady(next);
     cd.appendChild(tm);
     cd.appendChild(_sportHeroPicks(promo,next));
     hero.appendChild(cd);app.appendChild(hero);
@@ -23638,6 +23817,10 @@ function _sportHeroPicks(promo,ev){
     cta.id="sportCdCta";
     cta.onclick=function(){openSportPick(promo,ev,"pick");};
     box.appendChild(cta);
+  }else if(sportWhoReady(ev)){
+    var who=_spEl("button","cd-cta","👀 Who picked who");
+    who.onclick=function(){openWhoSport(promo,ev.date);};
+    box.appendChild(who);
   }
   return box;
 }
@@ -24070,6 +24253,15 @@ function _sportBoardHistory(list){
 var _lbGen=0;
 // The last sport board drawn, for Trash Talk to roast from (_trashSportPool).
 var _sportBoardCache=null;
+// What a sport's standings are made from: the picks the server lets this phone
+// read, cut to the room, with the room's scoring and the feed's cards.
+function sportBoardRows(promo){
+  return _sbFetchAll("/rest/v1/picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,promotion,updated_at&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc"+_picksFor(promo)).then(function(rows){
+    var room=typeof _curRoom==="function"?_curRoom():null,inRoom=room?roomHas(room):null;
+    rows=rows||[];if(inRoom)rows=rows.filter(function(r){return inRoom(r.user_id||r.nickname);});
+    return {promo:promo,rows:rows,room:room?room.id:"",rules:roomRules(room),at:Date.now()};
+  });
+}
 // The Ranks board when another sport is selected. Rooms still apply.
 function renderSportBoard(gen){
   var body=document.getElementById("lbBody"),promo=curSport();
@@ -24077,18 +24269,16 @@ function renderSportBoard(gen){
   _sportBoardCache=null;   // until this load lands, Trash Talk has no board to roast
   gen=gen||++_lbGen;
   body.innerHTML='<div class="lb-loading">Loading picks...</div>';
-  return _sbFetchAll("/rest/v1/picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,promotion,updated_at&order=updated_at.desc,user_id.asc,event_date.asc,f1.asc"+_picksFor(promo)).then(function(rows){
+  return sportBoardRows(promo).then(function(bd){
     if(gen!==_lbGen)return null;
-    var room=typeof _curRoom==="function"?_curRoom():null,inRoom=room?roomHas(room):null;
-    if(inRoom)rows=(rows||[]).filter(function(r){return inRoom(r.user_id||r.nickname);});
-    var rules=roomRules(room),users=sportStandings(rows,_sportFeed.events,promo,rules);
+    var room=typeof _curRoom==="function"?_curRoom():null,rows=bd.rows,rules=bd.rules,users=sportStandings(rows,_sportFeed.events,promo,rules);
     body.innerHTML="";
     var hdr=_spEl("div","sport-board-hdr",_sportName(promo)+" standings");
     if(!rules)hdr.appendChild(_spEl("small",null,(room?room.name+" · ":"")+"winner 1 point, right method +0.5, underdog bonus, lock ±1"));
     else hdr.appendChild(_spEl("small",null,room.name));
     body.appendChild(hdr);
     if(rules){var wcN=wcBoardEl(room);if(wcN)body.appendChild(wcN);}
-    _sportBoardCache={promo:promo,users:[],picksOf:Object.create(null)};
+    bd.users=[];bd.picksOf=Object.create(null);_sportBoardCache=bd;
     if(!users.length){
       var em=_spEl("div","lb-empty","No "+_sportName(promo)+" picks "+(room?"in this room ":"")+"yet. Make yours and you're first on the board.");
       var eb=_spEl("button","share-done-btn lb-empty-go","Make "+_sportName(promo)+" picks");eb.type="button";eb.onclick=function(){goTab("cards");};em.appendChild(eb);
@@ -24107,8 +24297,11 @@ function renderSportBoard(gen){
       if(seenP[once])return;seenP[once]=true;
       (picksOf[uid]||(picksOf[uid]=[])).push({p:p,ev:hit.ev,b:hit.bout,idx:hit.idx});
     });
-    _sportBoardCache={promo:promo,users:users,picksOf:picksOf};
+    bd.users=users;bd.picksOf=picksOf;if(_fr.promo===promo){_fr.bd=bd;frSync();}   // Who picked who is up: the newer rows
     var evs=sportEvents(promo),nextEv=evs.filter(function(e){return e.bouts.some(function(b){return !_sportDecided(b);});})[0]||evs[evs.length-1]||null;
+    if(sportWhoReady(nextEv)){
+      var who=_spEl("button","pw-open","Who picked who ›");who.type="button";who.onclick=function(){openWhoSport(promo,nextEv.date);};hdr.appendChild(who);
+    }
     // Reload once the card's picks become readable, so the 🙈 gives way to
     // them without a manual refresh.
     if(_sportRevealTimer){clearTimeout(_sportRevealTimer);_sportRevealTimer=null;}
@@ -24187,6 +24380,7 @@ function sportsBoot(){
         if(_isOpen("picksSheet"))renderSportPicksSheet();
         if(_lbPanelOpen())loadLeaderboard(true);
       }
+      if(_fr.promo)frSync();   // a result while Who picked who is up
       if(!_sportRestored){_sportRestored=true;_authReady.then(_sportRestore);}
       _spDraw();spLand();
     });

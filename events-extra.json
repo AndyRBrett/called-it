@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-27T20:22:57Z",
+ "generated_at": "2026-12-31T13:31:00Z",
  "promotions": [
   {
    "id": "pfl",
@@ -34,9 +34,9 @@
      "division": "Featherweight",
      "title": true,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Razhabali Shaydullaev",
+     "method": "Submission",
+     "round": 3,
      "aRecord": "20-0",
      "aForm": [
       {
@@ -60,9 +60,9 @@
      "division": "Bantamweight",
      "title": true,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Danny Sabatello",
+     "method": "Decision (Unanimous)",
+     "round": 3,
      "aRecord": "19-4-1",
      "aForm": [
       {
@@ -86,9 +86,9 @@
      "division": "Featherweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Chihiro Suzuki",
+     "method": "Decision (Unanimous)",
+     "round": 3,
      "aRecord": "13-6",
      "aForm": [
       {
@@ -127,9 +127,9 @@
      "division": "Lightweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Shinya Aoki",
+     "method": "Decision (Unanimous)",
+     "round": 3,
      "aRecord": "49-13",
      "aForm": [
       {
@@ -153,9 +153,9 @@
      "division": "Heavyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Tsuyoshi Sudario",
+     "method": "KO/TKO",
+     "round": 1,
      "aRecord": "10-4",
      "aForm": [
       {
@@ -173,17 +173,32 @@
      ]
     },
     {
-     "a": "Saori Oshima",
-     "b": "Natalia Kuziutina",
+     "a": "Natalia Kuziutina",
+     "b": "Saori Oshima",
      "label": "",
      "division": "Women's Super Atomweight",
      "title": true,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "aRecord": "17-7",
+     "winner": "Natalia Kuziutina",
+     "method": "Decision (Unanimous)",
+     "round": 3,
+     "aRecord": "11-1",
      "aForm": [
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Sub"
+      },
+      {
+       "r": "W",
+       "m": "Dec"
+      }
+     ],
+     "bRecord": "17-7",
+     "bForm": [
       {
        "r": "W",
        "m": "Sub"
@@ -196,21 +211,6 @@
        "r": "L",
        "m": "Dec"
       }
-     ],
-     "bRecord": "11-1",
-     "bForm": [
-      {
-       "r": "W",
-       "m": "Sub"
-      },
-      {
-       "r": "W",
-       "m": "Sub"
-      },
-      {
-       "r": "W",
-       "m": "Dec"
-      }
      ]
     },
     {
@@ -220,9 +220,9 @@
      "division": "Featherweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Kleber Koike Erbst",
+     "method": "KO/TKO",
+     "round": 3,
      "aRecord": "35-10-1",
      "aForm": [
       {
@@ -247,21 +247,21 @@
      "title": false,
      "odds": null,
      "winner": "",
-     "method": "",
-     "round": null
+     "method": "NC",
+     "round": 3
     },
     {
-     "a": "Jose Torres",
-     "b": "Enzo Massami Iamazato",
+     "a": "Enzo Massami Iamazato",
+     "b": "Jose Torres",
      "label": "",
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "aRecord": "14-6-1",
-     "aForm": [
+     "winner": "Enzo Massami Iamazato",
+     "method": "KO/TKO",
+     "round": 1,
+     "bRecord": "14-6-1",
+     "bForm": [
       {
        "r": "W",
        "m": "TKO"
@@ -283,20 +283,20 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Hiroya Kondo",
+     "method": "Submission",
+     "round": 3
     },
     {
-     "a": "Daichi Tomizawa",
-     "b": "Ryo Kawabata",
+     "a": "Ryo Kawabata",
+     "b": "Daichi Tomizawa",
      "label": "",
      "division": "Catchweight (130 Lb)",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Ryo Kawabata",
+     "method": "Decision (Unanimous)",
+     "round": 3
     },
     {
      "a": "Yutaro Muramoto",
@@ -305,9 +305,9 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Yutaro Muramoto",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Kyohei Takagi",
@@ -316,9 +316,9 @@
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
+     "winner": "Kyohei Takagi",
+     "method": "Decision (Unanimous)",
+     "round": 3,
      "bRecord": "1-1",
      "bForm": [
       {
@@ -332,17 +332,17 @@
      ]
     },
     {
-     "a": "Genji Umeno",
-     "b": "Ryotaro Ihara",
+     "a": "Ryotaro Ihara",
+     "b": "Genji Umeno",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "aRecord": "2-2",
-     "aForm": [
+     "winner": "Ryotaro Ihara",
+     "method": "Decision (Unanimous)",
+     "round": 3,
+     "bRecord": "2-2",
+     "bForm": [
       {
        "r": "L",
        "m": "Dec"
@@ -358,37 +358,15 @@
      ]
     },
     {
-     "a": "Christian Akira Matsuo",
-     "b": "Sora Kaneko",
+     "a": "Sora Kaneko",
+     "b": "Christian Akira Matsuo",
      "label": "",
      "division": "Bantamweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Souru Hamaguchi",
-     "b": "Daisuke Kobayashi",
-     "label": "",
-     "division": "Flyweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
-    },
-    {
-     "a": "Alan Yamaniha",
-     "b": "Arihito Yamamoto",
-     "label": "",
-     "division": "Bantamweight",
-     "title": false,
-     "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Sora Kaneko",
+     "method": "KO/TKO",
+     "round": 2
     },
     {
      "a": "Masashi Inada",
@@ -397,9 +375,31 @@
      "division": "Heavyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null
+     "winner": "Masashi Inada",
+     "method": "KO/TKO",
+     "round": 1
+    },
+    {
+     "a": "Alan Yamaniha",
+     "b": "Arihito Yamamoto",
+     "label": "",
+     "division": "Bantamweight",
+     "title": false,
+     "odds": null,
+     "winner": "Alan Yamaniha",
+     "method": "Submission",
+     "round": 2
+    },
+    {
+     "a": "Souru Hamaguchi",
+     "b": "Daisuke Kobayashi",
+     "label": "",
+     "division": "Flyweight",
+     "title": false,
+     "odds": null,
+     "winner": "Souru Hamaguchi",
+     "method": "Decision (Unanimous)",
+     "round": 2
     }
    ]
   }

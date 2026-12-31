@@ -1,9 +1,15 @@
 {
-  "generated_at": "2026-12-30T07:05:41Z",
+  "generated_at": "2026-12-31T13:30:59Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 0
+    "warn": 1
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "odds-primary-spent",
+      "message": "primary Odds API key is down (HTTP 200, remaining 50) \u2014 backup the-odds-api-backup is pricing cards, 410 requests left"
+    }
+  ]
 }
