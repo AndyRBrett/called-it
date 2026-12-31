@@ -93,7 +93,7 @@ check("...and every card on the calendar is weighed, not just this week's", /spo
 // Your night on a RIZIN card: its own standings, from 11 AM ET once it's over.
 {
   const done = feed(3, "2026-12-31"); done.events[0].bouts.forEach((b, i) => Object.assign(b, i === 2 ? { winner: "", method: "NC" } : { winner: b.a, method: i ? "Submission" : "KO/TKO", round: 1 }));
-  const due = (iso, f = done) => mod.sportNightDue(f, RealDate.parse(iso)), half = JSON.parse(JSON.stringify(done)); half.events[0].bouts[1].winner = half.events[0].bouts[1].method = "";
+  const due = (iso, f = done) => mod.sportNightDue(f, RealDate.parse(iso)).length > 0, half = JSON.parse(JSON.stringify(done)); half.events[0].bouts[1].winner = half.events[0].bouts[1].method = "";
   check("RIZIN: due from 11 AM to 8 PM ET the day it finishes or the next, never at night", !due("2026-12-31T15:59:00Z") && due("2026-12-31T16:01:00Z") && !due("2027-01-01T01:30:00Z") && due("2027-01-01T16:01:00Z") && !due("2027-01-02T16:01:00Z"));
   check("...and only once every fight is settled, a no contest included", !due("2026-12-31T17:00:00Z", half) && !!due("2026-12-31T17:00:00Z"));
   const b = done.events[0].bouts, sp = (uid, who, i, side, method = "") => ({ user_id: uid, nickname: who, event_date: "2026-12-31", promotion: "rizin", f1: b[i].b, f2: b[i].a, pick: side ? b[i].b : b[i].a, method, confidence: 0, round: null });
@@ -113,6 +113,13 @@ check("...and every card on the calendar is weighed, not just this week's", /spo
   miss = ""; await at("2026-12-31T16:07:00Z");
   check("...one that failed is tried again, and no room is just the score", out.length === 3 && out[2].include_user_ids[0] === "di" && out[2].title === "🌅 Super Rizin 6: 0 of 1, 0 points" && out[2].body === "See who picked who in the app." && log.includes("night-rizin-done"), JSON.stringify(out[2]));
   asked = ""; await at("2027-01-01T16:07:00Z"); check("...then never again, the next morning included", out.length === 3 && !asked);
+  // Two sports finished on one date: the second isn't stuck behind the first.
+  const pfl = JSON.parse(JSON.stringify(done.events[0])); Object.assign(pfl, { promotion: "pfl", name: "PFL Finals" });
+  if (!done.promotions.some((p) => p.id === "pfl")) done.promotions.push({ id: "pfl", name: "PFL" });
+  done.events.push(pfl); RP.push(...RP.slice(0, 2).map((p) => ({ ...p, promotion: "pfl" }))); out.length = 0;
+  const seenFetch = globalThis.fetch; globalThis.fetch = async (u, init) => /\/picks\?select=user_id,nickname/.test(String(u)) && /eq\.pfl/.test(String(u)) ? new Response(JSON.stringify(RP)) : seenFetch(u, init);
+  await at("2026-12-31T17:07:00Z");
+  check("...and a second sport on the same date gets its own", out.length === 1 && out[0].type === "night-pfl-ana" && /^🌅 PFL Finals: 2 of 2/.test(out[0].title), JSON.stringify(out));
   globalThis.fetch = realF; DB.picks = keep; log = [];
 }
 // A new player report reaches the moderators, once, and only them.

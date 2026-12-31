@@ -193,14 +193,14 @@ export function nightNotes(k: any, date: string, rows: any[], rooms: { id: strin
 // notif_log holds `night-<sport>-<user id>` and `night-<sport>-done`: a UFC card
 // on the same date has its own.
 const sportDecided = (b: any) => !!b.winner || /draw|no contest|^nc$/i.test(b.method || "");
-export function sportNightDue(feed: unknown, now: number): any | null {
+export function sportNightDue(feed: unknown, now: number): any[] {
   const root: Record<string, any> = {};
   engineInto(root);
-  return (root.PickEngine.validateFeed(feed).events as any[]).find((e) => e.bouts.length > 1 && e.bouts.every(sportDecided) && now > sportLockAt(e) &&
+  return (root.PickEngine.validateFeed(feed).events as any[]).filter((e) => e.bouts.length > 1 && e.bouts.every(sportDecided) && now > sportLockAt(e) &&
     [0, 864e5].some((d) => {
       const t = phaseUtc(new Date(Date.parse(e.date + "T12:00:00Z") + d).toISOString().slice(0, 10), `${NIGHT_HOUR_ET}:00`);
       return t !== null && now >= t && now < t + NIGHT_WINDOW_MS;
-    })) ?? null;
+    }));
 }
 export function sportNightNotes(k: any, ev: any, rows: any[], rooms: { id: string; name: string; scoring?: unknown }[],
   members: { room_id: string; user_id: string }[]): { uid: string; title: string; body: string }[] {
@@ -789,7 +789,7 @@ Deno.serve(async (req) => {
   // The same for the other sports (0012): their own tables, their own failure,
   // so a bad feed never costs UFC its lock times. Best-effort like the above:
   // until the rows exist the trigger locks a card from midnight ET after its date.
-  let sportLocks: unknown = null, extra: ReturnType<typeof sportNudge> = null, sportPast: any = null;
+  let sportLocks: unknown = null, extra: ReturnType<typeof sportNudge> = null, sportPast: any[] = [];
   if (SB_SERVICE_ROLE_KEY) {
     try {
       const fr = await fetch(`${PAGES_BASE}events-extra.json?t=${now}`);
@@ -954,10 +954,11 @@ Deno.serve(async (req) => {
   }
 
   // Your night on a RIZIN, PFL or DWCS card (see sportNightDue), on its own.
-  let sportNight: unknown = null;
-  if (sportPast && SB_SERVICE_ROLE_KEY) {
+  // Two sports can finish on one date, so every card due gets its turn.
+  const sportNight: unknown[] = [];
+  for (const card of SB_SERVICE_ROLE_KEY ? sportPast : []) {
     try {
-      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` }, d = sportPast.date, tag = "night-" + sportPast.promotion + "-";
+      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` }, d = card.date, tag = "night-" + card.promotion + "-";
       const all = async (path: string): Promise<any[]> => {
         const out: any[] = [];
         for (let from = 0, PAGE = 1000; from < 50 * PAGE; from += PAGE) {
@@ -974,12 +975,12 @@ Deno.serve(async (req) => {
         const dj: Record<string, any> = parseDataJs(js), k = bundledKernel({ FIGHTER_ALIASES: dj.FIGHTER_ALIASES || {} });
         const [rows, rooms, members] = await Promise.all([
           // picks-read: paged by `all` above. Newest first, as the board reads them.
-          all(`picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,promotion&event_date=eq.${d}&promotion=eq.${encodeURIComponent(sportPast.promotion)}&order=updated_at.desc,id`),
+          all(`picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,promotion&event_date=eq.${d}&promotion=eq.${encodeURIComponent(card.promotion)}&order=updated_at.desc,id`),
           all("rooms?select=id,name,scoring&order=id"),
           all("room_members?select=room_id,user_id&order=room_id,user_id"),
         ]);
         let ok = true, told = 0;
-        for (const x of sportNightNotes(k, sportPast, rows, rooms, members)) {
+        for (const x of sportNightNotes(k, card, rows, rooms, members)) {
           if (log.has(tag + x.uid)) continue;
           fired++;
           const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
@@ -992,7 +993,7 @@ Deno.serve(async (req) => {
           await fetch(`${SUPABASE_URL}/rest/v1/notif_log`, { method: "POST",
             headers: { ...h, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ event_date: d, type: tag + "done" }) });
         }
-        sportNight = { event_date: d, promotion: sportPast.promotion, told, done: ok };
+        sportNight.push({ event_date: d, promotion: card.promotion, told, done: ok });
       }
     } catch (e) {
       console.warn("[sport night] skipped this run:", (e as Error).message);
