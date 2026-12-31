@@ -722,7 +722,9 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .mf-board{list-style:none;margin:14px 0 0;padding:0}.mf-board li{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--border);font-size:13px}
 .mf-who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mf-wk{color:var(--muted);min-width:92px;text-align:right}.mf-board .me .mf-who{color:var(--red)}
 .gt-list{list-style:none;margin:0 0 14px;padding:0;max-height:42vh;overflow-y:auto}.gt-list li{padding:9px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}.gt-list b,.gt-list span{display:block}.gt-list span{color:var(--muted)}
-.dq-done{margin:10px 0 0;font-size:13px;color:var(--muted2);text-align:center}
+.dq-end{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -8px}
+.dq-done{flex:1;margin:12px 0;font-size:13px;color:var(--muted2)}
+.dq-share{min-height:44px;padding:0 0 0 10px;background:none;border:0;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
 .dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .bot-strip{margin:0 var(--gut) var(--sec)}
 .bot-strip[hidden]{display:none}
@@ -12593,6 +12595,10 @@ var WHATS_NEW=[
     desc:"See how each day went, and how your friends did on the same five. New ones every midnight, right under the countdown."}
   ,{id:"2026-12-31-zzzz-h-who-any",emoji:"👀",title:"Who picked who, for every card",
     desc:"RIZIN and PFL cards have it too, once their picks close. Tap Share and it's a picture for the group chat, on UFC cards as well."}
+  ,{id:"2026-12-31-zzzz-i-night-any",emoji:"🌅",title:"How your RIZIN night went",
+    desc:"The home screen keeps your score on a RIZIN or PFL card you picked, and once it's over you get your night as an alert: how many you got right and your place in your room. It's under Fight results in Notifications."}
+  ,{id:"2026-12-31-zzzz-j-share-day",emoji:"📣",title:"Share today's games",
+    desc:"Play two or more of the day's games and one tap sends how you did. If you've played Blind Card, the link opens the same five fights for your friends to beat."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -20872,7 +20878,29 @@ function dqSync(){
   if(mf)tile("button","🕵️","Mystery",mfDid,mfOpen);
   if(bl)tile("button","🙈","Blind Card",blDid,function(){blOpen();}).classList.add("dq-bl");
   tile("a","🏆","Tournament",cup===null?"Today's bracket":cup+" of 7 today").href="lab.html#tournament";
-  if((!q||said)&&(!mf||mfDone(mf))&&(!bl||blOver(bl))&&cup!==null)box.appendChild(_htEl("p","dq-done","All done today. New ones at midnight."));
+  var all=(!q||said)&&(!mf||mfDone(mf))&&(!bl||blOver(bl))&&cup!==null,day2=dqDay(q,said?d:null,mf,bl,cup);
+  if(all||day2.n>1){
+    var end=_htEl("div","dq-end");box.appendChild(end);
+    end.appendChild(_htEl("p","dq-done",all?"All done today. New ones at midnight.":day2.n+" of "+day2.of+" played today"));
+    if(day2.n>1){var sh=_htEl("button","dq-share","Share ›");sh.type="button";sh.setAttribute("aria-label","Share today's games");sh.onclick=function(){dqShare();};end.appendChild(sh);}
+  }
+}
+// Today's games as one message for the group chat: how you did, never an answer.
+// With Blind Card played, the link opens the same five fights to beat.
+function dqDay(q,d,mf,bl,cup){
+  var o=[],st=d?dqStreak(d,_dqDay(Date.now())):0;
+  if(d)o.push("❓ Question "+(d.said===d.q.ans?"✅":"❌")+(st>1?" 🔥 "+st+" days":""));
+  if(mf&&mfDone(mf))o.push("🕵️ Mystery "+(mfWon(mf)?"on clue "+mfScore(mf)+" of "+MF_CLUES:"❌"));
+  if(bl&&blOver(bl))o.push("🙈 Blind Card "+bl.said.map(function(n,i){return n===bl.q[i].w?"🟩":"🟥";}).join(""));
+  if(cup!==null)o.push("🏆 Tournament "+cup+" of 7");
+  return {n:o.length,of:(q?1:0)+(mf?1:0)+(bl?1:0)+1,lines:o,link:bl&&blOver(bl)?blLink(bl):location.origin+location.pathname};
+}
+function dqShare(){
+  var now=Date.now(),day=_dqDay(now),d=_dqLoad(),did=d.last===day&&d.q?d:null,t=dqDay(did,did,mfToday(now),blToday(now),_cupSaid());
+  if(!t.n)return;
+  var text="Called It! "+new Date(day*DAY_MS).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})+"\n"+t.lines.join("\n")+"\nYour turn:\n"+t.link;
+  if(navigator.share){navigator.share({text:text}).catch(function(){});return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast("Copied. Paste it to your friends.");},function(){});
 }
 function _dqDraw(box,q,said,d,day,ev,todo){
   var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
@@ -23380,10 +23408,28 @@ function sportSooner(){
 }
 // Straight into its picks: the first fight still to call, or the finished card.
 function sportGoPick(s){setSport(s.id);window.scrollTo(0,0);openSportPick(s.id,s.ev,"pick");}
+// A RIZIN, PFL or DWCS card you picked, from its lock until two days after it:
+// how it's going, then how it went, without leaving the UFC page.
+function sportNightOn(){
+  var ev=currentEvent(Date.now()),best=null;
+  if(ev&&!evConcluded(ev)&&ev.fights.some(function(f){return boutDecided(f)||fightLocked(ev,f);}))return null;   // a UFC card is on
+  sportPromos().forEach(function(p){sportEvents(p.id).forEach(function(e){
+    if(Date.now()<sportLockMs(e)||Date.parse(e.date+"T00:00:00Z")<Date.now()-2*DAY_MS||!_sportMine(p.id,e).picked)return;
+    if(!best||e.date>best.ev.date)best={id:p.id,ev:e};
+  });});
+  return best;
+}
 function _syncSooner(){
   var b=document.getElementById("cdOther");if(!b)return;
-  var s=curSport()==="ufc"?sportSooner():null;
-  b.hidden=!s;if(!s)return;
+  var s=curSport()==="ufc"?sportSooner():null,on=s||curSport()!=="ufc"?null:sportNightOn();
+  b.hidden=!s&&!on;
+  if(on){
+    var over=_sportOver(on.ev),nt=_spEl("span");b.textContent="";b.classList.toggle("done",over);
+    nt.appendChild(_spEl("b",null,on.ev.name||_sportName(on.id)));nt.appendChild(document.createTextNode(_sportCdSay(on.id,on.ev)));
+    b.appendChild(nt);b.appendChild(_spEl("em",null,over?"See results":"Follow it"));
+    b.onclick=function(){setSport(on.id);window.scrollTo(0,0);};return;
+  }
+  if(!s)return;
   var parts=_sportCdHtml(s.lock)||[],left=parts.length?parts[0][0]>0?parts[0][0]+"d "+parts[1][0]+"h":parts[1][0]>0?parts[1][0]+"h "+parts[2][0]+"m":Math.max(1,parts[2][0])+"m":"";
   var all=s.picked>=s.total;b.textContent="";b.classList.toggle("done",all);
   var t=_spEl("span");t.appendChild(_spEl("b",null,s.ev.name||s.name));
