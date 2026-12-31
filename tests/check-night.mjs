@@ -90,6 +90,31 @@ check("...never earlier, never in the last hour, never after", !nudge("2026-12-3
 check("...not with a UFC card within a week, nor for a handful of fights", !nudge("2026-12-30T20:00:00Z", ["2027-01-07"]) && !nudge("2026-12-30T20:00:00Z", ["2026-12-26"]) && !nudge("2026-12-30T20:00:00Z", [], feed(4)));
 check("...only our own functions may send it, and Card starting turns it off", re("TYPE_RE").test("sport-rizin") && re("SERVICE_ONLY").test("sport-rizin") && !re("REBUILT").test("sport-rizin") && /\|sport-\.\+\)\$\/\.test\(type\)\) return "start"/.test(sp));
 check("...and every card on the calendar is weighed, not just this week's", /sportNudge\(feed, parseEvents\(js\)/.test(readFileSync(join(ROOT, "supabase/functions/send-reminders/index.ts"), "utf8")));
+// Your night on a RIZIN card: its own standings, from 11 AM ET once it's over.
+{
+  const done = feed(3, "2026-12-31"); done.events[0].bouts.forEach((b, i) => Object.assign(b, i === 2 ? { winner: "", method: "NC" } : { winner: b.a, method: i ? "Submission" : "KO/TKO", round: 1 }));
+  const due = (iso, f = done) => mod.sportNightDue(f, RealDate.parse(iso)), half = JSON.parse(JSON.stringify(done)); half.events[0].bouts[1].winner = half.events[0].bouts[1].method = "";
+  check("RIZIN: due from 11 AM to 8 PM ET the day it finishes or the next, never at night", !due("2026-12-31T15:59:00Z") && due("2026-12-31T16:01:00Z") && !due("2027-01-01T01:30:00Z") && due("2027-01-01T16:01:00Z") && !due("2027-01-02T16:01:00Z"));
+  check("...and only once every fight is settled, a no contest included", !due("2026-12-31T17:00:00Z", half) && !!due("2026-12-31T17:00:00Z"));
+  const b = done.events[0].bouts, sp = (uid, who, i, side, method = "") => ({ user_id: uid, nickname: who, event_date: "2026-12-31", promotion: "rizin", f1: b[i].b, f2: b[i].a, pick: side ? b[i].b : b[i].a, method, confidence: 0, round: null });
+  const RP = [sp("ana", "🥊 Ana", 0, 0, "KO/TKO"), sp("ana", "🥊 Ana", 1, 0), sp("ana", "🥊 Ana", 2, 0), sp("bo", "🐻 Bo", 0, 0), sp("bo", "🐻 Bo", 1, 1), sp("di", "🐍 Di", 0, 1)];
+  const realF = globalThis.fetch, keep = DB.picks; let miss = "", asked = "";
+  log = []; const out = [];
+  globalThis.fetch = async (u, init) => {
+    const url = String(u);
+    if (/events-extra\.json/.test(url)) return new Response(JSON.stringify(done));
+    if (/\/picks\?select=user_id,nickname/.test(url)) { asked = url; return new Response(JSON.stringify(/promotion=eq\.rizin/.test(url) ? RP : [])); }
+    if (/send-push/.test(url)) { const p = JSON.parse(init.body); if (/^night-/.test(p.type)) { if (p.type.endsWith(miss || "none")) return new Response("{}", { status: 500 }); out.push(p); log.push(p.type); return new Response(JSON.stringify({ sent: 1 })); } }
+    return realF(u, init);
+  };
+  miss = "di"; await at("2026-12-31T16:05:00Z");
+  const to = Object.fromEntries(out.map((p) => [p.include_user_ids.join(), p]));
+  check("...each player's own score and place in their room, no fighter named", out.length === 2 && to.ana && to.ana.type === "night-rizin-ana" && to.ana.event_date === "2026-12-31" && to.ana.title === "🌅 Super Rizin 6: 2 of 2, 2.5 points" && to.ana.body === "You won the night in Garage Crew. See who picked who in the app." && to.bo.title === "🌅 Super Rizin 6: 1 of 2, 1 point" && /^2nd of 2 in Garage Crew\./.test(to.bo.body) && !out.some((p) => /Alpha|Bravo/.test(p.title + p.body)), JSON.stringify(out));
+  miss = ""; await at("2026-12-31T16:07:00Z");
+  check("...one that failed is tried again, and no room is just the score", out.length === 3 && out[2].include_user_ids[0] === "di" && out[2].title === "🌅 Super Rizin 6: 0 of 1, 0 points" && out[2].body === "See who picked who in the app." && log.includes("night-rizin-done"), JSON.stringify(out[2]));
+  asked = ""; await at("2027-01-01T16:07:00Z"); check("...then never again, the next morning included", out.length === 3 && !asked);
+  globalThis.fetch = realF; DB.picks = keep; log = [];
+}
 // A new player report reaches the moderators, once, and only them.
 {
   const realF = globalThis.fetch, out = [];

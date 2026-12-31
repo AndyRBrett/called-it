@@ -187,6 +187,41 @@ export function nightNotes(k: any, date: string, rows: any[], rooms: { id: strin
   });
 }
 
+// The same push for a RIZIN, PFL or DWCS card, by its own standings
+// (sportStandings). A card in Japan is over before breakfast here, so it goes
+// out from 11 AM ET the day the results are all in, that day or the next.
+// notif_log holds `night-<sport>-<user id>` and `night-<sport>-done`: a UFC card
+// on the same date has its own.
+const sportDecided = (b: any) => !!b.winner || /draw|no contest|^nc$/i.test(b.method || "");
+export function sportNightDue(feed: unknown, now: number): any | null {
+  const root: Record<string, any> = {};
+  engineInto(root);
+  return (root.PickEngine.validateFeed(feed).events as any[]).find((e) => e.bouts.length > 1 && e.bouts.every(sportDecided) && now > sportLockAt(e) &&
+    [0, 864e5].some((d) => {
+      const t = phaseUtc(new Date(Date.parse(e.date + "T12:00:00Z") + d).toISOString().slice(0, 10), `${NIGHT_HOUR_ET}:00`);
+      return t !== null && now >= t && now < t + NIGHT_WINDOW_MS;
+    })) ?? null;
+}
+export function sportNightNotes(k: any, ev: any, rows: any[], rooms: { id: string; name: string; scoring?: unknown }[],
+  members: { room_id: string; user_id: string }[]): { uid: string; title: string; body: string }[] {
+  const board = (r: any): Map<string, any> => {
+    const mine = r && new Set(members.filter((m) => m.room_id === r.id).map((m) => m.user_id));
+    return new Map(k.sportStandings(mine ? rows.filter((p) => mine.has(p.user_id)) : rows, [ev], ev.promotion, r ? k.roomRules(r) : null)
+      .filter((u: any) => u.user_id && u.resolved > 0).map((u: any) => [u.user_id, u]));
+  };
+  const inRoom = rooms.map((r) => ({ room: r, by: board(r) }));
+  return [...board(null).values()].map((usual) => {
+    const mine = inRoom.filter((x) => x.by.has(usual.user_id) && x.by.size > 1).sort((a, b) => b.by.size - a.by.size || (a.room.id < b.room.id ? -1 : 1))[0];
+    const u = mine ? mine.by.get(usual.user_id) : usual, n = nightPts(u.pts);
+    let say = "";
+    if (mine) {
+      const all = [...mine.by.values()], place = 1 + all.filter((x) => x.pts > u.pts).length, level = all.filter((x) => x.pts === u.pts).length > 1;
+      say = `${place === 1 ? (level ? "Level on top" : "You won the night") : `${level ? "Level " : ""}${nth(place)} of ${all.length}`} in ${nightTxt(mine.room.name, 40)}. `;
+    }
+    return { uid: u.user_id, title: `🌅 ${nightTxt(ev.name, 40)}: ${u.correct} of ${u.resolved}, ${n} ${Math.abs(u.pts) === 1 ? "point" : "points"}`, body: say + "See who picked who in the app." };
+  });
+}
+
 // ── Fighters you follow ─────────────────────────────────────────────────────
 // Two pushes for the players who starred a fighter (user_prefs.follows, 0051):
 // one when that fighter turns up on a card, one on the day they fight. Each
@@ -754,13 +789,14 @@ Deno.serve(async (req) => {
   // The same for the other sports (0012): their own tables, their own failure,
   // so a bad feed never costs UFC its lock times. Best-effort like the above:
   // until the rows exist the trigger locks a card from midnight ET after its date.
-  let sportLocks: unknown = null, extra: ReturnType<typeof sportNudge> = null;
+  let sportLocks: unknown = null, extra: ReturnType<typeof sportNudge> = null, sportPast: any = null;
   if (SB_SERVICE_ROLE_KEY) {
     try {
       const fr = await fetch(`${PAGES_BASE}events-extra.json?t=${now}`);
       if (!fr.ok) throw new Error(`events-extra.json HTTP ${fr.status}`);
       const feed = await fr.json(), { bouts, cards } = sportLockRows(feed, now);
       extra = sportNudge(feed, parseEvents(js).map((ev) => ev.date), now);
+      sportPast = sportNightDue(feed, now);
       const h = { "Content-Type": "application/json", apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}`,
                   Prefer: "resolution=merge-duplicates,return=minimal" };
       const stamp = new Date(now).toISOString();
@@ -917,6 +953,52 @@ Deno.serve(async (req) => {
     }
   }
 
+  // Your night on a RIZIN, PFL or DWCS card (see sportNightDue), on its own.
+  let sportNight: unknown = null;
+  if (sportPast && SB_SERVICE_ROLE_KEY) {
+    try {
+      const h = { apikey: SB_SERVICE_ROLE_KEY, Authorization: `Bearer ${SB_SERVICE_ROLE_KEY}` }, d = sportPast.date, tag = "night-" + sportPast.promotion + "-";
+      const all = async (path: string): Promise<any[]> => {
+        const out: any[] = [];
+        for (let from = 0, PAGE = 1000; from < 50 * PAGE; from += PAGE) {
+          const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { ...h, Range: `${from}-${from + PAGE - 1}` } });
+          if (!r.ok) throw new Error(`${path.split("?")[0]} HTTP ${r.status}`);
+          const page: any[] = await r.json();
+          out.push(...page);
+          if (page.length < PAGE) break;
+        }
+        return out;
+      };
+      const log = new Set((await all(`notif_log?select=type&event_date=eq.${d}&type=like.${tag}*&order=type`)).map((x) => x.type));
+      if (!log.has(tag + "done")) {
+        const dj: Record<string, any> = parseDataJs(js), k = bundledKernel({ FIGHTER_ALIASES: dj.FIGHTER_ALIASES || {} });
+        const [rows, rooms, members] = await Promise.all([
+          // picks-read: paged by `all` above. Newest first, as the board reads them.
+          all(`picks?select=user_id,nickname,event_date,f1,f2,pick,method,confidence,round,promotion&event_date=eq.${d}&promotion=eq.${encodeURIComponent(sportPast.promotion)}&order=updated_at.desc,id`),
+          all("rooms?select=id,name,scoring&order=id"),
+          all("room_members?select=room_id,user_id&order=room_id,user_id"),
+        ]);
+        let ok = true, told = 0;
+        for (const x of sportNightNotes(k, sportPast, rows, rooms, members)) {
+          if (log.has(tag + x.uid)) continue;
+          fired++;
+          const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
+            body: JSON.stringify({ event_date: d, type: tag + x.uid, title: x.title, body: x.body, include_user_ids: [x.uid], url: "./" }) }).catch(() => null);
+          const j = r && r.ok ? await r.json().catch(() => null) : null;
+          if (!j || typeof j.sent !== "number") { ok = false; continue; }   // the next run tries this one again
+          sent += j.sent; told++;
+        }
+        if (ok) {
+          await fetch(`${SUPABASE_URL}/rest/v1/notif_log`, { method: "POST",
+            headers: { ...h, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ event_date: d, type: tag + "done" }) });
+        }
+        sportNight = { event_date: d, promotion: sportPast.promotion, told, done: ok };
+      }
+    } catch (e) {
+      console.warn("[sport night] skipped this run:", (e as Error).message);
+    }
+  }
+
   // Replaced-bout alerts (see findSwaps). Best-effort end to end: nothing here
   // may stop the reminders or the brief above from having gone out.
   const swaps: unknown[] = [];
@@ -1051,7 +1133,7 @@ Deno.serve(async (req) => {
   }
 
   return new Response(
-    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, follow, reports, swaps, locks, sportLocks }),
+    JSON.stringify({ events: events.length, fired, sent, reminders: out, brief, night, sportNight, follow, reports, swaps, locks, sportLocks }),
     { status: 200, headers: { "Content-Type": "application/json" } },
   );
 });
