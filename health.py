@@ -866,6 +866,21 @@ def render_issue(findings):
     return "\n".join(out) + "\n"
 
 
+def extra_findings(state, now=None):
+    """A RIZIN or PFL card this close that stopped reading, from extra.py's own
+    report. It keeps the last good card, so the app looks fine while no result
+    can ever arrive: Super Rizin 6 sat like that for 21 hours, up to its first
+    bout, with nothing but a line in the run log (2026-12-30)."""
+    today = (now or datetime.now(timezone.utc)).date()
+    out = []
+    for r in (state or {}).get("report") or []:
+        days = days_out(r.get("date") or "", today) if r.get("problem") else None
+        if days is not None and -1 <= days <= CRITICAL_DAYS:
+            out.append({"severity": "WARN", "check": "extra-card-unread",
+                        "message": "%s: %s, so its results can't come in" % (r.get("event") or r.get("promotion"), r["problem"])})
+    return out
+
+
 def load_official(path="official-times.json"):
     """official_times.py's reading, or None. Absent until it has run once: no
     file is "not checking yet", not "every card unconfirmed". With
@@ -909,6 +924,12 @@ def main():
 
     findings, summary = check(text, baseline, odds_state=odds_state,
                               official=official)
+    try:
+        more = extra_findings(json.loads(Path("extra-state.json").read_text(encoding="utf-8")))
+    except (OSError, json.JSONDecodeError):
+        more = []
+    findings += more
+    summary["warn"] += len(more)
     report = render(findings, summary)
     print(report)
 
