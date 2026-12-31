@@ -536,11 +536,11 @@ check("anon holds no grant on user_prefs",
         roles: [...document.querySelectorAll("#notifList .notif-row")].every((r) => r.getAttribute("role") === "switch" && r.tagName === "BUTTON"),
       }));
       check("notif kinds: the sheet has the push switch, one switch per kind and Result spoilers, as accessible switches",
-        sheet.roles && sheet.rows.length === 11 && /^Push notifications=/.test(sheet.rows[0]) && sheet.rows.includes("Nudges=false") &&
+        sheet.roles && sheet.rows.length === 12 && /^Push notifications=/.test(sheet.rows[0]) && sheet.rows.includes("Nudges=false") &&
         sheet.rows.includes("Trash talk=true") && sheet.rows.some((r) => /^Result spoilers=/.test(r)));
       check("notif kinds: grouped by when they reach you, every kind in one group, Result spoilers right under Fight results",
         await page.evaluate(() => [...document.getElementById("notifList").children].map((e) => e.className === "notif-grp" ? "# " + e.textContent : e.querySelector(".notif-t").textContent).join("|") ===
-          "Push notifications|# Before a card|Card starting|Fight changes|Fighters you follow|Friday brief|# During and after|Fight results|Result spoilers|# From friends|Nudges|Friends' picks|Challenges|Trash talk"));
+          "Push notifications|# Before a card|Card starting|Fight changes|Fighters you follow|Friday brief|# During and after|Fight results|Result spoilers|# From friends|Nudges|Friends' picks|Challenges|Trash talk|# Daily games|Blind Card"));
       const fit = async (w, h) => { await page.setViewportSize({ width: w, height: h }); return page.evaluate(() => { const b = document.querySelector(".notif-box"); return { over: b.scrollHeight - b.clientHeight, wide: b.scrollWidth - b.clientWidth, low: Math.min(...[...b.querySelectorAll(".notif-row")].map((x) => x.getBoundingClientRect().height)) }; }); };
       const was = page.viewportSize(), big = await fit(390, 760), small = await fit(320, 568);
       if (was) await page.setViewportSize(was);
@@ -569,6 +569,18 @@ check("anon holds no grant on user_prefs",
         await page.evaluate(() => ["nudge", "brief", "roast", "start", "result"].every((k) => window._notifOn(k))));
       check("notif kinds: a card-start reminder re-checks the switch when it fires, not only when scheduled",
         (html.match(/setTimeout\(function\(\)\{if\(_notifOn\("start"\)\)fireNotif\(/g) || []).length === 2);
+      // One that starts off: only an account can turn it on, and only its own word goes up.
+      writes.length = 0; rpcReply = ["nudge", "onblind"];
+      const opt = await page.evaluate(async () => {
+        const o = { was: _notifOn("blind"), sw: [...document.querySelectorAll("#notifList .notif-row")].pop().getAttribute("aria-checked") }, real = [_sessEmail, openAcct]; let asked = null;
+        window.openAcct = (w) => { asked = w.title; }; window._sessEmail = () => "";
+        flipNotifKind("blind"); o.guest = !_notifOn("blind") && asked === "Sign In for Reminders" && !document.getElementById("notifBg").classList.contains("open");
+        window._sessEmail = () => "a@b.c"; openNotifSheet(); flipNotifKind("blind"); await new Promise((r) => setTimeout(r, 300));
+        o.on = _notifOn("blind"); o.others = _notifOn("roast"); [window._sessEmail, window.openAcct] = real; return o;
+      });
+      const ow = writes.filter((x) => /set_notif_kind/.test(x.url)).map((x) => x.body);
+      check("notif kinds: the Blind Card reminder is off until you turn it on, and asks a guest to sign in", !opt.was && opt.sw === "false" && opt.guest && opt.on, JSON.stringify(opt));
+      check("notif kinds: ...turning it on adds its word and touches nothing else", ow.length === 1 && ow[0] === JSON.stringify({ kind: "onblind", enabled: false }), JSON.stringify(ow));
       await page.keyboard.press("Escape");
       check("notif kinds: Escape closes the sheet", await page.evaluate(() => !document.getElementById("notifBg").classList.contains("open")));
       // The "turn notifications back on" banner: a reinstall can't restore
@@ -627,6 +639,7 @@ check("anon holds no grant on user_prefs",
     JSON.stringify((await db.query(`select user_id, notif_off from user_prefs order by user_id`)).rows.map((r) => r.notif_off)) === '[["nudge"],["brief"]]');
   check("set_notif_kind: only the push columns' defaults on a new row (push, reminders stay off)",
     (await db.query(`select push, reminders from user_prefs where user_id = $1`, [B])).rows[0].push === false);
+  check("set_notif_kind: a kind that starts off is turned on and off by its own word", JSON.stringify(await set(A, "onblind", false)) === '["nudge","onblind"]' && JSON.stringify(await set(A, "onblind", true)) === '["nudge"]');
   check("set_notif_kind: a malformed kind is refused", await refused(set(A, "Roast; drop", false)));
   check("set_notif_kind: the anon key can't call it", await refused(as("anon", "", "select public.set_notif_kind('roast', false)")));
 }
