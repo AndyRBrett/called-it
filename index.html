@@ -27696,7 +27696,7 @@ if('serviceWorker'in navigator){
     // or the next launch would replay the same roast.
     if(!e.data)return;
     if(e.data.type==='trash-talk'&&e.data.fullMessage){_routeTap('',e.data.fullMessage,e.data.sender,e.data.ts,0);clearPendingTap();}
-    else if(e.data.type==='challenge'||e.data.type==='blind'||/^go:/.test(e.data.type)){_routeTap(e.data.type,'','',e.data.ts,0);clearPendingTap();}
+    else if(e.data.type==='challenge'||e.data.type==='blind'||/^go:/.test(e.data.type)){_routeTap(e.data.type,/^go:/.test(e.data.type)?e.data.fullMessage||'':'','',e.data.ts,0);clearPendingTap();}
     // A push just landed on this device: if it was a roast, it's in the inbox.
     else if(e.data.type==='push-arrived'){
       if(e.data.kind==='challenge')setTimeout(function(){checkChallengeInbox(true);},400);
@@ -28159,6 +28159,8 @@ function _routeTap(kind,msg,sender,ts,delay){
 function _tapGo(kind,msg){
   var m=/^go:([a-z]+)(?::(.{1,80}))?$/.exec(kind)||[],to=m[1]||"",arg=m[2]||"";
   // Nothing they had open stays in the way of what they tapped.
+  // The recap isn't in Escape's list, and Year Wrapped, next in line, keeps for next time.
+  _wrQueued=false;closeCardRecap();
   for(var n=0;n<8&&_anyOverlayOpen();n++)_escClosers.some(function(x){
     var e=document.getElementById(x[0]);if(!e||!e.classList.contains("open"))return false;
     try{x[1]();}catch(_){}

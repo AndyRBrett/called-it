@@ -101,11 +101,18 @@ try {
   for (const k of ["go:card:2031-01-01", "go:", "go:nowhere:x", "go:card"]) { r = await tap(k); check(`“${k}” is just the home screen`, r.open === "" && r.sport === "ufc", JSON.stringify(r)); }
   r = await tap("go:league", "", { before: () => { openNotifSheet(); } });
   check("an alert with no words still goes, and what was open is out of the way", r.open === "lbPanel", JSON.stringify(r));
+  for (const id of ["recap-overlay", "wn-overlay"]) {
+    r = await tap("go:picks", "", { before: `document.getElementById("${id}").classList.add("open")` });
+    check(`...nor does ${id}, which isn't in that list`, r.open === "picksSheet" && !(await page.evaluate((i) => _isOpen(i), id)), JSON.stringify(r));
+  }
   r = await tap("", "You went 0 for 3. — Joe Rogan"); check("a roast is still a roast", /trashSheet/.test(r.open), JSON.stringify(r));
   // The service worker's message, as it arrives.
   await page.evaluate(() => { closeTrashSheet(); goTab("cards"); navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { type: "go:league", fullMessage: "x", sender: "", ts: 990 } })); });
   await page.waitForTimeout(500);
   check("the service worker's own message gets there too", await page.evaluate(() => _isOpen("lbPanel") && !_isOpen("trashSheet")));
+  await page.evaluate((k) => { goTab("cards"); navigator.serviceWorker.dispatchEvent(new MessageEvent("message", { data: { type: k, fullMessage: "Nia Holt is in.", sender: "", ts: 991 } })); }, "go:swap:" + NEXT);
+  await page.waitForTimeout(500);
+  check("...with its words, so what changed is still said", await page.evaluate(() => _isOpen("picksSheet") && /Nia Holt is in/.test(document.getElementById("toast").textContent)));
   check("a tap whose page reloads right after (an update) is tried again, not lost, and not for long", await page.evaluate(() => { const was = _tapStillLive(); _liveTap.at -= 9000; return was && !_tapStillLive(); }));
   check("no script errors", !errors.length, errors.join("\n"));
   await ctx.close();
