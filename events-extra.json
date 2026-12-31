@@ -1,6 +1,6 @@
 {
  "about": "Curated non-UFC cards for the Fight Lab hub (PFL, ONE, boxing). Built by extra.py from Wikipedia; read by lab/engine.js feedAdapter, which drops any invalid event with a reason. The UFC card never comes from here - 'ufc' is reserved for data.js. Format: docs/PICK-ENGINE.md.",
- "generated_at": "2026-12-31T07:05:49Z",
+ "generated_at": "2026-12-31T07:45:45Z",
  "promotions": [
   {
    "id": "pfl",
@@ -251,17 +251,17 @@
      "round": null
     },
     {
-     "a": "Jose Torres",
-     "b": "Enzo Massami Iamazato",
+     "a": "Enzo Massami Iamazato",
+     "b": "Jose Torres",
      "label": "",
      "division": "Flyweight",
      "title": false,
      "odds": null,
-     "winner": "",
-     "method": "",
-     "round": null,
-     "aRecord": "14-6-1",
-     "aForm": [
+     "winner": "Enzo Massami Iamazato",
+     "method": "KO/TKO",
+     "round": 1,
+     "bRecord": "14-6-1",
+     "bForm": [
       {
        "r": "W",
        "m": "TKO"
