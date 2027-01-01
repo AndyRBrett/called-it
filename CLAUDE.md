@@ -41,6 +41,7 @@ other.
 | `npm run smoke`       | the app failing to **boot** — loads it headlessly and opens the leaderboard |
 | `npm run check:tap`   | a tapped push notification not surfacing its message            |
 | `npm run check:alert-taps` | an alert opening the trash talk sheet instead of the screen it is about, or acting on something the app doesn't hold |
+| `npm run check:fight-day` | the fight-day alert reaching someone who has picked every fight, going out twice or in the night, or when picks can't be read |
 | `npm run check:audience` | trash talk reaching the wrong people (roast targets vs. push recipients) |
 | `npm run check:prompt` | a typed roast angle losing its place as the roast's subject, or the length cap drifting |
 | `npm run check:provider` | the roast losing its unfiltered model, or analysis drifting onto it |
@@ -1021,6 +1022,12 @@ compares both copies line by line.
 
 ## Every push has a switch, and send-push honours it
 
+**Fight day** (`todayDue`, push type `today-<user id>`): six hours before a
+UFC card's first bell, never before 10 AM ET, to each player who still owes it
+picks. Someone who has called every fight hears nothing, and if picks can't be
+read nobody does. It is under the Card starting switch. `today-done` in
+`notif_log` closes the card, so picking one fight never brings a second.
+
 ⋯ More → Notifications lists one switch per kind of push (`NOTIF_KINDS` in
 `index.html`'s `// notif-kinds:start … :end` block), in the order they reach
 you: before a card (card starting, fight changes, the Friday brief), during and
@@ -1884,6 +1891,11 @@ keeps how each day went (`ufc_blind_log`, `blLog`), drawn as a week at the end
 day, the number right and nothing else; `circle_blind` gives a week of them to
 people sharing a room, and `blFriends` leaves out anyone you blocked. The tile says
 the best friend's score to beat, else your streak, else yesterday's.
+
+**Between cards** League's season card carries `lbBlindEl`: who in the room has
+the most of this week's Blind Card right, and the way to today's. It leaves from
+three days out (`lbCardNear`), and `_slackersFor` calls nobody late more than a
+week before a card.
 
 **The day's games sit under the countdown until three days before a card**
 (`dqSync`), then drop below your room and picks. The app is empty of news between
