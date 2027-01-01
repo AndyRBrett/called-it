@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T17:05:05Z",
+  "generated_at": "2027-01-01T01:18:34Z",
   "events_tracked": 9,
   "stale_events": 2,
   "parse_failure_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 1,
+    "resets_in_days": 0,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -79,7 +79,7 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "ok",
-      "last_changed_at": "2026-12-30T18:01:06Z",
+      "last_changed_at": "2027-01-01T01:18:34Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 12,
@@ -99,7 +99,7 @@
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2026-12-29T17:06:08Z",
+      "last_changed_at": "2027-01-01T01:18:34Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
@@ -119,7 +119,7 @@
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2026-12-31T17:05:05Z",
+      "last_changed_at": "2027-01-01T01:18:34Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 8,
@@ -139,15 +139,31 @@
     {
       "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
       "status": "ok",
-      "last_changed_at": "2026-12-30T18:01:06Z",
+      "last_changed_at": "2027-01-01T01:18:34Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 1,
-      "line_movement": 0,
+      "line_movement": -220,
       "odds_market_priced": true
     }
   ],
   "alerts": [
+    {
+      "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
+      "f1": "Rafael Fiziev",
+      "f2": "Esteban Ribovics",
+      "f1_movement": -220,
+      "f2_movement": 220,
+      "magnitude": 220,
+      "main_event": true,
+      "tier": "main-event",
+      "threshold": 20,
+      "low_confidence": false,
+      "wc": "Lightweight",
+      "f1_prob_shift": 4.5,
+      "f2_prob_shift": -4.5,
+      "priority": 550.0
+    },
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "f1": "Joshua Van",
@@ -216,17 +232,17 @@
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "f1": "Daniel Rodriguez",
       "f2": "Roberto Soldic",
-      "f1_movement": 80,
-      "f2_movement": -117,
-      "magnitude": 117,
+      "f1_movement": 84,
+      "f2_movement": -133,
+      "magnitude": 133,
       "main_event": false,
       "tier": "main-card",
       "threshold": 55,
       "low_confidence": false,
       "wc": "Welterweight",
-      "f1_prob_shift": -3.1,
-      "f2_prob_shift": 2.5,
-      "priority": 117.0
+      "f1_prob_shift": -3.3,
+      "f2_prob_shift": 2.8,
+      "priority": 133.0
     },
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
