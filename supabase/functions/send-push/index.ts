@@ -73,7 +73,7 @@ function globalRateLimited(): boolean {
 
 // Only notification types the app actually sends. Anything else is rejected so
 // the public anon key can't be used to mint arbitrary notification streams.
-const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|blind|report-\d+)$/;
+const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|today-\d+|blind|report-\d+)$/;
 // MAX_BODY must comfortably exceed the longest message any client can send.
 // The AI trash-talk roast is now capped at 120 tokens (~500 chars of English),
 // but 1600 is kept: it also covers roasts generated before the cap that a
@@ -167,7 +167,7 @@ type Caller = { kind: "service" } | { kind: "user"; uid: string } | { kind: "ano
 // Types only a service caller may send: their copy (the Friday brief's Lab
 // numbers, a swap's who-replaced-whom, a player's own night, another promotion's card)
 // can't be rebuilt here.
-const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|blind|report-\d+)$/;
+const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|today-\d+|blind|report-\d+)$/;
 // The app's backups for the cron senders: any caller may trigger them, but a
 // non-service caller's text and audience are ignored and rebuilt from data.
 const REBUILT = /^(main|prelim|result:.+)$/;
@@ -573,7 +573,7 @@ export async function blockedWith(sb: string, h: Record<string, string>, uid: st
 // sends the same names. A type outside these (none today) has no switch.
 export const NOTIF_KINDS = ["start", "result", "brief", "swap", "pick", "roast", "challenge", "nudge", "follow", "blind"] as const;
 export function notifKind(type: string): string | null {
-  if (/^(main|prelim|sport-.+)$/.test(type)) return "start";
+  if (/^(main|prelim|today-\d+|sport-.+)$/.test(type)) return "start";
   if (/^(result:|night-)/.test(type)) return "result";
   if (type === "brief") return "brief";
   if (/^swap-/.test(type)) return "swap";
@@ -599,7 +599,7 @@ export const OPT_IN = new Set(["blind"]);
 export function tapKind(type: string, date: string): string | undefined {
   const sport = /^sport-([a-z0-9]{2,12})$/.exec(type) || /^night-([a-z0-9]{2,12})-[\da-f]{8}-/.exec(type);
   if (sport) return `go:sport:${sport[1]}`;
-  if (/^(main|prelim)$/.test(type)) return `go:card:${date}`;
+  if (/^(main|prelim|today-\d+)$/.test(type)) return `go:card:${date}`;
   if (/^swap-/.test(type)) return `go:swap:${date}`;
   if (/^result:/.test(type)) return `go:result:${date}`;
   if (/^night-/.test(type)) return `go:night:${date}`;

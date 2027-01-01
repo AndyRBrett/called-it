@@ -54,7 +54,7 @@ try {
     return { names: rowsEl.map((r) => r.querySelector(".lb-name-txt").textContent), first: at(".lb-row"), last: rowsEl.length ? Math.round(rowsEl.at(-1).getBoundingClientRect().top) : null,
       race: at(".lb-szn-race"), rival: at(".lb-szn-rival"), nudge: at(".lb-trash-chip"), chips: document.querySelectorAll("#lbBody .lb-next-picks").length };
   }, days);
-  const far = await board(9);
+  const far = await board(6);
   check("three players on the board, best first", far.names.join() === "🐺 Riley,🥊 Me,🔥 Casey", JSON.stringify(far));
   check("the race, the rival and the nudges sit under the last player", [far.race, far.rival, far.nudge].every((y) => y !== null && y > far.last), JSON.stringify(far));
   check("weeks out, nobody's row carries a line of hidden or empty picks", far.chips === 0, JSON.stringify(far));
