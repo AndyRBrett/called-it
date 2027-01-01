@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T17:05:05Z",
+  "generated_at": "2027-01-01T12:22:24Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27832,7 +27832,7 @@
           "f1": "Daniel Rodriguez",
           "f2": "Roberto Soldic",
           "lbl": "Co-Main",
-          "points": 2,
+          "points": 3,
           "series": [
             {
               "at": "2026-12-29T17:06:08Z",
@@ -27843,6 +27843,11 @@
               "at": "2026-12-30T18:01:06Z",
               "f1_odds": 448,
               "f2_odds": -642
+            },
+            {
+              "at": "2027-01-01T01:18:34Z",
+              "f1_odds": 452,
+              "f2_odds": -658
             }
           ],
           "open": {
@@ -28015,7 +28020,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 14,
+          "points": 15,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -28086,6 +28091,11 @@
               "at": "2026-12-29T17:06:08Z",
               "f1_odds": -186,
               "f2_odds": 149
+            },
+            {
+              "at": "2027-01-01T01:18:34Z",
+              "f1_odds": -183,
+              "f2_odds": 146
             }
           ],
           "open": {
@@ -28329,12 +28339,17 @@
           "f1": "Rafael Fiziev",
           "f2": "Esteban Ribovics",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-30T18:01:06Z",
               "f1_odds": 100,
               "f2_odds": -120
+            },
+            {
+              "at": "2027-01-01T01:18:34Z",
+              "f1_odds": -120,
+              "f2_odds": 100
             }
           ],
           "open": {
@@ -29860,7 +29875,7 @@
         "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
         "opponent": "Esteban Ribovics",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": 100,
         "close": null,
         "clv": null
@@ -31144,7 +31159,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Roberto Soldic",
         "side": "f1",
-        "points": 2,
+        "points": 3,
         "open": 368,
         "close": null,
         "clv": null
@@ -31685,7 +31700,7 @@
         "event_id": "2027-02-27:ufc-fight-night-fiziev-vs-ribovics",
         "opponent": "Rafael Fiziev",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": -120,
         "close": null,
         "clv": null
@@ -33881,7 +33896,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Daniel Rodriguez",
         "side": "f2",
-        "points": 2,
+        "points": 3,
         "open": -525,
         "close": null,
         "clv": null
@@ -36256,7 +36271,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 14,
+        "points": 15,
         "open": -173,
         "close": null,
         "clv": null
@@ -36267,7 +36282,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 14,
+        "points": 15,
         "open": 138,
         "close": null,
         "clv": null
