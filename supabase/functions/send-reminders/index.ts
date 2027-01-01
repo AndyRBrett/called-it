@@ -168,8 +168,9 @@ export function blindDue(now: number): string | null {
 // cards of fall 2026 somebody started too close to the bell and missed fights.
 // It stops 90 minutes out, where the last call takes over, so a card that
 // starts too early in the day simply has no fight-day push.
-// It goes out by number left (type "today-<n>"), one push a group, under the
-// Card starting switch. "today-done" in notif_log closes the card.
+// One push a player (type "today-<user id>"), so a retry after a failure can
+// never tell someone twice, under the Card starting switch. "today-done" in
+// notif_log closes the card.
 export const TODAY_LEAD_MS = 6 * 60 * 60 * 1000, TODAY_STOP_MS = 90 * 60 * 1000, TODAY_HOUR_ET = 10;
 // The card's first bell, whichever segment opens it.
 export function firstBell(ev: any): { at: number; time: string } | null {
@@ -181,15 +182,15 @@ export function todayDue(ev: any, now: number): boolean {
   const bell = firstBell(ev), open = bell && phaseUtc(ev.date, `${TODAY_HOUR_ET}:00`);
   return !!bell && open !== null && now >= Math.max(bell.at - TODAY_LEAD_MS, open as number) && now < bell.at - TODAY_STOP_MS;
 }
-// Players by how many of the card's fights they haven't called, none left out.
-export function todayOwed(ev: any, users: string[], rows: { user_id: string; f1: string; f2: string }[], k: { nmBout: (f: any, a: string, b: string) => boolean }): Map<number, string[]> {
+// How many of the card's fights each player hasn't called, none left out.
+export function todayOwed(ev: any, users: string[], rows: { user_id: string; f1: string; f2: string }[], k: { nmBout: (f: any, a: string, b: string) => boolean }): Map<string, number> {
   const real = (n: unknown) => typeof n === "string" && !!n.trim() && !/^tb[ad]$/i.test(n.trim());
   const fights = (ev.fights || []).filter((f: any) => f && f.f1 && f.f2 && real(f.f1.n) && real(f.f2.n) && !f.winner && !f.outcome && f.state !== "post");
-  const by = new Map<string, any[]>(), out = new Map<number, string[]>();
+  const by = new Map<string, any[]>(), out = new Map<string, number>();
   for (const r of rows) { const a = by.get(r.user_id); if (a) a.push(r); else by.set(r.user_id, [r]); }
   for (const u of new Set(users)) {
     const mine = by.get(u) || [], left = fights.filter((f: any) => !mine.some((p) => k.nmBout(f, p.f1, p.f2))).length;
-    if (left) out.set(left, [...(out.get(left) || []), u]);
+    if (left) out.set(u, left);
   }
   return out;
 }
@@ -1221,15 +1222,15 @@ Deno.serve(async (req) => {
           ]);
           const users = [...web, ...ios].map((x) => x.user_id).filter((u) => typeof u === "string" && u);
           const k = bundledKernel({ FIGHTER_ALIASES: dj.FIGHTER_ALIASES || {} }), owed = todayOwed(ev, users, rows, k);
-          const total = Math.max(0, ...todayOwed(ev, [""], [], k).keys());
+          const total = todayOwed(ev, [""], [], k).get("") || 0;
           let ok = true, told = 0;
-          for (const [left, to] of owed) {
-            if (log.has("today-" + left)) continue;
+          for (const [uid, left] of owed) {
+            if (log.has("today-" + uid)) continue;
             const c = todayCopy(ev, left, total);
             const r = await fetch(`${SUPABASE_URL}/functions/v1/send-push`, { method: "POST", headers: pushHeaders,
-              body: JSON.stringify({ event_date: ev.date, type: "today-" + left, title: c.title, body: c.body, include_user_ids: to, url: "./" }) }).catch(() => null);
+              body: JSON.stringify({ event_date: ev.date, type: "today-" + uid, title: c.title, body: c.body, include_user_ids: [uid], url: "./" }) }).catch(() => null);
             const j = r && r.ok ? await r.json().catch(() => null) : null;
-            if (!j || typeof j.sent !== "number") { ok = false; continue; }   // the next run tries this group again
+            if (!j || typeof j.sent !== "number") { ok = false; continue; }   // the next run tries this player again
             if (j.sent) { fired++; sent += j.sent; told += j.sent; }
           }
           if (ok) {
@@ -1237,7 +1238,7 @@ Deno.serve(async (req) => {
               headers: { ...h, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify([{ event_date: ev.date, type: "today-done" }]) });
             if (!r.ok) throw new Error(`notif_log HTTP ${r.status}`);
           }
-          today = { event_date: ev.date, players: users.length, groups: owed.size, told, done: ok };
+          today = { event_date: ev.date, players: new Set(users).size, owing: owed.size, told, done: ok };
         }
       }
     } catch (e) {

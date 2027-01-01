@@ -1022,7 +1022,7 @@ compares both copies line by line.
 
 ## Every push has a switch, and send-push honours it
 
-**Fight day** (`todayDue`, push type `today-<fights left>`): six hours before a
+**Fight day** (`todayDue`, push type `today-<user id>`): six hours before a
 UFC card's first bell, never before 10 AM ET, to each player who still owes it
 picks. Someone who has called every fight hears nothing, and if picks can't be
 read nobody does. It is under the Card starting switch. `today-done` in

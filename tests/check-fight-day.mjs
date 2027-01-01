@@ -28,7 +28,7 @@ globalThis.fetch = async (url, init) => {
   if (/\/data\.js/.test(url)) return new Response("var EVENTS=" + JSON.stringify(events).replace(/"(\w+)":/g, "$1:") + ";", { status: 200 });
   if (/functions\/v1\/send-push/.test(url)) {
     const b = JSON.parse(init.body); if (!/^today-/.test(b.type)) return js({ sent: 0 });
-    if (fail === b.type) return js({}, 503);
+    if (fail === b.include_user_ids[0]) return js({}, 503);
     if (log.some((x) => x.type === b.type && x.event_date === b.event_date)) return js({ sent: 0, skipped: true });
     log.push({ event_date: b.event_date, type: b.type }); pushes.push(b); return js({ sent: b.include_user_ids.length });
   }
@@ -57,24 +57,25 @@ check("...in summer time too, and not for a card with no times yet", due({ ...ca
 
 await run(D + "T14:00:00Z"); check("before its time it asks nothing and sends nothing", !pushes.length && !asked);
 for (down of ["push_subs", "apns_devices", "picks", "notif_log"]) { const r = await run(D + "T16:05:00Z"); check(`${down} can't be read: nobody is told`, !pushes.length && !!r?.error, JSON.stringify(r)); }
-down = ""; fail = "today-3"; let r = await run(D + "T16:10:00Z");
-const by = () => Object.fromEntries(pushes.map((p) => [p.type, p.include_user_ids.join()]));
-check("who hasn't started is told, on the web and on an iPhone, once each", by()["today-4"] === [NONE, IOS].join(), JSON.stringify(by()));
-fail = false; r = await run(D + "T16:15:00Z");
-check("...a group that failed is tried again, and only that one", pushes.length === 1 && by()["today-3"] === [SOME, TWO].join() && r.done, JSON.stringify([by(), r]));
-check("nobody with every fight called is ever told, whichever way round the names were", !log.some((x) => x.type === "today-0") && !JSON.stringify(pushes).includes(DONE));
+down = ""; fail = TWO; let r = await run(D + "T16:10:00Z");
+const by = () => Object.fromEntries(pushes.map((p) => [p.include_user_ids.join(), /(You haven't|\d of)/.exec(p.body)[1]])), is = (o) => JSON.stringify(Object.entries(by()).sort()) === JSON.stringify(Object.entries(o).sort());
+check("everyone who owes picks is told how many, on the web and on an iPhone, once each", is({ [NONE]: "You haven't", [IOS]: "You haven't", [SOME]: "3 of" }) && pushes.every((p) => p.type === "today-" + p.include_user_ids[0]), JSON.stringify(by()));
+// Between the two runs somebody already told picks one more fight.
+fail = false; picks = [...picks, pick(NONE, 0)]; r = await run(D + "T16:15:00Z");
+check("...one that failed is tried again, and only that one, though another has picked since", is({ [TWO]: "3 of" }) && r.done, JSON.stringify([by(), r]));
+check("nobody with every fight called is ever told, whichever way round the names were", !JSON.stringify(pushes).includes(DONE));
 check("it says how many are left and when, in points' words only", pushes[0].title === "🥊 UFC 901 is today" && pushes[0].body === "First bell 5pm ET. 3 of 4 fights still need your pick." && !/\$|bet|odds/i.test(pushes[0].body), JSON.stringify(pushes[0]));
 check("...or that you haven't started", mod.todayCopy(card(), 4, 4).body === "First bell 5pm ET. You haven't picked yet: 4 fights to call." && /1 of 4 fights still needs your pick/.test(mod.todayCopy(card(), 1, 4).body));
-picks = [...picks, ...bouts.slice(1, 2).map((_, i) => pick(SOME, i + 1))];
+picks = [...picks, pick(SOME, 1)];
 await run(D + "T17:00:00Z"); check("once a card, even if you pick one and the count changes", !pushes.length);
 log = []; events = [card({ fights: [...card().fights, { f1: { n: "TBD" }, f2: { n: "Nia Holt" }, lbl: "Prelim", winner: "", state: "pre" }] })]; picks = bouts.map((_, i) => pick(DONE, i));
-await run(D + "T16:00:00Z"); check("a fight with no opponent yet isn't one you owe", by()["today-4"] === [SOME, NONE, TWO, IOS].join() && !/of 5/.test(pushes[0].body), JSON.stringify(by()));
+await run(D + "T16:00:00Z"); check("a fight with no opponent yet isn't one you owe", pushes.length === 4 && pushes.every((p) => /: 4 fights to call/.test(p.body)), JSON.stringify(by()));
 
 const sp = readFileSync(join(ROOT, "supabase/functions/send-push/index.ts"), "utf8");
 const fn = async (name) => { const a = sp.indexOf(`export function ${name}(`), { code: c } = await transform(sp.slice(a, sp.indexOf("\n}", a) + 2), { loader: "ts", format: "esm" }); return (await import("data:text/javascript;base64," + Buffer.from(c).toString("base64")))[name]; };
 const [kind, tap] = [await fn("notifKind"), await fn("tapKind")];
-check("the Card starting switch turns it off, and a tap opens that card's picks", kind("today-4") === "start" && tap("today-4", D) === "go:card:" + D);
-check("only the server can send one", new RegExp(/const SERVICE_ONLY = \/(.+)\/;/.exec(sp)[1]).test("today-12") && new RegExp(/const TYPE_RE = \/(.+)\/;/.exec(sp)[1]).test("today-12"));
+check("the Card starting switch turns it off, and a tap opens that card's picks", kind("today-" + SOME) === "start" && tap("today-" + SOME, D) === "go:card:" + D);
+check("only the server can send one", new RegExp(/const SERVICE_ONLY = \/(.+)\/;/.exec(sp)[1]).test("today-" + SOME) && new RegExp(/const TYPE_RE = \/(.+)\/;/.exec(sp)[1]).test("today-" + SOME));
 globalThis.fetch = realFetch;
 console.log(failures ? `check:fight-day: ${failures} failed.` : "check:fight-day: all good.");
 process.exit(failures ? 1 : 0);
