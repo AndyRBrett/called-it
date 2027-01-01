@@ -148,10 +148,10 @@
   {
    "a": "Daniel Rodriguez",
    "b": "Roberto Soldic",
-   "a_odds": 448,
-   "b_odds": -642,
+   "a_odds": 452,
+   "b_odds": -658,
    "commence_time": "2027-01-17T01:00:00Z",
-   "seen_at": "2026-12-30T18:00:31Z"
+   "seen_at": "2027-01-01T01:17:07Z"
   },
   {
    "a": "Gabriel Bonfim",
@@ -164,10 +164,10 @@
   {
    "a": "Carlos Prates",
    "b": "Michael Morales",
-   "a_odds": -186,
-   "b_odds": 149,
+   "a_odds": -183,
+   "b_odds": 146,
    "commence_time": "2027-01-31T04:30:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
+   "seen_at": "2027-01-01T01:17:07Z"
   },
   {
    "a": "Joshua Van",
@@ -220,10 +220,10 @@
   {
    "a": "Esteban Ribovics",
    "b": "Rafael Fiziev",
-   "a_odds": -120,
-   "b_odds": 100,
+   "a_odds": 100,
+   "b_odds": -120,
    "commence_time": "2027-02-28T04:00:00Z",
-   "seen_at": "2026-12-30T18:00:31Z"
+   "seen_at": "2027-01-01T01:17:07Z"
   },
   {
    "a": "Islam Makhachev",

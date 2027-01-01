@@ -40,6 +40,7 @@ const calls = (id, nick, right) => BOUTS.map(([a, b], i) => pick(id, nick, OLD, 
 const ROWS = [...calls(ME, "🥊 Demo", 1), ...calls(RILEY, "🐺 Riley", 3), ...calls(CASEY, "🔥 Casey", 2), ...calls(OUT, "🦂 Outsider", 3)];
 const ROOM = { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", name: "Garage Crew", code: "ABCD2345", owner_id: ME, pass: null, pass_expires: null, show_picks: false, season_months: 2, season_cuts: [], scoring: [], room_members: [ME, RILEY, CASEY, NEW].map((u) => ({ user_id: u })) };
 
+let blind = [];   // this week's Blind Card, as the server hands it to the room
 const errors = [], cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 // A phone whose clock reads `now`, with the two cards above and `rows` as the picks.
 async function phone(now, rows, keep = {}) {
@@ -60,6 +61,7 @@ async function phone(now, rows, keep = {}) {
       const cut = (u.searchParams.get("event_date") || "").split(".");
       return j(rows.filter((r) => cut[0] === "lt" ? r.event_date < cut[1] : cut[0] === "gte" ? r.event_date >= cut[1] : true).sort((a, b) => b.updated_at.localeCompare(a.updated_at)));
     }
+    if (u.pathname.endsWith("/rpc/circle_blind")) return j(blind);
     return j([]);
   });
   const bout = ([a, b], i, done) => ({ f1: { n: a, r: "9-1-0" }, f2: { n: b, r: "8-2-0" }, lbl: i ? "Main Card" : "Main Event", wc: "Lightweight", odds: null, winner: done ? a : "", method: done ? "KO/TKO" : "", round: done ? "1" : "", state: done ? "post" : "pre" });
@@ -140,8 +142,28 @@ try {
   await n.ctx.close();
 
   // --- picks in for the first card, nothing scored ---
+  // --- between cards: the week's Blind Card on the season's card ---
+  blind = [[CASEY, "2027-01-01", 4], [CASEY, "2026-12-31", 5], [ME, "2026-12-31", 3], [OUT, "2027-01-01", 5]].map(([user_id, day, hits]) => ({ user_id, day, hits }));
+  const g = await phone("2027-01-01T16:00:00Z", ROWS), deal = () => { _blAt = { day: _dqDay(Date.now()), q: Array.from({ length: 5 }, (_, i) => ({ a: "A" + i, b: "B" + i, w: "A" + i, d: "2026-12-12", m: "KO/TKO" })) }; };
+  const line = (pg) => pg.evaluate(() => { const e = document.getElementById("lbBlind"); return e ? [...e.querySelectorAll(".sc-lt b,.sc-lt span,.sc-ch")].map((x) => x.textContent).join("|") : ""; });
+  await g.load(); await g.page.evaluate(deal); await league(g.page);
+  await g.page.evaluate(() => goTab("live")); await g.page.waitForTimeout(300);
+  check("a season card never follows you out of League", await revealed(g.page) === "");
+  await g.page.evaluate(() => goTab("league")); await g.page.waitForFunction(() => /Casey/.test((document.getElementById("lbBlind") || {}).textContent || ""), null, { timeout: 6000 }).catch(() => {});
+  let bl = await line(g.page);
+  check("between cards League says who leads Blind Card this week, your room only", bl === "🙈 Blind Card this week|Casey 9 right · You 3|Play ›", bl);
+  check("...and nobody reads as late two weeks out", await g.page.evaluate(() => !document.querySelector("#lbBody .lb-nudge") && _slackersFor(EVENTS[1], _commRows).length === 0));
+  await g.page.evaluate(() => { rvHide(); document.querySelector("#lbBlind button").click(); }); await g.page.waitForTimeout(300);
+  check("...one tap opens today's, on top of League", await g.page.evaluate(() => { const o = document.getElementById("bl-overlay"), r = document.getElementById("bl-heading").getBoundingClientRect(); return o.classList.contains("open") && o.contains(document.elementFromPoint(r.left + 5, r.top + 5)); }));
+  await g.page.evaluate(() => { _blKeep({ day: _bl.run.day, q: _bl.run.q, said: _bl.run.q.map((q) => q.w), run: 0, sent: true }); blClose(); }); bl = await line(g.page);
+  check("...and your score counts as soon as you close it", bl === "🙈 Blind Card this week|Casey 9 right · You 8|See ›", bl);
+  await g.page.evaluate(() => document.querySelector("#lbBody .lb-szn-b").click()); await g.page.waitForTimeout(500);
+  check("...on this season's card only", await line(g.page) === "");
+  await g.ctx.close(); blind = [];
+
   const d = await phone("2027-01-15T16:00:00Z", [...ROWS, pick(NEW, "🐢 Newbie", NEXT, "Rosa Vega", "Kim Lane", "Kim Lane"), pick(CASEY, "🔥 Casey", NEXT, "Rosa Vega", "Kim Lane", "Kim Lane")]);
-  await d.load(); b = await league(d.page);
+  await d.load(); await d.page.evaluate(deal); b = await league(d.page);
+  check("in the last three days the board is about the card: who's late is there, Blind Card isn't", await d.page.evaluate(() => !!document.querySelector("#lbBody .lb-nudge") && !document.getElementById("lbBlind") && /finished the main card/.test(document.getElementById("lbBody").textContent)));
   check("someone new to the room joins the line, under those who played", b.rows.length === 4 && /^🐢 Newbie\|New this season/.test(b.rows[3]) && /^🔥 Casey\|2nd in 2026[^|]*\|1 pick\|/.test(b.rows[1]), JSON.stringify(b.rows));
   // Your past calls, on the pick screen and the fighter's page.
   const mine = await d.page.evaluate(async () => {
