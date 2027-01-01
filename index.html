@@ -5458,7 +5458,7 @@ function _sheetSync(){
     if(id!=="landing"&&typeof _ld!=="undefined"&&_ld&&!_ld.out)closeLanding(true);
     _sheetN++;_sheetUp.push({id:id,from:from&&!el.contains(from)?from:null});
     // The season card over League lets taps through: what they opened comes first.
-    var rv=document.getElementById("rv");if(rv&&rv.parentNode===document.body)rvHide();
+    _rvOffLeague();
     // After the sheet's own code, which may have put the cursor in a field.
     setTimeout(function(){
       if(!_isOpen(id)||el.contains(document.activeElement)||_sheetUp[_sheetUp.length-1].id!==id)return;
@@ -8806,7 +8806,7 @@ function _prefsApply(p){
 // list keeps it, as the word "on"+k: having the word is the yes, so an account
 // that never touched it, and one whose list can't be read, gets nothing.
 var NOTIF_KINDS=[
-  {k:"start",g:"Before a card",i:"⏰",t:"Card starting",d:"Last call to pick, UFC and RIZIN"},
+  {k:"start",g:"Before a card",i:"⏰",t:"Card starting",d:"Fight day, and last call to pick"},
   {k:"swap",g:"Before a card",i:"🔄",t:"Fight changes",d:"A fight you picked has changed"},
   {k:"follow",g:"Before a card",i:"⭐",t:"Fighters you follow",d:"Booked, and the day they fight"},
   {k:"brief",g:"Before a card",i:"📰",t:"Friday brief",d:"A quick preview of the card"},
@@ -10729,6 +10729,8 @@ function rvShow(f,myPick,p){
   try{if(navigator.vibrate)navigator.vibrate(p.hit?[40,40,90]:[160]);}catch(e){}
   return true;
 }
+// A card lifted over League goes when League does, or when a sheet opens there.
+function _rvOffLeague(){var el=document.getElementById("rv");if(el&&!el.hidden&&el.parentNode===document.body)rvHide();}
 function rvHide(){clearTimeout(_rv.timer);var el=document.getElementById("rv");if(el){el.hidden=true;el.classList.remove("out");}}
 // The card lives in the live view, which is closed while League is open: the
 // season's champion was crowned on a screen nobody could see. over=true lifts
@@ -12623,6 +12625,8 @@ var WHATS_NEW=[
     desc:"Turn it on in Menu → Notifications and we'll nudge you in the evening if you haven't played. It's off until you do."}
   ,{id:"2026-12-31-zzzz-l-alert-taps",emoji:"🎯",title:"Alerts take you there",
     desc:"Tap an alert and the right screen opens: your picks when a card is about to start, your night played back the morning after, a fighter you follow on their page."}
+  ,{id:"2027-01-01-a-fight-day",emoji:"🥊",title:"Fight day, no missed picks",
+    desc:"Still owe picks on the day of a UFC card? An alert about six hours before the first bell says how many. Between cards, League shows who leads Blind Card this week."}
   ,{id:"2027-01-01-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
    desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
@@ -13731,7 +13735,7 @@ function countUp(el,target){
 
 
 function openLeaderboard(){var p=document.getElementById("lbPanel");if(!p.classList.contains("open")){p.classList.add("open","lb-run");if(document.body.getAttribute("data-theme")==="silver")requestAnimationFrame(svBuildRidges);lockScroll();}syncLbModeBar();loadLeaderboard();fetchChallenges();if(typeof liveRefresh==="function")liveRefresh();}
-function closeLeaderboard(){var p=document.getElementById("lbPanel");if(p.classList.contains("open")){p.classList.remove("open");unlockScroll();}_sc.show=false;document.getElementById("lbInfoModal").classList.remove("open");closeTrashSheet();closeWheelSheet();closeChalSheet();}
+function closeLeaderboard(){var p=document.getElementById("lbPanel");if(p.classList.contains("open")){p.classList.remove("open");unlockScroll();}_sc.show=false;document.getElementById("lbInfoModal").classList.remove("open");closeTrashSheet();closeWheelSheet();closeChalSheet();_rvOffLeague();}
 document.addEventListener("click",function(e){var m=document.getElementById("lbInfoModal");if(m&&m.classList.contains("open")&&!m.contains(e.target)&&!e.target.classList.contains("lb-info-btn"))m.classList.remove("open");});
 function closeTrashSheet(){
   document.getElementById("trashSheet").classList.remove("open");
@@ -20888,6 +20892,7 @@ function dqAnswer(q,name,now){
   dqSync();
 }
 function dqSync(){
+  lbBlindSync();
   var box=document.getElementById("dailyQ");if(!box)return;
   var now=Date.now(),day=_dqDay(now),ev=currentEvent(now),d=_dqLoad(),said=d.last===day&&d.q?d.said:"";
   // Fight night has its own trivia, and another sport's page its own fighters.
@@ -21687,6 +21692,24 @@ function blRemind(){
   if(!_pushOn())enablePush();
   var b=document.querySelector(".bl-rem");
   if(b){b.remove();try{document.getElementById("bl-heading").focus({preventScroll:true});}catch(e){}}
+}
+// Between cards the season stands still, so League's season card carries this
+// week's Blind Card: who in the room has the most right, and the way to today's.
+// Gone from three days out, when the board is about the card again. No points.
+var _lbBl=null;
+function lbBlindEl(room){
+  if(SPORT!=="ufc"||!blToday())return null;
+  var box=_htEl("div","mm sc sc-line");box.id="lbBlind";_lbBl=room;blAsk();lbBlindSync(box);return box;
+}
+function lbBlindSync(at){
+  var box=at||document.getElementById("lbBlind"),d=box&&blToday();if(!d)return;
+  var inRoom=_lbBl?roomHas(_lbBl):null,over=blOver(d);
+  var list=blFriends(d.day).filter(function(p){return !inRoom||p.me||inRoom(p.id);}).sort(function(a,b){return b.hit-a.hit||a.of-b.of;});
+  var say=list.length>1?list.slice(0,3).map(function(p,i){return p.name+" "+p.hit+(i?"":" right");}).join(" · "):list.length&&list[0].me?"You have "+list[0].hit+" right. Who's next?":list.length?list[0].name+" has "+list[0].hit+" right. Catch up":"Five real fights a day, names hidden";
+  box.textContent="";
+  var b=_htEl("button","sc-open"),t=_htEl("span","sc-lt");b.type="button";
+  t.appendChild(_htEl("b",null,"🙈 Blind Card this week"));t.appendChild(_htEl("span",null,say));
+  b.appendChild(t);b.appendChild(_htEl("span","sc-ch",over?"See ›":"Play ›"));b.onclick=function(){blOpen();};box.appendChild(b);
 }
 function _blBoard(ul,d){
   if(!ul)return;
@@ -25556,6 +25579,7 @@ function _lbDraw(_gen,_nextEv0,res,isLive,kept){
         var _sNt=_sBar.querySelector(".lb-szn-more");if(_sNt){_sNt.className="lb-szn-race lb-szn-notes";_sNt.firstChild.textContent="🚀 "+_sNt.firstChild.textContent;_below.push(_sNt);}
       }else if(_scUp)body.appendChild(_scEl);else _below.push(_scEl);
     }
+    if(_sBar&&!_near&&_season.id===_sNow.id){var _blL=lbBlindEl(_room);if(_blL)_sBar.appendChild(_blL);}
     // 📈 The race: how the season's leaders got here, card by card, scored
     // the way this board is (room, Main Card filter, room bingo).
     if(_season){
@@ -25628,7 +25652,7 @@ function _lbDraw(_gen,_nextEv0,res,isLive,kept){
           nr.style.cssText="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:0 2px 12px";
           var nlbl=document.createElement("span");
           nlbl.style.cssText="font-size:11px;color:var(--muted);flex-shrink:0";
-          nlbl.textContent="⏰ "+slackers.length+" "+(slackers.length===1?"hasn't":"haven't")+" finished picks:";
+          nlbl.textContent="⏰ "+slackers.length+" "+(slackers.length===1?"hasn't":"haven't")+" finished the main card:";
           nr.appendChild(nlbl);
           slackers.slice(0,8).forEach(function(s){
             var maxed=nudgeCount(s.user_id)>=MAX_NUDGES_PER_DAY;
@@ -26901,8 +26925,9 @@ function renderActivityFeed(){
 // main-card picks (Main Event / Co-Main / Main Card) for the given event.
 // Returns progress (done/total) so the UI can show who's half-finished.
 // Works on either the leaderboard or community row shapes.
+// Nobody is late for a card weeks away: the last week only.
 function _slackersFor(nextEv,rows){
-  if(!nextEv||!rows)return[];
+  if(!nextEv||!rows||daysOut(nextEv.date)>7)return[];
   var mainKeys={},mainTotal=0;
   nextEv.fights.forEach(function(f){
     if(f.lbl!=="Main Event"&&f.lbl!=="Co-Main"&&f.lbl!=="Main Card")return;
