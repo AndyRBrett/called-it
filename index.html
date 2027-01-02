@@ -760,6 +760,10 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .rst-add .rst-av::before{display:none}
 .rst-mm{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;justify-content:center;text-align:left;margin:0 0 12px;padding:8px 12px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font:400 13px/1.35 var(--font-body);cursor:pointer}
 .rst-mm b{font-weight:700;font-size:14px}.rst-mm span{color:var(--muted)}
+.rst-join{width:100%;margin-top:10px}
+.gs-lead{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--text)}
+.gs-card{display:flex;flex-direction:column;gap:3px;margin:0 0 14px;padding:12px 14px;background:var(--card2);border:1px solid var(--border2);border-radius:12px;color:var(--text);font-size:15px}.gs-card span{font-size:13px;color:var(--muted)}
+.gs-fine{margin:8px 0 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:center}
 /* Room matchups on League (matchups block). */
 .mm{margin:0 0 12px;padding:12px 14px;background:var(--card);border:1px solid var(--border2);border-radius:14px}
 .mm-hd{font:700 13px var(--font-body);color:var(--text);margin:0 0 10px}
@@ -3826,6 +3830,12 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
     <p class="invite-founder" id="inviteFounder"></p>
   </div>
 </div>
+<div class="nm-bg" id="tryBg" onclick="if(event.target===this)closeTry()">
+  <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="tryTitle">
+    <div class="nm-top"><h3 id="tryTitle">You've been invited</h3><button type="button" class="nm-xbtn" onclick="closeTry()" aria-label="Close">✕</button></div>
+    <div id="tryBody"></div>
+  </div>
+</div>
 <div class="nm-bg" id="roomBg" onclick="if(event.target===this)closeRoomSheet()">
   <div class="nm-box" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
     <div class="nm-top"><h3 id="roomTitle">👥 Rooms</h3><button type="button" class="nm-xbtn" onclick="closeRoomSheet()" aria-label="Close">✕</button></div>
@@ -5329,7 +5339,7 @@ var _scrollY=0;
 var SHEETS={landing:"",aiConsentBg:"",botModal:"",creditsBg:"","fcg-overlay":"","howto-overlay":"",picksSheet:"",reportBg:"",safetyBg:"",
   rp:"",spMode:"","wr-overlay":"","mc-overlay":"","fr-overlay":"","bl-overlay":"","sim-overlay":"","recap-overlay":"","wn-overlay":"What's New",lbInfoModal:"How points work",trashSheet:"Trash talk",
   wheelSheet:"Wheel",chalSheet:"Challenges",parlayModal:"Parlay Picks",cmpBg:"Matchup",shareBg:"Share my picks",statsModal:"Fighter",delBg:"Delete account",
-  acctBg:"Account",termsBg:"",notifBg:"",spoilerBg:"",fantasyBg:"",roomBg:"",mfBg:"",inviteBg:"",nmBg:"Your name",gtBg:"","install-overlay":"Add to Home Screen",moreMenu:""};
+  acctBg:"Account",termsBg:"",notifBg:"",spoilerBg:"",fantasyBg:"",roomBg:"",mfBg:"",inviteBg:"",tryBg:"",nmBg:"Your name",gtBg:"","install-overlay":"Add to Home Screen",moreMenu:""};
 var _sheetUp=[],_sheetN=0,_sheetTap=null,_scrollHeld=false;   // _sheetN counts every sheet opened
 function _sheetsHold(){return _isOpen("lbPanel")||_isOpen("fnMode")||Object.keys(SHEETS).some(_isOpen);}
 function lockScroll(){
@@ -6752,7 +6762,7 @@ function renderPicksSheet(){
     cta.hidden=false;cta.textContent="Finish your methods";
     cta.onclick=function(){closePicksSheet();_fnJumpTo(ev,firstHow,"method");};
   }else if(canPick&&picked&&_guestOn()){
-    cta.hidden=false;cta.textContent="Save my picks";cta.onclick=guestSignIn;
+    cta.hidden=false;cta.textContent=guestCta();cta.onclick=guestSignIn;
   }else if(canPick&&picked){
     cta.hidden=false;cta.textContent="Review my card";
     cta.onclick=function(){closePicksSheet();openFN(ev);if(!fnLive)fnDone(true);};
@@ -10107,8 +10117,8 @@ function _fnDoneDraw(focus){
   // One main button: the picks still to make while there are any, then sharing.
   var share=function(){openShare(fnEv);},cta=mk("button","cd-cta",s.open?"Finish your picks":"Share my card");cta.type="button";
   cta.onclick=s.open?function(){_fnGo("pick");}:share;
-  if(gst&&!s.open){cta.textContent="Save my picks";cta.onclick=function(){closeFN();guestSignIn();};}
-  if(gst&&n)box.appendChild(mk("p","fnd-line","📱 On this phone only so far. Sign in before the card starts and "+(n===1?"it counts":"they count")+" against your friends."));
+  if(gst&&!s.open){cta.textContent=guestCta();cta.onclick=function(){closeFN();guestSignIn();};}
+  if(gst&&n)box.appendChild(mk("p","fnd-line","📱 On this phone only so far. Sign in before the card starts and "+(n===1?"it counts":"they count")+(_tryOn()?" on "+_tryRoom()+"'s board.":" against your friends.")));
   if((s.open||gst)&&n)row("📤",s.open?"Share what I have so far":"Share my card","",share);
   if(rows.children.length)box.appendChild(rows);
   var foot=document.getElementById("fnDoneFoot");foot.textContent="";foot.appendChild(cta);
@@ -12600,6 +12610,8 @@ var WHATS_NEW=[
     desc:"Trash Talk is one screen now: who, whose voice, go. Don't like it? Tap Another one. Got roasted? Fire back from the same sheet, where this week's roasts wait for you too."}
   ,{id:"2027-01-02-c-picks-poster",emoji:"🖼️",title:"Your picks, as a poster",
     desc:"Share picks draws a new picture in your theme's color and sends it straight to the group chat."}
+  ,{id:"2027-01-02-z-try-a-room",emoji:"🎟️",title:"Friends can try your room first",
+   desc:"Someone who taps your room's invite link can pick the next card before signing in. Their picks stay on their phone until they join, and they see only the room's name and how many are in it."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -12763,6 +12775,8 @@ function checkWhatsNew(){
   // first: the room they were sent, then their first pick (firstCardGuideAfterJoin).
   if(fresh){
     // Capped: someone who closes the invite's sign-in still gets the welcome.
+    // Trying a friend's room: they know what they came for. It waits in the menu.
+    if(_tryOn())return;
     if(joining&&_wnJoinWaits++<8){_wnRetry=setTimeout(checkWhatsNew,1500);return;}
     openLanding();return;
   }
@@ -17972,6 +17986,7 @@ function startCardItems(){
 function startCardSync(){
   var box=document.getElementById("startCard");if(!box)return;
   var on=false;try{on=localStorage.getItem(HOWTO_START_KEY)==="1";}catch(e){}
+  if(_tryOn())on=false;   // the room they're trying says what's next
   var items=on?startCardItems():[],left=items.filter(function(i){return !i.done;}).length;
   if(on&&!left)startCardClose();
   if(!left){box.hidden=true;box._sig="";return;}
@@ -18360,6 +18375,8 @@ function _roomsBoot(){
         var wn=document.getElementById("wn-overlay");
         var busy=(typeof _anyOverlayOpen==="function"&&_anyOverlayOpen())||!!(wn&&wn.classList.contains("open"));
         if(busy&&tries++<200){setTimeout(attempt,1500);return;}
+        // No account yet: a look at the room and the next card before signing in.
+        if(!_sessEmail()&&typeof _lostEmail==="function"&&!_lostEmail()){tryOffer(code);return;}
         // iOS opened the link in Safari, not the Home Screen app (separate
         // storage, usually no account here). Say how to join in the app.
         if(fromLink&&_iosBrowser()&&!confirm("This opened in Safari. To join in the app on your Home Screen instead, open it, tap 👥 on League and type "+code+".\n\nOK joins here in Safari; Cancel to use the app.")){
@@ -19002,7 +19019,7 @@ function bbAlone(){var r=roomStripRoom();return !r||r.members.length<2;}
 function bbStripSync(){
   var box=document.getElementById("botStrip");if(!box)return;
   var ev=currentEvent(Date.now()),waiting=(!!_sessEmail()&&_roomsFor!==USER_ID)||(SPORT!=="ufc"&&!_sportFeed);   // rooms or the other card still loading: don't flash it
-  if(!ev||!ev.fights||!ev.fights.length||curSport()!=="ufc"||waiting||!bbAlone()){box.hidden=true;box._sig="";return;}
+  if(!ev||!ev.fights||!ev.fights.length||curSport()!=="ufc"||waiting||_tryOn()||!bbAlone()){box.hidden=true;box._sig="";return;}
   var rows=_bbRows(),now=bbCard(rows,ev.date,USER_ID),rec=bbRecord(rows,USER_ID),say=bbSay(rec),done=evConcluded(ev);
   var n=ev.fights.filter(function(f){return _myPickKey(ev,f);}).length,shut=picksLocked(ev);
   var line=now?(now.res?bbLine(now)+" on this card.":"So far: you "+bbPts(now.me)+", FightBot "+bbPts(now.bot)+".")
@@ -21202,6 +21219,7 @@ function guestNote(key){
 }
 function _guestCount(ev){return ev?ev.fights.filter(function(f){return _guest.mine[pk(ev,f)]&&preds[pk(ev,f)];}).length:0;}
 function guestSignIn(){
+  if(_tryOn()){trySignIn();return;}
   var n=_guestCount(currentEvent(Date.now()));
   openAcct({title:"Save Your Picks",text:n?(n===1?"Your pick goes":"Your "+n+" picks go")+" with you, and you can play friends.":"Then your picks count against your friends."});
 }
@@ -21219,6 +21237,7 @@ function guestMoved(from,to){if(_guest.mine[from]){delete _guest.mine[from];_gue
 function _guestDrop(k){delete preds[k];delete preds_method[k];delete preds_conf[k];delete preds_round[k];guestDone(k);}
 // Called by _postSignIn: a new account has no name yet, and the picks go up under one.
 function guestEnd(){
+  tryEnd();
   if(!_guestKeys().length)return;
   if(!window._pp)window._pp=_guestNext;
   setTimeout(roomStripSync,0);
@@ -21301,6 +21320,7 @@ function guestTwoPick(phone){
 }
 // The home screen's strip once there is something to keep. True when it drew it.
 function guestStrip(box){
+  if(_tryOn())return tryStrip(box);
   if(guestWaiting()&&!_gh.busy&&curSport()==="ufc")return _guestStripWait(box);
   var ev=_guestOn()&&curSport()==="ufc"?currentEvent(Date.now()):null,n=_guestCount(ev);
   if(!n||picksLocked(ev)||evConcluded(ev))return false;
@@ -21323,6 +21343,101 @@ function _guestStripWait(box){
   return true;
 }
 // guest:end
+// try-room:start
+// Try a room first: someone who opens a room's invite link without an account
+// can call the next card before signing in, as any guest can (guest block), with
+// the room's name on it. The link tells them that name and how many are in it
+// (peek_room, 0042), never who, what they picked or how they've done. Signing in
+// joins the room as well as sending the picks up.
+var TRY_KEY="ufc_try_room";
+var _try=(function(){
+  try{var g=JSON.parse(localStorage.getItem(TRY_KEY)||"null");return g&&typeof g==="object"&&ROOM_CODE_RE.test(g.code||"")?{code:g.code,name:String(g.name||"").slice(0,60)}:null;}catch(e){return null;}
+})();
+function _trySave(){try{if(_try)localStorage.setItem(TRY_KEY,JSON.stringify(_try));else localStorage.removeItem(TRY_KEY);}catch(e){}}
+function _tryOn(){return !!_try&&_guestOn();}
+function _tryRoom(){return (_try&&_try.name)||"the room";}
+// What the button that keeps a guest's picks says.
+function guestCta(){return _tryOn()?"Join "+_tryRoom():"Save my picks";}
+// The room behind an invite code: {name, players}, or null if the server has
+// nothing to say about it (an old short code, or one that's gone).
+function tryPeek(code){
+  if(code.length!==10)return Promise.resolve(null);
+  return _authReady.then(function(){return _roomApi("/rest/v1/rpc/peek_room",{method:"POST",body:{p_code:code}});})
+    .then(function(a){var r=Array.isArray(a)?a[0]:a;return r&&r.name?{name:String(r.name),players:Number(r.players)||0}:null;}).catch(function(){return null;});
+}
+function _tryCard(){var ev=currentEvent(Date.now());return ev&&!picksLocked(ev)&&!evConcluded(ev)?ev:null;}
+// The welcome an invite link opens.
+function tryOffer(code){
+  return tryPeek(code).then(function(r){
+    if(_sessEmail()){joinRoom(code);return;}   // signed in while it was asking
+    var bg=document.getElementById("tryBg"),box=document.getElementById("tryBody"),ev=_tryCard();
+    if(!bg||!box)return;
+    box.textContent="";
+    document.getElementById("tryTitle").textContent=r?"Join "+r.name:"You've been invited";
+    box.appendChild(_htEl("p","gs-lead",r?(r.players===1?"1 friend is":r.players+" friends are")+" already in the room. Call the fights, and whoever scores the most points wins.":"A friend wants you in their room. Call the fights, and whoever scores the most points wins."));
+    if(ev){
+      var c=_htEl("div","gs-card");
+      c.appendChild(_htEl("b",null,ev.name));
+      c.appendChild(_htEl("span",null,fmtDate(ev.date)+" · "+ev.fights.length+" fights"));
+      box.appendChild(c);
+    }
+    var go=_htEl("button","nm-btn",ev?"Make my picks":"Sign in to join");go.type="button";
+    go.onclick=function(){
+      if(!ev){closeTry();trySignIn(code,r&&r.name);return;}
+      tryStart(code,r&&r.name);
+      if(typeof setSport==="function"&&curSport()!=="ufc")setSport("ufc");
+      if(ev===_picksCard())goTab("picks");else openFN(ev);
+    };
+    box.appendChild(go);
+    if(ev){
+      var si=_htEl("button","ht-alt","I already have an account");si.type="button";
+      si.onclick=function(){closeTry();trySignIn(code,r&&r.name);};box.appendChild(si);
+    }
+    box.appendChild(_htEl("p","gs-fine",(ev?"No sign-up to start: your picks stay on this phone until you sign in. ":"")+"Free, for points only. For ages 18 and up."));
+    if(_iosBrowser())box.appendChild(_htEl("p","gs-fine","Already have the app? Open it, tap 👥 on League and type "+code+"."));
+    bg.classList.add("open");
+  });
+}
+function closeTry(){
+  document.getElementById("tryBg").classList.remove("open");
+  // Put aside, not nagged about: the link opens this again any time.
+  try{localStorage.removeItem("ufc_room_join");}catch(e){}
+}
+function tryStart(code,name){_try={code:code,name:String(name||"").slice(0,60)};_trySave();closeTry();roomStripSync();}
+// Signing in: the code waits where a tapped invite's always has, and
+// _postSignIn picks it up.
+function trySignIn(code,name){
+  if(!code){code=_try&&_try.code;name=_tryRoom();}
+  if(!code)return;
+  try{localStorage.setItem("ufc_room_join",code);}catch(e){}
+  openAcct({title:"Join "+(name||"the room"),text:_guestCount(_tryCard())?"Your picks go with you.":"Then your picks count on its board."});
+}
+// From guestEnd. A code already waiting is the later choice (they opened another
+// room's invite and signed in from there), so it wins over the room they tried.
+function tryEnd(){
+  if(!_try)return;
+  try{if(!localStorage.getItem("ufc_room_join"))localStorage.setItem("ufc_room_join",_try.code);}catch(e){}
+  _try=null;_trySave();
+}
+// The home screen's strip while trying a room, in place of the guest's own.
+function tryStrip(box){
+  var ev=_tryCard(),n=_guestCount(ev),total=ev?ev.fights.length:0;
+  var sig="try|"+_try.code+"|"+_try.name+"|"+(ev?ev.date:"")+"|"+n+"|"+total;
+  if(box._sig===sig&&!box.hidden)return true;
+  box._sig=sig;box.textContent="";box.hidden=false;
+  var top=_htEl("div","rst-top");top.appendChild(_htEl("h2","rst-nm","👥 Trying "+_tryRoom()));
+  var x=_htEl("button","rst-go","Leave");x.type="button";x.setAttribute("aria-label","Stop trying "+_tryRoom());
+  x.onclick=function(){_try=null;_trySave();roomStripSync();toast("Your picks stay on this phone. Open the invite link to come back.");};
+  top.appendChild(x);box.appendChild(top);
+  box.appendChild(_htEl("p","rst-say",!ev?"Sign in to be in for the next card.":n?n+" of "+total+" picked, on this phone only. Sign in before the card starts to put them on the board.":"Pick the next card, then sign in to put it on the board."));
+  // Nothing picked yet: the countdown's own button, right above, says it.
+  if(n||!ev){
+    var b=_htEl("button","cd-cta rst-join",guestCta());b.type="button";
+    b.onclick=function(){trySignIn();};box.appendChild(b);
+  }
+  return true;
+}
+// try-room:end
 // blind:start
 // 🙈 Blind Card: five real fights off past cards with the names hidden. Call
 // each one on the numbers alone, then see who it was and who in your room had it
@@ -25293,16 +25408,18 @@ function boardPrivateEl(){
   var signed=!!_sessEmail();
   if(signed&&(_rooms.length||_circleSig===null))return null;
   var lost=!signed&&typeof _lostEmail==="function"&&_lostEmail();
+  var trying=!signed&&!lost&&_tryOn();
   var c=document.createElement("div");c.className="lb-private";
   var t=document.createElement("div");t.className="lb-private-t";
-  t.textContent=lost?"Sign back in to see your board":signed?"It's just you here so far":"Boards are private to your group";
+  t.textContent=lost?"Sign back in to see your board":trying?_tryRoom()+"'s board opens when you sign in":signed?"It's just you here so far":"Boards are private to your group";
   var d=document.createElement("div");d.className="lb-private-d";
   d.textContent=lost?LOST_LINE
     :signed?"Start a room and send your friends the link, or join theirs. Only people in a room together see each other's picks and records."
+    :trying?"Sign in and "+(_guestCount(_tryCard())?"your picks go on it too.":"you're on it too.")+" Only people in the room see each other's names, picks and records."
     :"Only people in a room together see each other's names, picks and records. Sign in, then start a room or join a friend's.";
   var b=document.createElement("button");b.type="button";b.className="nm-btn lb-private-b";
-  b.textContent=lost?"Sign back in":signed?"Start or join a room":"Sign in";
-  b.onclick=function(){if(signed)openRoomSheet();else _needAccount("Sign in to start or join a room.");};
+  b.textContent=lost?"Sign back in":trying?"Join "+_tryRoom():signed?"Start or join a room":"Sign in";
+  b.onclick=function(){if(signed)openRoomSheet();else if(trying)trySignIn();else _needAccount("Sign in to start or join a room.");};
   c.appendChild(t);c.appendChild(d);c.appendChild(b);
   return c;
 }
@@ -27041,6 +27158,7 @@ var _escClosers=[
   ["spoilerBg",function(){closeSpoiler();}],
   ["fantasyBg",function(){if(_fz.fighter){_fz.fighter=null;renderFantasy();}else closeFantasy();}],
   ["roomBg",function(){closeRoomSheet();}],
+  ["tryBg",function(){closeTry();}],
   ["mfBg",function(){mfClose();}],
   ["inviteBg",function(){closeInvite();}],
   ["install-overlay",function(){closeInstall();}],

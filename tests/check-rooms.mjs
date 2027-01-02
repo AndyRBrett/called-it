@@ -67,7 +67,7 @@ function makeCtx(opts = {}) {
     _authReady: Promise.resolve(),
     _authBearer: () => "Bearer " + ctx.__token,
     __token: opts.token || "tok-1",
-    _sessEmail: () => (ctx.__email || null), _guestOn: () => false, guestStrip: () => false,
+    _sessEmail: () => (ctx.__email || null), _guestOn: () => false, _tryOn: () => false, guestStrip: () => false,
     __email: opts.email || null,
     _refreshToken: (rt) => { calls.push({ refresh: rt }); return opts.refreshFails ? Promise.reject(new Error("auth 400")) : Promise.resolve({ access_token: "tok-2" }); },
     _adoptSession: (raw) => { ctx.__token = raw.access_token; },
@@ -698,14 +698,16 @@ const R1 = { id: "r1", name: "Fight Club", code: "AB12CD", owner_id: "u-me", roo
       let joinCalls = 0;
       await page.route(/supabase\.co/, (route) => { if (/join_room/.test(route.request().url())) joinCalls++; route.fulfill({ status: 200, contentType: "application/json", body: "[]" }); });
       await page.goto(base + "/index.html?join=ab12cd", { waitUntil: "load", timeout: 20000 });
-      await page.waitForFunction(() => document.getElementById("acctBg").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
+      // The invite's welcome first (check:guest); from there, signing in.
+      await page.waitForFunction(() => document.getElementById("tryBg").classList.contains("open"), null, { timeout: 12000 }).catch(() => {});
+      const welcomed = await page.evaluate(() => { const on = document.getElementById("tryBg").classList.contains("open"), b = [...document.querySelectorAll("#tryBody button")].find((x) => /account|Sign in/.test(x.textContent)); if (b) b.click(); return on; });
       const st = await page.evaluate(() => ({
         acct: document.getElementById("acctBg").classList.contains("open"),
         desc: document.getElementById("acctDesc").textContent,
         url: location.search, pending: localStorage.getItem("ufc_room_join"),
         btn: (document.getElementById("lbRoomBtn") || {}).textContent,
       }));
-      check("boot from an invite, no account: the Link-an-email sheet opens for that room", st.acct && /join room AB12CD/.test(st.desc));
+      check("boot from an invite, no account: the welcome opens, and its sign-in is for that room", welcomed && st.acct && /its board/.test(st.desc) && st.pending === "AB12CD", JSON.stringify(st));
       check("boot from an invite: the code is held, the URL is cleaned, nothing is joined yet", st.pending === "AB12CD" && !/join=/.test(st.url) && joinCalls === 0);
       check("the Ranks bar carries the room picker (All friends by default)", /All friends/.test(st.btn || ""));
       check("no page errors while booting from an invite", errors.length === 0 || (console.error("    " + errors.join("\n    ")), false));

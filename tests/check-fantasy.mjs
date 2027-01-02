@@ -330,7 +330,7 @@ function makeCtx(opts = {}) {
     DAY_MS: 86400000, EVENTS: opts.EVENTS || [], RESULTS_ARCHIVE: {}, RANKINGS: opts.RANKINGS || {}, setInterval: opts.setInterval, clearInterval: opts.clearInterval, FIGHTER_STATS: opts.FIGHTER_STATS || {}, FIGHTER_ALIASES: opts.FIGHTER_ALIASES || {},
     USER_ID: "u-me", userName: "🥊 Me", _lbRows: opts.lbRows || null, _commRows: null, lbRoom: "r1",
     SUPABASE_URL: "https://sb.test", SUPABASE_ANON: "anon", _authReady: Promise.resolve(),
-    _authBearer: () => "Bearer t", _sessEmail: () => (opts.noEmail ? null : "me@x.test"), _guestOn: () => false, guestStrip: () => false,
+    _authBearer: () => "Bearer t", _sessEmail: () => (opts.noEmail ? null : "me@x.test"), _guestOn: () => false, _tryOn: () => false, guestStrip: () => false,
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     location: { href: "https://x.test/", origin: "https://x.test", pathname: "/" }, history: { replaceState() {} },
     navigator: {}, confirm: () => true, prompt: () => null, openAcct() {}, loadLeaderboard() {}, _anyOverlayOpen: () => false,
