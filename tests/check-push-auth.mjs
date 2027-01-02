@@ -108,6 +108,7 @@ let PREFS_OFF = {}, prefsState = "ok", prefsReads = [];
 // 0053: the accounts keeping a card's results hidden, or "down".
 let HELD = [], heldReads = 0;
 let INBOX = [], inboxState = "ok", PRUNES = [];   // roast_inbox rows written by send-push; retention deletes
+let BLIND = [], DARES = [];   // Blind Card scores, and the dares already in notif_log
 let sent = [], log = new Set(), dataReads = 0, picksReads = 0, picksDown = false, dataDown = false;
 const PRESENT = new Set();   // notif_log rows that already exist
 const RACED = new Set();     // rows another caller inserts between our check and our insert
@@ -132,8 +133,13 @@ globalThis.fetch = async (url, init = {}) => {
       if (RACED.has(ty)) return json([], 201);
       log.add(init.body); return new Response("", { status: 201 });
     }
+    if (/type=like\.dare-/.test(url)) return json(DARES.map((type) => ({ type })).filter((x) => x.type.startsWith(/type=like\.(dare-[\w]+-)\*/.exec(url)[1]) && url.includes("event_date=eq.2026-10-03")));
     const ty = decodeURIComponent((/type=eq\.([^&]+)/.exec(url) || [])[1] || "");
     return json(PRESENT.has(ty) ? [{ event_date: "x" }] : []);
+  }
+  if (url.startsWith(SB + "/rest/v1/blind_scores")) {
+    if (BLIND === "down") return json({}, 500);
+    const who = inFilter(url); return json(BLIND.filter((r) => url.includes("day=eq." + r.day) && who.includes(r.user_id)));
   }
   if (url.startsWith(SB + "/rest/v1/push_subs")) {
     const u = decodeURIComponent(url);
@@ -264,7 +270,7 @@ const clean = (r) => r.sent.every((s) => !/HACKED|evil/.test(JSON.stringify(s)))
 }
 
 // Anyone with the anon key: no social pushes, no service-only ones, no forged text.
-for (const t of ["trash-talk-123", "chal-c1", "pick-first-a11ce000-0000-4000-8000-000000000001", "nudge-b0b00000-a11ce000-1"]) {
+for (const t of ["trash-talk-123", "chal-c1", "pick-first-a11ce000-0000-4000-8000-000000000001", "nudge-b0b00000-a11ce000-1", "dare-b0b00000-a11ce000", "dare-back-a11ce000"]) {
   const r = await send({ event_date: "2026-10-03", type: t, ...FORGED, include_user_ids: ["b0b00000-0000-4000-8000-000000000002"] });
   check(`anon key cannot send ${t.replace(/-[\w-]+$/, "")} (401, nothing sent)`, r.status === 401 && r.sent.length === 0);
 }
@@ -348,6 +354,25 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("a nudge must be from its sender (Carol can't send Bob's)", spoof.status === 403);
   const fourth = await send({ event_date: "2026-10-03", type: "nudge-a11ce000-ca201000-4", include_user_ids: ["a11ce000-0000-4000-8000-000000000001"] }, { auth: jwt("carol") });
   check("...and at most the 3rd of the day", fourth.status === 403);
+  // Blind Card dares: the sender's own score, as the server holds it, to one friend who hasn't played.
+  const AL = "a11ce000-0000-4000-8000-000000000001", BO = "b0b00000-0000-4000-8000-000000000002", CA = "ca201000-0000-4000-8000-000000000003", D = "2026-10-03";
+  const dare = (from, to, over = {}) => send({ event_date: D, type: `dare-${to.slice(0, 8)}-${{ alice: AL, bob: BO, carol: CA }[from].slice(0, 8)}`, ...FORGED, include_user_ids: [to], ...over }, { auth: jwt(from) });
+  let d = await dare("bob", AL);
+  check("dare: nothing goes out before you've played today's", d.status === 409 && d.sent.length === 0);
+  BLIND = [{ user_id: BO, day: D, hits: 4 }, { user_id: CA, day: "2026-10-02", hits: 5 }];
+  d = await dare("bob", AL);
+  check("dare: one friend, the server's words and the score it holds, and the tap opens the game", d.status === 200 && d.to.join() === AL && clean(d) && d.sent[0].title === "🙈 bob dares you" && d.sent[0].body === "bob got 4 of 5 on today's Blind Card. Can you beat it?" && d.sent[0].kind === "blind");
+  d = await dare("carol", AL); check("dare: yesterday's score is no dare today", d.status === 409 && d.sent.length === 0);
+  const nope = [await dare("bob", AL, { type: "dare-a11ce000-ca201000" }), await dare("bob", AL, { include_user_ids: [AL, CA] }), await dare("bob", AL, { include_user_ids: [CA] }), await dare("bob", AL, { event_date: "2026-09-26" }), await dare("bob", BO), await dare("bob", AL, { type: "dare-a11ce000-b0b00000-2" })];
+  check("dare: only as yourself, to the one person it names, for today", nope.every((x) => x.status === 403 && x.sent.length === 0));
+  BLIND.push({ user_id: AL, day: D, hits: 5 });
+  d = await dare("bob", AL); check("dare: someone who has just played isn't asked to", d.status === 200 && d.sent.length === 0);
+  const back = () => send({ event_date: D, type: "dare-back-a11ce000", ...FORGED, include_user_ids: [CA] }, { auth: jwt("alice") });
+  d = await back(); check("dare: with nobody's dare to answer, finishing tells nobody, whoever the app names", d.status === 200 && d.sent.length === 0);
+  DARES = ["dare-a11ce000-b0b00000", "dare-ca201000-b0b00000", "dare-a11ce000-2ed00000"];
+  d = await back(); check("dare: whoever dared you hears how you did, from your rooms only", d.status === 200 && d.to.join() === BO && d.sent[0].body === "Alice got 5 of 5. You got 4.".replace("Alice", d.sent[0].body.split(" got")[0]) && clean(d));
+  BLIND = "down"; d = await dare("bob", CA); check("dare: scores that can't be read send nothing", d.status === 503 && d.sent.length === 0);
+  BLIND = []; DARES = [];
   const otherDay = await send({ event_date: "2026-10-02", type: "nudge-a11ce000-ca201000-1", include_user_ids: ["a11ce000-0000-4000-8000-000000000001"] }, { auth: jwt("carol") });
   check("...dated today only (another date would mint a fresh dedup key)", otherDay.status === 403 && otherDay.sent.length === 0);
   const shortPrefix = await send({ event_date: "2026-10-03", type: "nudge-a11ce-ca201000-1", include_user_ids: ["a11ce000-0000-4000-8000-000000000001"] }, { auth: jwt("carol") });
@@ -483,7 +508,7 @@ for (const t of ["brief", "swap-old-bout"]) {
 {
   const A = "a11ce000-0000-4000-8000-000000000001", B = "b0b00000-0000-4000-8000-000000000002", C = "ca201000-0000-4000-8000-000000000003";
   const kinds = { main: "start", prelim: "start", "result:x:y": "result", brief: "brief", "swap-a-b": "swap", "pick-first-x": "pick",
-    "pick-done-x": "pick", "trash-talk-9": "roast", "chal-c1": "challenge", "chal-resp-c1": "challenge", "nudge-a-b-1": "nudge", blind: "blind", register: null };
+    "pick-done-x": "pick", "trash-talk-9": "roast", "chal-c1": "challenge", "chal-resp-c1": "challenge", "nudge-a-b-1": "nudge", "dare-a-b": "challenge", "dare-back-a": "challenge", blind: "blind", register: null };
   check("every push type maps to its switch (and the app lists the same switches)",
     Object.entries(kinds).every(([t, k]) => mod.notifKind(t) === k) &&
     (() => { const html = readFileSync(join(ROOT, "index.html"), "utf8"); const m = /var NOTIF_KINDS=\[([\s\S]*?)\n\];/.exec(html);

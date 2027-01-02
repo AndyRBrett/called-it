@@ -65,9 +65,16 @@ try {
     const seen = new Set(), ask = [...Array(4).keys()].map((i) => dqQuestion(ev, day + i)); ask.forEach((q) => seen.add(q.f1 + q.q)); r.fresh = seen.size === 4; r.same = JSON.stringify(dqQuestion(ev, day)) === JSON.stringify(ask[0]);
     r.true = ask.every((q) => { const f = ev.fights.find((x) => x.f1.n === q.f1); return q.vals.every(Boolean) && [f.f1.n, f.f2.n].includes(q.ans); });
     const q = ask[0], wrong = q.ans === q.f1 ? q.f2 : q.f1; [...box.querySelectorAll(".dq-b")].find((b) => b.textContent === wrong).click();
-    const bs = [...box.querySelectorAll(".dq-b")]; r.told = bs.every((b, i) => b.disabled && b.textContent.includes(q.vals[i])) && box.querySelector(".right").textContent.includes(q.ans) && box.querySelector(".wrong").textContent.includes(wrong);
+    const bs = [...box.querySelectorAll(".dq-b:not(.dq-pick)")]; r.told = bs.every((b, i) => b.disabled && b.textContent.includes(q.vals[i])) && box.querySelector(".right").textContent.includes(q.ans) && box.querySelector(".wrong").textContent.includes(wrong);
     r.one = /1 day in a row/.test(box.textContent); dqAnswer(q, q.ans); r.once = JSON.parse(localStorage.getItem("ufc_daily")).said === wrong;
-    box.querySelector(".dq-go").click(); r.went = document.getElementById("fnMode").classList.contains("open") && fnFights[fnIdx].f1.n === q.f1; closeFN();
+    const un = userName, one = () => [...box.querySelectorAll(".dq-pick")], links = () => [...box.querySelectorAll(".dq-go")]; userName = "🥊 T"; window.syncPick = () => {}; const open0 = ev.fights.filter((f) => !_myPickKey(ev, f)).length;
+    r.asks = one().length === 2 && one()[0].getAttribute("aria-label") === "Pick " + q.f1; one()[1].click(); const mine = ev.fights.find((f) => f.f1.n === q.f1);
+    r.called = preds[pk(ev, mine)] === q.f2 && one().length === 0 && new RegExp("You've got " + shortNm(q.f2)).test(box.textContent) && box.textContent.includes(ev.fights.length - open0 + 1 + " of " + ev.fights.length + " called");
+    links()[0].click(); r.went = document.getElementById("fnMode").classList.contains("open") && fnFights[fnIdx].f1.n === q.f1; closeFN();
+    const nextF = [...ev.fights].reverse().find((f) => !_myPickKey(ev, f)); links().at(-1).click(); r.next = one()[0].getAttribute("aria-label") === "Pick " + nextF.f1.n;
+    for (let i = 0; i < 20 && (one()[0] || links().at(-1)) && !/whole card/.test(box.textContent); i++) { if (one()[0]) one()[0].click(); else links().at(-1).click(); }
+    r.full = ev.fights.every((f) => _myPickKey(ev, f)) && /The whole card is called/.test(box.textContent) && one().length === 0;
+    Object.keys(preds).forEach((k) => delete preds[k]); userName = un;
     set({ last: day - 1, streak: 4, said: "x", q }); r.kept = /4 days in a row/.test(box.textContent) && !box.querySelector(".dq-b").disabled; box.querySelector(".dq-b").click(); r.five = /5 days in a row/.test(box.textContent);
     set({ last: day - 2, streak: 4, said: "x", q }); r.lost = !/in a row/.test(box.textContent);
     const was = fightLocked; fightLocked = () => true; dqSync(); r.live = box.hidden; fightLocked = was;
@@ -97,6 +104,7 @@ try {
   check("the mystery fighter opens from the same box, and it says where you got to", dq.mf && dq.back, JSON.stringify(dq));
   check("...it's the same for everyone, true to the numbers, and doesn't repeat day to day", dq.same && dq.fresh && dq.true, JSON.stringify(dq));
   check("...one answer a day, then both numbers and a way to pick that fight", dq.told && dq.once && dq.went, JSON.stringify(dq));
+  check("...and it asks who wins right there: one tap is the real pick, the next fight waits until asked", dq.asks && dq.called && dq.next && dq.full, JSON.stringify(dq));
   check("...the streak counts days in a row, and a missed day ends it", dq.one && dq.kept && dq.five && dq.lost, JSON.stringify(dq));
   check("...and it's gone once the card is under way", dq.live);
   await page.evaluate(() => { document.querySelectorAll("#app .ev-band")[0].click(); curSearch = "finch"; render(); });
