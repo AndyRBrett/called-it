@@ -13730,7 +13730,7 @@ function _ttView(v){
   t.classList.toggle("tt-quote",v==="roast"||v==="sent"||v==="read");t.classList.toggle("tt-busy",v==="busy");
   if(v==="compose"||v==="voices"||v==="busy"||v==="inbox")document.getElementById("trashPersona").textContent=v==="inbox"?"📥 Roasts you got this week":v==="voices"?"🎤 Whose voice?":"🔥 Trash talk";
   if(v==="compose"){_trashText="";_ttPaint();}
-  if(v==="compose"||v==="sent"||v==="read")_ttInboxBtn(v==="read"?1:0);
+  if(v==="compose"||v==="sent"||v==="read")_ttInboxBtn(v==="read"?1:0);else _ttBtnN++;
   // A small phone can't show it all: the roast and its buttons win over who it's for.
   var sh=document.getElementById("trashSheet");if(v)requestAnimationFrame(function(){sh.scrollTop=v==="roast"?sh.scrollHeight:0;});
 }
@@ -13774,8 +13774,10 @@ function _ttLoadGot(){
     .then(function(rows){_ttGotAt=Date.now();_ttGotFor=me;return _ttGot=(Array.isArray(rows)?rows:[]).filter(function(x){return x&&typeof x.body==="string"&&x.body;});});
 }
 function _ttGotRows(){return (_ttGotFor===USER_ID&&_ttGot||[]).filter(function(x){return !isBlockedName(_roastSender(x.title));});}
+// Nothing to open, no link; and a slow read can't put it back on a view without one.
+var _ttBtnN=0;
 function _ttInboxBtn(over){
-  var b=document.getElementById("trashInboxBtn"),paint=function(){var n=_ttGotRows().length;b.hidden=n<=over;b.textContent="📥 "+n+(n===1?" roast":" roasts")+" you got this week ›";};
+  var b=document.getElementById("trashInboxBtn"),at=++_ttBtnN,paint=function(){if(at!==_ttBtnN)return;var n=_ttGotRows().length;b.style.display=n>over?"block":"none";b.textContent="📥 "+n+(n===1?" roast":" roasts")+" you got this week ›";};
   paint();_ttLoadGot().then(paint).catch(function(e){console.warn("[roasts]",e);});
 }
 function openRoastInbox(){

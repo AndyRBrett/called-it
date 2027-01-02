@@ -168,6 +168,16 @@ async function main() {
       hold = 120; generateTrashTalk(); await wait(10); showIncomingTrashTalk("You pick like a raccoon. — Joe Rogan", "T"); await wait(200);
       out.read = document.getElementById("trashText").textContent === "You pick like a raccoon. — Joe Rogan" && !vis("trashSendSection") && !vis("trashTargets") && !vis("trashHintSection") && vis("trashSafety") && vis("trashBack");
       showIncomingTrashTalk("Anon. — X", ""); out.noName = !vis("trashBack");
+      // The week's roasts: no link until there is one to open, and a slow read never adds it to a view without it.
+      const row = (t, w) => ({ title: "🎤 X (via " + w + ")", body: t, created_at: new Date().toISOString() });
+      const load = (rows, ms) => { window._ttLoadGot = () => new Promise((z) => setTimeout(z, ms)).then(() => { _ttGotFor = USER_ID; _ttGot = rows; }); };
+      _ttGot = null; load([], 30); _ttView("compose"); const early = vis("trashInboxBtn"); await wait(60); out.none = !early && !vis("trashInboxBtn");
+      load([row("One — X", "T"), row("Two — X", "Dereko")], 30); _ttView("compose"); const early2 = vis("trashInboxBtn"); await wait(60);
+      out.some = !early2 && vis("trashInboxBtn") && /2 roasts/.test(document.getElementById("trashInboxBtn").textContent);
+      _ttGot = null; _ttView("compose"); _ttView("voices"); await wait(60); out.stay = !vis("trashInboxBtn");
+      openRoastInbox(); const rows = [...document.querySelectorAll(".tt-got")]; out.list = rows.length + rows[0].textContent; rows[1].click();
+      out.opened = document.getElementById("trashText").textContent;
+      _ttGotFor = "someone-else"; out.mine = _ttGotRows().length; _ttGot = null;
       closeTrashSheet(); window._aiFetch = keep.ai; window._ttLoadGot = keep.got;
       return out;
     })()`);
@@ -180,6 +190,11 @@ async function main() {
     assert("re-aimed while it was being written, the answer is dropped", r.dropped && r.free);
     assert("a roast that arrives mid-write shows alone, with a way to fire back", r.read);
     assert("a roast with no sender's name has nobody to fire back at", r.noName);
+    assert("no roasts this week, no link to them, even while they load", r.none);
+    assert("roasts this week get a link with the count", r.some);
+    assert("a slow read never adds the link to a view without it", r.stay);
+    assert("the list shows each one and who sent it, and a tap opens it", /^2T · now ?One/.test(r.list) && r.opened === "Two — X", r.list);
+    assert("another account's roasts are never listed", r.mine === 0);
     await page.evaluate(`(${SETUP})(); (${pick})("JPeso");`);
 
     // Selecting everyone as the TARGET collapses the distinction — the row
