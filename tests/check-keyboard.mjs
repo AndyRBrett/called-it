@@ -65,7 +65,7 @@ const BOXES = [
   ["profile name", "#nmInput", () => openEditName(), () => closeNameModal()],
   ["room code", "#roomJoinCode", () => openRoomSheet(), () => closeRoomSheet()],
   ["room name", "#roomNewName", () => openRoomSheet(), () => closeRoomSheet()],
-  ["Trash Talk search", "#trashPersonaSearch", () => { document.getElementById("lbPanel").classList.add("open"); document.getElementById("trashSheet").classList.add("open"); }, () => { document.getElementById("trashSheet").classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); }],
+  ["Trash Talk search", "#trashPersonaSearch", () => { document.getElementById("lbPanel").classList.add("open"); document.getElementById("trashSheet").classList.add("open"); _ttView("voices"); }, () => { document.getElementById("trashSheet").classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); }],
   ["challenge stakes", "#chalStakeInput", () => { document.getElementById("lbPanel").classList.add("open"); document.getElementById("chalSheet").classList.add("open"); document.getElementById("chalComposeView").style.display = "block"; }, () => { document.getElementById("chalSheet").classList.remove("open"); document.getElementById("lbPanel").classList.remove("open"); }],
   ["wheel challenge", "#wheelAddLabel", () => { document.getElementById("lbPanel").classList.add("open"); openWheelSheet(); showWheelView("manage"); }, () => { closeWheelSheet(); document.getElementById("lbPanel").classList.remove("open"); }],
 ];
