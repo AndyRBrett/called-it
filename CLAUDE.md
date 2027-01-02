@@ -966,7 +966,7 @@ enough to push any title and body to every subscriber. Now each caller is one of
   in its own header so `Authorization` keeps the anon key the gateway expects.
   `brief` and `swap-*` are service-only: their copy can't be rebuilt.
 - **user**: a session JWT checked against GoTrue. Social pushes (`pick-*`,
-  `nudge-*`, `chal-*`, `chal-resp-*`, `trash-talk-*`) are sent **as the verified
+  `nudge-*`, `chal-*`, `chal-resp-*`, `dare-*`, `trash-talk-*`) are sent **as the verified
   sender only**, with server-written text: a challenge is read from its row
   (only its challenger announces it, only its target accepts it), a nudge must
   name its sender and one target (≤3 a day), and a roast's text is the
@@ -1703,6 +1703,8 @@ method. `check:pickflow` holds it.
 `// daily-q:start … :end`: one trivia question a day (`tqQuestions`, without the
 betting one) about the next card, on the home screen until its first bell, the
 same on every phone. Kept in `ufc_daily`; no points, no server. `check:home`.
+Answered, it asks who wins (`dqNext`): that fight, or the next you haven't called
+from the first prelim up. Those two buttons are the real pick, through `pickSide`.
 Two of the day's games played puts Share under them (`dqDay`, `dqShare`): one
 message with how you did and never an answer, and Blind Card's own challenge link
 once that's played. `check:roomhome`.
@@ -1906,6 +1908,14 @@ five, so a phone that would deal others just plays its own. Never put a name in 
 The daily reminder (`blindDue` in send-reminders, push type `blind`, 6 to 8 PM ET)
 is off until a player turns it on, in ⋯ More → Notifications or from the result,
 and skips anyone with a `blind_scores` row for the day, so it needs an account.
+
+**Dares** (`blDare`, push types `dare-<to>-<from>` and `dare-back-<me>`, 8-letter
+id starts): with today's done and its score on the server, each roommate who
+hasn't played has a Dare button on the result. send-push writes the words from
+`blind_scores`, never from the app, once a day a pair, and refuses a sender with
+no score that day. Finishing sends `dare-back`, and the server finds who dared
+you in `notif_log`. The dare carries the card itself (`go:blind:<day>-<right>-<check>`),
+so one tapped after midnight opens those five and still answers. Both are under the Challenges switch and open the game.
 
 **The Picks tab picks in place** (`_psOpenRow`): UFC only. An open fight is two
 name buttons, with how it ends, the round and the lock under your pick, through
