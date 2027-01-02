@@ -73,7 +73,7 @@ function globalRateLimited(): boolean {
 
 // Only notification types the app actually sends. Anything else is rejected so
 // the public anon key can't be used to mint arbitrary notification streams.
-const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|today-[\w-]+|blind|report-\d+)$/;
+const TYPE_RE = /^(main|prelim|brief|register|result:.+|pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|dare-(back-)?[\w-]+|nudge-[\w-]+|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0-9-]+|today-[\w-]+|blind|report-\d+)$/;
 // MAX_BODY must comfortably exceed the longest message any client can send.
 // The AI trash-talk roast is now capped at 120 tokens (~500 chars of English),
 // but 1600 is kept: it also covers roasts generated before the cap that a
@@ -172,7 +172,7 @@ const SERVICE_ONLY = /^(brief|swap-[\w-]+|night-[\w-]+|follow-[\w-]+|sport-[a-z0
 // non-service caller's text and audience are ignored and rebuilt from data.
 const REBUILT = /^(main|prelim|result:.+)$/;
 // Social pushes: a signed-in sender, sending as themselves.
-const SOCIAL = /^(pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|nudge-[\w-]+)$/;
+const SOCIAL = /^(pick-(first|done)-.+|trash-talk-\d+|chal(-resp)?-[\w-]+|dare-(back-)?[\w-]+|nudge-[\w-]+)$/;
 
 
 // Per-sender cap for social pushes, on top of the per-IP one: a verified
@@ -456,6 +456,40 @@ async function buildMsg(
       include_user_ids: [c.challenger_id], url: "./?inbox=1", kind: "challenge" } };
   }
 
+  // Blind Card dares: from you, with the score the server holds for you that
+  // day, to one person who hasn't played it yet. Once a day each (the dedup key
+  // pins the day and both id prefixes). "dare-back" goes to whoever dared you,
+  // read from notif_log, when you've played: the app can't name them.
+  const dm = /^dare-(?:back-([\w]{8})|([\w]{8})-([\w]{8}))$/.exec(t);
+  if (/^dare-/.test(t)) {
+    const days = [-1, 0, 1].map((n) => new Date(now + n * 86400_000).toISOString().slice(0, 10)), mine = me.slice(0, 8);
+    if (!dm || !days.includes(date) || (dm[1] ?? dm[3]) !== mine) return { ok: false, status: 403, error: "Bad dare" };
+    const to = Array.isArray(body.include_user_ids) ? body.include_user_ids : [];
+    if (!dm[1] && (to.length !== 1 || !UID_RE.test(to[0]) || to[0] === me || to[0].slice(0, 8) !== dm[2])) return { ok: false, status: 403, error: "Bad dare" };
+    if (!dm[1] && !circle.has(to[0])) return NOT_MATES;
+    try {
+      let whom = to;
+      if (dm[1]) {
+        const from = new Set(((await get(`notif_log?event_date=eq.${date}&type=like.dare-${mine}-*&select=type&limit=60`)) as { type: string }[]).map((r) => r.type.split("-")[2]));
+        whom = [...circle].filter((u) => from.has(u.slice(0, 8)));
+        if (!whom.length) return { ok: false, status: 200, error: "Nobody to tell" };
+      }
+      const rows = await get(`blind_scores?day=eq.${date}&user_id=in.(${[me, ...whom].map(encodeURIComponent).join(",")})&select=user_id,hits`) as { user_id: string; hits: number }[];
+      const hits = (u: string) => rows.find((r) => r.user_id === u)?.hits;
+      if (hits(me) === undefined) return { ok: false, status: 409, error: "Play today's Blind Card first" };
+      if (!dm[1]) {
+        if (hits(whom[0]) !== undefined) return { ok: false, status: 200, error: "They've already played" };
+        // The card itself goes along (the app's own challenge link), so a tap
+        // after midnight or in another time zone opens the five they played.
+        const card = /^\.\/\?blind=((\d{5})-([0-5])-[0-9a-z]{1,2})$/.exec(String(body.url ?? ""));
+        const same = !!card && Number(card[2]) === Date.parse(date) / 86400_000 && Number(card[3]) === hits(me);
+        return { ok: true, msg: { title: `🙈 ${nick} dares you`, body: `${nick} got ${hits(me)} of 5 on a Blind Card. Can you beat it?`, include_user_ids: whom, url: "./", kind: same ? `go:blind:${card![1]}` : "blind" } };
+      }
+      const theirs = whom.length === 1 ? hits(whom[0]) : undefined;
+      return { ok: true, msg: { title: `🙈 ${nick} played your Blind Card`, body: `${nick} got ${hits(me)} of 5.${theirs === undefined ? "" : ` You got ${theirs}.`}`, include_user_ids: whom, url: "./?blind", kind: "blind" } };
+    } catch { return { ok: false, status: 503, error: "Could not read today's scores" }; }
+  }
+
   // Trash talk: the roast is the message, so its text is the sender's to
   // choose (capped); the title is ours, naming the real sender.
   const text = clean(body.body, MAX_BODY);
@@ -580,6 +614,7 @@ export function notifKind(type: string): string | null {
   if (/^pick-(first|done)-/.test(type)) return "pick";
   if (/^trash-talk-/.test(type)) return "roast";
   if (/^chal(-resp)?-/.test(type)) return "challenge";
+  if (/^dare-/.test(type)) return "challenge";
   if (/^nudge-/.test(type)) return "nudge";
   if (/^follow-/.test(type)) return "follow";
   if (type === "blind") return "blind";

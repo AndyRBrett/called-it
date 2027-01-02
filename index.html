@@ -725,7 +725,8 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .dq-end{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -8px}
 .dq-done{flex:1;margin:12px 0;font-size:13px;color:var(--muted2)}
 .dq-share{min-height:44px;padding:0 0 0 10px;background:none;border:0;color:var(--text);font:600 14px var(--font-body);cursor:pointer}
-.dq-go{display:block;min-height:44px;margin:6px 0 -10px;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
+.dq-who{margin:14px 0 8px;font-size:15px;font-weight:600}.dq-who span{font-size:13px;font-weight:400;color:var(--muted)}.dq-gos{display:flex;gap:20px;margin-top:-8px}
+.dq-go{display:block;min-height:44px;margin:0;padding:0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}
 .bot-strip{margin:0 var(--gut) var(--sec)}
 .bot-strip[hidden]{display:none}
 .bb-go{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;min-height:44px;padding:12px 14px;text-align:left;background:var(--card);border:1px solid var(--border2);border-radius:14px;color:var(--text);font:400 13px/1.4 var(--font-body);cursor:pointer}
@@ -874,7 +875,7 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .bl-days b{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:1px solid var(--border2);border-radius:10px;font:700 18px/1 var(--font-display);color:var(--muted)}
 .bl-days .did b{background:var(--card2);color:var(--text)}.bl-days .top b{background:var(--green-dim);border-color:var(--green-border);color:var(--green)}
 .bl-days .on b{outline:2px solid var(--text);outline-offset:-2px}.bl-days .on small{color:var(--text);font-weight:600}.bl-days .next b{border-style:dashed}
-.bl-board{margin:0}
+.bl-board{margin:0}.bl-dare{min-height:44px;min-width:64px;margin:-2px 0;background:none;border:0;color:var(--red);font:600 14px var(--font-body);cursor:pointer}.bl-dare:disabled{opacity:.5}.bl-last{grid-column:2/4;justify-self:end;text-align:right;padding-right:0}
 .bl-big .bb{margin:0 auto 10px;width:120px;height:104px}
 .bl-list{list-style:none;margin:0;padding:0}.bl-list li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.35}
 .bl-list li>b{flex:0 0 16px;color:var(--loss)}.bl-list li.hit>b{color:var(--green)}.bl-list small{display:block;font-size:12px;color:var(--muted)}
@@ -8803,7 +8804,7 @@ var NOTIF_KINDS=[
   {k:"result",g:"During and after",i:"🏁",t:"Fight results",d:"Your picks, and your score next day"},
   {k:"nudge",g:"From friends",i:"👉",t:"Nudges",d:"Reminders to make your picks"},
   {k:"pick",g:"From friends",i:"✅",t:"Friends' picks",d:"When they start or finish"},
-  {k:"challenge",g:"From friends",i:"⚔️",t:"Challenges",d:"New ones, and answers to yours"},
+  {k:"challenge",g:"From friends",i:"⚔️",t:"Challenges",d:"New ones, dares, and answers"},
   {k:"roast",g:"From friends",i:"🔥",t:"Trash talk",d:"Roasts, also kept in the app"},
   {k:"blind",g:"Daily games",i:"🙈",t:"Blind Card",d:"Evenings, if you haven't played",opt:true}
 ];
@@ -12617,6 +12618,8 @@ var WHATS_NEW=[
     desc:"Tap an alert and the right screen opens: your picks when a card is about to start, your night played back the morning after, a fighter you follow on their page."}
   ,{id:"2027-01-01-a-fight-day",emoji:"🥊",title:"Fight day, no missed picks",
     desc:"Still owe picks on the day of a UFC card? An alert about six hours before the first bell says how many. Between cards, League shows who leads Blind Card this week."}
+  ,{id:"2027-01-02-a-dare",emoji:"🙈",title:"Dare a friend",
+    desc:"Finish today's Blind Card and dare the friends who haven't played to beat your score. And answering the question of the day now asks who wins: one pick a day, right on the home page."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -20834,8 +20837,8 @@ function tqRender(f){
 // daily-q:start
 // The question of the day, on the home screen until the card is under way: two
 // fighters from the next card and one fact about them, so a tap a day is
-// homework for your picks. Answering shows both numbers, then leads to picking
-// that fight. A streak counts the days in a row you answered, right or wrong.
+// homework for your picks. Answering shows both numbers, then asks who wins: one
+// real pick a day, right there, has the card called by fight day. A streak counts the days in a row you answered, right or wrong.
 // Everyone gets the same one (the date and the card pick it). It lives on this
 // phone, scores nothing and asks the server nothing.
 var DQ_KEY="ufc_daily",DQ_ORDER=["reach","wins","older","slpm","taller","td","stance"];
@@ -20866,6 +20869,28 @@ function dqQuestion(ev,day){
   return null;
 }
 function dqStreak(d,day){return d.last===day||d.last===day-1?d.streak||0:0;}
+// The fight under the answer: the one asked about, or the next you haven't called,
+// from the first prelim up. It stays put once called, until you ask for another.
+function dqNext(ev,q,d){
+  var open=ev.fights.filter(function(f){return !boutDecided(f)&&!f.tbd&&!/^tb[ad]$/i.test(f.f1.n)&&!/^tb[ad]$/i.test(f.f2.n);}),at=function(x){return x&&open.filter(function(f){return nmBout(f,x[0],x[1]);})[0];};
+  var left=open.filter(function(f){return !_myPickKey(ev,f);}),f=at(d.pf)||(q&&q.date===ev.date&&left.indexOf(at([q.f1,q.f2]))>=0?at([q.f1,q.f2]):null)||left[left.length-1]||null,k=f&&_myPickKey(ev,f);
+  return f?{f:f,mine:k?preds[k]:"",how:!!(k&&preds_method[k]),left:left.length,of:open.length}:null;
+}
+function _dqKeep(pf){var d=_dqLoad();d.pf=pf;try{localStorage.setItem(DQ_KEY,JSON.stringify(d));}catch(e){}}
+function _dqCall(box,ev,p){
+  var f=p.f,row,say=function(t,go){var b=_htEl("button","dq-go",t);b.type="button";b.onclick=go;row.appendChild(b);};
+  if(!p.mine){
+    box.appendChild(_htEl("div","dq-who","Who wins?"));
+    row=_htEl("div","dq-row");box.appendChild(row);
+    [f.f1,f.f2].forEach(function(x,i){var b=_htEl("button","dq-b dq-pick",shortNm(x.n));b.type="button";b.setAttribute("aria-label","Pick "+x.n);b.onclick=function(){_dqKeep([f.f1.n,f.f2.n]);pickSide(ev,f,i);};row.appendChild(b);});
+    return;
+  }
+  var s=_htEl("div","dq-who","✓ You've got "+shortNm(p.mine)+". ");s.appendChild(_htEl("span","",p.left?(p.of-p.left)+" of "+p.of+" called":"The whole card is called"));box.appendChild(s);
+  row=_htEl("div","dq-gos");
+  if(!p.how)say("Add the finish ›",function(){_fnJumpTo(ev,f,"method");});
+  if(p.left)say("Next fight ›",function(){_dqKeep(null);dqSync();});
+  if(row.firstChild)box.appendChild(row);
+}
 function dqAnswer(q,name,now){
   var d=_dqLoad(),day=_dqDay(now||Date.now());
   if(d.last===day)return;
@@ -20888,11 +20913,12 @@ function dqSync(){
   if(at&&box.previousElementSibling!==at)at.after(box);
   if(bl){blSend();blAsk();}
   var mfDid=mf&&mfDone(mf)?mfSay(mfScore(mf)):mf&&mf.tries.length?"Clue "+(mf.tries.length+1)+" of "+MF_CLUES:mf?"Name today's":"";
-  var f=said?ev.fights.filter(function(x){return q.date===ev.date&&nmBout(x,q.f1,q.f2);})[0]:null,todo=!!f&&!_myPickKey(ev,f);
-  var cup=_cupSaid(),blDid=bl?blSay(bl):"",sig=JSON.stringify([q,said,todo,mfDid,cup,blDid]);
+  var nx=said?dqNext(ev,q,d):null;
+  var cup=_cupSaid(),blDid=bl?blSay(bl):"",sig=JSON.stringify([q,said,nx&&[nx.f.f1.n,nx.f.f2.n,nx.mine,nx.how,nx.left,nx.of],mfDid,cup,blDid]);
   if(box._sig===sig&&!box.hidden)return;
   box._sig=sig;box.hidden=false;box.textContent="";
-  if(q)_dqDraw(box,q,said,d,day,ev,todo?f:null);
+  if(q)_dqDraw(box,q,said,d,day);
+  if(nx)_dqCall(box,ev,nx);
   // The day's games, side by side: a face, a name and where you are with it.
   var row=_htEl("div","dq-two"+(q?"":" solo"));box.appendChild(row);
   var tile=function(tag,em,name,sub,go){var e=_htEl(tag,"dq-mf"),i=_htEl("i","",em);i.setAttribute("aria-hidden","true");e.appendChild(i);e.appendChild(_htEl("b","",name));e.appendChild(_htEl("span","",sub));if(go){e.type="button";e.onclick=go;}row.appendChild(e);return e;};
@@ -20923,7 +20949,7 @@ function dqShare(){
   if(navigator.share){navigator.share({text:text}).catch(function(){});return;}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast("Copied. Paste it to your friends.");},function(){});
 }
-function _dqDraw(box,q,said,d,day,ev,todo){
+function _dqDraw(box,q,said,d,day){
   var st=dqStreak(d,day),hd=_htEl("div","dq-hd");
   hd.appendChild(_htEl("span","","Question of the day"));
   if(st>1||said)hd.appendChild(_htEl("span","","🔥 "+st+(st===1?" day":" days")+" in a row"));
@@ -20936,7 +20962,6 @@ function _dqDraw(box,q,said,d,day,ev,todo){
     row.appendChild(b);
   });
   box.appendChild(row);
-  if(todo){var go=_htEl("button","dq-go","Now pick this fight ›");go.type="button";go.onclick=function(){_fnJumpTo(ev,todo);};box.appendChild(go);}
 }
 // Left open overnight, it's a new question in the morning.
 document.addEventListener("visibilitychange",function(){if(!document.hidden)dqSync();});
@@ -21363,6 +21388,8 @@ function blSend(){
   _roomRpc("save_blind",{p_day:_mfDate(d.day),p_hits:blHits(d)}).then(function(){
     var x=_blLoad();if(x&&x.day===d.day){x.sent=true;_blKeep(x);}
     _blf.sending=false;_blf.at=0;blAsk();
+    // Whoever dared you hears how you did. The server knows who, if anyone.
+    if(_blfKey(d.day))_triggerPush(_mfDate(d.day),"dare-back-"+USER_ID.slice(0,8),"","",USER_ID);
   }).catch(_blfErr);
 }
 function _blfKey(day){
@@ -21447,20 +21474,26 @@ function blPick(side){
   var d=_bl.run;if(!d||blOver(d)||_bl.said)return;
   var q=d.q[d.said.length],hit=(side?q.b:q.a)===q.w;
   d.said.push(side?q.b:q.a);_bl.said=true;
-  if(!_bl.free){_blKeep(d);if(blOver(d)){blLog();blSend();}}
+  if(!_bl.free){_blKeep(d);if(blOver(d)){blLog();blSend();}}else if(_bl.dare&&blOver(d))_blAnswer(d);
   if(navigator.vibrate)try{navigator.vibrate(hit?[12,60,12]:12);}catch(e){}
   blRender();dqSync();
+}
+// A dare from the day before or after yours: that day's score goes up too, so the
+// one who sent it hears back. The server takes a day either side, once.
+function _blAnswer(d){
+  _bl.dare=false;if(!_sessEmail()||!_blfKey(d.day))return;
+  _roomRpc("save_blind",{p_day:_mfDate(d.day),p_hits:blHits(d)}).then(function(){_triggerPush(_mfDate(d.day),"dare-back-"+USER_ID.slice(0,8),"","",USER_ID);}).catch(function(){});
 }
 function blNext(){_bl.said=false;blRender();}
 function blAgain(){
   var pool=blPool(),t=blToday(),used={};((t&&t.q)||[]).concat(_bl.run?_bl.run.q:[]).forEach(function(q){used[q.d+q.a]=1;});
   var q=_blDeal(_blShuffled(pool.filter(function(x){return !used[x.d+x.a];}),"free"+Math.random()));if(!q)return;
-  _bl.free=true;_bl.said=false;_bl.vs=null;_bl.run={day:0,q:q,said:[]};blRender();
+  _bl.free=true;_bl.dare=false;_bl.said=false;_bl.vs=null;_bl.run={day:0,q:q,said:[]};blRender();
 }
 function blOpen(from){
   // A friend's card from another day is played on the side: today's is still there.
   var side=!!from&&!from.today,d=side?{day:from.day,q:from.q,said:[]}:blToday();if(!d){toast("No Blind Card today");return;}
-  _bl.run=d;_bl.free=side;_bl.said=false;_bl.vs=from?from.hits:null;
+  _bl.run=d;_bl.free=side;_bl.dare=side&&!!from.dare;_bl.said=false;_bl.vs=from?from.hits:null;
   var ov=document.getElementById("bl-overlay");
   if(!ov.classList.contains("open")){_bl.prev=document.activeElement;ov.classList.add("open");lockScroll();}
   blRender();try{document.getElementById("bl-heading").focus({preventScroll:true});}catch(e){}
@@ -21489,7 +21522,7 @@ function blRender(){
   // The same block before and after, so nothing below it moves on the tap.
   var say=el("div","bl-say"+(hit?" hit":"")),on=RESULTS_ARCHIVE[q.d];say.setAttribute("role","status");
   say.appendChild(_htEl("b","",!out?"Who won?":hit?"Called it!":"Not this one"));
-  say.appendChild(document.createTextNode(out?shortNm(q.w)+" won "+blHow(q.m):_bl.vs!==null&&!i?"Your friend got "+_bl.vs+" of "+BL_N+" on these. Tap your winner.":"Two real fighters, names hidden. Tap your winner."));
+  say.appendChild(document.createTextNode(out?shortNm(q.w)+" won "+blHow(q.m):_bl.vs!==null&&!i?"Your friend got "+_bl.vs+" of "+BL_N+" on these. Tap your winner.":!i&&!_bl.free&&_blBeat(d)?_blBeat(d)+" Tap your winner.":"Two real fighters, names hidden. Tap your winner."));
   if(out)say.appendChild(_htEl("small","",(on?_wrShort(on.name).replace(/^(UFC \d+):.*/,"$1")+" · ":"")+new Date(q.d+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"})));
   var two=el("div","bl-two"+(out?" out":""));
   [q.a,q.b].forEach(function(n,s){
@@ -21596,13 +21629,42 @@ function lbBlindSync(at){
   t.appendChild(_htEl("b",null,"🙈 Blind Card this week"));t.appendChild(_htEl("span",null,say));
   b.appendChild(t);b.appendChild(_htEl("span","sc-ch",over?"See ›":"Play ›"));b.onclick=function(){blOpen();};box.appendChild(b);
 }
+// Somebody in your rooms has played today's already: the score to beat.
+function _blBeat(d){var f=blFriends(d.day).filter(function(p){return !p.me&&p.today!==null;})[0];return f?f.name+" got "+f.today+" of "+BL_N+" today.":"";}
+// Dares: a friend who hasn't played today gets one alert a day with your score
+// on it, which opens the same five. send-push builds the words from the score
+// the server holds and only reaches people in your rooms (type "dare-...").
+var BL_DARED="ufc_dared",BL_ROWS=8;
+function _blDared(day){var d=null;try{d=JSON.parse(localStorage.getItem(BL_DARED)||"null");}catch(e){}return d&&d.day===day&&d.me===USER_ID&&Array.isArray(d.to)?d.to:[];}
+function blCanDare(d){var x=_blLoad();return !_bl.free&&!!x&&x.day===d.day&&!!x.sent&&!!_sessEmail();}
+function blRoomies(day){
+  var seen={},names=mmNames(_wrRows()||[]),out=blFriends(day);out.forEach(function(p){seen[p.id]=1;});
+  _rooms.forEach(function(r){r.members.forEach(function(m){
+    var n=splitNick(names[m]||"").name;if(seen[m]||m===USER_ID||!n||isBlocked(m)||isBlockedName(names[m]))return;
+    seen[m]=1;out.push({id:m,me:false,name:n,today:null,hit:0,of:0});
+  });});
+  return out.slice(0,BL_ROWS);
+}
+function blDare(p,b){
+  var d=_blLoad();if(!d||!d.sent)return;
+  b.disabled=true;
+  _triggerPush(_mfDate(d.day),"dare-"+p.id.slice(0,8)+"-"+USER_ID.slice(0,8),"","",USER_ID,{includeIds:[p.id],url:"./"+blLink(d).slice(blLink(d).indexOf("?"))}).then(function(r){
+    if(!r||r.error){b.disabled=false;toast(r&&/unlock after/.test(r.error)?"🔒 Dares unlock once you've picked 2 cards":r&&/in your rooms/.test(r.error)?"You can only dare people in your rooms":"That dare didn't send. Try again later");return;}
+    if(/already played/.test(r.reason||"")){toast(p.name+" has just played");_blf.at=0;blAsk();return;}
+    try{localStorage.setItem(BL_DARED,JSON.stringify({day:d.day,me:USER_ID,to:_blDared(d.day).concat(p.id)}));}catch(e){}
+    toast(r.sent===0&&!r.skipped?p.name+" has no alerts on. Send the link instead.":"Dared "+p.name+" to beat your "+blHits(d));
+    _blBoard(document.getElementById("bl-friends"),d);
+  });
+}
 function _blBoard(ul,d){
   if(!ul)return;
-  var list=blFriends(d.day);ul.textContent="";ul.hidden=!list.some(function(p){return !p.me;});if(ul.hidden)return;
+  var can=blCanDare(d),did=can?_blDared(d.day):[],list=can?blRoomies(d.day):blFriends(d.day);ul.textContent="";ul.hidden=!list.some(function(p){return !p.me;});if(ul.hidden)return;
   list.forEach(function(p){
     var li=_htEl("li",p.me?"me":"");li.appendChild(_htEl("span","mf-who",p.name));
-    li.appendChild(_htEl("span","mf-td",p.today===null?"Not yet":p.today+" of "+BL_N));
-    li.appendChild(_htEl("span","mf-wk",p.hit+" of "+p.of+" this week"));ul.appendChild(li);
+    if(can&&!p.me&&p.today===null&&did.indexOf(p.id)<0){
+      var b=_htEl("button","bl-dare","Dare ›");b.type="button";b.setAttribute("aria-label","Dare "+p.name+" to beat you");b.onclick=function(){blDare(p,b);};li.appendChild(b);
+    }else li.appendChild(_htEl("span","mf-td",p.today===null?did.indexOf(p.id)<0?"Not yet":"Dared ✓":p.today+" of "+BL_N));
+    if(p.of)li.appendChild(_htEl("span","mf-wk",p.hit+" of "+p.of+" this week"));else li.lastChild.classList.add("bl-last");ul.appendChild(li);
   });
 }
 // blind:end
@@ -28203,6 +28265,7 @@ function _tapGo(kind,msg){
   if(SPORT!=="ufc"&&to!=="league")setSport("ufc");
   var ev=EVENTS.filter(function(e){return e.date===arg;})[0],over=ev&&(evConcluded(ev)||_eventFinished(ev.date));
   if(to==="fighter"){goTab("cards");if(stOf({n:arg}))openFighter({n:arg});return;}
+  if(to==="blind"){var dr=blFromLink(arg);if(dr)dr.dare=true;blOpen(dr);return;}
   if(to==="picks"||to==="swap"){goTab("picks");if(to==="swap"&&msg)toast(msg.slice(0,160));return;}
   if(to==="league"){goTab("league");return;}
   if((to==="night"||to==="result"&&over)&&ev){
