@@ -1914,7 +1914,8 @@ id starts): with today's done and its score on the server, each roommate who
 hasn't played has a Dare button on the result. send-push writes the words from
 `blind_scores`, never from the app, once a day a pair, and refuses a sender with
 no score that day. Finishing sends `dare-back`, and the server finds who dared
-you in `notif_log`. Both are under the Challenges switch and open the game.
+you in `notif_log`. The dare carries the card itself (`go:blind:<day>-<right>-<check>`),
+so one tapped after midnight opens those five and still answers. Both are under the Challenges switch and open the game.
 
 **The Picks tab picks in place** (`_psOpenRow`): UFC only. An open fight is two
 name buttons, with how it ends, the round and the lock under your pick, through

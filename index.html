@@ -21474,20 +21474,26 @@ function blPick(side){
   var d=_bl.run;if(!d||blOver(d)||_bl.said)return;
   var q=d.q[d.said.length],hit=(side?q.b:q.a)===q.w;
   d.said.push(side?q.b:q.a);_bl.said=true;
-  if(!_bl.free){_blKeep(d);if(blOver(d)){blLog();blSend();}}
+  if(!_bl.free){_blKeep(d);if(blOver(d)){blLog();blSend();}}else if(_bl.dare&&blOver(d))_blAnswer(d);
   if(navigator.vibrate)try{navigator.vibrate(hit?[12,60,12]:12);}catch(e){}
   blRender();dqSync();
+}
+// A dare from the day before or after yours: that day's score goes up too, so the
+// one who sent it hears back. The server takes a day either side, once.
+function _blAnswer(d){
+  _bl.dare=false;if(!_sessEmail()||!_blfKey(d.day))return;
+  _roomRpc("save_blind",{p_day:_mfDate(d.day),p_hits:blHits(d)}).then(function(){_triggerPush(_mfDate(d.day),"dare-back-"+USER_ID.slice(0,8),"","",USER_ID);}).catch(function(){});
 }
 function blNext(){_bl.said=false;blRender();}
 function blAgain(){
   var pool=blPool(),t=blToday(),used={};((t&&t.q)||[]).concat(_bl.run?_bl.run.q:[]).forEach(function(q){used[q.d+q.a]=1;});
   var q=_blDeal(_blShuffled(pool.filter(function(x){return !used[x.d+x.a];}),"free"+Math.random()));if(!q)return;
-  _bl.free=true;_bl.said=false;_bl.vs=null;_bl.run={day:0,q:q,said:[]};blRender();
+  _bl.free=true;_bl.dare=false;_bl.said=false;_bl.vs=null;_bl.run={day:0,q:q,said:[]};blRender();
 }
 function blOpen(from){
   // A friend's card from another day is played on the side: today's is still there.
   var side=!!from&&!from.today,d=side?{day:from.day,q:from.q,said:[]}:blToday();if(!d){toast("No Blind Card today");return;}
-  _bl.run=d;_bl.free=side;_bl.said=false;_bl.vs=from?from.hits:null;
+  _bl.run=d;_bl.free=side;_bl.dare=side&&!!from.dare;_bl.said=false;_bl.vs=from?from.hits:null;
   var ov=document.getElementById("bl-overlay");
   if(!ov.classList.contains("open")){_bl.prev=document.activeElement;ov.classList.add("open");lockScroll();}
   blRender();try{document.getElementById("bl-heading").focus({preventScroll:true});}catch(e){}
@@ -21642,7 +21648,7 @@ function blRoomies(day){
 function blDare(p,b){
   var d=_blLoad();if(!d||!d.sent)return;
   b.disabled=true;
-  _triggerPush(_mfDate(d.day),"dare-"+p.id.slice(0,8)+"-"+USER_ID.slice(0,8),"","",USER_ID,{includeIds:[p.id]}).then(function(r){
+  _triggerPush(_mfDate(d.day),"dare-"+p.id.slice(0,8)+"-"+USER_ID.slice(0,8),"","",USER_ID,{includeIds:[p.id],url:"./"+blLink(d).slice(blLink(d).indexOf("?"))}).then(function(r){
     if(!r||r.error){b.disabled=false;toast(r&&/unlock after/.test(r.error)?"🔒 Dares unlock once you've picked 2 cards":r&&/in your rooms/.test(r.error)?"You can only dare people in your rooms":"That dare didn't send. Try again later");return;}
     if(/already played/.test(r.reason||"")){toast(p.name+" has just played");_blf.at=0;blAsk();return;}
     try{localStorage.setItem(BL_DARED,JSON.stringify({day:d.day,me:USER_ID,to:_blDared(d.day).concat(p.id)}));}catch(e){}
@@ -28259,6 +28265,7 @@ function _tapGo(kind,msg){
   if(SPORT!=="ufc"&&to!=="league")setSport("ufc");
   var ev=EVENTS.filter(function(e){return e.date===arg;})[0],over=ev&&(evConcluded(ev)||_eventFinished(ev.date));
   if(to==="fighter"){goTab("cards");if(stOf({n:arg}))openFighter({n:arg});return;}
+  if(to==="blind"){var dr=blFromLink(arg);if(dr)dr.dare=true;blOpen(dr);return;}
   if(to==="picks"||to==="swap"){goTab("picks");if(to==="swap"&&msg)toast(msg.slice(0,160));return;}
   if(to==="league"){goTab("league");return;}
   if((to==="night"||to==="result"&&over)&&ev){

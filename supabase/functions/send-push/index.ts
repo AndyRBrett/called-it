@@ -479,7 +479,11 @@ async function buildMsg(
       if (hits(me) === undefined) return { ok: false, status: 409, error: "Play today's Blind Card first" };
       if (!dm[1]) {
         if (hits(whom[0]) !== undefined) return { ok: false, status: 200, error: "They've already played" };
-        return { ok: true, msg: { title: `🙈 ${nick} dares you`, body: `${nick} got ${hits(me)} of 5 on today's Blind Card. Can you beat it?`, include_user_ids: whom, url: "./?blind", kind: "blind" } };
+        // The card itself goes along (the app's own challenge link), so a tap
+        // after midnight or in another time zone opens the five they played.
+        const card = /^\.\/\?blind=((\d{5})-([0-5])-[0-9a-z]{1,2})$/.exec(String(body.url ?? ""));
+        const same = !!card && Number(card[2]) === Date.parse(date) / 86400_000 && Number(card[3]) === hits(me);
+        return { ok: true, msg: { title: `🙈 ${nick} dares you`, body: `${nick} got ${hits(me)} of 5 on a Blind Card. Can you beat it?`, include_user_ids: whom, url: "./", kind: same ? `go:blind:${card![1]}` : "blind" } };
       }
       const theirs = whom.length === 1 ? hits(whom[0]) : undefined;
       return { ok: true, msg: { title: `🙈 ${nick} played your Blind Card`, body: `${nick} got ${hits(me)} of 5.${theirs === undefined ? "" : ` You got ${theirs}.`}`, include_user_ids: whom, url: "./?blind", kind: "blind" } };

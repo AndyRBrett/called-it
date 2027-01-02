@@ -361,7 +361,9 @@ for (const t of ["brief", "swap-old-bout"]) {
   check("dare: nothing goes out before you've played today's", d.status === 409 && d.sent.length === 0);
   BLIND = [{ user_id: BO, day: D, hits: 4 }, { user_id: CA, day: "2026-10-02", hits: 5 }];
   d = await dare("bob", AL);
-  check("dare: one friend, the server's words and the score it holds, and the tap opens the game", d.status === 200 && d.to.join() === AL && clean(d) && d.sent[0].title === "🙈 bob dares you" && d.sent[0].body === "bob got 4 of 5 on today's Blind Card. Can you beat it?" && d.sent[0].kind === "blind");
+  check("dare: one friend, the server's words and the score it holds, and the tap opens the game", d.status === 200 && d.to.join() === AL && clean(d) && d.sent[0].title === "🙈 bob dares you" && d.sent[0].body === "bob got 4 of 5 on a Blind Card. Can you beat it?" && d.sent[0].kind === "blind");
+  const N = Date.parse(D) / 86400000, kind = async (url) => (await dare("bob", AL, { url })).sent[0].kind;
+  check("dare: it carries the card that was played, when that is the sender's own day and score, and nothing else", await kind(`./?blind=${N}-4-zz`) === `go:blind:${N}-4-zz` && await kind(`./?blind=${N}-5-zz`) === "blind" && await kind(`./?blind=${N - 1}-4-zz`) === "blind" && await kind("https://evil.test/?blind=" + N + "-4-zz") === "blind");
   d = await dare("carol", AL); check("dare: yesterday's score is no dare today", d.status === 409 && d.sent.length === 0);
   const nope = [await dare("bob", AL, { type: "dare-a11ce000-ca201000" }), await dare("bob", AL, { include_user_ids: [AL, CA] }), await dare("bob", AL, { include_user_ids: [CA] }), await dare("bob", AL, { event_date: "2026-09-26" }), await dare("bob", BO), await dare("bob", AL, { type: "dare-a11ce000-b0b00000-2" })];
   check("dare: only as yourself, to the one person it names, for today", nope.every((x) => x.status === 403 && x.sent.length === 0));

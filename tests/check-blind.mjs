@@ -134,9 +134,13 @@ try {
     blOpen(); const beat = document.querySelector(".bl-say").innerText; blClose();
     five(); await wait(); const told = JSON.stringify(pushes); pushes.length = 0; const board = [...document.querySelectorAll("#bl-friends li")].map((x) => x.innerText.replace(/\s+/g, " ")), days = [...document.querySelectorAll(".bl-days b")].map((x) => x.textContent).join("|");
     const d = {}; _rooms = [{ id: "x", members: ["me", "r", "o", "z", "n", "q"] }]; const wr = _wrRows(); _wrRows = () => wr.concat({ user_id: "n", nickname: "🐼 Nia", event_date: day(1) }); blClose(); blOpen(); await wait(); d.who = dares().map((b) => b.getAttribute("aria-label")).join(); d.tap = dares().every((b) => b.getBoundingClientRect().height >= 44);
-    answer = { error: "Social pushes unlock after picking 2 cards" }; dares()[0].click(); await wait(); d.refused = dares().length; answer = { sent: 1 }; pushes.length = 0; dares().at(-1).click(); await wait(); d.sent = JSON.stringify(pushes); d.after = line(); d.left = dares().length;
+    answer = { error: "Social pushes unlock after picking 2 cards" }; dares()[0].click(); await wait(); d.refused = dares().length; answer = { sent: 1 }; pushes.length = 0; dares().at(-1).click(); await wait(); d.sent = JSON.stringify(pushes); d.link = blLink(blToday()).replace(/^[^?]+/, ""); d.after = line(); d.left = dares().length;
     blAgain(); for (let i = 0; i < 5; i++) { blPick(0); blNext(); } d.free = dares().length; _wrRows = () => wr; _rooms = [{ id: "x", members: ["me", "r"] }];
     blClose(); blOpen(); await wait(); blClose(); const saves = sent.filter((x) => x[0] === "save_blind");
+    // Yesterday's dare, tapped after midnight: the five they played, and they hear back.
+    const yq = blCard(D - 1), yl = (D - 1) + "-2-" + _blMark(yq); sent.length = pushes.length = 0; _tapGo("go:blind:" + yl); d.old = JSON.stringify(_bl.run.q) === JSON.stringify(yq) && _bl.vs === 2;
+    for (let i = 0; i < 5; i++) { const q = _bl.run.q[i]; blPick(q.w === q.a ? 0 : 1); blNext(); } await wait(); d.back = JSON.stringify([sent.filter((x) => x[0] === "save_blind"), pushes.map((x) => x.slice(0, 2))]); d.want = JSON.stringify([[["save_blind", { p_day: day(1), p_hits: 5 }]], [[day(1), "dare-back-me"]]]); d.kept = blHits(blToday()); blClose();
+    _tapGo("go:blind:<img>"); d.junk = _bl.run.day === D && !_bl.free; blClose();
     _rooms = [{ id: "x", members: ["me"] }]; roomStripSync(); const left = blFriends(D).map((p) => p.name).join();
     _rooms = [{ id: "x", members: ["me", "r"] }]; roomStripSync(); await wait(); const back = blFriends(D).length; USER_ID = "other"; const swap = blFriends(D).filter((p) => !p.me).length; USER_ID = "me";
     _blf.at = 0; window._roomRpc = () => Promise.reject(new Error("Could not find the function public.circle_blind in the schema cache")); blAsk(); await wait(); const off = _blf.off; sent.length = 0; blAsk(); blSend();
@@ -145,7 +149,8 @@ try {
   check("before the first tap it says who to beat", /Riley got 4 of 5 today\. Tap your winner/.test(fr.beat), fr.beat);
   check("finishing lets the server tell whoever dared you, naming nobody", fr.told === JSON.stringify([[fr.day, "dare-back-me", "", "", "me"]]), fr.told);
   check("a friend who hasn't played can be dared, one who has or who is blocked can't, and no account means no dares", fr.d.who === "Dare Olly to beat you,Dare Nia to beat you" && fr.d.tap && fr.guestDares === 0 && fr.d.free === 0, JSON.stringify(fr.d));
-  check("...one tap sends it to them alone, with no words of ours, and it can't be sent twice", fr.d.sent === JSON.stringify([[fr.day, "dare-n-me", "", "", "me", { includeIds: ["n"] }]]) && /Nia Dared ✓/.test(fr.d.after) && fr.d.left === 1 && fr.d.refused === 2, JSON.stringify(fr.d));
+  check("...one tap sends it to them alone, with no words of ours, and it can't be sent twice", fr.d.sent === JSON.stringify([[fr.day, "dare-n-me", "", "", "me", { includeIds: ["n"], url: "./" + fr.d.link }]]) && /Nia Dared ✓/.test(fr.d.after) && fr.d.left === 1 && fr.d.refused === 2, JSON.stringify(fr.d));
+  check("a dare tapped after midnight opens the card they played, answers them, and leaves today's alone", fr.d.old && fr.d.back === fr.d.want && fr.d.kept === 3 && fr.d.junk, JSON.stringify(fr.d));
   check("leave your last shared room, or switch account, and their scores go at once", fr.left === "You" && fr.back === 4 && fr.swap === 0, JSON.stringify([fr.left, fr.back, fr.swap]));
   check("no account, or nobody in your room: nothing is sent or asked", fr.guest === 0 && fr.alone === 0, JSON.stringify(fr));
   check("the tile says the friend to beat, and asks the server once", /Riley got 4/.test(fr.tile) && fr.asked === 1, JSON.stringify(fr));
