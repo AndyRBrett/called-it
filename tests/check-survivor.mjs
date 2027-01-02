@@ -64,6 +64,10 @@ ctx.EVENTS = [
   { date: "2026-10-22", name: "UFC 332: Tonight", started: false, fights: [b("Oz Quin", "Pat Ray"), b("Ana Ruiz", "Sky Tor")] }
 ];
 vm.runInContext(sv, ctx);
+// Parked on the live page (Andy, 2026-12-28); switched back on here, so the code
+// a return needs keeps working.
+check("parked: SURVIVOR_ON is false, so it's off both screens and asks the database nothing", /\nvar SURVIVOR_ON=false;\n/.test(sv) && ctx._svOn() === false);
+ctx.SURVIVOR_ON = true;
 
 const cards = ctx.svCards("2026-10-01");
 check("cards from the season's start on, archive then EVENTS, in order", cards.map(c => c.date).join() === "2026-10-01,2026-10-08,2026-10-15,2026-10-22");
@@ -169,6 +173,14 @@ ctx._sv.room = { key: "", rows: null, state: "", at: 0 };
 await ctx.svLoad(true);
 ctx.svRenderPick();
 check("no migration yet: the panel stays hidden", ctx._sv.room.state === "off" && el.hidden);
+{
+  const pick = els["fn-survivor"], live = els["fnl-survivor"];
+  if (live) live.hidden = false; pick.hidden = false; rpc = []; ctx.SURVIVOR_ON = false; ctx._sv.room = { key: "", rows: null, state: "", at: 0 };
+  await ctx.svLoad(true); ctx.svRenderPick(); ctx.svRenderLive();
+  check("parked: both panels hide and nothing is read", pick.hidden && (!live || live.hidden) && !rpc.length);
+  check("…and FightBot's guide doesn't offer it", !/survivor/i.test(readFileSync(new URL("../supabase/functions/ai-breakdown/index.ts", import.meta.url), "utf8")));
+  ctx.SURVIVOR_ON = true;
+}
 check("one poll timer", timers.length === 1 && timers[0].ms === ctx.SV_POLL_MS);
 
 // The migration.

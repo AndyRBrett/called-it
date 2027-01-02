@@ -1832,7 +1832,7 @@ out, accepted, wheel spins, punishments done and still to do. It is worked out
 from `challenges` and each loser's own `challenge_marks` row, never stored as a
 number and never points. The loser marks it done (I did it); their friend doesn't
 have to confirm. What you still have to do heads the Challenges sheet, and the
-year's Wrapped, Room Playback and the season's end each say what is left.
+year's Wrapped (yours, and its page on the room's year) and the season's end each say what is left.
 `check:tally` holds it.
 
 **The daily tournament** (`// cup:start` in lab.html, `weightClasses`/`tournament`/
@@ -2072,6 +2072,10 @@ the question closes. `trivia_answers` is in 0014's lists and `privacy.html`
 (re-apply 0014 with 0032). No spend.
 
 ## Survivor pool (0033)
+
+**Parked (2026-12-28, Andy):** `SURVIVOR_ON = false` in the survivor block keeps it off both screens and
+makes no request; true brings it back. No room had started one. Keep the tables, the code and
+`check:survivor` (which switches it on in its sandbox), and put its line back in FightBot's guide.
 
 `// survivor:start … :end` in index.html: `svRenderPick` on the fight night
 picking screen (`#fn-survivor`, from `updateFNPre`) and `svRenderLive` in the
