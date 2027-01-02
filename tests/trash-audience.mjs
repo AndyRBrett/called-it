@@ -145,6 +145,43 @@ async function main() {
       JSON.stringify(push.include_user_ids) === JSON.stringify(["u-jpeso", "u-t", "u-dereko"]));
     assert("'whole group' still excludes the sender", !!push.exclude_user_id);
 
+    // One screen: who, whose voice and the angle together, and nothing to write
+    // until somebody is picked. A roast is never thrown at a sheet that moved on.
+    r = await page.evaluate(`(async function(){
+      const wait = (ms) => new Promise((z) => setTimeout(z, ms)), vis = (id) => document.getElementById(id).style.display !== "none";
+      const gen = document.querySelector(".lb-trash-gen"), out = {}, pick = ${pick};
+      const keep = { ai: window._aiFetch, got: window._ttLoadGot };
+      let n = 0, hold = 0;
+      window._ttLoadGot = () => Promise.resolve([]);
+      window._aiFetch = (b) => { out.asked = JSON.parse(b); n++; const t = "Roast " + n + " — Chael Sonnen"; return new Promise((z) => setTimeout(() => z({ ok: true, json: () => Promise.resolve({ breakdown: t }) }), hold)); };
+      document.getElementById("trashSheet").classList.add("open");
+      window.renderTrashTargets(); _ttVoices(["Chael Sonnen", "Joe Rogan"]); window._trashPersona = "Chael Sonnen"; _ttPaint();
+      out.one = vis("trashTargets") && vis("trashHintSection") && !vis("trashPersonaPicker") && !vis("trashSendSection");
+      out.idle = gen.disabled; pick("JPeso"); out.ready = !gen.disabled;
+      selectTrashPersona("Joe Rogan"); out.kept = _selectedTargets.has("u-jpeso") && document.querySelector("#trashVoices [aria-pressed=true]").textContent;
+      generateTrashTalk(); await wait(30);
+      out.first = document.getElementById("trashText").textContent; out.about = out.asked.targets.join() + "|" + out.asked.persona;
+      out.acts = vis("trashSendSection") && !vis("trashHintSection"); out.tech = /wrote|grok|claude/i.test(out.first);
+      generateTrashTalk(); await wait(30); out.again = document.getElementById("trashText").textContent;
+      hold = 120; generateTrashTalk(); await wait(10); pick("T"); await wait(200);
+      out.dropped = window._trashText === "" && !vis("trashSendSection") && vis("trashHintSection"); out.free = !gen.disabled;
+      hold = 120; generateTrashTalk(); await wait(10); showIncomingTrashTalk("You pick like a raccoon. — Joe Rogan", "T"); await wait(200);
+      out.read = document.getElementById("trashText").textContent === "You pick like a raccoon. — Joe Rogan" && !vis("trashSendSection") && !vis("trashTargets") && !vis("trashHintSection") && vis("trashSafety") && vis("trashBack");
+      showIncomingTrashTalk("Anon. — X", ""); out.noName = !vis("trashBack");
+      closeTrashSheet(); window._aiFetch = keep.ai; window._ttLoadGot = keep.got;
+      return out;
+    })()`);
+    assert("who, voice and angle are on one screen", r.one);
+    assert("nothing to write until somebody is picked", r.idle && r.ready);
+    assert("changing the voice keeps who it's for", r.kept === "Joe Rogan");
+    assert("the roast is asked for about exactly the player picked, in that voice", r.about === "JPeso|Joe Rogan");
+    assert("a written roast offers Another one and the send, and no model names", /Roast 1/.test(r.first) && r.acts && !r.tech);
+    assert("Another one writes a new roast for the same player", /Roast 2/.test(r.again));
+    assert("re-aimed while it was being written, the answer is dropped", r.dropped && r.free);
+    assert("a roast that arrives mid-write shows alone, with a way to fire back", r.read);
+    assert("a roast with no sender's name has nobody to fire back at", r.noName);
+    await page.evaluate(`(${SETUP})(); (${pick})("JPeso");`);
+
     // Selecting everyone as the TARGET collapses the distinction — the row
     // hides and the audience must not stay stuck on "group".
     r = await page.evaluate(`(${pick})("Everyone"); (function(){
@@ -229,6 +266,17 @@ async function main() {
     assert("a prelim-only picker hidden by Main Card scope is still roastable", !!r.tris);
     assert("a prelim-only picker is not labelled as having no picks",
       r.tris && !r.tris.flagged && r.tris.picks === 1 && !/Tristin/.test(r.note) && /AB/.test(r.note));
+
+    // An answer, or a friend's page, aims at a name already on the list, never past it.
+    r = await page.evaluate(`(function(){
+      window._ttFrom = "😀 Tristin"; window.trashFireBack();
+      const a = Array.from(_selectedTargets).join(); window._trashWant = "Nobody Here"; window.openTrashTalk();
+      const b = _selectedTargets.size; window.openTrashTalk();
+      return { a, b, c: window._trashWant, opts: document.querySelectorAll("#trashVoices .tt-voice").length, voice: _trashPersonas.includes(_trashPersona) };
+    })()`);
+    assert("firing back aims at whoever sent it, by name whatever their emoji", r.a === "u-tris");
+    assert("a name that isn't on the board aims at nobody", r.b === 0 && r.c === "");
+    assert("the sheet opens with three voices, one picked", r.opts === 3 && r.voice);
 
     // Someone who has never picked anything at all has no row anywhere.
     r = await page.evaluate(`(function(){

@@ -827,12 +827,13 @@ body[data-theme="seasonal"] #landing{--ld-a:var(--sr);--ld-h:var(--sh)}
 .rc-stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--text);padding:5px 0;border-bottom:1px solid var(--border)}
 .lb-invite{display:block;margin:14px auto 0;width:auto;padding:0 24px}
 .rc-stat span:last-child{font-weight:600;text-align:right}
-.rc-up{color:#3fb950}.rc-down{color:var(--red)}
+.rc-up{color:var(--green)}.rc-down{color:var(--red)}
 .rc-row{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:5px 2px;border-bottom:1px solid var(--border)}
 .rc-row.me{font-weight:700}
 .rc-rank{width:22px;color:var(--muted);flex-shrink:0}
 .rc-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-pts{color:var(--muted2);flex-shrink:0}
+.rc-perfect{margin-bottom:8px}
 .rc-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
 .rc-tile{background:var(--btn-bg);border-radius:10px;padding:8px 4px;text-align:center}
 .rc-tile b{display:block;font:700 20px var(--font-body);font-variant-numeric:tabular-nums;color:var(--text)}
@@ -1122,6 +1123,7 @@ button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-
 .lb-streak.lb-streak-0{background:var(--pill-bg);color:var(--muted);border-color:var(--border)}
 .lb-belt-chip{font-size:11px;font-weight:700;background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);border-radius:10px;padding:1px 6px;white-space:nowrap;flex-shrink:0;letter-spacing:.02em}
 .lb-actions{display:flex;gap:8px;padding:10px 12px 0;flex-shrink:0}
+body[data-theme="noche"] .lb-actions{padding-top:27px}  /* clear of the bunting, which hangs 21px past the header */
 .lb-action{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--btn-bg);border:1px solid var(--border2);border-radius:12px;padding:5px 4px;min-height:46px;cursor:pointer;color:var(--text);font-family:inherit;position:relative;transition:background .15s}
 .lb-action:active{background:var(--card2)}
 .lb-action-ico{font-size:17px;line-height:1}
@@ -1191,8 +1193,8 @@ button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-
 .lb-trash-persona{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--gold);letter-spacing:.12em;margin-bottom:10px}
 .lb-trash-text{font-size:15px;line-height:1.6;color:var(--text);min-height:60px}
 .lb-trash-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;padding:0 4px;line-height:1}
-.lb-trash-sent{font-size:11px;color:var(--green);margin-top:12px;font-weight:600}
-.lb-trash-targets{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.lb-trash-sent{font-size:15px;color:var(--green);margin-top:12px;font-weight:700}
+.lb-trash-targets{margin-bottom:14px}
 .lb-trash-target-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:8px}
 .lb-trash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .lb-trash-chip{display:inline-flex;align-items:center;min-height:40px;font-family:inherit;font-size:13px;font-weight:600;padding:5px 13px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;transition:all .2s;user-select:none;-webkit-user-select:none}
@@ -1201,6 +1203,25 @@ button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-
 .lb-trash-send{width:100%;padding:11px;background:var(--red);color:var(--on-accent);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em;transition:opacity .15s}
 .lb-trash-send:disabled{opacity:.4;cursor:not-allowed}
 .lb-trash-hint-section{margin-bottom:2px}
+/* trash-talk sheet: who, whose voice and your angle on one screen */
+.tt-ammo{font-size:13px;line-height:1.4;color:var(--text)}
+.tt-voice[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tt-more{color:var(--muted)}
+.lb-trash-gen:disabled{opacity:.4;cursor:not-allowed}
+.lb-trash-text.tt-quote{font-size:17px;padding:14px 16px;background:var(--card);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;white-space:pre-line;overflow-wrap:anywhere}
+.lb-trash-text.tt-busy{color:var(--muted);animation:ttBusy 1.2s ease-in-out infinite alternate}
+@keyframes ttBusy{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lb-trash-text.tt-busy{animation:none}}
+.tt-again{display:flex;gap:8px;margin-bottom:8px}
+.tt-alt{flex:1;min-height:44px;background:var(--card);border:1px solid var(--border2);border-radius:10px;color:var(--text);font:600 13px var(--font-body);cursor:pointer}
+.tt-link{display:block;margin:6px auto 0;min-height:44px;background:none;border:none;color:var(--muted2);font:600 13px var(--font-body);cursor:pointer;padding:0 12px}
+#trashBack{margin-top:14px}
+#trashPersona{padding-right:40px}
+.tt-got{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;color:var(--text);font:500 14px/1.4 var(--font-body);cursor:pointer}
+.tt-got small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.tt-got span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* On a computer these sheets ran the whole width of the window. */
+.lb-trash-sheet,.lb-wheel-sheet{max-width:640px;margin-inline:auto}
 .lb-trash-audience{margin-top:12px}
 .lb-trash-aud-chips{display:flex;gap:6px}
 .lb-trash-aud-chip{flex:1;font-size:12px;font-weight:600;padding:7px 10px;border-radius:20px;background:var(--card);border:1px solid var(--border2);color:var(--text);cursor:pointer;text-align:center;user-select:none;-webkit-user-select:none;transition:all .2s}
@@ -1232,7 +1253,8 @@ button.mcf-row{cursor:pointer}.mcf-name small{display:block;margin-top:1px;font-
    finger tap on ✕ landed on the wheel and the sheet wouldn't close. */
 .lb-wheel-close{position:absolute;top:2px;right:2px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;z-index:2;background:none;border:none;font-size:20px;color:var(--muted);cursor:pointer;padding:0;line-height:1;touch-action:manipulation}
 .lb-wheel-canvas-wrap{position:relative;display:flex;justify-content:center;margin:8px 0 12px}
-.lb-wheel-pointer{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid var(--gold);z-index:2}
+.lb-wheel-pointer{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid var(--gold);z-index:2;transform-origin:50% 0;transition:transform .12s ease-out}
+.lb-wheel-pointer.tick{transform:translateX(-50%) rotate(16deg);transition:none}
 .lb-wheel-spin-btn{width:100%;padding:11px;background:var(--gold);color:var(--on-gold);border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.04em;margin-top:4px}
 .lb-wheel-spin-btn:disabled{opacity:.4;cursor:not-allowed}
 .lb-wheel-result{text-align:center;font-size:22px;font-weight:800;color:var(--text);min-height:36px;margin-bottom:8px;display:none}
@@ -1820,11 +1842,8 @@ body.sport-other .ps-all{display:none}
 .ai-panel.open{display:block}
 .ai-panel-text{font-size:12px;color:var(--muted2);line-height:1.65}
 .ai-panel-meta{font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
-/* This app is used on phones, where there is no console to open. Both of these
-   put on screen what would otherwise only exist in a DevTools session nobody
-   can start: which model wrote the roast, and what actually went wrong when one
-   doesn't arrive. Same muted treatment as .ai-panel-meta so neither competes
-   with the roast itself. */
+/* Under a roast: that an AI wrote it, or what went wrong when none arrives
+   (phones have no console to read that in). */
 .trash-meta{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.04em}
 .trash-err-detail{font-size:11px;color:var(--muted);margin-top:8px;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .ai-err{font-size:12px;color:var(--loss)}
@@ -2323,7 +2342,7 @@ body>.rv{z-index:365;padding-bottom:calc(var(--tabbar-h) + 24px + env(safe-area-
 .lb-szn{margin:0 0 10px;padding:8px 10px;background:var(--card);border:1px solid var(--border);border-radius:10px}
 .lb-szn-t{flex:1;min-width:0;text-align:center}
 .lb-szn-n{font-weight:700;font-size:13px}
-.lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px}
+.lb-szn-s{font-size:11px;color:var(--muted);margin-top:2px;text-wrap:balance}
 .lb-szn-b{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;min-width:40px;min-height:40px;font-size:16px;cursor:pointer}
 .lb-szn-b:disabled{opacity:.3;cursor:default}
 .lb-szn-r{display:flex;gap:8px;font-size:12px;line-height:1.45;color:var(--text);margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
@@ -3894,7 +3913,7 @@ if(_t==="seasonal")document.body.setAttribute("data-season",
   <div class="share-modal-box">
     <div class="share-modal-top"><div class="share-modal-title">Share My Picks</div><button type="button" aria-label="Close" class="share-modal-xbtn" onclick="closeShare()">✕</button></div>
     <div class="share-card" id="shareCard"></div>
-    <div class="share-btns"><button class="share-copy-btn" onclick="copyPicks()">Copy</button><button class="share-done-btn" onclick="closeShare()">Done</button></div>
+    <div class="share-btns"><button class="share-copy-btn" onclick="copyPicks()">Copy</button><button class="share-done-btn" onclick="sharePicks()">Share</button></div>
   </div>
 </div>
 <!-- FightBot: the shared MMA assistant. Above the leaderboard panel (z 350) because
@@ -10832,7 +10851,7 @@ function openCmp(f1,f2){
 function _cmpDrop(){var fr=document.querySelector("#cmpBg iframe");if(fr)fr.remove();}
 function closeCmp(){document.getElementById("cmpBg").classList.remove("open");_cmpDrop();unlockScroll();}
 
-var _shareCanvas=null,_shareEv=null;
+var _shareCanvas=null,_shareEv=null,_shareFile=null;
 // True if the user has at least one pick on this event's card.
 function _evHasPicks(ev){return ev.fights.some(function(f){return preds[pk(ev,f)];});}
 // The single "current card" to share — the upcoming/next event (mirrors the
@@ -10851,119 +10870,69 @@ function shareEvent(){
 // live from the active theme's CSS custom properties so the image matches
 // whatever theme the user is on.
 function buildShareImage(ev,seasonTxt){
-  var cs=getComputedStyle(document.body);
-  function v(n,d){var x=cs.getPropertyValue(n).trim();return x||d;}
-  var C={
-    bg:v('--bg','#07070a'),text:v('--text','#ededef'),muted:v('--muted','#8a8f98'),
-    accent:v('--red','#e8192c'),edge:v('--banner-edge','#a0000a'),
-    green:v('--green','#2ecc71'),loss:v('--loss','#d65a68'),
-    onAccent:v('--on-accent','#fff'),border:v('--border2','rgba(255,255,255,.14)')
-  };
-  var picks=[];
+  var rows=[],done=0,right=0;
   ev.fights.forEach(function(f){
-    var k=pk(ev,f);if(!preds[k])return;
-    picks.push({lbl:f.lbl,name:shortNm(preds[k]),method:preds_method[k]||"",
-      conf:preds_conf[k]||0,result:f.winner||"",win:!!f.winner&&f.winner===preds[k]});
+    var k=pk(ev,f),p=preds[k];if(!p)return;
+    var other=nmEq(p,f.f1.n)?f.f2.n:f.f1.n;
+    if(f.winner){done++;if(f.winner===p)right++;}
+    rows.push({lbl:f.lbl,name:shortNm(p),over:shortNm(other),method:preds_method[k]||"",lock:preds_conf[k]>0&&locksOn(ev.date),res:f.winner?(f.winner===p?1:-1):0});
   });
-  var resolved=0,correct=0;
-  picks.forEach(function(p){if(p.result){resolved++;if(p.win)correct++;}});
-
-  var S=2,W=540,M=26;
-  var pad=24,brandH=20,afterBrand=18;
-  var badgeH=resolved>0?98:74,afterBadge=16;
-  var evNameH=24,evMetaH=16,afterMeta=12,seasonH=seasonTxt?18:0;
-  var rowH=34,afterRows=12,footH=15;
-  var H=pad+brandH+afterBrand+badgeH+afterBadge+evNameH+evMetaH+seasonH+afterMeta+picks.length*rowH+afterRows+footH+pad;
-
-  var cv=document.createElement("canvas");
-  cv.width=W*S;cv.height=Math.round(H)*S;
-  var ctx=cv.getContext("2d");
-  ctx.scale(S,S);
-  ctx.textBaseline="alphabetic";
-  function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-  function fitText(str,maxW){if(ctx.measureText(str).width<=maxW)return str;while(str.length>1&&ctx.measureText(str+"…").width>maxW)str=str.slice(0,-1);return str+"…";}
-
-  // Background
-  ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);
-  var bw=W-2*M;
-  var y=pad;
-
-  // Wordmark
-  ctx.font="18px 'Bebas Neue',sans-serif";
-  ctx.textAlign="left";
-  ctx.fillStyle=C.accent;ctx.fillText("CALLED ",M,y+brandH-4);
-  var uw=ctx.measureText("CALLED ").width;
-  ctx.fillStyle=C.text;ctx.fillText("IT! MMA PICKS",M+uw,y+brandH-4);
-  y+=brandH+afterBrand;
-
-  // Score badge
-  var grad=ctx.createLinearGradient(M,y,M+bw,y+badgeH);
-  grad.addColorStop(0,C.edge);grad.addColorStop(1,C.accent);
-  roundRect(M,y,bw,badgeH,12);ctx.fillStyle=grad;ctx.fill();
-  ctx.textAlign="center";ctx.fillStyle=C.onAccent;
-  if(resolved>0){
-    ctx.font="50px 'Bebas Neue',sans-serif";ctx.fillText(correct+"/"+resolved,M+bw/2,y+60);
-    ctx.font="13px Inter,sans-serif";ctx.globalAlpha=.85;
-    ctx.fillText(Math.round(correct/resolved*100)+"% correct · Called It!",M+bw/2,y+82);ctx.globalAlpha=1;
-  } else {
-    ctx.font="36px 'Bebas Neue',sans-serif";ctx.fillText("MY PICKS",M+bw/2,y+46);
-    ctx.font="13px Inter,sans-serif";ctx.globalAlpha=.85;
-    ctx.fillText(picks.length+" pick"+(picks.length!==1?"s":"")+" · Called It!",M+bw/2,y+66);ctx.globalAlpha=1;
-  }
-  ctx.textAlign="left";
-  y+=badgeH+afterBadge;
-
-  // Event name + meta
-  ctx.fillStyle=C.text;ctx.font="22px 'Bebas Neue',sans-serif";
-  ctx.fillText(fitText(ev.name,bw),M,y+evNameH-6);
-  y+=evNameH;
-  ctx.fillStyle=C.muted;ctx.font="12px Inter,sans-serif";
-  var meta=fmtDate(ev.date)+(ev.loc?"  ·  "+ev.loc:"");
-  ctx.fillText(fitText(meta,bw),M,y+evMetaH-5);
-  y+=evMetaH;
-  // Where you stand in the season (the Everyone board), when anyone has scored.
-  if(seasonTxt){
-    ctx.fillStyle=C.accent;ctx.font="600 12px Inter,sans-serif";
-    ctx.fillText(fitText("🏁 "+seasonTxt,bw),M,y+seasonH-5);
-    y+=seasonH;
-  }
-  y+=afterMeta;
-
-  // Pick rows
-  picks.forEach(function(p){
-    var ty=y+21;
-    ctx.textAlign="left";
-    ctx.font="13px Inter,sans-serif";ctx.fillStyle=C.muted;
-    ctx.fillText(p.lbl,M,ty);
-    var lw=ctx.measureText(p.lbl).width;
-    var x=M+lw+12;
-    ctx.font="600 14px Inter,sans-serif";ctx.fillStyle=C.text;
-    var pickStr=p.name+(p.method?" ("+p.method+")":"");
-    ctx.fillText(pickStr,x,ty);
-    if(p.conf>0&&locksOn(ev.date)){
-      x+=ctx.measureText(pickStr).width+6;
-      ctx.font="12px Inter,sans-serif";
-      ctx.fillText("🔒",x,ty);
-    }
-    var rTxt,rCol;
-    if(!p.result){rTxt="Pending";rCol=C.muted;}
-    else if(p.win){rTxt="Correct";rCol=C.green;}
-    else{rTxt="Wrong";rCol=C.loss;}
-    ctx.font="600 13px Inter,sans-serif";ctx.fillStyle=rCol;ctx.textAlign="right";
-    ctx.fillText(rTxt,W-M,ty);
-    ctx.textAlign="left";
-    ctx.strokeStyle=C.border;ctx.globalAlpha=.5;ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(M,y+rowH-0.5);ctx.lineTo(W-M,y+rowH-0.5);ctx.stroke();ctx.globalAlpha=1;
-    y+=rowH;
-  });
-  y+=afterRows;
-
-  // Footer
-  ctx.textAlign="center";ctx.fillStyle=C.muted;ctx.font="11px Inter,sans-serif";
-  ctx.globalAlpha=.8;ctx.fillText("Make your picks at Called It! MMA Picks",W/2,y+footH-4);ctx.globalAlpha=1;
-
-  return cv;
+  return drawPicksPoster(document.createElement("canvas"),{name:ev.name,meta:fmtDate(ev.date)+(ev.loc?" · "+ev.loc:""),season:seasonTxt||"",rows:rows,done:done,right:right,total:ev.fights.length});
 }
+// picks-poster:start
+// Your picks as a poster, the shape of the recap's and in the theme's color:
+// the card, your score once fights end, and a line a fight. Only your own
+// picks, and only on the phone that drew it.
+function _ppMix(hex,to,k){
+  var p=function(h){h=String(h).trim().replace("#","");if(h.length===3)h=h.replace(/./g,"$&$&");return /^[0-9a-f]{6}$/i.test(h)?[0,2,4].map(function(i){return parseInt(h.substr(i,2),16);}):[232,25,44];};
+  var a=p(hex),b=p(to);return "rgb("+a.map(function(x,i){return Math.round(x+(b[i]-x)*k);}).join(",")+")";
+}
+function drawPicksPoster(canvas,o){
+  canvas.width=TP_W;canvas.height=TP_H;
+  var c=canvas.getContext("2d"),W=TP_W,H=TP_H,L=70,R=W-70,maxW=R-L,foot=H-120;
+  var acc=getComputedStyle(document.body).getPropertyValue("--red")||"#e8192c";
+  var g=c.createLinearGradient(0,0,W*.55,H);
+  g.addColorStop(0,_ppMix(acc,"#000000",.28));g.addColorStop(.4,_ppMix(acc,"#050308",.68));g.addColorStop(1,"#08060b");
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var gl=c.createRadialGradient(W*.9,90,0,W*.9,90,W*.6);
+  gl.addColorStop(0,"rgba(255,220,150,.22)");gl.addColorStop(1,"rgba(255,220,150,0)");c.fillStyle=gl;c.fillRect(0,0,W,H);
+  c.textBaseline="alphabetic";c.textAlign="left";c.fillStyle="#fff";
+  var score=o.done?o.right+"/"+o.done:o.rows.length+"/"+o.total,perfect=o.done>=3&&o.right===o.done;
+  c.font="900 128px "+_WR_FONT;var sw=c.measureText(score).width;
+  c.textAlign="right";c.fillStyle=perfect?"#ffc63d":"#fff";c.fillText(score,R,190);
+  c.fillStyle="#fff";c.globalAlpha=.85;c.font="700 28px "+_WR_FONT;c.fillText(perfect?"PERFECT CARD":o.done?"CALLED IT":"PICKED",R,236);
+  c.textAlign="left";c.font="800 36px "+_WR_FONT;c.fillText("MY PICKS",L,110);
+  c.globalAlpha=1;
+  // The card's name: the headliners big, the series above them.
+  var nm=/^(.*?):\s*(.+)$/.exec(o.name)||[0,"",o.name],tw=maxW-sw-50;
+  c.fillText(_wrFit(c,nm[2],tw,60,"800",32),L,178);
+  c.globalAlpha=.8;c.fillText(_wrFit(c,[nm[1],o.meta].filter(Boolean).join(" · "),tw,28,"600",20),L,226);c.globalAlpha=1;
+  var y=290,n=o.rows.length;
+  if(o.season){c.fillStyle="#ffc63d";c.fillText(_wrFit(c,"🏁 "+o.season,maxW,30,"700",20),L,y+8);y+=50;}
+  c.fillStyle="rgba(0,0,0,.34)";
+  var rh=Math.min(92,Math.floor((foot-y-24)/Math.max(1,n))),bh=n*rh+24;
+  if(c.roundRect){c.beginPath();c.roundRect(L-24,y,maxW+48,bh,30);c.fill();}else c.fillRect(L-24,y,maxW+48,bh);
+  var fs=Math.min(38,Math.round(rh*.5));
+  o.rows.forEach(function(r,i){
+    var top=y+12+i*rh,by=top+rh/2+fs*.34,x=L+6;
+    if(i){c.fillStyle="rgba(255,255,255,.1)";c.fillRect(L,top,maxW,2);}
+    // Right edge: what it came to, else what you called on top of the winner.
+    c.textAlign="right";var edge=R-4;
+    if(r.res){c.fillStyle=r.res>0?"#4ade80":"#ff8a94";c.font="900 "+fs+"px "+_WR_FONT;c.fillText(r.res>0?"✓":"✕",edge,by);edge-=fs+18;}
+    if(r.method){c.fillStyle="#ffc63d";c.font="700 "+Math.round(fs*.72)+"px "+_WR_FONT;c.fillText(r.method,edge,by);edge-=c.measureText(r.method).width+18;}
+    if(r.lock){c.fillStyle="#fff";c.font=Math.round(fs*.8)+"px "+_WR_FONT;c.fillText("🔒",edge,by);edge-=fs+14;}
+    c.textAlign="left";c.fillStyle="#fff";if(r.res<0)c.globalAlpha=.6;
+    c.fillText(_wrFit(c,r.name,(edge-x)*.62,fs,"800",18),x,by);
+    x+=c.measureText(r.name).width+16;c.globalAlpha=r.res<0?.4:.6;
+    if(edge-x>90)c.fillText(_wrFit(c,"over "+r.over,edge-x,Math.round(fs*.72),"600",16),x,by);
+    c.globalAlpha=1;
+  });
+  c.fillStyle="#fff";c.textAlign="center";c.globalAlpha=.7;
+  var host=String(location.host+location.pathname).replace(/\/(index\.html)?$/,"");
+  c.fillText(_wrFit(c,"🥊 CALLED IT! · "+host,maxW,28,"600",20),W/2,H-50);c.globalAlpha=1;
+  return canvas;
+}
+// picks-poster:end
 function openShare(evArg){
   var ev=evArg&&evArg.fights?evArg:shareEvent();
   if(!ev||!_evHasPicks(ev)){toast("Make some picks first");return;}
@@ -10977,8 +10946,15 @@ function openShare(evArg){
     _shareCanvas=buildShareImage(ev,st);
     _shareCanvas.style.width="100%";_shareCanvas.style.display="block";
     card.innerHTML="";card.appendChild(_shareCanvas);
+    // Drawn into a file ahead of the tap: iOS drops a share sheet that waits on a toBlob.
+    var cv=_shareCanvas;_shareFile=null;
+    cv.toBlob(function(b){if(b&&cv===_shareCanvas)_shareFile=new File([b],"my-picks.png",{type:"image/png"});},"image/png");
   };
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(draw);}else{draw();}
+}
+function sharePicks(){
+  if(!_shareFile){toast("Still drawing it. Tap again in a second.");return;}
+  _shareImageFile(_shareFile,"My picks"+(_shareEv?": "+_shareEv.name:""),"picture");
 }
 function closeShare(){document.getElementById("shareBg").classList.remove("open");unlockScroll();}
 // The season line for the Share card, from the rows the app already holds
@@ -12620,6 +12596,10 @@ var WHATS_NEW=[
     desc:"Still owe picks on the day of a UFC card? An alert about six hours before the first bell says how many. Between cards, League shows who leads Blind Card this week."}
   ,{id:"2027-01-02-a-dare",emoji:"🙈",title:"Dare a friend",
     desc:"Finish today's Blind Card and dare the friends who haven't played to beat your score. And answering the question of the day now asks who wins: one pick a day, right on the home page."}
+  ,{id:"2027-01-02-b-trash-talk",emoji:"🔥",title:"Fire back",
+    desc:"Trash Talk is one screen now: who, whose voice, go. Don't like it? Tap Another one. Got roasted? Fire back from the same sheet, where this week's roasts wait for you too."}
+  ,{id:"2027-01-02-c-picks-poster",emoji:"🖼️",title:"Your picks, as a poster",
+    desc:"Share picks draws a new picture in your theme's color and sends it straight to the group chat."}
 ];
 var WHATS_NEW_SEEN_KEY="ufc_whatsnew_seen";
 var WHATS_NEW_MAX=3;
@@ -13729,16 +13709,85 @@ document.addEventListener("click",function(e){var m=document.getElementById("lbI
 function closeTrashSheet(){
   document.getElementById("trashSheet").classList.remove("open");
   _tapFront();
-  document.getElementById("trashSafety").style.display="none";
-  document.getElementById("trashPersonaPicker").style.display="none";
-  document.getElementById("trashTargets").style.display="none";
-  document.getElementById("trashSendSection").style.display="none";
-  document.getElementById("trashText").style.display="none";
-  document.getElementById("trashSent").style.display="none";
-  document.getElementById("trashHintSection").style.display="none";
-  document.getElementById("trashAudience").style.display="none";
-  _trashText="";_trashPersona="";_trashMe=null;_selectedTargets=new Set();_trashAudience="targets";
+  _ttView("");_ttRun++;
+  _trashText="";_trashPersona="";_trashMe=null;_selectedTargets=new Set();_trashAudience="targets";_trashWant="";
 }
+// trash-sheet:start
+// One sheet, one view at a time. Every part not named for the view is hidden,
+// so a received roast can never show the compose controls, or the reverse.
+//   compose  who, who sees it, whose voice, your angle     voices  every voice
+//   busy     being written     roast  written, not sent     sent  on its way
+//   read     one you were sent                              inbox  this week's
+var _TT_VIEWS={compose:["trashTargets","trashHintSection","trashInboxBtn"],voices:["trashPersonaPicker"],busy:["trashTargets","trashText"],
+  roast:["trashTargets","trashText","trashSendSection"],sent:["trashText","trashSent","trashInboxBtn"],read:["trashText","trashSafety","trashInboxBtn"],inbox:["trashInbox"]};
+var _ttRun=0;            // bumped when a roast being written no longer has a sheet to land in
+var _ttFrom="",_trashWant="";   // who sent the roast on screen; who the next one is for
+function _ttView(v){
+  var on=_TT_VIEWS[v]||[];
+  ["trashPersonaPicker","trashTargets","trashHintSection","trashText","trashSendSection","trashSent","trashBack","trashSafety","trashInbox","trashInboxBtn"].forEach(function(id){
+    document.getElementById(id).style.display=on.indexOf(id)>=0?"block":"none";});
+  var t=document.getElementById("trashText");
+  t.classList.toggle("tt-quote",v==="roast"||v==="sent"||v==="read");t.classList.toggle("tt-busy",v==="busy");
+  if(v==="compose"||v==="voices"||v==="busy"||v==="inbox")document.getElementById("trashPersona").textContent=v==="inbox"?"📥 Roasts you got this week":v==="voices"?"🎤 Whose voice?":"🔥 Trash talk";
+  if(v==="compose"){_trashText="";_ttPaint();}
+  if(v==="compose"||v==="sent"||v==="read")_ttInboxBtn(v==="read"?1:0);
+  // A small phone can't show it all: the roast and its buttons win over who it's for.
+  var sh=document.getElementById("trashSheet");if(v)requestAnimationFrame(function(){sh.scrollTop=v==="roast"?sh.scrollHeight:0;});
+}
+// What the picks made so far change: the write button, and what there is to
+// say about the one person picked (the same line the roast is written from).
+function _ttPaint(){
+  var ids=Array.from(_selectedTargets),one=ids.length===1&&ids[0]!=="__all__"?(_trashOpponents||[]).filter(function(o){return o.user_id===ids[0];})[0]:null;
+  var am=document.getElementById("trashAmmo"),g=document.querySelector(".lb-trash-gen");
+  am.hidden=!one||!!one.noEventPicks;
+  am.textContent=one?splitNick(one.nickname).name+": "+_trashRecord(one):"";
+  if(g){g.disabled=_trashGenerating||!ids.length;g.textContent=ids.length?"Write it 🔥":"Pick who to roast";}
+  document.querySelectorAll("#trashVoices .tt-voice").forEach(function(b){b.setAttribute("aria-pressed",String(b.textContent===_trashPersona));});
+}
+// Three voices to tap, the last one you used first, and a way to all of them.
+function _ttVoices(names){
+  var box=document.getElementById("trashVoices");box.textContent="";
+  names.forEach(function(n){
+    var b=document.createElement("button");b.type="button";b.className="lb-trash-chip tt-voice";b.textContent=n;
+    b.onclick=function(){_trashPersona=n;_ttPaint();};box.appendChild(b);
+  });
+  var m=document.createElement("button");m.type="button";m.className="lb-trash-chip tt-more";m.textContent="More voices ›";
+  m.onclick=function(){document.getElementById("trashPersonaSearch").value="";renderTrashPersonaList("");_ttView("voices");};box.appendChild(m);
+}
+// A roast you were sent answers with one of your own, aimed back.
+function trashFireBack(){var who=_ttFrom;if(!who)return;_trashWant=who;openTrashTalk();}
+// The week's roasts (roast_inbox keeps seven days). Only the newest opens by
+// itself, so the rest of a busy night used to go by unread.
+var _ttGot=null,_ttGotAt=0,_ttGotFor="";   // whose they are: another account on this phone never sees them
+function _roastHold(){
+  // Trash talk sent since a hidden card began waits, unread, with its results.
+  var held=spHeld().map(function(c){return c.date;}).sort()[0];
+  return held?"&created_at=lt."+encodeURIComponent(held+"T00:00:00Z"):"";
+}
+function _ttLoadGot(){
+  if(!_sbToken||!USER_ID||spBusy())return Promise.resolve(_ttGot=[]);
+  var me=USER_ID;
+  if(_ttGot&&_ttGotFor===me&&Date.now()-_ttGotAt<15000)return Promise.resolve(_ttGot);
+  var since=new Date(Date.now()-7*DAY_MS).toISOString();
+  return fetch(SUPABASE_URL+"/rest/v1/roast_inbox?select=title,body,created_at&recipient_id=eq."+encodeURIComponent(USER_ID)+"&created_at=gte."+encodeURIComponent(since)+_roastHold()+"&order=created_at.desc&limit=40",{headers:_sbHeaders()})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(rows){_ttGotAt=Date.now();_ttGotFor=me;return _ttGot=(Array.isArray(rows)?rows:[]).filter(function(x){return x&&typeof x.body==="string"&&x.body;});});
+}
+function _ttGotRows(){return (_ttGotFor===USER_ID&&_ttGot||[]).filter(function(x){return !isBlockedName(_roastSender(x.title));});}
+function _ttInboxBtn(over){
+  var b=document.getElementById("trashInboxBtn"),paint=function(){var n=_ttGotRows().length;b.hidden=n<=over;b.textContent="📥 "+n+(n===1?" roast":" roasts")+" you got this week ›";};
+  paint();_ttLoadGot().then(paint).catch(function(e){console.warn("[roasts]",e);});
+}
+function openRoastInbox(){
+  var box=document.getElementById("trashInbox");box.textContent="";
+  _ttGotRows().forEach(function(x){
+    var who=_roastSender(x.title),b=document.createElement("button"),sm=document.createElement("small"),t=document.createElement("span");
+    b.type="button";b.className="tt-got";sm.textContent=(who||"A friend")+" · "+_agoStr(Date.parse(x.created_at));t.textContent=x.body;
+    b.appendChild(sm);b.appendChild(t);b.onclick=function(){showIncomingTrashTalk(x.body,who);};box.appendChild(b);
+  });
+  _ttView("inbox");
+}
+// trash-sheet:end
 var _wheelDefaults=[
   // Drinking
   {label:"Beer Funnel",emoji:"🍺",on:true},
@@ -13821,6 +13870,12 @@ function drawWheel(angle){
     ctx.translate(cx,cy);ctx.rotate(start+arc/2);
     ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.6)";ctx.shadowBlur=2;
     var seg=segs[i];
+    // Past eight slices a label runs into its neighbours: the emoji alone,
+    // with the name under the wheel once it stops.
+    if(n>8){
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.font=(n>14?20:26)+"px sans-serif";
+      ctx.translate(r-26,0);ctx.rotate(Math.PI/2);ctx.fillText(seg.emoji,0,0);ctx.restore();continue;
+    }
     var words=seg.label.split(" ");
     var mid=Math.ceil(words.length/2);
     var line1=words.slice(0,mid).join(" "),line2=words.slice(mid).join(" ");
@@ -13829,7 +13884,7 @@ function drawWheel(angle){
     ctx.textAlign="right";ctx.font="22px sans-serif";
     ctx.fillText(seg.emoji,r-10,hasTwo?-22:-14);
     // label line(s)
-    ctx.font="bold 17px Inter,sans-serif";
+    ctx.font="bold "+(n>6?14:17)+"px Inter,sans-serif";
     if(hasTwo){
       ctx.fillText(line1,r-10,2);
       ctx.fillText(line2,r-10,22);
@@ -13958,13 +14013,18 @@ function spinWheel(){
   var diff=(desiredFinal-_wheelAngle)%(Math.PI*2);
   if(diff<0)diff+=Math.PI*2;
   var totalSpin=(5+Math.floor(Math.random()*3))*Math.PI*2+diff;
-  var startAngle=_wheelAngle,duration=3500,start=null;
+  var startAngle=_wheelAngle,duration=3500,start=null,tick=null,ptr=document.querySelector(".lb-wheel-pointer");
+  if(rvReduced()){totalSpin=diff;duration=1;}
   function easeOut(t){return 1-Math.pow(1-t,4);}
   function step(ts){
     if(!start)start=ts;
     var elapsed=ts-start,progress=Math.min(elapsed/duration,1);
     var current=startAngle+totalSpin*easeOut(progress);
     drawWheel(current);
+    // The pointer flicks as each slice goes under it.
+    var at=Math.floor((current+Math.PI/2)/arc),over=at!==tick&&tick!==null;tick=at;
+    if(ptr)ptr.classList.toggle("tick",over&&progress<1);
+    if(over&&progress>.5&&navigator.vibrate)try{navigator.vibrate(8);}catch(e){}
     if(progress<1){requestAnimationFrame(step);}
     else{
       _wheelAngle=current;
@@ -14081,13 +14141,7 @@ function toggleTrashTarget(chip){
   }
   // Targets are chosen before generation now, so a selection change gates the
   // Generate step and throws away any roast written about the previous targets.
-  var individualChips=box.querySelectorAll(".lb-trash-chip:not([data-uid='__all__'])");
-  var n=_selectedTargets.has("__all__")?individualChips.length:_selectedTargets.size;
-  _trashText="";
-  document.getElementById("trashText").style.display="none";
-  document.getElementById("trashSendSection").style.display="none";
-  document.getElementById("trashSent").style.display="none";
-  document.getElementById("trashHintSection").style.display=n>0?"block":"none";
+  _ttRun++;_ttView("compose");
   _syncTrashAudienceRow();
 }
 function fireTrashTalk(){
@@ -14098,6 +14152,7 @@ function fireTrashTalk(){
   // a roast with no recipients, so a public app can't roast strangers.
   var includeIds=(_trashAudience==="group"||_selectedTargets.has("__all__"))?(_trashBoardIds||[]).slice():Array.from(_selectedTargets);
   if(!includeIds.length){btn.disabled=false;toast("Nobody on this board to send it to");return;}
+  var sentTo=includeIds.length===1?(_trashTargetNames()[0]||"them"):includeIds.length+" players";
   // Send the AI text once — duplicating it (with a \n---\n split + persona prefix)
   // roughly doubled the body and pushed typical 2-3 sentence roasts past the
   // server's 600-char MAX_BODY guard, which silently rejected them. The SW shows
@@ -14118,8 +14173,9 @@ function fireTrashTalk(){
       // Don't claim success on a server rejection (e.g. 400/429) — surface it
       // and re-enable the button so the user knows the trash talk didn't send.
       if(!r.ok){r.text().then(function(t){console.error("trash-talk push failed",r.status,t);});btn.disabled=false;toast(r.status===403?"🔒 Trash talk unlocks once you've picked 2 cards":"⚠️ Trash talk didn't send ("+r.status+")");return;}
-      document.getElementById("trashSendSection").style.display="none";
-      document.getElementById("trashSent").style.display="block";
+      if(_trashText!==pushBody)return;   // closed, or on to the next one
+      document.getElementById("trashSent").textContent="🔥 Sent to "+sentTo;
+      _ttView("sent");
     }).catch(function(){btn.disabled=false;toast("Trash talk didn't send. Check your connection and try again.");});
   };
   // Also exclude this device's push endpoint — the push_subs row can be
@@ -14173,21 +14229,16 @@ function showIncomingTrashTalk(text,sender){
   var persona=lastDash>=0?text.slice(lastDash+1).trim():"A Famous Friend";
   if(!document.getElementById("lbPanel").classList.contains("open"))openLeaderboard();
   var sheet=document.getElementById("trashSheet");
+  _ttRun++;_trashText="";_ttFrom=sender||"";_trashWant="";
+  _ttView("read");
   // The notification shows "🎤 Persona (via Sender)"; mirror the sender here so
   // the recipient still sees who hired the voice once they're in the app.
   document.getElementById("trashPersona").textContent="🎤 "+persona+" says..."+(sender?" (sent by "+sender+")":"");
-  document.getElementById("trashText").textContent=text;document.getElementById("trashText").style.display="block";
-  // Reading a received roast — hide every compose-only control so the voice
-  // picker / search box, hint field and target chips don't leak into the
-  // recipient's view (the sheet is shared with openTrashTalk).
-  document.getElementById("trashPersonaPicker").style.display="none";
-  document.getElementById("trashHintSection").style.display="none";
-  document.getElementById("trashTargets").style.display="none";
-  document.getElementById("trashSent").style.display="none";
+  document.getElementById("trashText").textContent=text;
+  document.getElementById("trashBack").style.display=sender&&!isBlockedName(sender)?"block":"none";
   // Someone else's words on your phone: report them, or block who sent them.
   var saf=document.getElementById("trashSafety");saf.innerHTML="";
   saf.appendChild(safetyActions({kind:"roast",name:sender||"",content:text}));
-  saf.style.display="";
   sheet.classList.add("open");
   _tapFront(true);
 }
@@ -14291,7 +14342,6 @@ function _trashSportSlackers(onBoard){
 }
 function _trashAgain(){if(_lbPanelOpen())openTrashTalk();}
 function openTrashTalk(){
-  document.getElementById("trashSafety").style.display="none";
   var sport=typeof curSport==="function"&&curSport()!=="ufc"?curSport():null;
   var pool,mode=lbMode==="season"?"all":lbMode,evName=_lbCtxEvName;
   if(sport){
@@ -14337,27 +14387,18 @@ function openTrashTalk(){
   _trashMe=me;_trashOpponents=opponents;_trashMyRank=myRank;_trashPersona="";
   _trashLbMode=mode;_trashLbEvName=evName;
   _trashBoardIds=opponents.map(function(o){return o.user_id;}).filter(Boolean);
-  var shuffled=_trashPersonas.slice().sort(function(){return Math.random()-.5;});
-  var picks=shuffled.slice(0,3);
-  var cardsDiv=document.getElementById("trashPickerCards");
-  cardsDiv.innerHTML="";
-  picks.forEach(function(name){
-    var btn=document.createElement("button");
-    btn.className="lb-trash-picker-card";
-    btn.textContent=name;
-    btn.onclick=function(){selectTrashPersona(name);};
-    cardsDiv.appendChild(btn);
-  });
-  document.getElementById("trashPersonaSearch").value="";
-  renderTrashPersonaList("");
-  document.getElementById("trashPersonaPicker").style.display="block";
-  document.getElementById("trashPersona").textContent="";
-  document.getElementById("trashText").textContent="";document.getElementById("trashText").style.display="none";
-  document.getElementById("trashTargets").style.display="none";
-  document.getElementById("trashSendSection").style.display="none";
-  document.getElementById("trashSent").style.display="none";
+  // The voice you used last, then two at random.
+  var last="";try{last=localStorage.getItem("ufc_tt_voice")||"";}catch(e){}
+  var voices=_trashPersonas.slice().sort(function(){return Math.random()-.5;});
+  if(_trashPersonas.indexOf(last)>=0)voices=[last].concat(voices.filter(function(n){return n!==last;}));
+  _ttVoices(voices.slice(0,3));_trashPersona=voices[0];
   document.getElementById("trashHintInput").value="";
-  document.getElementById("trashHintSection").style.display="none";
+  document.getElementById("trashText").textContent="";
+  _ttRun++;renderTrashTargets();
+  // Aimed already (an answer to a roast, a friend's page), or nobody else to pick.
+  var want=_lbBaseName(_trashWant),chips=Array.from(document.querySelectorAll("#trashChips .lb-trash-chip"));_trashWant="";
+  var hit=want?chips.filter(function(c){return c.dataset.uid!=="__all__"&&_lbBaseName(c.dataset.label)===want;})[0]:chips.length===1?chips[0]:null;
+  if(hit)toggleTrashTarget(hit);
   document.getElementById("trashSheet").classList.add("open");
 }
 function renderTrashPersonaList(q){
@@ -14383,14 +14424,12 @@ function renderTrashPersonaList(q){
 function filterTrashPersonas(){
   renderTrashPersonaList(document.getElementById("trashPersonaSearch").value);
 }
+// A voice from the full list joins the chips, picked; who it's for stays picked.
 function selectTrashPersona(name){
   _trashPersona=name;
-  document.getElementById("trashPersonaPicker").style.display="none";
-  document.getElementById("trashPersona").textContent="🎤 "+name+" says...";
-  // Pick the target(s) BEFORE generating — the roast is written about whoever
-  // you're actually firing it at, not the whole leaderboard.
-  renderTrashTargets();
-  document.getElementById("trashTargets").style.display="block";
+  var on=Array.from(document.querySelectorAll("#trashVoices .tt-voice")).map(function(b){return b.textContent;});
+  if(on.indexOf(name)<0)_ttVoices([name].concat(on.slice(0,2)));
+  _ttView("compose");
 }
 // Build the "Roast who?" chips up front. Generation and sending are both scoped
 // to the selection, so you choose the victim first and the AI roasts them by name.
@@ -14412,16 +14451,13 @@ function renderTrashTargets(){
   var npNote=document.getElementById("trashNoPicksNote");
   if(npNote){
     npNote.textContent=noPicks.length
-      ? "No picks yet"+(_trashLbEvName?" for "+_trashLbEvName.replace("UFC Fight Night: ",""):"")+": "+noPicks.join(", ")+" — roast them for it."
+      ? "No picks yet"+(_trashLbEvName?" for "+_trashLbEvName.replace("UFC Fight Night: ",""):"")+": "+noPicks.join(", ")+". Go on, roast them for it."
       : "";
     npNote.style.display=noPicks.length?"block":"none";
   }
   setTrashAudience("targets");
   document.getElementById("trashAudience").style.display="none";
-  document.getElementById("trashHintSection").style.display="none";
-  document.getElementById("trashText").style.display="none";
-  document.getElementById("trashSendSection").style.display="none";
-  document.getElementById("trashSent").style.display="none";
+  _ttView("compose");
 }
 var _trashGenerating=false;
 // Pull concrete, varied ammo out of the leaderboard picks so the trash talk can
@@ -14493,7 +14529,7 @@ function generateTrashTalk(){
   var hint=document.getElementById("trashHintInput").value.trim();
   if(hint&&typeof textObjectionable==="function"&&textObjectionable(hint)){toast(TF_MSG);return;}
   var me=_trashMe,opponents=_trashOpponents,persona=_trashPersona,myRank=_trashMyRank;
-  if(!me)return;
+  if(!me||!_selectedTargets.size)return;
   // Generation follows target selection now, so scope the roast to whoever's
   // actually getting it — the AI writes about exactly who you're firing at.
   var targets=(_selectedTargets.has("__all__")||_selectedTargets.size===0)
@@ -14501,11 +14537,11 @@ function generateTrashTalk(){
     :opponents.filter(function(o){return _selectedTargets.has(o.user_id);});
   if(!targets.length)targets=opponents;
   _trashGenerating=true;
-  var genBtn=document.querySelector(".lb-trash-gen");if(genBtn)genBtn.disabled=true;
-  document.getElementById("trashHintSection").style.display="none";
-  document.getElementById("trashText").textContent="Generating...";document.getElementById("trashText").style.display="block";
-  document.getElementById("trashSendSection").style.display="none";
-  document.getElementById("trashSent").style.display="none";
+  var run=++_ttRun;
+  _ttView("busy");
+  document.getElementById("trashText").textContent=persona+" is warming up...";
+  // Closed, re-aimed or interrupted while it was being written: drop the answer.
+  var gone=function(){return run!==_ttRun||!_isOpen("trashSheet");};
   var myName=me.nickname||"The Champ";
   // The real anti-repetition lever: hand the model concrete, varied material
   // (actual fighters picked, the fights you clashed on, who blew which call,
@@ -14517,33 +14553,24 @@ function generateTrashTalk(){
   // edge function caps caller-supplied text tightly, so the client only ships
   // the short variable parts.
   _aiFetch(JSON.stringify({action:"trash-talk",persona:persona,myNickname:myName,myRank:myRank,myRecord:myRecord,targets:targets.slice(0,20).map(function(o){return o.nickname;}),lbMode:_trashLbMode,evName:_trashLbEvName,card:facts,hint:hint,store:(typeof _nativeApp==="function"&&_nativeApp())||undefined})).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){
-    _trashText=data.breakdown||"No trash talk generated.";
+    if(gone())return;
+    if(!data.breakdown)throw new Error("empty roast");
+    _trashText=data.breakdown;
     // The same text filter as names and stakes (text-filter block): a roast
     // that came back with a slur isn't offered for sending, and send-push
     // would refuse it anyway.
     if(typeof textObjectionable==="function"&&textObjectionable(_trashText)){
-      _trashText="";
-      var tf=document.getElementById("trashText");
-      if(tf){tf.textContent="That one came out too rough to send. Generate another.";tf.style.display="block";}
-      var hs=document.getElementById("trashHintSection");if(hs)hs.style.display="block";
+      _ttView("compose");toast("That one came out too rough to send. Try again.");
       return;
     }
     var t=document.getElementById("trashText");
     if(t){
-      t.textContent=_trashText;t.style.display="block";
-      // Which model actually wrote this, on screen. The response has carried
-      // provider/model/fellBack since the Grok split, but reading it meant
-      // opening DevTools — which you cannot do on a phone, which is where this
-      // app is used. A roast that comes back oddly tame is now traceable to a
-      // silent fallback by looking at it, instead of by reading edge logs.
-      if(data.provider){
-        var meta=document.createElement("div");
-        meta.className="trash-meta";
-        meta.textContent=data.fellBack
-          ? "wrote: "+data.provider+" ("+(data.model||"?")+") — fell back"
-          : "wrote: "+data.provider+" ("+(data.model||"?")+")";
-        t.appendChild(meta);
-      }
+      _ttView("roast");try{localStorage.setItem("ufc_tt_voice",persona);}catch(e){}
+      document.getElementById("trashPersona").textContent="🎤 "+persona+" says...";
+      t.textContent=_trashText;
+      var meta=document.createElement("div");meta.className="trash-meta";meta.textContent="Written by AI. Read it before you send it.";t.appendChild(meta);
+      // Which model wrote it, for a roast that comes back oddly tame (a silent fallback).
+      if(data.provider)console.info("roast: "+data.provider+" ("+(data.model||"?")+")"+(data.fellBack?", fell back":""));
     }
     // Arming the send controls must NOT be able to throw away a roast the
     // server already produced. It used to: sendBtn was dereferenced unguarded
@@ -14556,8 +14583,6 @@ function generateTrashTalk(){
       var sendBtn=document.getElementById("trashSendBtn");
       if(sendBtn)sendBtn.disabled=false;
       _updateTrashSendBtn();
-      var sendSec=document.getElementById("trashSendSection");
-      if(sendSec)sendSec.style.display="block";
     }catch(armErr){console.error("trash talk: couldn't arm the send controls",armErr);}
   }).catch(function(err){
     // Never swallow this. An empty catch made a network failure, an HTTP
@@ -14565,8 +14590,11 @@ function generateTrashTalk(){
     // outside, which is exactly the ambiguity that made this bug expensive to
     // find — the edge function logged 200 while the app claimed it failed.
     console.error("trash talk: generate failed",err);
+    if(gone())return;
+    _ttView("compose");
     var t=document.getElementById("trashText");
     if(t){
+      t.style.display="block";
       t.textContent="Couldn't write a roast right now. Try again.";
       // The reason goes on screen, not just in a console nobody can open.
       // These three read very differently and want different fixes:
@@ -14579,11 +14607,9 @@ function generateTrashTalk(){
       why.textContent=_errLabel(err);
       t.appendChild(why);
     }
-    var hintSec=document.getElementById("trashHintSection");
-    if(hintSec)hintSec.style.display="block";
   }).finally(function(){
     _trashGenerating=false;
-    var genBtn=document.querySelector(".lb-trash-gen");if(genBtn)genBtn.disabled=false;
+    if(_trashMe)_ttPaint();
   });
 }
 
@@ -14908,7 +14934,7 @@ function renderCardRecap(rc){
   var m=rc.me;
   if(!m){you.appendChild(_rcEl("div","rc-sub","You sat this one out: no picks on this card."));}
   else{
-    if(m.perfect)you.appendChild(_rcEl("div","rc-title-main","🎯 Perfect card!"));
+    if(m.perfect)you.appendChild(_rcEl("div","rc-title-main rc-perfect","🎯 Perfect card!"));
     var tl=_rcEl("div","rc-tiles");
     [[m.correct+"/"+m.total,"right"],[String(m.pts),m.pts===1?"point":"points"],["#"+m.cardRank,"of "+m.of]].forEach(function(x){
       var b=_rcEl("div","rc-tile");b.appendChild(_rcEl("b","",x[0]));b.appendChild(_rcEl("span","",x[1]));tl.appendChild(b);
@@ -16483,6 +16509,8 @@ function renderFriend(d){
   if(d.u.user_id&&d.u.user_id!==me){
     var cb=_mcEl("button","share-done-btn fr-chal","⚔️ Challenge "+d.name);cb.type="button";
     cb.onclick=function(){var u=d.u;closeFriends();if(!_lbPanelOpen())goTab("league");openChallengeCompose(u);};body.appendChild(cb);
+    var rb=_mcEl("button","share-copy-btn fr-chal","🔥 Roast "+d.name);rb.type="button";
+    rb.onclick=function(){var n=d.nick;closeFriends();if(!_lbPanelOpen())goTab("league");_trashWant=n;openTrashTalk();};body.appendChild(rb);
     body.appendChild(safetyActions({kind:"nickname",name:d.nick,uids:[d.u.user_id],content:d.nick}));
   }
 }
@@ -27487,16 +27515,16 @@ document.addEventListener("DOMContentLoaded",function(){
   <div class="lb-body" id="lbBody"><div class="lb-loading">Loading picks...</div></div>
   <div class="lb-trash-sheet" id="trashSheet">
     <button type="button" aria-label="Close" class="lb-trash-close" onclick="closeTrashSheet()">✕</button>
-    <div id="trashPersonaPicker">
-      <div class="lb-trash-picker-lbl">Recommended voices</div>
-      <div class="lb-trash-picker-cards" id="trashPickerCards"></div>
+    <div class="lb-trash-persona" id="trashPersona"></div>
+    <div id="trashPersonaPicker" style="display:none">
       <input class="lb-trash-input lb-trash-persona-search" id="trashPersonaSearch" aria-label="Search voices" placeholder="🔍 Search all voices..." oninput="filterTrashPersonas()" autocomplete="off">
       <div class="lb-trash-persona-list" id="trashPersonaList"></div>
+      <button type="button" class="tt-link" onclick="_ttView('compose')">← Back</button>
     </div>
-    <div class="lb-trash-persona" id="trashPersona"></div>
     <div class="lb-trash-targets" id="trashTargets" style="display:none">
       <div class="lb-trash-target-lbl">Roast who?</div>
       <div class="lb-trash-chips" id="trashChips"></div>
+      <div class="tt-ammo" id="trashAmmo" aria-live="polite" hidden></div>
       <div class="lb-trash-aud-note" id="trashNoPicksNote" style="display:none"></div>
       <div class="lb-trash-audience" id="trashAudience" style="display:none">
         <div class="lb-trash-target-lbl">Who sees it?</div>
@@ -27508,15 +27536,21 @@ document.addEventListener("DOMContentLoaded",function(){
       </div>
     </div>
     <div class="lb-trash-hint-section" id="trashHintSection" style="display:none">
+      <div class="lb-trash-target-lbl">In whose voice?</div>
+      <div class="lb-trash-chips" id="trashVoices"></div>
       <input class="lb-trash-input" id="trashHintInput" aria-label="Your angle (optional)" placeholder="Your angle... (optional)" maxlength="120">
-      <button class="lb-trash-gen" onclick="generateTrashTalk()">Generate 🔥</button>
+      <button class="lb-trash-gen" onclick="generateTrashTalk()">Write it 🔥</button>
     </div>
     <div class="lb-trash-text" id="trashText"></div>
     <div class="lb-trash-send-section" id="trashSendSection" style="display:none;margin-top:14px">
+      <div class="tt-again"><button type="button" class="tt-alt" onclick="generateTrashTalk()">↻ Another one</button><button type="button" class="tt-alt" onclick="_ttView('compose')">✏️ Change it</button></div>
       <button class="lb-trash-send" id="trashSendBtn" onclick="fireTrashTalk()">Fire it off 🔥</button>
     </div>
-    <div class="lb-trash-sent" id="trashSent" style="display:none">🔔 Fired off!</div>
+    <div class="lb-trash-sent" id="trashSent" role="status" style="display:none">🔥 Sent!</div>
+    <button type="button" class="lb-trash-send" id="trashBack" style="display:none" onclick="trashFireBack()">Fire back 🔥</button>
     <div id="trashSafety" style="display:none"></div>
+    <div id="trashInbox" style="display:none"></div>
+    <button type="button" class="tt-link" id="trashInboxBtn" style="display:none" onclick="openRoastInbox()"></button>
   </div>
   <div class="lb-trash-sheet" id="chalSheet">
     <button type="button" aria-label="Close" class="lb-trash-close" onclick="closeChalSheet()">✕</button>
@@ -28372,10 +28406,8 @@ function checkRoastInbox(force){
   return _authReady.then(function(){
     if(!_sbToken||!USER_ID)return false;
     var since=new Date(Date.now()-ROAST_INBOX_MAX_AGE).toISOString();
-    // Trash talk sent since a hidden card began waits, unread, with its results.
-    var held=spHeld().map(function(c){return c.date;}).sort()[0],hold=held?"&created_at=lt."+encodeURIComponent(held+"T00:00:00Z"):"";
     return fetch(SUPABASE_URL+"/rest/v1/roast_inbox?select=id,title,body,created_at&recipient_id=eq."+encodeURIComponent(USER_ID)
-      +"&seen_at=is.null&created_at=gte."+encodeURIComponent(since)+hold+"&order=created_at.desc&limit=10",{headers:_sbHeaders()})
+      +"&seen_at=is.null&created_at=gte."+encodeURIComponent(since)+_roastHold()+"&order=created_at.desc&limit=10",{headers:_sbHeaders()})
       .then(function(r){return r.ok?r.json():[];}).then(function(rows){
         if(!Array.isArray(rows)||!rows.length)return false;
         // Everything unseen up to the newest is cleared, not just the rows
