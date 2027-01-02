@@ -495,13 +495,31 @@ NO_CONTEST_IF_WINS = [
 ]
 
 
+# A finish the page gets wrong, put right from the promotion's own result page
+# (source in `why`). It is that pair on that date and only how the fight ended:
+# the page must already name the same winner, so this never decides a fight and
+# never moves a pick.
+ENDED = [
+    {"promotion": "rizin", "date": "2026-12-31", "winner": "Sora Kaneko", "loser": "Christian Akira Matsuo",
+     "method": "Decision (Unanimous)", "round": 2,
+     "why": "two rounds, all three judges; the page says TKO (jp.rizinff.com/_ct/17885546)"},
+]
+
+
 def with_rulings(promotion, date, bouts):
-    """The card with a win that officially doesn't count as a no contest."""
+    """The card with its results as the promotion ruled them."""
     def void(b):
         return any(x["promotion"] == promotion and x["date"] == date and b.get("winner") and
                    scrape.names_match(b["winner"], x["who"]) and
                    any(scrape.names_match(b[k], x["vs"]) for k in ("a", "b")) for x in NO_CONTEST_IF_WINS)
-    return [dict(b, winner="", method="NC") if void(b) else b for b in bouts]
+    def ended(b):
+        for x in ENDED:
+            other = b["b"] if scrape.names_match(b["winner"], b["a"]) else b["a"]
+            if x["promotion"] == promotion and x["date"] == date and b["winner"] and \
+               scrape.names_match(b["winner"], x["winner"]) and scrape.names_match(other, x["loser"]):
+                return dict(b, method=x["method"], round=x["round"])
+        return b
+    return [dict(b, winner="", method="NC") if void(b) else ended(b) for b in bouts]
 
 
 def without_pulled(promotion, date, bouts):

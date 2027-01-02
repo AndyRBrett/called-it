@@ -1007,3 +1007,23 @@ def test_a_win_after_missing_weight_is_the_no_contest_it_was_announced_as():
     assert ruled("Vugar Karamov", "Shunki Mitsui", "Shunki Mitsui") == ("Shunki Mitsui", "KO/TKO")
     assert ruled("Vugar Karamov", "Shunki Mitsui", "Vugar Karamov", "2027-05-01") == ("Vugar Karamov", "KO/TKO")
     assert ruled("Vugar Karamov", "Shunki Mitsui", "") == ("", "KO/TKO")
+
+
+def test_a_finish_the_page_gets_wrong_is_put_right_for_that_bout_only():
+    def ruled(a, b, won, date="2026-12-31", promo="rizin"):
+        bout = {"a": a, "b": b, "label": "", "odds": None, "winner": won, "method": "KO/TKO", "round": 2}
+        got = extra.with_rulings(promo, date, [bout])[0]
+        # Who fought, who won and the price are never touched.
+        assert {k: v for k, v in got.items() if k not in ("method", "round")} == \
+            {k: v for k, v in bout.items() if k not in ("method", "round")}
+        return got["method"], got["round"]
+    dec = ("Decision (Unanimous)", 2)
+    assert ruled("Sora Kaneko", "Christian Akira Matsuo", "Sora Kaneko") == dec
+    assert ruled("Christian Akira Matsuo", "Sora Kaneko", "Sora Kaneko") == dec
+    # Not decided yet, the other winner, another night, another opponent, another promotion.
+    ko = ("KO/TKO", 2)
+    assert ruled("Sora Kaneko", "Christian Akira Matsuo", "") == ko
+    assert ruled("Sora Kaneko", "Christian Akira Matsuo", "Christian Akira Matsuo") == ko
+    assert ruled("Sora Kaneko", "Christian Akira Matsuo", "Sora Kaneko", "2027-05-01") == ko
+    assert ruled("Sora Kaneko", "Masashi Inada", "Sora Kaneko") == ko
+    assert ruled("Sora Kaneko", "Christian Akira Matsuo", "Sora Kaneko", promo="pfl") == ko
