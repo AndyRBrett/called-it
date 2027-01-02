@@ -386,7 +386,7 @@ else {
       await page.evaluate(() => openTrashTalk());
       await page.waitForTimeout(400);
       const r = await page.evaluate(() => ({
-        picker: document.getElementById("trashPersonaPicker").style.display,
+        picker: document.getElementById("trashTargets").style.display,
         opp: (_trashOpponents || []).map((o) => o.nickname), mode: _trashLbMode, ev: _trashLbEvName,
         slack: (_trashOpponents || []).filter((o) => o.noEventPicks).map((o) => o.nickname),
         facts: _trashMe ? _trashFacts(_trashMe, _trashOpponents) : "", board: document.getElementById("lbBody").textContent }));

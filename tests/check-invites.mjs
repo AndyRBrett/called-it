@@ -30,6 +30,8 @@ const LATE = "44444444-4444-4444-4444-444444444444";  // account made after the 
 const VET = "55555555-5555-5555-5555-555555555555";   // an existing player (old account)
 const NEW2 = "66666666-6666-6666-6666-666666666666";  // second invitee, no picks yet
 
+const FND = "77777777-7777-7777-7777-777777777777";   // made in December: a founder for good
+
 const db = new PGlite();
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -61,7 +63,10 @@ await db.exec(mig("0020_founders_invites.sql"));   // re-runnable
 
 await db.exec(`
   insert into auth.users (id, email, created_at, is_anonymous) values
-    ('${OLD}',  'old@x.test',  now() - interval '60 days', false),
+    -- The cutoff is a date, so what sits before it is one too: "a day ago" stopped
+    -- being before Jan 1 on Jan 2, and the gate failed every deploy from then on.
+    ('${OLD}',  'old@x.test',  timestamptz '2026-10-30 00:00+00', false),
+    ('${FND}',  'fnd@x.test',  timestamptz '2026-12-20 00:00+00', false),
     ('${NEW}',  'new@x.test',  now() - interval '1 day',   false),
     ('${ANON}', null,          now() - interval '1 day',   true),
     ('${LATE}', 'late@x.test', timestamptz '2027-02-01 00:00+00', false),
@@ -80,9 +85,9 @@ async function err(fn) { try { await fn(); return ""; } catch (e) { return e.mes
 
 // Founders
 {
-  const r = await as(null, "select * from public.founders_among($1)", [[OLD, NEW, ANON, LATE, "not-a-uuid", "x'; drop table picks; --"]]);
+  const r = await as(null, "select * from public.founders_among($1)", [[OLD, FND, ANON, LATE, "not-a-uuid", "x'; drop table picks; --"]]);
   const got = r.rows.map((x) => Object.values(x)[0]).sort();
-  check("founders_among: email accounts made before the cutoff, from an anonymous caller", JSON.stringify(got) === JSON.stringify([OLD, NEW].sort()));
+  check("founders_among: email accounts made before the cutoff, from an anonymous caller", JSON.stringify(got) === JSON.stringify([OLD, FND].sort()));
   check("...never an anonymous login, an account made after the cutoff, or a malformed id", !got.includes(ANON) && !got.includes(LATE));
   const big = await as(null, "select count(*)::int n from public.founders_among($1)", [Array(600).fill(OLD)]);
   check("...and reads at most 500 ids per call", big.rows[0].n === 1);

@@ -42,7 +42,7 @@ other.
 | `npm run check:tap`   | a tapped push notification not surfacing its message            |
 | `npm run check:alert-taps` | an alert opening the trash talk sheet instead of the screen it is about, or acting on something the app doesn't hold |
 | `npm run check:fight-day` | the fight-day alert reaching someone who has picked every fight, going out twice or in the night, or when picks can't be read |
-| `npm run check:audience` | trash talk reaching the wrong people (roast targets vs. push recipients) |
+| `npm run check:audience` | trash talk reaching the wrong people (roast targets vs. push recipients), a roast that lands in a sheet that has moved on, or a received roast showing the compose controls |
 | `npm run check:prompt` | a typed roast angle losing its place as the roast's subject, or the length cap drifting |
 | `npm run check:provider` | the roast losing its unfiltered model, or analysis drifting onto it |
 | `npm run check:dedup` | the two result senders (scrape.py, check-results) drifting apart and double-pushing a fight, or the app sending results again |
@@ -1021,6 +1021,14 @@ code that scrolls the page straight after isn't undone. **A new sheet: add its
 id to `SHEETS`.** `check:sheets` opens each one and fails on a sheet that isn't
 listed. When something needs the picks and they haven't loaded, use
 `_whenReady`: never ask for a second tap.
+
+## Trash Talk is one sheet with one view at a time
+
+`// trash-sheet:start … :end` in `index.html`: `_ttView(name)` shows that view's
+parts and hides the rest, so never show or hide one of them by hand. A roast
+being written belongs to a run (`_ttRun`): close, re-aim or open another and the
+answer is dropped. `_trashWant` aims the next roast (an answer, a friend's page)
+and only ever picks someone already on the board's list.
 
 ## The published copy has no comments
 

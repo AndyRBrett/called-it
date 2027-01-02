@@ -161,6 +161,23 @@ try {
   check("a player's row on League opens their page too", s.title === "🔥 Casey" && s.vs === "0-0" && /1 tied/.test(s.text), JSON.stringify([s.title, s.vs, s.text]));
   await b.page.evaluate(() => document.querySelector(".fr-chal").click());
   check("Challenge starts one with them", await b.page.evaluate(() => document.getElementById("chalSheet").classList.contains("open") && /Casey/.test(document.getElementById("chalComposeTitle").textContent) && !document.getElementById("fr-overlay").classList.contains("open")));
+  await b.page.evaluate(() => { closeChalSheet(); openFriend("🔥 Casey"); }); await sheet(b.page);
+  const tt = await b.page.evaluate(() => { document.querySelectorAll(".fr-chal")[1].click(); return { open: _isOpen("trashSheet"), gone: !_isOpen("fr-overlay"), who: _trashTargetNames(), n: _selectedTargets.size }; });
+  check("Roast aims one at them", tt.open && tt.gone && tt.n === 1 && /Casey/.test(tt.who.join()), JSON.stringify(tt));
+  // Share my picks: your own calls as a poster, and nobody else's.
+  const mine = await b.page.evaluate(async () => {
+    closeTrashSheet();
+    const F = (a, c, w) => ({ lbl: "Main Card", f1: { n: a }, f2: { n: c }, winner: w || "" });
+    const ev = { name: "UFC 999: Ada vs. Bea", date: "2030-01-05", fights: [F("Ada Aoki", "Bea Bell", "Ada Aoki"), F("Cat Cole", "Dee Dunn", "Dee Dunn"), F("Eve East", "Fay Ford"), F("Gia Gray", "Hal Hope")] };
+    const K = (k) => pk(ev, ev.fights[k]); preds[K(0)] = "Ada Aoki"; preds_method[K(0)] = "Decision"; preds[K(1)] = "Cat Cole"; preds[K(2)] = "Fay Ford";
+    const said = [], real = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { said.push(String(t)); return real.call(this, t, ...a); };
+    openShare(ev); for (let n = 0; n < 60 && !_shareFile; n++) await new Promise((r) => setTimeout(r, 50));
+    CanvasRenderingContext2D.prototype.fillText = real;
+    let sent = null; window._shareImageFile = (f, t) => { sent = [f.name, f.type, t]; }; document.querySelector("#shareBg .share-done-btn").click();
+    return { said, sent, size: [_shareCanvas.width, _shareCanvas.height] };
+  });
+  check("Share picks draws your calls and how they went, and sends the picture", ["1/2", "MY PICKS", "Ada vs. Bea", "Aoki", "over Bell", "Decision", "✓", "Cole", "✕", "Ford"].every((x) => mine.said.includes(x)) && mine.size.join() === "1080,1350" && mine.sent && mine.sent[1] === "image/png", JSON.stringify(mine));
+  check("...a fight you didn't pick stays off it", !mine.said.some((x) => /Gray|Hope/.test(x)), JSON.stringify(mine.said));
   await b.ctx.close();
 
   // --- the same screen for a RIZIN card ---
