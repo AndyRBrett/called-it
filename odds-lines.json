@@ -2,70 +2,6 @@
  "about": "Priced bouts from the Odds API pull scrape.py already makes (all promotions it lists). Read by extra.py to give PFL/RIZIN/DWCS bouts a line for the underdog bonus.",
  "lines": [
   {
-   "a": "Vladimir Lengal",
-   "b": "Josef Hala",
-   "a_odds": 245,
-   "b_odds": -362,
-   "commence_time": "2026-12-29T15:00:00Z",
-   "seen_at": "2026-12-27T15:59:34Z"
-  },
-  {
-   "a": "Ivan Buchinger",
-   "b": "Gokhan Aksu",
-   "a_odds": -175,
-   "b_odds": 135,
-   "commence_time": "2026-12-29T17:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
-   "a": "Karlos Vemola",
-   "b": "Tomasz Narkun",
-   "a_odds": -182,
-   "b_odds": 132,
-   "commence_time": "2026-12-29T17:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
-   "a": "Marc Doussis",
-   "b": "Pawe Biernat",
-   "a_odds": -244,
-   "b_odds": 170,
-   "commence_time": "2026-12-29T17:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
-   "a": "Marco Novak",
-   "b": "Firas Daud",
-   "a_odds": 143,
-   "b_odds": -200,
-   "commence_time": "2026-12-29T17:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
-   "a": "Robin Chaloupka",
-   "b": "Jan Holzer",
-   "a_odds": 750,
-   "b_odds": -1600,
-   "commence_time": "2026-12-29T17:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
-   "a": "Will Fleury",
-   "b": "Daniel Skvor",
-   "a_odds": -435,
-   "b_odds": 290,
-   "commence_time": "2026-12-29T17:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
-   "a": "Krzysztof Jotko",
-   "b": "Makhmud Muradov",
-   "a_odds": 120,
-   "b_odds": -155,
-   "commence_time": "2026-12-29T18:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
-  },
-  {
    "a": "Gegard Mousasi",
    "b": "Shara Magomedov",
    "a_odds": -200,
@@ -138,20 +74,20 @@
    "seen_at": "2026-10-06T02:40:24Z"
   },
   {
-   "a": "Yair Rodriguez",
-   "b": "Steve Garcia Jr.",
-   "a_odds": 110,
-   "b_odds": -133,
+   "a": "Roberto Soldic",
+   "b": "Daniel Rodriguez",
+   "a_odds": -658,
+   "b_odds": 452,
    "commence_time": "2027-01-16T22:00:00Z",
-   "seen_at": "2026-12-29T17:05:45Z"
+   "seen_at": "2027-01-02T05:30:59Z"
   },
   {
-   "a": "Daniel Rodriguez",
-   "b": "Roberto Soldic",
-   "a_odds": 452,
-   "b_odds": -658,
-   "commence_time": "2027-01-17T01:00:00Z",
-   "seen_at": "2027-01-01T01:17:07Z"
+   "a": "Yair Rodriguez",
+   "b": "Steve Garcia Jr.",
+   "a_odds": 111,
+   "b_odds": -135,
+   "commence_time": "2027-01-16T22:00:00Z",
+   "seen_at": "2027-01-02T05:30:59Z"
   },
   {
    "a": "Gabriel Bonfim",
@@ -164,10 +100,10 @@
   {
    "a": "Carlos Prates",
    "b": "Michael Morales",
-   "a_odds": -183,
-   "b_odds": 146,
+   "a_odds": -179,
+   "b_odds": 143,
    "commence_time": "2027-01-31T04:30:00Z",
-   "seen_at": "2027-01-01T01:17:07Z"
+   "seen_at": "2027-01-02T05:30:59Z"
   },
   {
    "a": "Joshua Van",
@@ -188,10 +124,10 @@
   {
    "a": "Quillan Salkilld",
    "b": "Benoit Saint-Denis",
-   "a_odds": -322,
-   "b_odds": 245,
+   "a_odds": -345,
+   "b_odds": 260,
    "commence_time": "2027-02-06T22:00:00Z",
-   "seen_at": "2026-12-20T15:11:06Z"
+   "seen_at": "2027-01-02T05:30:59Z"
   },
   {
    "a": "Julianna Pena",

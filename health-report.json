@@ -1,9 +1,18 @@
 {
-  "generated_at": "2027-01-01T22:02:17Z",
+  "generated_at": "2027-01-02T05:31:24Z",
   "summary": {
     "events": 9,
     "block": 0,
-    "warn": 0
+    "warn": 1
   },
-  "findings": []
+  "findings": [
+    {
+      "severity": "WARN",
+      "check": "odds-missing-some",
+      "message": "UFC Fight Night: Rodriguez vs. Garcia (14d out): 10 of 12 bouts have no odds",
+      "event": "UFC Fight Night: Rodriguez vs. Garcia",
+      "date": "2027-01-16",
+      "days_out": 14
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 {
-  "generated_at": "2027-01-01T22:02:17Z",
+  "generated_at": "2027-01-02T05:31:24Z",
   "events_tracked": 9,
-  "stale_events": 3,
+  "stale_events": 2,
   "parse_failure_events": 0,
   "awaiting_card_events": 1,
   "odds_unavailable_events": 0,
@@ -9,7 +9,7 @@
   "odds_budget": {
     "exhausted": false,
     "reset_day": 1,
-    "resets_in_days": 0,
+    "resets_in_days": 30,
     "most_affected": []
   },
   "stale_threshold_hours": 48,
@@ -79,11 +79,11 @@
     {
       "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
       "status": "ok",
-      "last_changed_at": "2027-01-01T01:18:34Z",
+      "last_changed_at": "2027-01-02T05:31:24Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 12,
-      "line_movement": 5,
+      "line_movement": 6,
       "odds_market_priced": true
     },
     {
@@ -99,7 +99,7 @@
     {
       "event_id": "2027-01-30:ufc-336-van-vs-kape",
       "status": "ok",
-      "last_changed_at": "2027-01-01T01:18:34Z",
+      "last_changed_at": "2027-01-02T05:31:24Z",
       "is_stale": false,
       "has_data": true,
       "bout_count": 9,
@@ -109,17 +109,17 @@
     {
       "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
       "status": "ok",
-      "last_changed_at": "2026-12-22T16:51:34Z",
-      "is_stale": true,
+      "last_changed_at": "2027-01-02T05:31:24Z",
+      "is_stale": false,
       "has_data": true,
       "bout_count": 8,
-      "line_movement": 0,
+      "line_movement": -23,
       "odds_market_priced": true
     },
     {
       "event_id": "2027-02-13:ufc-fight-night-pyfer-vs-nickal",
       "status": "awaiting-card",
-      "last_changed_at": "2027-01-01T22:02:17Z",
+      "last_changed_at": "2027-01-02T05:31:24Z",
       "is_stale": false,
       "has_data": false,
       "bout_count": 8,
@@ -242,7 +242,7 @@
       "wc": "Welterweight",
       "f1_prob_shift": -3.3,
       "f2_prob_shift": 2.8,
-      "priority": 133.0
+      "priority": 146.3
     },
     {
       "event_id": "2026-12-12:ufc-335-oliveira-vs-lopes",
@@ -259,6 +259,22 @@
       "f1_prob_shift": 5.4,
       "f2_prob_shift": -4.6,
       "priority": 58.0
+    },
+    {
+      "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
+      "f1": "Quillan Salkilld",
+      "f2": "Benoit Saint Denis",
+      "f1_movement": -23,
+      "f2_movement": 15,
+      "magnitude": 23,
+      "main_event": true,
+      "tier": "main-event",
+      "threshold": 20,
+      "low_confidence": false,
+      "wc": "Lightweight",
+      "f1_prob_shift": 1.2,
+      "f2_prob_shift": -1.2,
+      "priority": 57.5
     }
   ],
   "errors": []

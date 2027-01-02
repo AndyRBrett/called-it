@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01T22:02:18Z",
+  "generated_at": "2027-01-02T05:31:24Z",
   "events": [
     {
       "event_id": "2026-05-30:ufc-fight-night-song-vs-figueiredo",
@@ -27787,7 +27787,7 @@
           "f1": "Yair Rodriguez",
           "f2": "Steve Garcia",
           "lbl": "Main Event",
-          "points": 6,
+          "points": 7,
           "series": [
             {
               "at": "2026-12-17T05:16:47Z",
@@ -27818,6 +27818,11 @@
               "at": "2026-12-29T17:06:08Z",
               "f1_odds": 110,
               "f2_odds": -133
+            },
+            {
+              "at": "2027-01-02T05:31:24Z",
+              "f1_odds": 111,
+              "f2_odds": -135
             }
           ],
           "open": {
@@ -28020,7 +28025,7 @@
           "f1": "Carlos Prates",
           "f2": "Michael Morales",
           "lbl": "Co-Main",
-          "points": 15,
+          "points": 16,
           "series": [
             {
               "at": "2026-11-01T05:20:38Z",
@@ -28096,6 +28101,11 @@
               "at": "2027-01-01T01:18:34Z",
               "f1_odds": -183,
               "f2_odds": 146
+            },
+            {
+              "at": "2027-01-02T05:31:24Z",
+              "f1_odds": -179,
+              "f2_odds": 143
             }
           ],
           "open": {
@@ -28116,12 +28126,17 @@
           "f1": "Quillan Salkilld",
           "f2": "Benoit Saint Denis",
           "lbl": "Main Event",
-          "points": 1,
+          "points": 2,
           "series": [
             {
               "at": "2026-12-22T16:51:34Z",
               "f1_odds": -322,
               "f2_odds": 245
+            },
+            {
+              "at": "2027-01-02T05:31:24Z",
+              "f1_odds": -345,
+              "f2_odds": 260
             }
           ],
           "open": {
@@ -29384,7 +29399,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Yair Rodriguez",
         "side": "f2",
-        "points": 6,
+        "points": 7,
         "open": -125,
         "close": null,
         "clv": null
@@ -30316,7 +30331,7 @@
         "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
         "opponent": "Quillan Salkilld",
         "side": "f2",
-        "points": 1,
+        "points": 2,
         "open": 245,
         "close": null,
         "clv": null
@@ -31395,7 +31410,7 @@
         "event_id": "2027-02-06:ufc-fight-night-salkilld-vs-saint-denis",
         "opponent": "Benoit Saint Denis",
         "side": "f1",
-        "points": 1,
+        "points": 2,
         "open": -322,
         "close": null,
         "clv": null
@@ -36260,7 +36275,7 @@
         "event_id": "2027-01-16:ufc-fight-night-rodriguez-vs-garcia",
         "opponent": "Steve Garcia",
         "side": "f1",
-        "points": 6,
+        "points": 7,
         "open": 105,
         "close": null,
         "clv": null
@@ -36271,7 +36286,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Michael Morales",
         "side": "f1",
-        "points": 15,
+        "points": 16,
         "open": -173,
         "close": null,
         "clv": null
@@ -36282,7 +36297,7 @@
         "event_id": "2027-01-30:ufc-336-van-vs-kape",
         "opponent": "Carlos Prates",
         "side": "f2",
-        "points": 15,
+        "points": 16,
         "open": 138,
         "close": null,
         "clv": null
